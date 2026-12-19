@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight, Copy, FlaskConical, Mail, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { majorName, requestError, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { EmailDraftResponse, LabItem } from "@/types/api";
-import { BulletList, DataNote, Empty, External, Failure, Loading, MajorSelect, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";
+import { BulletList, DataNote, Empty, External, Failure, Loading, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";
 
-const quickSkills = ["Python", "PyTorch", "深度学习", "单片机", "嵌入式", "C++", "量化", "Stata", "法条"];
+const quickSkills = ["Python", "深度学习", "C/C++", "单片机", "STM32", "FPGA", "Unity", "图形学", "ROS", "量化", "法条", "材料", "生物医药"];
 
 interface LabProfile {
   profile: Profile;
@@ -18,30 +18,34 @@ interface LabProfile {
   retryProfile: () => void;
 }
 
-export function ResearchLabsView({ profile, skills, courses, profileReady, profileError, retryProfile }: LabProfile) {
+export function ResearchLabsView({ profile, skills, courses, profileReady, profileError, retryProfile, initialId, onContext }:
+  LabProfile & { initialId?: string; onContext: (title: string) => void }) {
   const [college, setCollege] = useState("");
-  const [major, setMajor] = useState("");
+  const [ownMajor, setOwnMajor] = useState(false);
   const [skill, setSkill] = useState("");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialId);
   const q = useDebounced(query.trim());
   const directory = useRemote("labs-directory", () => api.listLabs());
-  const filters = { college, major_id: major, skill, q };
-  const filtered = Boolean(college || major || skill || q);
+  const filters = { college, major_id: ownMajor ? profile.major : "", skill, q };
+  const filtered = Boolean(college || ownMajor || skill || q);
   const matches = useRemote(JSON.stringify(filters), () => api.listLabs(filters), filtered);
   const results = filtered ? matches : directory;
   const colleges = Array.from(new Set(directory.data?.map((lab) => lab.college) ?? []));
   const lab = results.data?.find((item) => item.lab_id === selected) ?? results.data?.[0];
+  const context = lab ? `${lab.advisor_name}老师 · ${lab.lab_name}` : "全校科研课题组";
+  useEffect(() => onContext(context), [context, onContext]);
   return <>
-    <PageHeading title="苏大科研课题组" description="按研究方向和硬技能查找导师，核对进组要求与公开联系渠道。"
-      aside={directory.data && <span className="studio-tag studio-tag-lake">{directory.data.length} 个课题组与导师</span>} />
+    <PageHeading title="全校科研课题组" description="按研究方向和硬技能跨学院查找导师，核对进组要求与公开联系渠道。"
+      aside={directory.data && <span className="studio-tag studio-tag-lake">{colleges.length} 个学院/学部 · {directory.data.length} 个课题组与导师</span>} />
     <div className="studio-panel space-y-3 p-4">
       <div className="flex flex-wrap gap-2">
         <select className="studio-input" aria-label="学院筛选" value={college} onChange={(event) => setCollege(event.target.value)}>
           <option value="">全部学院</option>
           {colleges.map((item) => <option key={item}>{safeText(item)}</option>)}
         </select>
-        <MajorSelect value={major} onChange={setMajor} allLabel="全部专业" />
+        <label className="flex items-center gap-2 px-2 text-sm"><input type="checkbox" checked={ownMajor}
+          onChange={(event) => setOwnMajor(event.target.checked)} />仅看本专业</label>
         <label className="search-field"><Search size={16} /><input aria-label="搜索导师或方向" value={query}
           placeholder="搜索导师、课题组或研究方向" onChange={(event) => setQuery(event.target.value)} /></label>
       </div>

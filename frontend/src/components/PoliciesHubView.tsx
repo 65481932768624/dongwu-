@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpenCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { httpUrl, safeText, useRemote } from "@/lib/workspace";
+import type { PolicyBundleKey, PolicyTab } from "@/types/api";
 import { BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
 
-const tabs = [
-  ["postgrad_recommendation", "保研推免"], ["postgrad_entrance_exam", "考研路线"],
-  ["civil_service_and_xuandiao", "考公与选调"], ["student_work_and_volunteer_strategy", "学生干部与志愿时长"],
-  ["scholarships", "苏大奖学金政策"], ["entrepreneurship", "大创与创新创业"],
-] as const;
+const tabs: ReadonlyArray<readonly [PolicyTab, string]> = [
+  ["all_advancement", "升学全政策全景"], ["postgrad_recommendation", "保研推免"],
+  ["exams", "考研考公与选调"], ["party_youth_league", "入团与入党流程"], ["study_abroad", "海外留学与交流"],
+  ["student_work_and_volunteer_strategy", "学生干部与志愿"], ["scholarships", "苏大奖学金"], ["entrepreneurship", "大创与双创"],
+];
 
 const labels: Record<string, string> = {
   academic_subjects: "学硕科目", professional_subjects: "专硕科目", key_diff: "报考差异", subject: "考试科目",
@@ -36,9 +37,39 @@ const labels: Record<string, string> = {
   brand_competitions_link: "赛事与孵化衔接", micro_major: "创新创业微专业", target_audience: "选拔对象",
   modules: "培养模块", credit_recognition: "学分互认", closed_loop_pathway: "大一至大四双创路径",
   impact_chain: "综测与发展路径", items: "政策条目",
+  title: "政策专题", institution: "适用学校", sections: "政策通道", overview: "概览", description: "说明",
+  baoyan_tuimian: "保研推免全通道", domestic_kaoyan: "国内考研全通道", campus_elevation_and_selection: "校内学业跃升与二次选拔",
+  hk_macau_tw_and_joint_master: "港澳台与境外升学", public_sector_and_grassroots: "体制内与基层服务",
+  academic_baseline_and_graduation: "学业底线与毕业学位", policy_basis: "政策依据", regulation_basis: "制度依据",
+  channels: "推免通道", national_timeline_rules: "全国推免时间轴", key_rules: "关键规则", quota_detail_status: "名额核验状态",
+  annual_class_list_status: "班级清单核验状态", window: "时间窗口", official_platform: "官方平台", registration_portal: "报名入口",
+  followup_policy_benefits: "后续政策衔接", project_breakdown: "项目对比", key_tip: "要点", key_warnings: "注意事项",
+  red_lines: "学位授予红线", thresholds: "学业门槛", nuance: "适用范围与区别",
+  youth_league: "入团申请与团内推优", party_membership: "入党五阶段流程", freshman_timeline: "本科各年级党团准备",
+  career_and_campus_impact: "校园与升学就业影响", eligibility_conditions: "资格条件", application_process: "申请流程",
+  zhihui_tuanjian_transfer: "智慧团建与组织关系转接", platform_url: "申请平台", steps: "操作步骤",
+  honors_and_push_to_party: "团内评优与推优入党", core_role: "政策作用", key_process: "主要流程", campus_honors: "团内荣誉",
+  detail_note: "学院细则", five_stages: "发展党员阶段", stage_name: "阶段名称", stage_number: "阶段序号",
+  key_requirements: "核心要求", typical_duration: "时间参考", suda_specific_note: "苏大院系实施说明",
+  college_quota_status: "学院名额核验状态", why_apply_in_freshman_fall: "大一准备说明", milestones: "各年级里程碑",
+  grade: "年级", recommended_actions: "建议行动", scenario: "适用场景", impact: "影响",
+  official_portals: "官方入口", url: "官方网站", responsibility: "职责", suda_exchange_programs: "苏大校际交换与研修",
+  program_types: "交流项目类型", typical_grade: "适合年级", general_selection_criteria: "选拔条件",
+  credit_transfer_policy: "课程认定与学分转换", regulation_name: "管理办法", principles: "转换原则",
+  funding_and_csc: "交流资助与 CSC 公派", csc_programs: "CSC 公派项目", application_mode: "申请方式",
+  eligibility_summary: "资格条件", duration_and_scope: "交流期限与范围", funding_coverage: "资助范围",
+  suda_funding_overview: "苏大交流资助", eligibility_overview: "资助条件", evaluation_method: "评定方式",
+  tier_categories: "资助等级", exact_amount_note: "金额核对说明", latest_amount_status: "金额核验状态",
+  overseas_grad_tracks: "地区与申研路线对比", region: "地区", degree_types: "学位类型", core_dimensions: "申请要点",
+  gpa: "绩点", language: "语言要求", standardized_tests: "标准化考试", soft_background: "实践与科研经历",
+  admission_mechanism: "录取机制", prep_timeline_by_grade: "留学准备时间轴", focus: "准备重点",
 };
 
-const metadata = new Set(["version", "source_url", "official_url", "collected_at", "confidence_status", "stale_warning", "policy_name", "scholarship_id"]);
+const metadata = new Set(["version", "source_url", "official_url", "collected_at", "confidence_status", "stale_warning", "policy_name"]);
+const timelines = new Set(["timeline", "prep_timeline", "party_membership_timeline", "workflow", "five_stages", "milestones",
+  "prep_timeline_by_grade", "national_timeline_rules", "application_process", "key_process", "steps"]);
+const tables = new Set(["subjects_by_major", "college_reference_ranges", "cadre_role_comparison", "overseas_grad_tracks",
+  "career_and_campus_impact", "official_portals"]);
 type PolicyObject = Record<string, unknown>;
 type PolicySource = Parameters<typeof Source>[0]["value"];
 
@@ -61,7 +92,7 @@ function fieldLabel(key: string) {
 }
 
 function values(record: PolicyObject) {
-  return Object.entries(record).filter(([key, value]) => !metadata.has(key) && value !== null && value !== "");
+  return Object.entries(record).filter(([key, value]) => !metadata.has(key) && !key.endsWith("_id") && value !== null && value !== "");
 }
 
 function RecordFields({ record, source, omit }: { record: PolicyObject; source: PolicySource; omit?: string }) {
@@ -74,12 +105,14 @@ function RecordFields({ record, source, omit }: { record: PolicyObject; source: 
 function PolicyValue({ value, source, field }: { value: unknown; source: PolicySource; field: string }) {
   if (Array.isArray(value)) {
     if (!value.length) return <span className="text-ink-muted">暂无记录</span>;
-    if (value.every((item) => typeof item === "string")) return <BulletList items={value} />;
+    if (value.every((item) => typeof item === "string")) return timelines.has(field)
+      ? <ol className="vertical-timeline">{value.map((item, index) => <li key={index}>{safeText(item)}</li>)}</ol>
+      : <BulletList items={value} />;
     const rows = value.map(asRecord);
     if (rows.every((row): row is PolicyObject => row !== undefined)) {
-      if (["timeline", "prep_timeline", "party_membership_timeline", "workflow"].includes(field)) {
+      if (timelines.has(field)) {
         return <ol className="vertical-timeline">{rows.map((row, index) => {
-          const key = ["period", "stage", "step"].find((name) => typeof row[name] === "string");
+          const key = ["period", "stage_name", "stage", "step", "grade"].find((name) => typeof row[name] === "string");
           const provenance = policySource(row, source);
           return <li key={index}><h4 className="font-semibold text-ink">{safeText(String(key ? row[key] : "阶段安排"))}</h4>
             <RecordFields record={row} source={provenance} omit={key} />
@@ -87,6 +120,15 @@ function PolicyValue({ value, source, field }: { value: unknown; source: PolicyS
           </li>;
         })}</ol>;
       }
+      if (!tables.has(field)) return <div className="policy-card-list">{rows.map((row, index) => {
+        const key = ["name", "title", "type", "role"].find((name) => typeof row[name] === "string");
+        const provenance = policySource(row, source);
+        return <article key={index} className="policy-summary-card">
+          {key && <h4 className="font-semibold">{safeText(String(row[key]))}</h4>}
+          <RecordFields record={row} source={provenance} omit={key} />
+          <Source value={provenance} />
+        </article>;
+      })}</div>;
       const columns = Array.from(new Set(rows.flatMap((row) => values(row).map(([key]) => key))));
       return <div className="table-scroll"><table className="studio-table policy-table">
         <thead><tr>{columns.map((key) => <th key={key}>{fieldLabel(key)}</th>)}<th>资料来源</th></tr></thead>
@@ -112,18 +154,48 @@ function PolicyValue({ value, source, field }: { value: unknown; source: PolicyS
   return <span className="text-ink-muted">—</span>;
 }
 
-export function PoliciesHubView() {
-  const [tab, setTab] = useState<(typeof tabs)[number][0]>(tabs[0][0]);
+export function PoliciesHubView({ initialTab = "all_advancement", onContext }: {
+  initialTab?: PolicyTab; onContext: (title: string) => void;
+}) {
+  const [tab, setTab] = useState<PolicyTab>(initialTab);
   const result = useRemote("policies", () => api.getPolicies());
-  const title = tabs.find(([key]) => tab === key)?.[1] ?? "";
+  const title = tabs.find(([key]) => tab === key)?.[1] ?? "全量升学与校园政策";
+  useEffect(() => onContext(title), [onContext, title]);
   const bundle = result.data;
-  const scope = tab === "scholarships" || tab === "entrepreneurship" ? tab : "advancement";
-  const parent = bundle?.metadata[scope];
-  const record = tab === "entrepreneurship" ? bundle?.entrepreneurship : asRecord(bundle?.advancement[tab]);
-  const source = record ? policySource(record, parent) : parent;
-  const entrepreneurship = values(bundle?.entrepreneurship ?? {});
+  const sections = asRecord(bundle?.all_advancement.sections);
+  const bundleKey: PolicyBundleKey = tab === "exams" || tab === "postgrad_recommendation"
+    || tab === "student_work_and_volunteer_strategy" ? "advancement" : tab;
+  const parent = bundle?.metadata[bundleKey];
+  const blocks: Array<{ label: string; record: PolicyObject; source?: PolicySource }> = [];
+
+  function add(label: string, value: unknown, parentSource?: PolicySource) {
+    const record = asRecord(value);
+    if (record && values(record).length) blocks.push({ label, record, source: policySource(record, parentSource) });
+  }
+
+  if (bundle) {
+    if (tab === "all_advancement" && sections) {
+      for (const [key, section] of values(sections)) add(fieldLabel(key), section, parent);
+    } else if (tab === "postgrad_recommendation") {
+      add("各学院推免与综合评价参考", bundle.advancement.postgrad_recommendation, parent);
+      add("专项推免与全国时间轴", sections?.baoyan_tuimian, bundle.metadata.all_advancement);
+    } else if (tab === "exams") {
+      add("六专业初试科目对比", bundle.advancement.postgrad_entrance_exam, parent);
+      add("国内考研全通道", sections?.domestic_kaoyan, bundle.metadata.all_advancement);
+      add("考公与选调参考", bundle.advancement.civil_service_and_xuandiao, parent);
+      add("体制内与基层服务发展", sections?.public_sector_and_grassroots, bundle.metadata.all_advancement);
+    } else if (tab === "student_work_and_volunteer_strategy") {
+      add(title, bundle.advancement.student_work_and_volunteer_strategy, parent);
+    } else if (tab !== "scholarships") {
+      for (const [key, value] of values(bundle[tab]).filter(([key]) => !["title", "institution", "authority"].includes(key))) {
+        const record = asRecord(value);
+        add(fieldLabel(key), record ?? { [key]: value }, parent);
+      }
+    }
+  }
+
   return <>
-    <PageHeading title="保研奖助与双创" description="对照申请条件、材料与时间节点，定位需要向学院核验的政策条款。" />
+    <PageHeading title="全量升学与校园政策" description="按专题比较条件、材料与时间节点，直接查阅官方来源。" />
     <nav className="section-tabs studio-panel" aria-label="政策主题">
       {tabs.map(([key, name]) => <button type="button" aria-pressed={tab === key} key={key} onClick={() => setTab(key)}>{name}</button>)}
     </nav>
@@ -131,36 +203,37 @@ export function PoliciesHubView() {
     {result.error && <Failure message={result.error} retry={result.retry} />}
     {bundle && <section className="studio-panel divide-y divide-stone">
       <div className="section-bar"><h2 className="section-title flex items-center gap-2"><BookOpenCheck size={18} className="text-lake" />{title}</h2></div>
-      {tab === "scholarships" ? (
-        bundle.scholarships.length ? <div className="divide-y divide-stone">
+      {tab === "scholarships" ? <>
+        {bundle.scholarships_note && <p className="px-4 py-3 text-sm text-ink-muted">{safeText(bundle.scholarships_note)}</p>}
+        {bundle.scholarships.length ? <div className="divide-y divide-stone">
           {bundle.scholarships.map((item, index) => <details key={String(item.scholarship_id ?? index)} open={index === 0}>
             <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-4 font-semibold">
               <span className="studio-tag studio-tag-ginkgo">{safeText(String(item.category ?? "奖学金"))}</span>
               {safeText(String(item.name ?? "奖学金条目"))}
             </summary>
             <div className="space-y-3 px-4 pb-4">
-              <RecordFields record={Object.fromEntries(values(item).filter(([key]) => key !== "category"))} source={policySource(item, parent)} omit="name" />
+              <RecordFields record={Object.fromEntries(values(item).filter(([key]) => key !== "category"))}
+                source={policySource(item, parent)} omit="name" />
               <Source value={policySource(item, parent)} />
             </div>
           </details>)}
-        </div> : <div className="p-4"><Empty>暂无奖学金政策条目。</Empty></div>
-      ) : tab === "entrepreneurship" ? (
-        entrepreneurship.length ? <div className="divide-y divide-stone">{entrepreneurship.map(([key, value]) => <section key={key} className="space-y-3 p-4">
-          <h3 className="section-title">{fieldLabel(key)}</h3>
-          <PolicyValue value={value} source={source} field={key} />
-          {!asRecord(value) && <Source value={source} />}
-        </section>)}</div> : <div className="p-4"><Empty>暂无公开的双创政策条目。</Empty></div>
-      ) : record ? (
-        <div className="space-y-3 p-4 lg:p-5">
-          {typeof record.policy_name === "string" && <h3 className="font-semibold">{safeText(record.policy_name)}</h3>}
-          <Source value={policySource(record, parent)} />
-          <RecordFields record={record} source={policySource(record, parent)} />
-        </div>
-      ) : <div className="p-4">
-        {Array.isArray(bundle.advancement.items) ? <PolicyValue value={bundle.advancement.items} source={parent} field="items" />
-          : <Empty>当前政策专题暂无公开条目。</Empty>}
-      </div>}
-      <DataNote target={{ type: "policy", id: tab }}><Source value={source} /></DataNote>
+        </div> : <div className="p-4"><Empty>暂无奖学金政策条目。</Empty></div>}
+      </> : blocks.length ? (
+        <div className="divide-y divide-stone">{blocks.map(({ label, record, source }, index) => {
+          const fields = values(record);
+          const single = fields.length === 1 ? fields[0] : undefined;
+          return <details key={tab + label} open={index === 0} className="policy-section">
+            <summary><span>{label}</span></summary>
+            <div className="space-y-3 px-4 pb-4 lg:px-5">
+              {typeof record.policy_name === "string" && <h3 className="font-medium">{safeText(record.policy_name)}</h3>}
+              {single ? <PolicyValue field={single[0]} value={single[1]} source={source} />
+                : <RecordFields record={record} source={source} omit="title" />}
+              <Source value={source} />
+            </div>
+          </details>;
+        })}</div>
+      ) : <div className="p-4"><Empty>当前专题暂无公开条目。</Empty></div>}
+      <DataNote target={{ type: "policy", id: tab }} />
     </section>}
     {!bundle && <DataNote target={{ type: "policy", id: tab }} />}
   </>;

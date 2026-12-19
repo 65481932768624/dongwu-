@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ListFilter, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote } from "@/lib/workspace";
@@ -14,16 +14,16 @@ const tiers: { id: "" | CompetitionTier; label: string; detail?: string }[] = [
 const tierStyles = { T0: "bg-dongwu text-white border-dongwu", T1: "bg-lake-soft text-lake border-lake-border",
   T2: "bg-pine-soft text-pine border-pine-border", T3: "bg-canvas text-ink-secondary border-stone" };
 
-export function CompetitionsView() {
+export function CompetitionsView({ initialId, onContext }: { initialId?: string; onContext: (title: string) => void }) {
   const [tier, setTier] = useState<"" | CompetitionTier>("");
   const [major, setMajor] = useState("");
   const [query, setQuery] = useState("");
-  const [catalogOpen, setCatalogOpen] = useState(false);
   const q = useDebounced(query.trim());
   const result = useRemote(JSON.stringify([tier, major, q]), () => api.listCompetitions({ tier, major_id: major, q }));
 
   return <>
-    <PageHeading title="竞赛含金量分档" description="从校招与保研综测两个维度比较赛事，核对参赛窗口和跨专业组队分工。" />
+    <PageHeading title="最全竞赛分档库" description="从校招与保研综测两个维度比较赛事，核对参赛窗口和跨专业组队分工。"
+      aside={<a className="studio-button" href="#competition-whitelist"><ListFilter size={16} /> 查看 84 项白名单</a>} />
     <div className="studio-panel">
       <div className="tier-tabs" aria-label="竞赛分档">
         {tiers.map((item) => <button key={item.id} type="button" aria-pressed={item.id === tier} onClick={() => setTier(item.id)}>
@@ -42,22 +42,28 @@ export function CompetitionsView() {
     {result.error && <Failure message={result.error} retry={result.retry} />}
     {result.data && !result.data.length && <Empty>没有符合条件的赛事，请调整分档、专业或关键词。</Empty>}
     {Boolean(result.data?.length) && <div className="studio-panel divide-y divide-stone">
-      {result.data?.map((item) => <CompetitionRow item={item} key={item.comp_id} />)}
+      {result.data?.map((item) => <CompetitionRow item={item} key={item.comp_id} initialOpen={item.comp_id === initialId} onContext={onContext} />)}
     </div>}
-    <details className="studio-panel" onToggle={(event) => setCatalogOpen(event.currentTarget.open)}>
+    <details className="studio-panel" id="competition-whitelist" open>
       <summary className="section-bar cursor-pointer">
         <h2 className="section-title flex items-center gap-2"><ListFilter size={17} className="text-lake" /> 高教学会 84 项白名单全表检索</h2>
         <ChevronDown size={17} />
       </summary>
-      {catalogOpen && <Whitelist />}
+      <Whitelist />
     </details>
     <DataNote target={{ type: "competition", id: "" }} />
   </>;
 }
 
-function CompetitionRow({ item }: { item: CompetitionItem }) {
-  return <article className="competition-row">
-    <details>
+function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionItem; initialOpen: boolean; onContext: (title: string) => void }) {
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!initialOpen) return;
+    onContext(item.name);
+    row.current?.scrollIntoView({ block: "start" });
+  }, [initialOpen, item.name, onContext]);
+  return <article className="competition-row" ref={row}>
+    <details open={initialOpen} onToggle={(event) => { if (event.currentTarget.open) onContext(item.name); }}>
     <summary className="cursor-pointer px-4 py-4 lg:px-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`studio-tag ${tierStyles[item.tier]}`}>{item.tier}</span>

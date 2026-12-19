@@ -6,6 +6,7 @@ import httpx
 
 from ..config import OFFICIAL_MODELS, OFFLINE_MODEL, Settings
 from ..data_loader import DataSnapshot
+from ..engines.advisor import structured_reply
 from ..engines.recommender import (
     GOAL_LABELS, GOAL_POLICY_TERMS, GRADE_LABELS, filter_competitions, filter_labs, filter_outlets,
     key, policy_entries, policy_excerpt,
@@ -62,12 +63,12 @@ def retrieve(request: AdvisorChatRequest, data: DataSnapshot) -> list[Evidence]:
             rules = major.transfer_rules
             add(f"{major.major_name}转专业参考", f"绩点要求：{rules.gpa_requirement}；考核方式：{rules.assessment_method}。",
                 "核对目标学院当年转专业细则，并准备成绩单和课程大纲。", "academic", major.model_dump())
-    for lab in filter_labs(data, major_id=request.major_id):
+    for lab in filter_labs(data):
         if lab.research_directions:
             add(lab.lab_name, f"{lab.advisor_name}老师公开的研究方向包括{'、'.join(lab.research_directions[:4])}。"
                 + (f"入门技能包括{'、'.join(lab.required_skills.core_tech[:4])}。" if lab.required_skills.core_tech else ""),
                 "选择感兴趣的方向做一次入门练习，并从学院官网核对课题组联系渠道。", "research", lab.model_dump())
-    for comp in filter_competitions(data, major_id=request.major_id):
+    for comp in filter_competitions(data):
         add(comp.name, f"分档 {comp.tier}。" + (f"时间参考：{comp.typical_schedule}。" if comp.typical_schedule else "")
             + (f"所需技能包括{'、'.join(comp.required_skills[:4])}。" if comp.required_skills else ""),
             "查看竞赛当年通知，核对报名资格、赛程与组队要求。", "competition", comp.model_dump())
@@ -177,6 +178,13 @@ class LLMProvider:
         clean, passed = self.guardrail.filter_fields(request.model_dump(include={"message", "history"}))
         clean["history"] = [ChatMessage.model_construct(**entry) for entry in clean["history"]]
         safe_request = request.model_copy(update=clean)
+        structured = structured_reply(safe_request, data)
+        if structured is not None:
+            # Catalog entities are already cleaned by the loader, which preserves public office contacts.
+            text, output_passed = self.guardrail.filter_fields(structured.model_dump(include={
+                "reply", "suggested_actions", "follow_up_questions", "policy_cards",
+            }))
+            return structured.model_copy(update={**text, "guardrail_passed": passed and output_passed})
         history = safe_request.history[-8:]
         evidence = retrieve(safe_request, data)
         if not evidence:
@@ -206,6 +214,7 @@ class LLMProvider:
                      for i in indices if evidence[i].url.startswith(("https://", "http://"))]
         return AdvisorChatResponse(reply=reply, cited_sources=citations,
                                    suggested_actions=list(dict.fromkeys(entry["action"] for entry in chosen)),
+                                   follow_up_questions=["我该先补哪项基础？", "有什么可以动手尝试的项目？"],
                                    model_used=model,
                                    guardrail_passed=passed and evidence_passed and output_passed and reply_passed)
 

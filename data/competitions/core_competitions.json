@@ -1,7 +1,7 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "collected_at": "2026-12-19",
-  "total": 36,
+  "total": 65,
   "tier_definitions": {
     "T0": "顶尖硬核（企业与保研双王牌）",
     "T1": "国家级高含金量（白名单核心）",
@@ -1108,6 +1108,938 @@
       "source_url": "https://law.suda.edu.cn",
       "collected_at": "2026-12-19",
       "confidence_status": "待核实"
+    },
+    {
+      "comp_id": "comp_tencent_game",
+      "name": "腾讯高校游戏创意制作大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": false,
+      "organizer": "腾讯游戏学堂",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "数字媒体艺术",
+        "汉语言文学",
+        "艺术设计"
+      ],
+      "enterprise_recognition": "极高",
+      "postgrad_recognition": "中",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "通常春夏季启动初赛、秋季决赛（以腾讯官方当年公告为准）",
+      "required_skills": [
+        "Unity/Unreal引擎",
+        "C#/C++",
+        "OpenGL/Shader图形学",
+        "游戏策划与关卡设计",
+        "美术/音效"
+      ],
+      "cross_major_roles": {
+        "程序组(CS/AI)": "核心玩法逻辑、物理与图形渲染",
+        "策划文案组(中文/传媒)": "世界观、叙事脚本与数值平衡",
+        "美术音频组(艺术)": "角色场景建模、UI与动效"
+      },
+      "suda_prep_tips": "非84项白名单但游戏大厂校招含金量天花板！跨学院“计科+艺术+文院/传媒”铁三角最佳练兵场",
+      "source_url": "https://gameinstitute.qq.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "comp_id": "comp_cusga",
+      "name": "中国大学生游戏开发创作大赛（CUSGA）",
+      "tier": "T2",
+      "tier_label": "省部级与专业进阶",
+      "in_84_whitelist": false,
+      "organizer": "中国大学生游戏开发创作大赛组委会",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "数字媒体艺术",
+        "汉语言文学",
+        "艺术设计"
+      ],
+      "enterprise_recognition": "极高",
+      "postgrad_recognition": "中",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "通常春夏季报名提交Demo、线下答辩决赛（以官网当年公告为准）",
+      "required_skills": [
+        "Unity/Godot/Unreal",
+        "C#/C++",
+        "独立游戏Demo开发",
+        "剧情叙事与UI"
+      ],
+      "cross_major_roles": {
+        "开发程序": "系统架构与手感调优",
+        "策划/叙事": "核心机制与文案",
+        "视觉设计": "美术风格统一与演示片"
+      },
+      "suda_prep_tips": "国内独立游戏与大厂引擎岗非常认可的作品集赛事，注意提前半年打磨可玩Demo",
+      "source_url": "https://www.cusga.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "comp_id": "comp_ncda",
+      "name": "未来设计师·全国高校数字艺术设计大赛（NCDA）",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "工信部人才交流中心等",
+      "related_majors": [
+        "艺术设计",
+        "数字媒体艺术",
+        "汉语言文学",
+        "计算机科学与技术",
+        "建筑学"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "春季征稿、暑期省赛国赛（以官网当年通知为准）",
+      "required_skills": [
+        "UI/UX交互设计",
+        "AIGC视觉",
+        "3D建模与动画",
+        "数字媒体/游戏原画"
+      ],
+      "cross_major_roles": {
+        "视觉/数媒组": "海报/交互/动画/游戏美术",
+        "文案策划组": "概念阐述与品牌故事",
+        "技术组": "交互原型或Web/Unity实现"
+      },
+      "suda_prep_tips": "高教学会84项白名单内艺术与数字媒体核心赛事，苏大艺术学院与传媒学院参与度高",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_lanqiao_embedded",
+      "name": "蓝桥杯嵌入式/单片机设计与开发专项赛道",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "工信部人才交流中心",
+      "related_majors": [
+        "电子信息工程",
+        "自动化",
+        "人工智能",
+        "计算机科学与技术",
+        "机器人工程"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大三",
+      "typical_schedule": "通常每年春季省赛、初夏国赛（以官方当年公告为准）",
+      "required_skills": [
+        "STM32(HAL库)/51单片机",
+        "C语言",
+        "ADC/PWM/UART/I2C/SPI",
+        "LCD与传感器驱动"
+      ],
+      "cross_major_roles": {
+        "个人实操赛": "限时独立完成硬件电路与固件编码调试"
+      },
+      "suda_prep_tips": "硬件/嵌入式入门最具性价比国赛，与电赛高度互补，大一寒假买官方板练习即可上手",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_cic",
+      "name": "全国大学生集成电路创新创业大赛（集创赛）",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "工业和信息化部人才交流中心等",
+      "related_majors": [
+        "微电子科学与工程",
+        "电子信息工程",
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "enterprise_recognition": "极高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "通常冬季启动报名、春夏季分赛区及全国决赛",
+      "required_skills": [
+        "Verilog/SystemVerilog",
+        "FPGA设计",
+        "数字IC前端验证",
+        "EDA工具链"
+      ],
+      "cross_major_roles": {
+        "数字/模拟设计组": "RTL编码、仿真与综合",
+        "验证/算法组": "Testbench验证与系统测试"
+      },
+      "suda_prep_tips": "苏州半导体/芯片企业林立，集创赛获奖对IC设计与FPGA校招加成极大",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_smartcar",
+      "name": "全国大学生智能汽车竞赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "中国自动化学会",
+      "related_majors": [
+        "自动化",
+        "人工智能",
+        "电子信息工程",
+        "机器人工程",
+        "计算机科学与技术"
+      ],
+      "enterprise_recognition": "极高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大三",
+      "typical_schedule": "通常暑期分赛区与全国总决赛（全年备赛）",
+      "required_skills": [
+        "STM32/TC264单片机",
+        "PID控制",
+        "摄像头/电磁寻迹",
+        "PCB设计与焊板"
+      ],
+      "cross_major_roles": {
+        "电控算法手": "PID速度转向环与元素识别",
+        "硬件结构手": "驱动板PCB、电源与车模装配"
+      },
+      "suda_prep_tips": "硬核工程口碑极佳，大一进苏大智能车实验室从基础循迹小车练起",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_opto",
+      "name": "全国大学生光电设计竞赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "中国光学学会",
+      "related_majors": [
+        "光电信息科学与工程",
+        "物理学",
+        "人工智能",
+        "电子信息工程"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大三",
+      "typical_schedule": "春夏季区赛与全国决赛（偶数/奇数年设实物与创意赛道）",
+      "required_skills": [
+        "光学系统设计(Zemax)",
+        "光电传感检测",
+        "STM32/OpenCV",
+        "光路调试"
+      ],
+      "cross_major_roles": {
+        "光学手": "光路搭建与光学成像",
+        "电控视觉手": "探测器采集与识别算法",
+        "报告手": "方案书与答辩"
+      },
+      "suda_prep_tips": "苏大光电科学与工程学院主场优势明显，实物赛道与光电产业高度契合",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_mech_innov",
+      "name": "全国大学生机械创新设计大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "教育部高等学校机械基础课程教指委",
+      "related_majors": [
+        "机械工程",
+        "机器人工程",
+        "机械电子工程",
+        "工业设计"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大三",
+      "typical_schedule": "偶数年举办，春季校/省赛、暑期国赛",
+      "required_skills": [
+        "SolidWorks/AutoCAD",
+        "机构设计与力学分析",
+        "3D打印/加工装配",
+        "单片机控制"
+      ],
+      "cross_major_roles": {
+        "结构设计手": "三维建模与装配",
+        "电控手": "执行机构驱动",
+        "外观/文案手": "造型美学与设计说明书"
+      },
+      "suda_prep_tips": "机电学院传统强项，强调真实可运行机械样机与工程创新",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_c4_mobile",
+      "name": "中国高校计算机大赛—移动应用创新赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "全国高等学校计算机教育研究会",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "数字媒体艺术",
+        "艺术设计",
+        "汉语言文学"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "春夏季初赛复赛、秋季全国决赛",
+      "required_skills": [
+        "iOS/SwiftUI或跨端移动开发",
+        "UI/UX交互设计",
+        "端侧AI融合"
+      ],
+      "cross_major_roles": {
+        "开发组(CS/AI)": "移动端开发与CoreML/AI集成",
+        "设计产品组(艺术/传媒/文科)": "体验原型、品牌与路演"
+      },
+      "suda_prep_tips": "极重产品体验与设计完成度，非常鼓励CS与艺术/产品同学联合组队",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_c4_net",
+      "name": "中国高校计算机大赛—网络技术挑战赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "全国高等学校计算机教育研究会",
+      "related_majors": [
+        "计算机科学与技术",
+        "通信工程",
+        "电子信息工程",
+        "人工智能"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "春夏季资格赛、选拔赛与挑战赛决赛",
+      "required_skills": [
+        "计算机网络",
+        "SDN/云原生/物联网",
+        "分布式通信",
+        "网络安全"
+      ],
+      "cross_major_roles": {
+        "网络架构组": "拓扑与协议实现",
+        "系统/AI组": "边缘计算与流量智能调度"
+      },
+      "suda_prep_tips": "与苏大计科院/电信院网络与智算研究方向契合度高",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_sw_innov",
+      "name": "全国大学生软件创新大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": false,
+      "organizer": "示范性软件学院联盟等",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "软件工程"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "通常冬季发布赛题、春季区域赛与全国决赛",
+      "required_skills": [
+        "全栈软件工程",
+        "大模型/云原生",
+        "开源项目协作",
+        "系统架构与演示"
+      ],
+      "cross_major_roles": {
+        "架构后端": "核心服务与稳定性",
+        "前端/AI": "模型集成与交互"
+      },
+      "suda_prep_tips": "苏大为示范性软件学院，对口度高、作品可直接沉淀为秋招高质量项目",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "comp_id": "comp_ospp",
+      "name": "开源之夏（OSPP）",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": false,
+      "organizer": "中国科学院软件研究所、openEuler社区等",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "enterprise_recognition": "极高",
+      "postgrad_recognition": "中",
+      "suitable_grades": "大一至大四（含研究生）",
+      "typical_schedule": "通常春季发布项目与学生申请、暑期全远程开发结项",
+      "required_skills": [
+        "Git/GitHub协作",
+        "C++/Rust/Go/Python/Java",
+        "阅读大型开源仓库源码",
+        "技术英文沟通"
+      ],
+      "cross_major_roles": {
+        "个人研发": "与开源社区导师一对一协作提交真实PR"
+      },
+      "suda_prep_tips": "虽不在84项榜单内，但字节/腾讯/华为/阿里等研发与AI Infra校招极度认可开源之夏结项经历",
+      "source_url": "https://summer-ospp.ac.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_baidu_star",
+      "name": "百度之星·程序设计大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "百度公司、中国计算机学会等",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "enterprise_recognition": "极高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "通常春夏季线上初赛/复赛、暑期决赛",
+      "required_skills": [
+        "C++/Python",
+        "数据结构",
+        "动态规划/图论/数论"
+      ],
+      "cross_major_roles": {
+        "个人赛": "独立限时完成算法编程题目"
+      },
+      "suda_prep_tips": "算法赛道国内老牌高认可度赛事，纳入高教学会84项白名单",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_cupt_exp",
+      "name": "全国大学生物理实验竞赛（创新）",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "高等学校国家级实验教学示范中心联席会等",
+      "related_majors": [
+        "物理学",
+        "光电信息科学与工程",
+        "人工智能",
+        "机械电子工程"
+      ],
+      "enterprise_recognition": "中",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大三",
+      "typical_schedule": "春季启动、秋季省国赛评审与现场决赛",
+      "required_skills": [
+        "物理实验设计",
+        "误差分析与数据处理",
+        "MATLAB/Python绘图",
+        "自制教具/讲课"
+      ],
+      "cross_major_roles": {
+        "实验组": "装置搭建与数据采集",
+        "模拟分析组": "理论建模与不确定度分析",
+        "讲演组": "视频录制与答辩"
+      },
+      "suda_prep_tips": "物理与光电本科生保研核心硬通货，创新命题赛道亦欢迎理工交叉",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_chem_exp",
+      "name": "全国大学生化学实验创新设计大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "中国化学会、教育部高校化学类教指委",
+      "related_majors": [
+        "化学",
+        "高分子材料与工程",
+        "材料科学与工程",
+        "药学"
+      ],
+      "enterprise_recognition": "中",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大三",
+      "typical_schedule": "春夏季分赛区、暑期全国总决赛",
+      "required_skills": [
+        "新创/改进/科普实验设计",
+        "规范实验操作",
+        "论文与科普视频制作"
+      ],
+      "cross_major_roles": {
+        "合成/分析组": "实验方案验证与表征",
+        "科普设计组": "视觉海报与短视频呈现"
+      },
+      "suda_prep_tips": "苏大材化部优势赛事，注重创新性与教学/科普可推广性",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_chem_design",
+      "name": "全国大学生化工设计竞赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "中国化工学会、中国化工教育协会",
+      "related_majors": [
+        "化学工程与工艺",
+        "能源与动力工程",
+        "高分子材料与工程"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大三至大四",
+      "typical_schedule": "春季发布年度工程题目、暑期华东区赛与国赛",
+      "required_skills": [
+        "Aspen Plus流程模拟",
+        "AutoCAD PID工艺流程图",
+        "设备选型与安全环保评估",
+        "经济测算"
+      ],
+      "cross_major_roles": {
+        "模拟手": "物料热量衡算与Aspen仿真",
+        "图纸手": "CAD厂房与工艺图",
+        "文档财务手": "可行性报告与环保评价"
+      },
+      "suda_prep_tips": "化工学子公认“硬仗王牌”，团队5人高强度协作，企业校招认可度极高",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_culsc",
+      "name": "全国大学生生命科学竞赛（CULSC）",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "全国大学生生命科学竞赛委员会",
+      "related_majors": [
+        "生物科学",
+        "基础医学",
+        "药学",
+        "生物信息学"
+      ],
+      "enterprise_recognition": "中",
+      "postgrad_recognition": "极高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "科学探究类与创新创业类（全年周期研究记录上传+暑期决赛）",
+      "required_skills": [
+        "分子/细胞实验",
+        "生信分析",
+        "实验日志规范",
+        "综述与答辩"
+      ],
+      "cross_major_roles": {
+        "湿实验组": "实验操作与记录",
+        "干实验/统计组": "R/Python数据分析与作图",
+        "汇报组": "PPT与问答"
+      },
+      "suda_prep_tips": "生物、医学与药学本科生保研最重要的国家级白名单赛事之一",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_basic_med",
+      "name": "全国大学生基础医学创新研究暨实验设计论坛（大赛）",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "高等学校国家级实验教学示范中心联席会等",
+      "related_majors": [
+        "基础医学",
+        "临床医学",
+        "药学",
+        "生物科学"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "极高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "通常春夏季校/复赛、暑期或秋季全国总决赛",
+      "required_skills": [
+        "实验设计论证",
+        "医学伦理认知",
+        "基础医学研究规范",
+        "中英文PPT答辩"
+      ],
+      "cross_major_roles": {
+        "课题研究组": "机制假设、实验路线与前期数据",
+        "文献与表达组": "汇报逻辑与答辩"
+      },
+      "suda_prep_tips": "苏大医学院保研核心指标赛，建议大二尽早进课题组准备实验设计与预实验数据",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_metallography",
+      "name": "全国大学生金相技能大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "教育部高等学校材料类专业教指委",
+      "related_majors": [
+        "材料科学与工程",
+        "纳米材料与技术",
+        "能源材料"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大三",
+      "typical_schedule": "春夏季校赛省赛、暑期全国决赛",
+      "required_skills": [
+        "试样预磨/抛光/浸蚀",
+        "金相显微镜操作与组织辨识",
+        "超稳心理素质"
+      ],
+      "cross_major_roles": {
+        "个人实操赛": "规定时间内完成高标准金相制备"
+      },
+      "suda_prep_tips": "材料学子实操基本功国赛，集训周期清晰、获奖反馈快",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_3chuang",
+      "name": "全国大学生电子商务“创新、创意及创业”挑战赛（三创赛）",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "全国电子商务产教融合创新联盟",
+      "related_majors": [
+        "金融学",
+        "经管类",
+        "汉语言文学",
+        "传媒",
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "通常秋冬至春季校赛、春季省赛、暑期国赛",
+      "required_skills": [
+        "商业策划书",
+        "新媒体营销/跨境电商",
+        "产品原型与财务测算",
+        "路演答辩"
+      ],
+      "cross_major_roles": {
+        "商业财务手(商科)": "市场规模与盈利模型",
+        "运营文案手(文/传媒)": "内容引流与品牌策划",
+        "技术手(CS/AI)": "小程序/网页或数据分析"
+      },
+      "suda_prep_tips": "跨专业组队极为友好，对大一新生探索“商业+内容+技术”闭环非常合适",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_energy_saving",
+      "name": "全国大学生节能减排社会实践与科技竞赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "教育部高等学校能源动力类专业教指委",
+      "related_majors": [
+        "能源与动力工程",
+        "新能源材料",
+        "建筑学",
+        "环境",
+        "人工智能",
+        "金融学"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "春季校赛、夏季全国网评与决赛",
+      "required_skills": [
+        "科技作品原型/仿真",
+        "社会实践调研报告",
+        "碳减排测算",
+        "商业/政策价值"
+      ],
+      "cross_major_roles": {
+        "研发组(理工)": "节能装置或算法系统",
+        "调研经济组(金融/公管/中文)": "社会调查与减排效益测算"
+      },
+      "suda_prep_tips": "苏大能源学院、机电、建筑及文理交叉团队都很适合冲刺的顶级双碳赛道",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_struct_design",
+      "name": "全国大学生结构设计竞赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "教育部高等教育司等",
+      "related_majors": [
+        "土木工程",
+        "建筑学",
+        "力学",
+        "机械工程"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "极高",
+      "suitable_grades": "大二至大三",
+      "typical_schedule": "通常春夏季省赛、秋季国赛现场模型制作与加载",
+      "required_skills": [
+        "结构力学分析",
+        "竹木模型精细手工制作",
+        "抗震/荷载数值模拟"
+      ],
+      "cross_major_roles": {
+        "计算分析手": "力学求解与优化",
+        "工艺制作手": "精准切割粘接",
+        "报告手": "计算书撰写"
+      },
+      "suda_prep_tips": "土木与建筑类公认最高含金量专业学科竞赛之一",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_mpa_case",
+      "name": "全国大学生公共管理案例大赛",
+      "tier": "T2",
+      "tier_label": "省部级与专业进阶",
+      "in_84_whitelist": false,
+      "organizer": "全国公共管理专业学位研究生教指委（本科/专项赛道口径以当年为准）",
+      "related_majors": [
+        "行政管理",
+        "公共管理",
+        "政治学",
+        "法学",
+        "汉语言文学"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "通常秋季至春季调研撰稿与决赛辩论",
+      "required_skills": [
+        "实地田野调研",
+        "公共政策理论",
+        "结构化案例分析报告",
+        "辩论答辩"
+      ],
+      "cross_major_roles": {
+        "调研执行组": "基层访谈与一手资料",
+        "理论分析组": "治理框架拆解",
+        "答辩手": "陈述与质询回应"
+      },
+      "suda_prep_tips": "注：传统主赛道面向MPA研究生，本科生请关注“全国大学生城市管理竞赛/高校本科公共管理案例赛”当年官方口径",
+      "source_url": "https://pac.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "comp_id": "comp_cietac",
+      "name": "“贸仲杯”国际商事仲裁模拟仲裁庭辩论赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": false,
+      "organizer": "中国国际经济贸易仲裁委员会",
+      "related_majors": [
+        "法学",
+        "英语",
+        "金融学"
+      ],
+      "enterprise_recognition": "极高",
+      "postgrad_recognition": "极高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "秋季发布英文赛题与书状、冬季线下全英文庭辩决赛",
+      "required_skills": [
+        "全英文法律检索",
+        "国际商事仲裁/CISG规则",
+        "英文书状与口头辩论"
+      ],
+      "cross_major_roles": {
+        "Researcher": "英文判例与条约深挖",
+        "Oralist": "全英文庭辩抗辩"
+      },
+      "suda_prep_tips": "国内涉外法学顶尖名片！王健法学院与红圈涉外所/LL.M.申请高度看重",
+      "source_url": "https://www.cietac.org",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_sflep",
+      "name": "“外教社杯”全国高校学生跨文化能力大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "上海外国语大学、上海外语教育出版社",
+      "related_majors": [
+        "英语",
+        "汉语言文学",
+        "法学",
+        "金融学",
+        "传媒"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "秋季校/省赛、冬季国赛",
+      "required_skills": [
+        "跨文化理论与案例演绎",
+        "全英文情景剧与即兴问答",
+        "团队协作"
+      ],
+      "cross_major_roles": {
+        "编剧策划手": "冲突场景设计",
+        "英文主力辩手": "理论阐述与回答评委提问"
+      },
+      "suda_prep_tips": "外国语学院与中文/法学/商科跨专业组队极易出彩，锻炼临场英语思辨",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_21century",
+      "name": "“21世纪杯”全国英语演讲比赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "中国日报社",
+      "related_majors": [
+        "全学科",
+        "英语",
+        "汉语言文学",
+        "法学",
+        "金融学"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "春季校园选拔、夏季省赛、秋季国赛",
+      "required_skills": [
+        "英文演讲撰写",
+        "即兴思辨",
+        "语音语调与台风"
+      ],
+      "cross_major_roles": {
+        "个人赛": "独立完成主题演讲、即兴演讲与回答"
+      },
+      "suda_prep_tips": "全校不限专业个人口语与逻辑王牌赛事，对保研面试和外企群面均很有帮助",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_good_creative",
+      "name": "中国好创意暨全国数字艺术设计大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "中国电子视像行业协会",
+      "related_majors": [
+        "艺术设计",
+        "数字媒体艺术",
+        "传媒",
+        "汉语言文学",
+        "计算机科学与技术"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大四",
+      "typical_schedule": "春夏季征稿评审、暑期国赛",
+      "required_skills": [
+        "交互/游戏/动画/AIGC设计",
+        "数字文创与短视频",
+        "概念阐述"
+      ],
+      "cross_major_roles": {
+        "设计创作组": "视觉与动态作品",
+        "技术/叙事组": "交互落地与脚本"
+      },
+      "suda_prep_tips": "高教学会84项白名单核心赛事，赛道覆盖极广（含数字媒体、XR、AIGC等）",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_biz_sim",
+      "name": "全国企业竞争模拟大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "中国管理现代化研究会",
+      "related_majors": [
+        "金融学",
+        "工商管理",
+        "数学与应用数学"
+      ],
+      "enterprise_recognition": "中",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大一至大三",
+      "typical_schedule": "通常春季校省赛与全国总决赛",
+      "required_skills": [
+        "企业战略/市场/生产/财务推演",
+        "Excel决策建模",
+        "团队博弈"
+      ],
+      "cross_major_roles": {
+        "CEO/CFO/COO/CMO": "跨部门决策平衡现金流与利润"
+      },
+      "suda_prep_tips": "商学院学生零成本理解企业经营全貌与现金流博弈的高效白名单赛",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "comp_id": "comp_logistics",
+      "name": "全国大学生物流设计大赛",
+      "tier": "T1",
+      "tier_label": "国家级高含金量（白名单核心）",
+      "in_84_whitelist": true,
+      "organizer": "教育部高等学校物流管理与工程类专业教指委等",
+      "related_majors": [
+        "经管类",
+        "金融学",
+        "数学与应用数学",
+        "交通运输",
+        "计算机科学与技术"
+      ],
+      "enterprise_recognition": "高",
+      "postgrad_recognition": "高",
+      "suitable_grades": "大二至大四",
+      "typical_schedule": "偶数年举办，秋冬至春季案例发布、省赛与国赛",
+      "required_skills": [
+        "供应链优化建模",
+        "运筹学/数据分析",
+        "商业解决方案撰写",
+        "PPT路演"
+      ],
+      "cross_major_roles": {
+        "建模优化手(数学/CS)": "路径/选址/库存求解",
+        "方案业务手(经管/交通)": "企业痛点分析与落地预算"
+      },
+      "suda_prep_tips": "高度贴近京东/顺丰/菜鸟/制造业供应链真实业务，含金量扎实",
+      "source_url": "https://www.cahe.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
     }
   ]
 }

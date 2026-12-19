@@ -5,7 +5,9 @@ from unicodedata import normalize
 
 SALARY_TERMS = re.compile(
     r"薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|基本|税前|税后|实习|总)薪"
-    r"|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖|(?:月|年|日)(?:收入|入账|入)"
+    r"|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖"
+    r"|(?:月|年|日)(?:收入|入账|入(?=\s*[¥$￥\d零一二两三四五六七八九十百千万]))"
+    r"|每小时\s*[¥$￥\d零一二两三四五六七八九十百千万]+\s*(?:元|块|k|w)?"
     r"|(?:到手|税前|税后)(?=\s*[¥$￥\d零一二两三四五六七八九十百千万])|\d+\s*薪"
     r"|\b(?:salar(?:y|ies)|wages?|payroll|pay\s*(?:grade|band|range|rate|scale|package)|base\s*pay|"
     r"compensation|remuneration|take[- ]home pay|stipends?|earnings|paid\s+per)\b"
@@ -17,7 +19,7 @@ PHONE = re.compile(
     rf"(?<![A-Za-z0-9])(?:(?:\+86|0086){PHONE_SEPARATOR})?1{PHONE_SEPARATOR}[3-9]"
     rf"(?:{PHONE_SEPARATOR}[0-9]){{9}}(?![A-Za-z0-9])"
 )
-LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([0-9]{10,12})(?![0-9])")
+LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([0-9](?:[ \t\-‐‑–]*[0-9]){9,11})(?![0-9])")
 STUDENT_ID = re.compile(r"(?<![A-Za-z0-9])[0-9]{10,12}(?![A-Za-z0-9])")
 EMAIL = re.compile(
     r"[A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}(?![A-Za-z0-9-])"
@@ -27,6 +29,11 @@ NAME = re.compile(
     r"((?!(?:和|及|与|填写|一栏|字段|信息|加密|脱敏))"
     r"[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))"
     r"[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)"
+)
+INTRO_NAME = re.compile(
+    r"(我是[ \t]*[「『“\"']?)"
+    r"((?!(?:大一|大二|大三|大四|新生|学生|本科|硕士|博士|研一|研二|零基础|小白|新手|文科|理科|工科|商科|法学|金融|数学|中文|计科|人工|智能|苏大|转专业|在读|普通|应届|跨考|迷茫|准备|想要|打算|外院|传媒|物理|化学|材料|医学|药学|艺术|建筑))"
+    r"[\u3400-\u9fff]{2,3})(?=[，,。！？!?\s」』”\"']|$)"
 )
 CLAUSE = re.compile(r"(?:\d,\d|[^,，。！？!?；;\r\n])+")
 AMOUNT = re.compile(
@@ -67,6 +74,8 @@ class Guardrail:
             filtered, unlabeled_ids = STUDENT_ID.subn(STUDENT_ID_REDACTION, filtered)
             student_ids += unlabeled_ids
             filtered, names = NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
+            filtered, intro_names = INTRO_NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
+            names += intro_names
 
         salaries = 0
         previous_pay_context = False
@@ -74,6 +83,9 @@ class Guardrail:
         def redact_salary(match: re.Match[str]) -> str:
             nonlocal salaries, previous_pay_context
             part = match[0]
+            if re.search(r"奖学金|助学金", part) and not re.search(r"薪|工资|实习|转正|试用期|岗位|年包|总包|每小时", part):
+                previous_pay_context = False
+                return part
             pay_context = bool(PAY_CONTEXT.search(part))
             salary_term = bool(SALARY_TERMS.search(part))
             amount = any(not ACADEMIC_AMOUNT.search(part[:item.start()]) for item in AMOUNT.finditer(part))
@@ -106,17 +118,22 @@ class Guardrail:
             return {key: item for key, (item, _) in entries.items()}, all(passed for _, passed in entries.values())
         return value, True
 
-    def clean_data(self, value):
-        """Sanitize source data while preserving catalog IDs and public contact fields."""
+    def clean_data(self, value, *, preserve_scholarship: bool = False):
+        """Sanitize source data while preserving catalog IDs, scholarship tiers, and public contact fields."""
         if isinstance(value, str):
+            if preserve_scholarship:
+                return PHONE.sub(PHONE_REDACTION, value)
             return self.filter_text(value, audit=False, free_text=False)[0]
         if type(value) is int and PHONE.fullmatch(str(value)):
             return PHONE_REDACTION
         if isinstance(value, list):
-            return [self.clean_data(item) for item in value]
+            return [self.clean_data(item, preserve_scholarship=preserve_scholarship) for item in value]
         if isinstance(value, dict):
             return {
-                self.clean_data(key): self.clean_data(item)
+                self.clean_data(key): self.clean_data(
+                    item,
+                    preserve_scholarship=preserve_scholarship or key in ("amount_reference", "scholarships"),
+                )
                 for key, item in value.items()
                 if not SALARY_TERMS.search(normalize("NFKC", key.replace("_", " ")))
             }

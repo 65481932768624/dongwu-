@@ -3,7 +3,8 @@ from unicodedata import normalize
 
 from ..data_loader import DataSnapshot, UNKNOWN, strings
 from ..schemas import (
-    EmailDraftRequest, EmailDraftResponse, LabItem, PathwayRecommendRequest, PathwayRecommendResponse,
+    DirectionDetailResponse, DirectionItem, DirectionsCatalogResponse, EmailDraftRequest, EmailDraftResponse,
+    LabItem, PathwayRecommendRequest, PathwayRecommendResponse,
     PoliciesBundle, RecommendedCompetition, RecommendedLab, SkillGapItem,
 )
 
@@ -25,6 +26,47 @@ GOAL_POLICY_TERMS = {
     "entrepreneurship": ("创新创业", "双创", "大创", "孵化"), "major_transfer": ("转专业",),
 }
 
+DIRECTION_ALIASES = {
+    "cpp_systems_perf": ("c++", "cpp", "c语言", "linux系统", "高性能"),
+    "python_eng_fullstack": ("python", "fastapi", "自动化脚本", "爬虫"),
+    "java_enterprise_backend": ("java", "spring", "jvm", "企业级后端"),
+    "go_cloud_native": ("go", "golang", "云原生", "kubernetes", "grpc", "后端"),
+    "rust_systems_infra": ("rust", "wasm", "webassembly", "内存安全"),
+    "frontend_ts_fullstack": ("前端", "typescript", "ts", "react", "vue", "node.js", "全栈"),
+    "mobile_app_dev": ("移动端", "app开发", "android", "ios", "flutter", "swift", "kotlin", "跨端", "鸿蒙"),
+    "cybersecurity_pentest": ("网安", "网络安全", "信息安全", "渗透", "ctf", "密码学"),
+    "software_qa_sdet": ("软件测试", "测开", "qa", "sdet", "自动化测试", "playwright"),
+    "deep_learning_multimodal": ("ai", "人工智能", "深度学习", "机器学习", "多模态", "计算机视觉", "pytorch", "cv"),
+    "llm_ai_agent_dev": ("大模型", "llm", "ai agent", "智能体", "rag", "自然语言处理", "nlp"),
+    "data_science_ba": ("数据科学", "数据分析", "数据挖掘", "数据可视化", "商业分析", "sql", "大数据"),
+    "unity_game_dev": ("unity", "游戏", "游戏开发", "c#", "游戏策划"),
+    "unreal_engine_3d": ("unreal", "ue5", "ue4", "虚幻引擎", "3a游戏", "实时三维", "数字孪生"),
+    "computer_graphics_rendering": ("图形学", "opengl", "shader", "vulkan", "渲染", "glsl", "光线追踪"),
+    "mcu_embedded_hardware": ("单片机", "stm32", "esp32", "嵌入式", "freertos", "pcb", "物联网", "硬件"),
+    "fpga_ic_design": ("fpga", "verilog", "数字ic", "集成电路", "芯片", "risc-v", "微电子"),
+    "robotics_embodied_ai": ("ros", "ros2", "机器人", "具身智能", "slam", "无人机"),
+    "math_modeling_or": ("数学建模", "运筹", "美赛", "mcm", "matlab", "优化模型"),
+    "physics_math_research": ("理论物理", "物理", "数学科研", "量子", "凝聚态", "光电"),
+    "materials_chem_energy": ("纳米", "材料", "材化", "化学", "新能源", "储能", "电池", "催化"),
+    "biomed_lifesci_research": ("生医", "生物医药", "生物医学", "生物", "药学", "医药", "生命科学", "生信"),
+    "quant_finance_fe": ("量化", "金融工程", "量化投研", "量化金融", "回测"),
+    "ib_equity_research": ("投行", "行研", "投资银行", "商业金融", "财务分析", "估值", "金融"),
+    "law_practice_compliance": ("法学", "法条", "律所", "律师", "合规", "知识产权", "模拟法庭", "法律实务"),
+    "civil_service_jiangsu_xuandiao": ("考公", "选调", "公务员", "行测", "申论", "公文写作"),
+    "new_media_brand_storytelling": ("新媒体", "传媒", "数字叙事", "短视频", "视频剪辑", "运营", "广告", "新闻"),
+    "pm_ui_ux_design": ("产品", "产品经理", "用户研究", "ux", "ui", "figma", "交互设计"),
+    "overseas_grad_study": ("留学", "出国深造", "海外读研", "雅思", "托福", "套磁"),
+    "innovation_entrepreneurship_dachuang": ("大创", "双创", "创新创业", "创业", "项目孵化", "路演"),
+}
+
+# Very broad catalog terms are supporting signals, such as “软件” in a competition title.
+BROAD_TERMS = {"人工智能", "软件", "网络", "数据", "视觉", "电子", "控制", "设计", "工程", "创新", "应用", "交叉",
+               "科研", "前沿", "挑战杯", "国创赛", "互联网+", "统计", "技术", "python", "c++", "linux", "git"}
+
+LAB_SKILL_ALIASES = {"c/c++": ("c++", "c语言", "c/c++"), "unity": ("unity", "虚拟现实", "实时交互"),
+                     "图形学": ("图形学", "opengl", "渲染"), "法条": ("法条", "法律", "法学"),
+                     "生物医药": ("生物医药", "生物", "药学", "医学")}
+
 
 def key(text: str) -> str:
     return normalize("NFKC", text).strip().casefold()
@@ -32,6 +74,56 @@ def key(text: str) -> str:
 
 def contains(query: str, *values: str) -> bool:
     return not query or any(key(query) in key(value) for value in values)
+
+
+def term_in(term: str, text: str) -> bool:
+    if re.fullmatch(r"[a-z0-9+#. -]+", term):
+        return bool(re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", text))
+    return term in text
+
+
+def list_directions(data: DataSnapshot, domain_group: str = "", q: str = "") -> DirectionsCatalogResponse:
+    directions = [row for row in data.directions.directions if (not domain_group or key(domain_group) == key(row.domain_group))
+                  and contains(q, row.name, row.direction_id, row.domain_group, row.tagline, row.summary,
+                               *row.languages_and_tools, *row.recommended_skills, *DIRECTION_ALIASES.get(row.direction_id, ()),
+                               *[entry for entries in row.what_to_learn.model_dump().values() for entry in entries])]
+    return data.directions.model_copy(update={"directions": directions, "total": len(directions)})
+
+
+def match_direction_resources(direction: DirectionItem, data: DataSnapshot) -> DirectionDetailResponse:
+    primary = {key(term) for term in DIRECTION_ALIASES.get(direction.direction_id, ()) if len(term) > 1}
+    skills = {key(term) for term in direction.recommended_skills if len(term) > 1}
+    lab_terms = primary | {key(term) for term in direction.related_lab_keywords}
+    comp_terms = primary | {key(term) for term in direction.related_comp_keywords}
+    if direction.direction_id == "mobile_app_dev":
+        lab_terms.update(("人机交互", "嵌入式", "移动机器人", "移动通信", "移动互联网", "物联网"))
+
+    def rank(entries, fields, terms):
+        scored = []
+        for item in entries:
+            emphasis, background = (key(part) for part in fields(item))
+            score = 0
+            for term in terms | skills:
+                weight = 1 if term in BROAD_TERMS else 3 if term in terms else 2
+                score += weight * (3 if term_in(term, emphasis) else 1 if term_in(term, background) else 0)
+            if score:
+                scored.append((score, item))
+        return [item for _, item in sorted(scored, key=lambda entry: -entry[0])[:8]]
+
+    return DirectionDetailResponse(
+        direction=direction,
+        matched_labs=rank(data.labs, lambda lab: (
+            " ".join([lab.lab_name, *lab.research_directions, *lab.required_skills.core_tech]),
+            " ".join([lab.college, *lab.required_skills.nice_to_have, *lab.achievements]),
+        ), lab_terms),
+        matched_competitions=rank(data.competitions, lambda item: (
+            " ".join([item.name, *item.required_skills]), item.suda_prep_tips,
+        ), comp_terms),
+        matched_outlets=rank(data.outlets, lambda item: (
+            " ".join([item.title, item.role_summary, *item.must_have_skills]),
+            " ".join(item.bonus_skills + item.jd_core_requirements),
+        ), lab_terms | comp_terms),
+    )
 
 
 def major_match(related: list[str], major_id: str, major_name: str) -> bool:
@@ -49,7 +141,8 @@ def filter_labs(data: DataSnapshot, college: str = "", major_id: str = "", skill
     return [lab for lab in data.labs if contains(college, lab.college)
             and (major_match(lab.related_majors, major_id, major.major_name if major else major_id)
                  or (major and not lab.related_majors and contains(lab.college, major.college)))
-            and contains(skill, *lab.required_skills.core_tech, *lab.required_skills.nice_to_have)
+            and any(contains(value, *lab.required_skills.core_tech, *lab.required_skills.nice_to_have, *lab.research_directions)
+                    for value in LAB_SKILL_ALIASES.get(key(skill), (skill,)))
             and contains(q, lab.lab_name, lab.advisor_name, lab.college, lab.advisor_title,
                          *lab.research_directions, *lab.achievements)]
 

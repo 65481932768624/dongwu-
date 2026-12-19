@@ -1,16 +1,12 @@
 import type {
   AcademicEvaluateResponse,
-  AdvisorChatResponse,
-  CompetitionItem,
+  AdvisorChatRequest,
   CounselorOverviewResponse,
   CourseTreeNode,
   EmailDraftResponse,
   GoalType,
-  LabItem,
-  MajorPlan,
   MajorSummary,
   ModuleGapItem,
-  OutletItem,
   PlannerResponse,
   PoliciesBundle,
   TaskItem,
@@ -18,13 +14,12 @@ import type {
   WhitelistCatalogMeta,
 } from "@/types/api";
 
-interface DemoSnapshot {
+import { safeStudentText } from "./privacy";
+import { chatFromSnapshot, directionDetail, filterDirections, searchKey, type AdvisorCatalog } from "./staticAdvisor";
+
+interface DemoSnapshot extends AdvisorCatalog {
   health: { status: string; llm_mode: string; models: string[] };
   majors: MajorSummary[];
-  major_plans: Record<string, MajorPlan>;
-  labs: LabItem[];
-  outlets: OutletItem[];
-  competitions: CompetitionItem[];
   whitelist_84: WhitelistCatalogMeta;
   policies: PoliciesBundle;
   counselor: CounselorOverviewResponse;
@@ -35,33 +30,29 @@ let cachedPromise: Promise<DemoSnapshot> | null = null;
 async function loadSnapshot(): Promise<DemoSnapshot> {
   if (!cachedPromise) {
     const base = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
-    cachedPromise = fetch(`${base}/demo-snapshot.json`, { cache: "force-cache" }).then(async (res) => {
+    cachedPromise = fetch(`${base}/demo-snapshot.json`, { cache: "no-store" }).then(async (res) => {
       if (!res.ok) throw new Error("无法加载静态演示快照数据");
-      return (await res.json()) as DemoSnapshot;
+      const parsed = (await res.json()) as DemoSnapshot;
+      if (!parsed || !parsed.directions?.directions?.length || !parsed.advisor) {
+        throw new Error("静态演示快照版本不完整，请刷新重试");
+      }
+      return parsed;
+    }).catch((error: unknown) => {
+      cachedPromise = null;
+      throw error;
     });
   }
   return cachedPromise;
 }
 
-const PHONE_RE = /(?<![A-Za-z0-9])(?:\+?86[\s-]?)?1[3-9]\d{9}(?![A-Za-z0-9])/g;
-const EMAIL_RE = /[A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}/g;
-const STUID_RE = /(?<![A-Za-z0-9])[0-9]{10,12}(?![A-Za-z0-9])/g;
-const SALARY_RE = /(月薪|年薪|起薪|薪资|薪酬|底薪|年包|总包|工资待遇|实习待遇|\d+\s*[kK]\s*[/／每]月)/g;
-
 function sanitizeText(raw: string): { text: string; clean: boolean } {
-  let clean = true;
-  let out = raw;
-  const sub = (re: RegExp, repl: string) => {
-    out = out.replace(re, () => {
-      clean = false;
-      return repl;
-    });
-  };
-  sub(EMAIL_RE, "[已脱敏邮箱]");
-  sub(PHONE_RE, "[已脱敏手机号]");
-  sub(STUID_RE, "[已脱敏学号]");
-  sub(SALARY_RE, "[相关内容已隐藏]");
-  return { text: out, clean };
+  const text = safeStudentText(raw);
+  return { text, clean: text === raw };
+}
+
+function matchesMajor(related: string[], id: string, name = id) {
+  const allowed = new Set([searchKey(id), searchKey(name), "全学科", "全专业", "不限"]);
+  return !id || related.some((field) => field.trim() && allowed.has(searchKey(field)));
 }
 
 function normalizeName(name: string): string {
@@ -239,38 +230,21 @@ export const staticDemoApi = {
   },
 
   async listLabs(params?: { college?: string; major_id?: string; skill?: string; q?: string }) {
-    const labs = (await loadSnapshot()).labs;
-    return labs.filter((lab) => {
-      if (params?.college && lab.college !== params.college) return false;
-      if (params?.major_id && !lab.related_majors.includes(params.major_id)) return false;
-      if (params?.skill) {
-        const s = params.skill.toLowerCase();
-        const hay = [
-          ...lab.required_skills.core_tech,
-          ...lab.required_skills.nice_to_have,
-          ...lab.research_directions,
-          lab.required_skills.freshman_prep_advice,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(s)) return false;
-      }
-      if (params?.q) {
-        const q = params.q.toLowerCase();
-        const hay = [
-          lab.lab_name,
-          lab.advisor_name,
-          lab.college,
-          ...lab.research_directions,
-          ...lab.achievements,
-          ...lab.required_skills.core_tech,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    const data = await loadSnapshot();
+    const majorId = params?.major_id ?? "";
+    const major = data.major_plans[majorId];
+    const skill = searchKey(params?.skill ?? "");
+    const skillTerms = data.advisor.lab_skill_aliases[skill] ?? [skill];
+    const q = searchKey(params?.q ?? "");
+    const college = searchKey(params?.college ?? "");
+    return data.labs.filter((lab) =>
+      searchKey(lab.college).includes(college) &&
+      (matchesMajor(lab.related_majors, majorId, major?.major_name)
+        || (major && !lab.related_majors.length && searchKey(major.college).includes(searchKey(lab.college)))) &&
+      skillTerms.some((term) => [...lab.required_skills.core_tech, ...lab.required_skills.nice_to_have, ...lab.research_directions]
+        .some((field) => searchKey(field).includes(term)) || !term) &&
+      [lab.lab_name, lab.advisor_name, lab.college, lab.advisor_title, ...lab.research_directions, ...lab.achievements]
+        .some((field) => searchKey(field).includes(q)));
   },
 
   async draftLabEmail(payload: {
@@ -335,19 +309,13 @@ export const staticDemoApi = {
   },
 
   async listCompetitions(params?: { tier?: string; major_id?: string; q?: string }) {
-    const comps = (await loadSnapshot()).competitions;
-    return comps.filter((c) => {
-      if (params?.tier && c.tier !== params.tier) return false;
-      if (params?.major_id && !c.related_majors.includes(params.major_id)) return false;
-      if (params?.q) {
-        const q = params.q.toLowerCase();
-        const hay = [c.name, c.tier_label, c.organizer, ...c.required_skills, c.suda_prep_tips]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    const data = await loadSnapshot();
+    const majorId = params?.major_id ?? "";
+    const q = searchKey(params?.q ?? "");
+    return data.competitions.filter((item) => (!params?.tier || searchKey(item.tier) === searchKey(params.tier)) &&
+      matchesMajor(item.related_majors, majorId, data.major_plans[majorId]?.major_name) &&
+      [item.name, item.tier_label, item.organizer, ...item.required_skills, item.suda_prep_tips]
+        .some((field) => searchKey(field).includes(q)));
   },
 
   async getWhitelist84() {
@@ -528,69 +496,16 @@ export const staticDemoApi = {
     };
   },
 
-  async advisorChat(payload: {
-    major_id: string;
-    grade: number;
-    goals: GoalType[];
-    message: string;
-    model_name?: string;
-  }): Promise<AdvisorChatResponse> {
-    const snap = await loadSnapshot();
-    const cleaned = sanitizeText(payload.message);
-    const q = cleaned.text;
-    const major = snap.major_plans[payload.major_id] || Object.values(snap.major_plans)[0];
-    const cited: Array<{ title: string; url: string; status: string; collected_at: string }> = [];
-    const lines: string[] = [];
+  async listDirections(params?: { domain_group?: string; q?: string }) {
+    return filterDirections(await loadSnapshot(), params?.domain_group, params?.q);
+  },
 
-    const matchedLabs = snap.labs.filter((l) => l.related_majors.includes(major.major_id)).slice(0, 2);
-    const matchedComps = snap.competitions.filter((c) => c.related_majors.includes(major.major_id) && (c.tier === "T0" || c.tier === "T1")).slice(0, 2);
+  async getDirectionDetail(id: string) {
+    return directionDetail(await loadSnapshot(), id);
+  },
 
-    if (/进组|课题组|科研|导师|论文/.test(q)) {
-      lines.push(`针对${major.major_name}同学的进组建议：先打牢核心编程/学科基础，可优先关注校内相关团队：`);
-      for (const l of matchedLabs) {
-        lines.push(`• ${l.lab_name}（${l.advisor_name}，${l.advisor_title}）：核心技能需 ${l.required_skills.core_tech.slice(0, 4).join(" / ")}。${l.required_skills.freshman_prep_advice}`);
-        cited.push({ title: l.lab_name, url: l.source_url, status: l.confidence_status, collected_at: l.collected_at });
-      }
-    } else if (/竞赛|比赛|白名单/.test(q)) {
-      lines.push(`针对${major.major_name}，建议优先选择高含金量 T0/T1 白名单竞赛：`);
-      for (const c of matchedComps) {
-        lines.push(`• [${c.tier}] ${c.name}（企业认可度：${c.enterprise_recognition} / 保研认可度：${c.postgrad_recognition}）— ${c.suda_prep_tips}`);
-        cited.push({ title: c.name, url: c.source_url, status: c.confidence_status, collected_at: c.collected_at });
-      }
-    } else if (/奖学金|大创|创业|保研|推免|选调|志愿|学生干部/.test(q)) {
-      lines.push("苏州大学相关升学、奖助与双创政策要点（具体以学校当年正式通知为准）：");
-      lines.push("• 保研/奖学金：核心看专业成绩排名、无挂科记录与英语四六级，同时合理搭配 T0/T1 竞赛、大创与德育志愿分。");
-      lines.push("• 选调生：江苏名校优生选调重点考察中共党员/预备党员、满 1 学年学生干部经历与校级荣誉，建议大一尽早提交入党申请书。");
-      lines.push("• 创新创业：可通过苏大创新创业学院申报校/省/国家级大创项目，并按规定申请双创学分（最高 10 学分）及课程置换。");
-      cited.push({ title: "苏州大学本科生奖助与双创政策汇总", url: "https://cxcy.suda.edu.cn", status: "已核实", collected_at: "2026-12-19" });
-    } else {
-      lines.push(`围绕「${major.major_name} · ${GRADE_LABELS[(payload.grade || 1) - 1] || "本科"}」的综合建议：`);
-      lines.push(`1) 课程与绩点：在「学业与课程图谱」点选已修课程，优先打通前置核心课链条；`);
-      if (matchedLabs[0]) {
-        lines.push(`2) 科研起步：可了解 ${matchedLabs[0].lab_name}（核心技能：${matchedLabs[0].required_skills.core_tech.slice(0, 3).join("、")}）；`);
-        cited.push({ title: matchedLabs[0].lab_name, url: matchedLabs[0].source_url, status: matchedLabs[0].confidence_status, collected_at: matchedLabs[0].collected_at });
-      }
-      if (matchedComps[0]) {
-        lines.push(`3) 竞赛进阶：推荐优先准备 [${matchedComps[0].tier}] ${matchedComps[0].name}。`);
-        cited.push({ title: matchedComps[0].name, url: matchedComps[0].source_url, status: matchedComps[0].confidence_status, collected_at: matchedComps[0].collected_at });
-      }
-    }
-
-    if (!cleaned.clean) {
-      lines.unshift("【隐私与合规护栏提醒】已自动脱敏你输入中的敏感或隐私片段，系统严禁讨论或编造薪资及个人隐私信息。");
-    }
-
-    return {
-      reply: lines.join("\n"),
-      cited_sources: cited,
-      suggested_actions: [
-        "帮我加入大一入党申请和志愿时长安排",
-        "下周要考期中，把竞赛任务往后推一周",
-        "我想每周不超过10小时，帮我减负防内卷",
-      ],
-      model_used: payload.model_name || "offline-deterministic-v2",
-      guardrail_passed: cleaned.clean,
-    };
+  async advisorChat(payload: AdvisorChatRequest) {
+    return chatFromSnapshot(await loadSnapshot(), payload);
   },
 
   async submitCorrection(payload: {
@@ -600,10 +515,22 @@ export const staticDemoApi = {
     suggested_source_url?: string;
   }) {
     const cleaned = sanitizeText(payload.issue_description);
+    const ticket = makeId("demo_corr");
+    if (typeof window !== "undefined") {
+      try {
+        const key = "soopath_static_corrections";
+        const prev = JSON.parse(window.localStorage.getItem(key) || "[]");
+        const next = Array.isArray(prev) ? prev.slice(-19) : [];
+        next.push({ ticket_id: ticket, ...payload, issue_description: cleaned.text, saved_at: new Date().toISOString() });
+        window.localStorage.setItem(key, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota errors in demo mode
+      }
+    }
     return {
-      ticket_id: makeId("corr"),
+      ticket_id: ticket,
       status: "recorded",
-      message: "已记录纠错反馈（静态演示模式本地留痕），感谢你帮助完善东吴学途知识库！",
+      message: "当前为静态演示版，反馈已暂存至本机浏览器（未发送至远端服务器）；本地运行后端后将自动落盘记录。",
       guardrail_passed: cleaned.clean,
     };
   },

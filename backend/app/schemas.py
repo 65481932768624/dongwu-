@@ -1,5 +1,5 @@
 """
-Frozen Pydantic v2 data & API contracts for 东吴学途参谋 (SooPath Advisor v2.0).
+Pydantic v2 data & API contracts for 东吴学途参谋 (SooPath Advisor).
 
 All backend engines, FastAPI routers, data loaders, and frontend TypeScript types
 MUST adhere strictly to these contracts.
@@ -198,6 +198,43 @@ class OutletItem(ProvenanceMixin):
     internship_timeline: str = ""
 
 
+class DirectionWhatToLearn(BaseModel):
+    extracurricular_core: List[str] = Field(default_factory=list)
+    campus_foundations: List[str] = Field(default_factory=list)
+    advanced_topics: List[str] = Field(default_factory=list)
+
+
+class DirectionItem(ProvenanceMixin):
+    direction_id: str
+    name: str
+    domain_group: str
+    tagline: str = ""
+    not_limited_to_major: bool = True
+    suitable_for: str = ""
+    summary: str = ""
+    languages_and_tools: List[str] = Field(default_factory=list)
+    what_to_learn: DirectionWhatToLearn = Field(default_factory=DirectionWhatToLearn)
+    what_to_do: List[str] = Field(default_factory=list)
+    recommended_skills: List[str] = Field(default_factory=list)
+    related_comp_keywords: List[str] = Field(default_factory=list)
+    related_lab_keywords: List[str] = Field(default_factory=list)
+
+
+class DirectionsCatalogResponse(BaseModel):
+    version: str = "3.0"
+    collected_at: str = ""
+    total: int = 0
+    domain_groups: List[str] = Field(default_factory=list)
+    directions: List[DirectionItem] = Field(default_factory=list)
+
+
+class DirectionDetailResponse(BaseModel):
+    direction: DirectionItem
+    matched_labs: List[LabItem] = Field(default_factory=list)
+    matched_competitions: List[CompetitionItem] = Field(default_factory=list)
+    matched_outlets: List[OutletItem] = Field(default_factory=list)
+
+
 # ---------------------------------------------------------------------------
 # 5. Policies: Advancement (保研/考研/考公/学生工作/志愿), Scholarships, Entrepreneurship
 # ---------------------------------------------------------------------------
@@ -219,6 +256,10 @@ class PoliciesBundle(BaseModel):
     advancement: Dict[str, Any] = Field(default_factory=dict)
     scholarships: List[Dict[str, Any]] = Field(default_factory=list)
     entrepreneurship: Dict[str, Any] = Field(default_factory=dict)
+    all_advancement: Dict[str, Any] = Field(default_factory=dict)
+    party_youth_league: Dict[str, Any] = Field(default_factory=dict)
+    study_abroad: Dict[str, Any] = Field(default_factory=dict)
+    scholarships_note: str = ""
     metadata: Dict[str, ProvenanceMixin] = Field(default_factory=dict)
 
 
@@ -416,6 +457,13 @@ class AdvisorChatResponse(BaseModel):
     suggested_actions: List[str] = Field(default_factory=list)
     model_used: str = "offline-deterministic-v2"
     guardrail_passed: bool = True
+    intent_mode: Literal["targeted_recommendation", "undecided_explore_all", "policy_guidance", "general_guidance"] = "general_guidance"
+    follow_up_questions: List[str] = Field(default_factory=list)
+    show_all_directions_picker: bool = False
+    recommended_directions: List[DirectionItem] = Field(default_factory=list)
+    recommended_labs: List[LabItem] = Field(default_factory=list)
+    recommended_competitions: List[CompetitionItem] = Field(default_factory=list)
+    policy_cards: List[Dict[str, str]] = Field(default_factory=list)
 
 
 class CorrectionRequest(BaseModel):

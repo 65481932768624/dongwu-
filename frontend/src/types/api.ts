@@ -170,7 +170,51 @@ export interface PoliciesBundle {
   advancement: Record<string, unknown>;
   scholarships: Array<Record<string, unknown>>;
   entrepreneurship: Record<string, unknown>;
-  metadata: Partial<Record<"advancement" | "scholarships" | "entrepreneurship", Provenance>>;
+  all_advancement: Record<string, unknown>;
+  party_youth_league: Record<string, unknown>;
+  study_abroad: Record<string, unknown>;
+  scholarships_note: string;
+  metadata: Partial<Record<PolicyBundleKey, Provenance>>;
+}
+
+export type PolicyBundleKey = "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad";
+export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy";
+
+export interface DirectionWhatToLearn {
+  extracurricular_core: string[];
+  campus_foundations: string[];
+  advanced_topics: string[];
+}
+
+export interface DirectionItem extends Provenance {
+  direction_id: string;
+  name: string;
+  domain_group: string;
+  tagline: string;
+  not_limited_to_major: boolean;
+  suitable_for: string;
+  summary: string;
+  languages_and_tools: string[];
+  what_to_learn: DirectionWhatToLearn;
+  what_to_do: string[];
+  recommended_skills: string[];
+  related_comp_keywords: string[];
+  related_lab_keywords: string[];
+}
+
+export interface DirectionsCatalogResponse {
+  version: string;
+  collected_at: string;
+  total: number;
+  domain_groups: string[];
+  directions: DirectionItem[];
+}
+
+export interface DirectionDetailResponse {
+  direction: DirectionItem;
+  matched_labs: LabItem[];
+  matched_competitions: CompetitionItem[];
+  matched_outlets: OutletItem[];
 }
 
 export interface CourseTreeNode {
@@ -293,12 +337,37 @@ export interface PlannerResponse {
   guardrail_passed: boolean;
 }
 
+export interface AdvisorChatRequest {
+  major_id: string;
+  grade: number;
+  goals: GoalType[];
+  message: string;
+  history: Array<{ role: "user" | "assistant"; content: string }>;
+  model_name?: string;
+}
+
+export interface PolicyCard {
+  title: string;
+  summary: string;
+  policy_tab: PolicyTab;
+  source_url: string;
+  confidence_status: string;
+  collected_at?: string;
+}
+
 export interface AdvisorChatResponse {
   reply: string;
   cited_sources: Array<{ title: string; url: string; status: string; collected_at: string }>;
   suggested_actions: string[];
   model_used: string;
   guardrail_passed: boolean;
+  intent_mode: "targeted_recommendation" | "undecided_explore_all" | "policy_guidance" | "general_guidance";
+  follow_up_questions: string[];
+  show_all_directions_picker: boolean;
+  recommended_directions: DirectionItem[];
+  recommended_labs: LabItem[];
+  recommended_competitions: CompetitionItem[];
+  policy_cards: PolicyCard[];
 }
 
 export interface CounselorOverviewResponse {

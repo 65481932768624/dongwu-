@@ -13,11 +13,13 @@ from ..data_loader import DataSnapshot
 from ..engines.academic_graph import completion_pct, evaluate_academic
 from ..engines.planner import UnknownPlanTarget, adjust_plan, generate_plan
 from ..engines.recommender import (
-    GOAL_LABELS, filter_competitions, filter_labs, filter_outlets, generate_lab_email_draft, recommend_pathways,
+    GOAL_LABELS, filter_competitions, filter_labs, filter_outlets, generate_lab_email_draft, list_directions,
+    match_direction_resources, recommend_pathways,
 )
 from ..schemas import (
     AcademicEvaluateRequest, AcademicEvaluateResponse, AdvisorChatRequest, AdvisorChatResponse, CompetitionItem,
-    CorrectionRequest, CorrectionResponse, CounselorOverviewResponse, EmailDraftRequest, EmailDraftResponse,
+    CorrectionRequest, CorrectionResponse, CounselorOverviewResponse, DirectionDetailResponse, DirectionsCatalogResponse,
+    EmailDraftRequest, EmailDraftResponse,
     LabItem, MajorPlan, MajorSummary, OutletItem, PathwayRecommendRequest, PathwayRecommendResponse,
     PlannerAdjustRequest, PlannerGenerateRequest, PlannerResponse, PoliciesBundle, TaskItem, WhitelistCatalogMeta,
 )
@@ -110,6 +112,19 @@ def whitelist(data: Data):
 @router.get("/policies", response_model=PoliciesBundle)
 def policies(data: Data):
     return data.policies
+
+
+@router.get("/directions", response_model=DirectionsCatalogResponse)
+def directions(data: Data, domain_group: str = "", q: str = ""):
+    return list_directions(data, domain_group, q)
+
+
+@router.get("/directions/{direction_id}", response_model=DirectionDetailResponse)
+def direction_detail(direction_id: str, data: Data):
+    direction = next((row for row in data.directions.directions if row.direction_id == direction_id), None)
+    if direction is None:
+        raise HTTPException(status_code=404, detail="未找到对应学习方向。")
+    return match_direction_resources(direction, data)
 
 
 @router.post("/pathways/recommend", response_model=PathwayRecommendResponse)

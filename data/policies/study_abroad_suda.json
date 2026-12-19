@@ -1,0 +1,215 @@
+{
+  "version": "3.0",
+  "title": "苏州大学海外留学与出国交流政策全指南",
+  "institution": "苏州大学",
+  "collected_at": "2026-12-19",
+  "official_portals": [
+    {
+      "name": "苏州大学国际合作交流处（港澳台办公室）",
+      "url": "https://international.suda.edu.cn/",
+      "responsibility": "统筹校际交流项目选派、海外研修通知、外事手续与相关咨询"
+    },
+    {
+      "name": "苏州大学教务处（教务部）",
+      "url": "https://jwc.suda.edu.cn/",
+      "responsibility": "归口管理《本科生赴国（境）外大学交流学习的课程认定及学分转换管理办法》"
+    },
+    {
+      "name": "苏州大学师生网上事务中心",
+      "url": "https://aff.suda.edu.cn/",
+      "responsibility": "在线提交“苏州大学学生出国项目申请”等校内审批流程"
+    },
+    {
+      "name": "国家留学基金管理委员会（CSC）",
+      "url": "https://www.csc.edu.cn/",
+      "responsibility": "公派留学项目选派办法发布与政策指导"
+    }
+  ],
+  "suda_exchange_programs": {
+    "overview": "苏州大学已与国（境）外众多高校和研究机构建立校际合作关系，为全日制在籍本科生提供多层次国际交流通道。",
+    "program_types": [
+      {
+        "type": "学期/学年校际交换生项目",
+        "description": "面向与学校签有协议的国（境）外及港澳台友好高校（如澳门大学、澳门城市大学、意大利威尼斯大学等），通常按协议免对方学费交流一学期或一学年（生活费、旅费等按项目规定自理或申请资助）。",
+        "typical_grade": "多面向全日制在籍大二、大三年级本科生",
+        "source_url": "https://international.suda.edu.cn/",
+        "collected_at": "2026-12-19",
+        "confidence_status": "已核实"
+      },
+      {
+        "type": "寒暑期海外访学与科研/短期交流项目",
+        "description": "由学校、学院或教育主管部门认定的短期国（境）外学术夏（冬）令营、课程研修、实验室科研实训及跨文化交流项目，周期一般为数周至一个月以内。",
+        "typical_grade": "大一至大三本科生均可关注学院及国际处通知",
+        "source_url": "https://international.suda.edu.cn/",
+        "collected_at": "2026-12-19",
+        "confidence_status": "已核实"
+      },
+      {
+        "type": "中外联合培养与双学位项目",
+        "description": "部分专业与海外名校合作开展 2+2、3+1 等联合培养/双学位项目。公开案例包括加拿大滑铁卢大学理学院 2+2 联合培养项目（生物、化学、物理、材料与纳米科学等相关专业）以及医学部药学院等学院的海外双学位项目，符合条件毕业后可同时获得双方学士学位。",
+        "typical_grade": "多在大二学年申请（具体以各学院当年简章为准）",
+        "source_url": "https://www.suda.edu.cn/",
+        "collected_at": "2026-12-19",
+        "confidence_status": "已核实"
+      }
+    ],
+    "general_selection_criteria": [
+      "全日制在籍本科生，政治立场坚定，品学兼优，身心健康，无违法违纪记录",
+      "学业成绩优良，无不及格课程记录，GPA 满足目标项目要求",
+      "外语听说读写能力达标（如托福、雅思或大学英语四六级成绩满足对方高校准入要求）"
+    ],
+    "credit_transfer_policy": {
+      "regulation_name": "《苏州大学本科生赴国（境）外大学交流学习的课程认定及学分转换管理办法》",
+      "principles": [
+        "接收交流的国（境）外高校原则上须为教育部教育涉外监管信息网公布的正规高校",
+        "境外修读课程须与本专业人才培养方案具有相关性且学术要求相当"
+      ],
+      "workflow": [
+        "事前申报：出国（境）前研究对方课程设置，填写《苏州大学本科生出国（境）交流学习任务书》，经学院（部）与教务部门审批备案",
+        "事后认定：交流期满返校后，凭对方高校出具的官方正式成绩单等材料在规定时间内通过教务系统申请课程认定与学分转换"
+      ],
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    }
+  },
+  "funding_and_csc": {
+    "csc_programs": [
+      {
+        "name": "国家留学基金委（CSC）优秀本科生国际交流项目",
+        "application_mode": "先由高校立项、后由个人校内申请推荐（CSC 不直接受理个人独立申请）",
+        "eligibility_summary": [
+          "具有中华人民共和国国籍，不具有国外永久居留权，无违法违纪记录",
+          "项目实施院校本科二年级（含）以上全日制在读学生，选派类别为本科插班生",
+          "品学兼优，通常要求平均分不低于85分（百分制）或 GPA 不低于3.5（四分制），具体以当年学校项目通知为准",
+          "外语水平一般要求达到雅思6.5分、托福95分或 WSK 合格标准，或符合外方合作院校认可证明"
+        ],
+        "duration_and_scope": "留学期限一般为3至12个月，用于课程学习、毕业设计或赴国际组织/企业/实验室实习",
+        "funding_coverage": "一般包含一次往返国际旅费及规定期间的奖学金生活费（按国家公派留学有关规定执行）",
+        "platform_url": "http://apply.csc.edu.cn",
+        "source_url": "https://www.csc.edu.cn/",
+        "collected_at": "2026-12-19",
+        "confidence_status": "已核实"
+      },
+      {
+        "name": "CSC 创新型人才国际合作培养项目及高水平研究生项目",
+        "application_mode": "适合后续硕博阶段关注；通常依托学校获批的国际合作课题或院系合作渠道选拔推荐",
+        "note": "苏州大学各年度具体获批立项名单、名额与专业覆盖范围需查阅当年国际合作交流处与研究生院通知",
+        "source_url": "https://www.csc.edu.cn/",
+        "collected_at": "2026-12-19",
+        "confidence_status": "待核实"
+      }
+    ],
+    "suda_funding_overview": {
+      "regulation_name": "《苏州大学本科生出国（境）交流经费资助管理办法》 / 本科生出国（境）交流奖学金",
+      "eligibility_overview": [
+        "参加学校或学院组织的国（境）外学习交流31天及以上的项目",
+        "自行联系赴教育主管部门认定的国（境）外教育、科研机构学习交流31天及以上的项目",
+        "部分短期（一个月以内）海外学术交流项目也可关注优秀奖学金资助通道"
+      ],
+      "evaluation_method": "学校通常在每年春季（如5月左右）启动申请，结合交流地区域、学业专业排名、交流时长及附加表现等采取积分制综合评定并择优资助；部分欧盟 Erasmus+ 等协议项目按合作框架另行资助",
+      "tier_categories": ["全额奖学金（特等，重点支持世界前列高校交流）", "专项奖学金（一/二/三等，支持长期交流）", "优秀奖学金（支持短期学术交流）"],
+      "exact_amount_note": "各等级具体资助金额标准会随年度预算动态修订，公开摘要未统一列出最新年度固定金额，请以当年教务处及国际合作交流处正式通知为准。",
+      "source_url": "https://international.suda.edu.cn/",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实",
+      "latest_amount_status": "待核实"
+    }
+  },
+  "overseas_grad_tracks": [
+    {
+      "region": "中国香港 / 新加坡",
+      "degree_types": ["授课型硕士（通常1年制）", "研究型硕士（MPhil）/ 博士（PhD）"],
+      "core_dimensions": {
+        "gpa": "非常看重本科院校背景与 GPA（双一流高校优势明显，冲刺顶尖高校建议保持高绩点）",
+        "language": "普遍接受雅思（多要求6.5起，部分文商法专业要求7.0及以上）或托福",
+        "standardized_tests": "商科/定量类强烈建议准备 GMAT 或 GRE 以增强竞争力",
+        "soft_background": "授课型重相关实习、竞赛与文书匹配；研究型重科研论文、实验室经历与套磁",
+        "admission_mechanism": "多采用滚动录取（Rolling Basis），先到先得，强烈建议首轮开放即递交"
+      },
+      "source_url": "https://www.ugc.edu.hk/",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "region": "英国 / 澳大利亚",
+      "degree_types": ["英国授课型硕士（1年制）/ MRes / PhD", "澳大利亚授课型硕士（1.5-2年制）/ Research"],
+      "core_dimensions": {
+        "gpa": "遵循院校 List 与均分门槛，苏州大学作为双一流高校在多数英国高校认可名单中位于较高梯队（具体名单与分数线每年更新）",
+        "language": "主流认可雅思（部分英国院校亦接受托福/PTE），允许无合格语言先拿有条件录取（Con-offer）后续补交",
+        "standardized_tests": "多数专业不强制 GRE/GMAT，部分顶尖商学院推荐提交",
+        "soft_background": "强调本科专业匹配度、课程先修学分、个人陈述（PS）及2封推荐信",
+        "admission_mechanism": "英国多为分轮次或滚动录取，澳大利亚滚动审理周期相对灵活"
+      },
+      "source_url": "https://www.britishcouncil.cn/",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "region": "美国",
+      "degree_types": ["硕士（1-2年制，Coursework/Thesis）", "直博 PhD（通常5年左右）"],
+      "core_dimensions": {
+        "gpa": "高度重视核心专业课 GPA 与课程难度（尤其跨专业申请者需补足先修课）",
+        "language": "主要接受托福（TOEFL iBT）与雅思（IELTS），顶尖项目通常门槛较高",
+        "standardized_tests": "部分理工/社科及顶尖商学院要求或强烈建议 GRE/GMAT（按项目逐一核查是否 Optional）",
+        "soft_background": "综合素质导向：科研论文、海外暑研推荐信、高含金量实习、竞赛成果与深度 SOP（目的陈述）",
+        "admission_mechanism": "多为固定截止日期制（多集中在申请年12月至次年1月）"
+      },
+      "source_url": "https://educationusa.state.gov/",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "region": "欧洲欧陆（德国/瑞士/荷兰/法国/北欧等）",
+      "degree_types": ["英文授课硕士（通常2年制）", "博士岗位制/奖学金制"],
+      "core_dimensions": {
+        "gpa": "德国、瑞士、荷兰等极其看重本科课程匹配度（学分逐门审核）与专业 GPA",
+        "language": "英文授课项目要求雅思/托福；若申请德/法/西语授课项目需提前规划小语种考级",
+        "standardized_tests": "瑞士（如 ETH/EPFL）及荷兰部分顶尖项目鼓励提交 GRE；申请德国公立高校通常涉及 APS 审核",
+        "soft_background": "强调科研潜质、课程先修匹配与严谨动机信",
+        "admission_mechanism": "固定申请窗口（多集中在每年10月至次年3月之间，视高校差异较大）"
+      },
+      "source_url": "https://www.daad.org.cn/",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    }
+  ],
+  "prep_timeline_by_grade": [
+    {
+      "grade": "大一",
+      "focus": "稳住高 GPA 地基与信息差破冰",
+      "actions": [
+        "高度重视基础必修课绩点（大一高绩点对后续均分极其关键）",
+        "强化英语读写听说，规划四六级并在大一下接触雅思/托福题型",
+        "关注国际合作交流处与本学院官网，了解2+2双学位及暑期访学选拔条件"
+      ]
+    },
+    {
+      "grade": "大二",
+      "focus": "软背景启动与校内交流申报",
+      "actions": [
+        "进入校内实验室参与科研训练或大创，或积累初段学科竞赛/实习经历",
+        "若计划校际交换或2+2联合培养，需在大二上准备语言成绩并提交校内报名",
+        "若目标海外读研，开始梳理目标地区与专业清单，核查先修课要求"
+      ]
+    },
+    {
+      "grade": "大三",
+      "focus": "标化出分、核心科研/实习与暑研套磁",
+      "actions": [
+        "大三上完成雅思/托福（及所需 GRE/GMAT）首考与刷分",
+        "参加校际交换或寒暑期海外科研访学，积极联系教授争取强推荐信",
+        "大三下确定冲刺/稳妥/保底选校名单，准备中英文成绩单、在读证明、CV 与文书初稿"
+      ]
+    },
+    {
+      "grade": "大四",
+      "focus": "递交网申、面试、拿 Offer 与行前衔接",
+      "actions": [
+        "大四上按港新/英国/美国/欧陆各轮次截止时间尽早递交网申并跟进推荐信上传",
+        "准备学术/行为面试，及时回复录取与押金确认",
+        "大四下做好毕业论文答辩、学分核查、签证办理、体检与存档衔接"
+      ]
+    }
+  ]
+}

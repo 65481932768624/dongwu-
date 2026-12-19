@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "东吴学途参谋 · 苏州大学学业发展与成长规划智能体",
   description:
-    "面向苏州大学本科生的课程先修图谱、校内科研课题组导航、分档竞赛匹配、多方向就业能力路线与保研奖助双创政策智能工作台。",
+    "面向苏州大学本科生的对话式学业参谋，提供跨专业学习路线、全校科研课题组、分档竞赛、课程图谱与校园政策。",
 };
 
 export default function RootLayout({

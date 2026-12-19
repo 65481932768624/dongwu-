@@ -1,18 +1,18 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import {
   BookOpenCheck, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
-  Landmark, ListChecks, Route, ShieldCheck, Sparkles, Trophy, X,
+  Compass, Landmark, MessageSquare, ShieldCheck, Sparkles, Trophy, X,
 } from "lucide-react";
-import { ApiError, api } from "@/lib/api";
+import { api } from "@/lib/api";
 import {
-  goalLabels, grades, httpUrl, majorName, offlineModel, planProfileKey, presets, requestError, safeStudentText,
-  useRemote, useStoredState, type Profile, type SavedPlan,
+  goalLabels, grades, httpUrl, majorName, presets, requestError,
+  useRemote, useStoredState, type Profile,
 } from "@/lib/workspace";
-import type { PlannerResponse } from "@/types/api";
-import { AdvisorChatDrawer } from "./AdvisorChatDrawer";
+import type { PolicyTab } from "@/types/api";
+import { ConversationalHubView, type ChatPrompt, type ResourceTarget } from "./ConversationalHubView";
 import { CourseDagView } from "./CourseDagView";
 import { CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorSelect, Modal, type CorrectionTarget } from "./WorkspaceUI";
 
@@ -21,50 +21,36 @@ const CounselorDashboardView = dynamic(() => import("./CounselorDashboardView").
 });
 const loadingView = () => <Loading />;
 const ResearchLabsView = dynamic(() => import("./ResearchLabsView").then((module) => module.ResearchLabsView), { loading: loadingView });
-const CareerRoadmapsView = dynamic(() => import("./CareerRoadmapsView").then((module) => module.CareerRoadmapsView), { loading: loadingView });
+const DirectionsCatalogView = dynamic(() => import("./DirectionsCatalogView").then((module) => module.DirectionsCatalogView), { loading: loadingView });
 const CompetitionsView = dynamic(() => import("./CompetitionsView").then((module) => module.CompetitionsView), { loading: loadingView });
 const PoliciesHubView = dynamic(() => import("./PoliciesHubView").then((module) => module.PoliciesHubView), { loading: loadingView });
-const PlannerView = dynamic(() => import("./PlannerView").then((module) => module.PlannerView), { loading: loadingView });
-
 const navigation = [
+  { id: "chat", title: "对话参谋中心", icon: MessageSquare },
+  { id: "directions", title: "全景方向与技能", icon: Compass },
+  { id: "labs", title: "全校科研课题组", icon: FlaskConical },
+  { id: "competitions", title: "最全竞赛分档库", icon: Trophy },
   { id: "courses", title: "学业与课程图谱", icon: GitFork },
-  { id: "labs", title: "苏大科研课题组", icon: FlaskConical },
-  { id: "career", title: "就业能力路线", icon: Route },
-  { id: "competitions", title: "竞赛含金量分档", icon: Trophy },
-  { id: "policies", title: "保研奖助与双创", icon: BookOpenCheck },
-  { id: "planner", title: "三层行动计划", icon: ListChecks },
+  { id: "policies", title: "全量升学与校园政策", icon: BookOpenCheck },
 ] as const;
 type View = (typeof navigation)[number]["id"];
 const blankTarget: CorrectionTarget = { type: "other", id: "" };
-type PlanMode = "generate" | "adjust";
-type PlanRequestState = { busy?: PlanMode; error?: string };
-type PlanInstruction = { text: string; requestText?: string };
 
 export function WorkspaceShell() {
   const [profile, setProfile] = useStoredState<Profile>("soopath-profile", presets[0].profile);
   const [completedMap, setCompletedMap, ready] = useStoredState<Record<string, string[]>>("soopath-completed-courses", {});
-  const [view, setView] = useState<View>("courses");
+  const [view, setView] = useState<View>("chat");
   const [counselor, setCounselor] = useState(false);
   const [editProfile, setEditProfile] = useState(false);
-  const [chat, setChat] = useState(false);
-  const [instructions, setInstructions] = useState<Record<string, PlanInstruction | undefined>>({});
-  const [plans, setPlans, plansReady] = useStoredState<Record<string, SavedPlan>>("soopath-plans", {});
-  const [defaultHours, , defaultHoursReady] = useStoredState<number>("soopath-plan-hours", 14);
-  const [planHours, setPlanHours, planHoursReady] = useStoredState<Record<string, number>>("soopath-plan-hours-by-profile", {});
-  const [planRequests, setPlanRequests] = useState<Record<string, PlanRequestState>>({});
-  const requestVersions = useRef(new Map<string, number>());
-  const nextVersion = useRef(0);
+  const [prompt, setPrompt] = useState<ChatPrompt>();
+  const [target, setTarget] = useState<ResourceTarget>();
+  const [context, setContext] = useState("");
   const [correction, setCorrection] = useState<CorrectionTarget>();
   const completed = completedMap[profile.major] ?? [];
-  const majorPlan = useRemote(profile.major, () => api.getMajorPlan(profile.major), !counselor && (view === "planner" || view === "labs"));
+  const majorPlan = useRemote(profile.major, () => api.getMajorPlan(profile.major), !counselor && view === "labs");
   const completedCourses = majorPlan.data?.courses.filter((item) => completed.includes(item.course_id)) ?? [];
   const skills = Array.from(new Set(completedCourses.flatMap((item) => item.skills_gained)));
-  const profileContext = `${profile.major}-${profile.grade}`;
-  const profileKey = planProfileKey(profile);
-  const savedPlan = plans[profileKey];
-  const instruction = instructions[profileKey];
-  const hours = planHours[profileKey] ?? defaultHours;
-  const plannerReady = plansReady && defaultHoursReady && planHoursReady && ready;
+  const profileContext = String(profile.major) + "-" + profile.grade;
+  const targetId = target?.view === view ? target?.id : undefined;
   const profileDataReady = ready && Boolean(majorPlan.data);
   const preset = presets.find((item) => item.profile.major === profile.major && item.profile.grade === profile.grade &&
     item.profile.direction === profile.direction && item.profile.competition === profile.competition &&
@@ -81,78 +67,22 @@ export function WorkspaceShell() {
     setProfile(next);
   }
 
-  function setInstruction(text: string, requestText?: string) {
-    const draft = { text, requestText };
-    setInstructions((previous) => ({ ...previous, [profileKey]: draft }));
-    return draft;
+  function navigate(next: View, resource?: ResourceTarget) {
+    setContext("");
+    setTarget(resource);
+    setView(next);
+    if (next !== view) window.scrollTo(0, 0);
   }
 
-  async function runPlanRequest(mode: PlanMode, model: string, available: number, load: () => Promise<PlannerResponse>,
-                                consumed?: PlanInstruction) {
-    if (!plannerReady || requestVersions.current.has(profileKey)) return;
-    const version = ++nextVersion.current;
-    requestVersions.current.set(profileKey, version);
-    setPlanRequests((previous) => ({ ...previous, [profileKey]: { busy: mode } }));
-    try {
-      if (model === offlineModel && (await api.health()).llm_mode !== "offline") {
-        throw new ApiError(409, "当前后端处于在线模式。请选择服务默认或官方模型，或将后端切换为离线模式。");
-      }
-      const result = await load();
-      if (requestVersions.current.get(profileKey) !== version) return;
-      setPlans((previous) => {
-        const changes = mode === "adjust" ? previous[profileKey]?.changes ?? [] : [];
-        return { ...previous, [profileKey]: {
-          plan: result, changes: [...changes, result.advisor_reply].filter(Boolean).slice(-5),
-          warningCap: Math.min(available, 18),
-        } };
-      });
-      if (mode === "adjust") {
-        setPlanHours((previous) => ({ ...previous, [profileKey]: available }));
-        setInstructions((previous) => previous[profileKey] === consumed
-          ? { ...previous, [profileKey]: undefined } : previous);
-      }
-      setPlanRequests((previous) => ({ ...previous, [profileKey]: {} }));
-    } catch (cause) {
-      if (requestVersions.current.get(profileKey) === version) {
-        setPlanRequests((previous) => ({ ...previous, [profileKey]: { error: requestError(cause) } }));
-      }
-    } finally {
-      if (requestVersions.current.get(profileKey) === version) requestVersions.current.delete(profileKey);
-    }
+  function ask(text: string, send = false) {
+    setPrompt({ text, send });
+    navigate("chat");
   }
 
-  function generatePlan(model: string, competitionId?: string, outletId?: string) {
-    return runPlanRequest("generate", model, hours, () => api.generatePlan({
-      major_id: profile.major, grade: profile.grade, goals: profile.goals, current_skills: skills,
-      weekly_available_hours: hours, model_name: model || undefined,
-      target_comp_ids: competitionId ? [competitionId] : [], target_outlet_id: outletId,
-    }));
-  }
-
-  function adjustPlan(model: string, example?: string) {
-    const draft = example ? setInstruction(example) : instruction;
-    if (!savedPlan || !draft?.text.trim()) return;
-    const limit = draft.text.match(/(?:不超过|上限(?:为|设为)?|最多|控制在|调到|降到)\s*(?:每周\s*)?(\d+(?:\.\d+)?)\s*(?:小时|h)/i);
-    const requested = limit ? Number(limit[1]) : hours;
-    const available = Number.isInteger(requested) && requested >= 6 && requested <= 30 ? Math.min(hours, requested) : hours;
-    return runPlanRequest("adjust", model, available, () => api.adjustPlan({
-      plan_id: savedPlan.plan.plan_id, current_tasks: savedPlan.plan.tasks, instruction: (draft.requestText ?? draft.text).trim(),
-      weekly_available_hours: available, model_name: model || undefined,
-    }), draft);
-  }
-
-  function toggleTask(taskId: string) {
-    if (requestVersions.current.has(profileKey)) return;
-    setPlans((previous) => {
-      const saved = previous[profileKey];
-      if (!saved) return previous;
-      const tasks = saved.plan.tasks.map((task) => task.task_id === taskId ? { ...task, completed: !task.completed } : task);
-      const weekly = tasks.filter((task) => task.horizon === "week" && !task.completed)
-        .reduce((sum, task) => sum + task.estimated_hours, 0);
-      return { ...previous, [profileKey]: { ...saved, plan: {
-        ...saved.plan, tasks, weekly_planned_hours: Math.round(weekly * 100) / 100, overload_warning: null,
-      } } };
-    });
+  function askAboutPage() {
+    const title = context || (view === "courses" ? majorName(profile.major) + "培养方案"
+      : navigation.find((item) => item.id === view)?.title);
+    ask(title ? "关于「" + title + "」，我想了解" : "");
   }
 
   return <CorrectionContext.Provider value={(target = blankTarget) => setCorrection(target)}>
@@ -173,9 +103,9 @@ export function WorkspaceShell() {
           <button type="button" aria-pressed={!counselor} onClick={() => setCounselor(false)}>学生端</button>
           <button type="button" aria-pressed={counselor} onClick={() => setCounselor(true)}>辅导员脱敏看板</button>
         </div>
-        <button type="button" className="studio-primary whitespace-nowrap" aria-haspopup="dialog" onClick={() => setChat(true)}>
-          <Sparkles size={16} /> AI 东吴参谋
-        </button>
+        {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap" onClick={askAboutPage}>
+          <Sparkles size={16} className="text-dongwu" /> 去问 AI 参谋
+        </button>}
       </div>
     </header>
     <div className={counselor ? "workspace-layout counselor-layout" : "workspace-layout"}>
@@ -183,7 +113,7 @@ export function WorkspaceShell() {
         <div className="sidebar-heading">学生工作台</div>
         <nav aria-label="工作台导航">
           {navigation.map(({ id, title, icon: Icon }) => <button type="button" key={id} aria-current={view === id ? "page" : undefined}
-            onClick={() => setView(id)}>
+            onClick={() => { if (view !== id) navigate(id); }}>
             <Icon size={17} className="shrink-0" /><span>{title}</span><ChevronRight size={13} className="nav-arrow" />
           </button>)}
         </nav>
@@ -199,20 +129,18 @@ export function WorkspaceShell() {
         </section>
       </aside>}
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
+        <ConversationalHubView profile={profile} active={!counselor && view === "chat"} prompt={prompt}
+          onOpen={(resource) => navigate(resource.view, resource)} />
         {counselor ? <CounselorDashboardView /> : <>
+          {view === "directions" && <DirectionsCatalogView initialId={targetId} key={targetId ?? "directions"}
+            onContext={setContext} onOpen={(resource) => navigate(resource.view, resource)} onAsk={(text) => ask(text, true)} />}
           {view === "courses" && (ready ? <CourseDagView key={profileContext} profile={profile} completed={completed} onToggle={toggleCourse} />
             : <Loading label="正在恢复本地选课进度…" />)}
-          {view === "labs" && <ResearchLabsView key={profileContext} profile={profile} skills={skills} courses={completedCourses.map((item) => item.name)}
+          {view === "labs" && <ResearchLabsView key={profileContext + (targetId ?? "")} profile={profile} skills={skills}
+            courses={completedCourses.map((item) => item.name)} initialId={targetId} onContext={setContext}
             profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} />}
-          {view === "career" && <CareerRoadmapsView key={profileContext} profile={profile} />}
-          {view === "competitions" && <CompetitionsView />}
-          {view === "policies" && <PoliciesHubView />}
-          {view === "planner" && <PlannerView key={profileKey} profile={profile} onChange={applyProfile}
-            provenance={majorPlan.data} saved={savedPlan} ready={plannerReady} hours={hours}
-            setHours={(value) => setPlanHours((previous) => ({ ...previous, [profileKey]: value }))}
-            instruction={instruction?.text ?? ""} setInstruction={setInstruction}
-            busy={planRequests[profileKey]?.busy} error={planRequests[profileKey]?.error}
-            generatePlan={generatePlan} adjustPlan={adjustPlan} toggleTask={toggleTask} />}
+          {view === "competitions" && <CompetitionsView key={targetId ?? "competitions"} initialId={targetId} onContext={setContext} />}
+          {view === "policies" && <PoliciesHubView key={targetId ?? "policies"} initialTab={targetId as PolicyTab | undefined} onContext={setContext} />}
         </>}
       </main>
     </div>
@@ -245,10 +173,6 @@ export function WorkspaceShell() {
         <button className="studio-primary" type="button" onClick={() => setEditProfile(false)}>完成</button>
       </div>
     </Modal>
-    <AdvisorChatDrawer key={counselor ? "counselor" : profileKey} open={chat} onClose={() => setChat(false)}
-      profile={counselor ? presets[0].profile : profile} onPlan={counselor ? undefined : (value) => {
-        setInstruction(safeStudentText(value), value); setView("planner"); setChat(false);
-      }} />
     {correction && <CorrectionDialog initial={correction} onClose={() => setCorrection(undefined)} />}
   </CorrectionContext.Provider>;
 }

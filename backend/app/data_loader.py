@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from .llm.guardrail import Guardrail
 from .schemas import (
-    CompetitionItem, CourseItem, CrossMajorRole, LabItem, MajorPlan, ModuleRequirement,
+    CompetitionItem, CourseItem, CrossMajorRole, DirectionItem, DirectionsCatalogResponse, LabItem, MajorPlan, ModuleRequirement,
     OutletItem, PaperItem, PoliciesBundle, RoadmapStage, TransferEquivalence, TransferRules,
     WhitelistCatalogMeta, WhitelistSummaryItem,
 )
@@ -25,6 +25,8 @@ CATALOG_PATHS = (
     "competitions/whitelist_catalog_84.json", "pathways/outlets.json",
     "policies/advancement_policies.json", "policies/scholarships_suda.json",
     "policies/entrepreneurship_suda.json",
+    "directions/directions_catalog.json", "policies/all_advancement_policies_suda.json",
+    "policies/party_youth_league_suda.json", "policies/study_abroad_suda.json",
 )
 
 
@@ -230,6 +232,7 @@ class DataSnapshot:
     whitelist: WhitelistCatalogMeta
     policies: PoliciesBundle
     freshness: dict[str, int]
+    directions: DirectionsCatalogResponse
 
 
 class DataLoader:
@@ -244,7 +247,7 @@ class DataLoader:
         raw = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(raw, (dict, list)):
             raise ValueError("Expected a JSON object or array")
-        return self._guardrail.clean_data(raw)
+        return self._guardrail.clean_data(raw, preserve_scholarship=(path.name == "scholarships_suda.json"))
 
     def reload(self, *, force: bool = True) -> DataSnapshot:
         with self._lock:
@@ -294,9 +297,8 @@ class DataLoader:
                     plan = load_major(row, path.stem, today, raw)
                     if plan:
                         majors[plan.major_id] = plan
-            labs_raw, comps_raw, catalog_raw, outlets_raw, advancement, scholarships, entrepreneurship = (
-                loaded.get(path) for path in catalog_paths
-            )
+            (labs_raw, comps_raw, catalog_raw, outlets_raw, advancement, scholarships, entrepreneurship,
+             directions_raw, all_advancement, party_youth_league, study_abroad) = (loaded.get(path) for path in catalog_paths)
 
             def load_rows(raw, key, convert):
                 return [item for row in items(raw, key)
@@ -305,13 +307,19 @@ class DataLoader:
             labs = load_rows(labs_raw, "labs", load_lab)
             competitions = load_rows(comps_raw, "competitions", load_competition)
             outlets = load_rows(outlets_raw, "outlets", load_outlet)
+            direction_rows = load_rows(directions_raw, "directions", lambda row: validated(DirectionItem, row))
+            direction_root = directions_raw if isinstance(directions_raw, dict) else {}
+            directions = DirectionsCatalogResponse(
+                version=str(direction_root.get("version", "3.0")), collected_at=str(direction_root.get("collected_at", "")),
+                total=len(direction_rows), domain_groups=strings(direction_root.get("domain_groups")), directions=direction_rows,
+            )
             freshness = Counter(verified_count=0, pending_count=0, stale_count=0)
 
             def count(fields: dict) -> None:
                 freshness["verified_count" if fields["confidence_status"] == "已核实" else "pending_count"] += 1
                 freshness["stale_count"] += fields["stale_warning"]
 
-            for entry in (*majors.values(), *labs, *competitions, *outlets):
+            for entry in (*majors.values(), *labs, *competitions, *outlets, *direction_rows):
                 count(entry.model_dump(include=set(PROVENANCE)))
             catalog = catalog_raw if isinstance(catalog_raw, dict) else {}
             catalog_entries = []
@@ -336,39 +344,41 @@ class DataLoader:
                 total_count=len(catalog_entries), items=catalog_entries,
             )
 
-            def policy_rows(raw, key):
-                rows = []
-                for row in items(raw, key, "policies"):
-                    fields = provenance(row, today, raw)
+            def policy_tree(value, parent=None):
+                if isinstance(value, list):
+                    return [policy_tree(row, parent) for row in value]
+                if not isinstance(value, dict):
+                    return value
+                if value and all(isinstance(child, (dict, list)) for child in value.values()):
+                    return {key: policy_tree(child, parent) for key, child in value.items()}
+                row = with_aliases(value, source_url=("official_url", "url", "platform_url"))
+                fields = provenance(row, today, parent)
+                if any(key in row for key in ("source_url", "confidence_status")):
                     count(fields)
-                    rows.append({**row, **fields})
-                return rows
+                return {**{key: policy_tree(child, fields) for key, child in value.items()}, **fields}
 
             def policy_group(raw, key):
                 if isinstance(raw, list):
-                    return {"items": policy_rows(raw, key)}
-                if not isinstance(raw, dict):
-                    return {}
-                group = dict(raw)
-                for name, value in raw.items():
-                    if isinstance(value, dict):
-                        fields = provenance(value, today, raw)
-                        count(fields)
-                        group[name] = {**value, **fields}
-                    elif isinstance(value, list) and any(isinstance(entry, dict) for entry in value):
-                        group[name] = policy_rows(raw, name)
-                group.update(provenance(raw, today))
-                return group
+                    return {"items": policy_tree(items(raw, key, "policies"))}
+                return policy_tree(raw) if isinstance(raw, dict) else {}
 
+            if isinstance(all_advancement, dict) and "sections" in all_advancement and not isinstance(all_advancement["sections"], dict):
+                logger.warning("Invalid structure in all_advancement_policies_suda.json: sections must be a dict")
+                failed = True
+                if self._snapshot is not None:
+                    return self._snapshot
+                all_advancement = {}
+            groups = {"advancement": advancement, "entrepreneurship": entrepreneurship, "all_advancement": all_advancement,
+                      "party_youth_league": party_youth_league, "study_abroad": study_abroad}
             policies = PoliciesBundle(
-                advancement=policy_group(advancement, "advancement"),
-                scholarships=policy_rows(scholarships, "scholarships"),
-                entrepreneurship=policy_group(entrepreneurship, "entrepreneurship"),
-                metadata={key: provenance(raw if isinstance(raw, dict) else {}, today)
-                          for key, raw in (("advancement", advancement), ("scholarships", scholarships),
-                                           ("entrepreneurship", entrepreneurship)) if raw},
+                **{key: policy_group(raw, key) for key, raw in groups.items()},
+                scholarships=policy_tree(items(scholarships, "scholarships", "policies"), scholarships),
+                scholarships_note=str(scholarships.get("note", "")) if isinstance(scholarships, dict) else "",
+                metadata={key: provenance(with_aliases(raw, source_url=("official_url", "url")) if isinstance(raw, dict)
+                                          else {}, today)
+                          for key, raw in {**groups, "scholarships": scholarships}.items() if raw},
             )
-            snapshot = DataSnapshot(majors, labs, competitions, outlets, whitelist, policies, dict(freshness))
+            snapshot = DataSnapshot(majors, labs, competitions, outlets, whitelist, policies, dict(freshness), directions)
             if not failed:
                 self._snapshot, self._signature = snapshot, signature
             return snapshot

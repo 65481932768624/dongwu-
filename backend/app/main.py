@@ -14,7 +14,7 @@ from .routers.api import CorrectionLog, router
 
 def create_app(settings: Settings | None = None, *, correction_log_path: Path | None = None) -> FastAPI:
     settings = settings or Settings()
-    app = FastAPI(title="东吴学途参谋 SooPath Advisor", version="2.0")
+    app = FastAPI(title="东吴学途参谋 SooPath Advisor", version="3.0")
     app.state.settings = settings
     app.state.loader = DataLoader(settings.data_dir)
     app.state.guardrail = Guardrail()

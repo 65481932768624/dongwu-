@@ -117,6 +117,8 @@ def main() -> int:
             count = validate_list_or_wrapped(jf, parsed, "competitions", errors)
         elif top == "pathways":
             count = validate_list_or_wrapped(jf, parsed, "outlets", errors)
+        elif top == "directions":
+            count = validate_list_or_wrapped(jf, parsed, "directions", errors)
         elif top == "policies":
             count = validate_list_or_wrapped(jf, parsed, "scholarships", errors)
         else:

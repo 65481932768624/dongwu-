@@ -1,8 +1,11 @@
 import type {
   AcademicEvaluateResponse,
+  AdvisorChatRequest,
   AdvisorChatResponse,
   CompetitionItem,
   CounselorOverviewResponse,
+  DirectionDetailResponse,
+  DirectionsCatalogResponse,
   EmailDraftResponse,
   GoalType,
   LabItem,
@@ -147,6 +150,17 @@ export const api = {
 
   getPolicies: () => (USE_STATIC ? staticDemoApi.getPolicies() : request<PoliciesBundle>("/policies")),
 
+  listDirections: (params?: { domain_group?: string; q?: string }) => {
+    if (USE_STATIC) return staticDemoApi.listDirections(params);
+    const qs = new URLSearchParams();
+    if (params?.domain_group) qs.set("domain_group", params.domain_group);
+    if (params?.q) qs.set("q", params.q);
+    return request<DirectionsCatalogResponse>(`/directions${qs.size ? `?${qs}` : ""}`);
+  },
+
+  getDirectionDetail: (id: string) => USE_STATIC ? staticDemoApi.getDirectionDetail(id)
+    : request<DirectionDetailResponse>(`/directions/${encodeURIComponent(id)}`),
+
   recommendPathways: (payload: {
     major_id: string;
     grade: number;
@@ -193,14 +207,7 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  advisorChat: (payload: {
-    major_id: string;
-    grade: number;
-    goals: GoalType[];
-    message: string;
-    history: Array<{ role: "user" | "assistant"; content: string }>;
-    model_name?: string;
-  }) =>
+  advisorChat: (payload: AdvisorChatRequest) =>
     USE_STATIC
       ? staticDemoApi.advisorChat(payload)
       : request<AdvisorChatResponse>("/advisor/chat", {
