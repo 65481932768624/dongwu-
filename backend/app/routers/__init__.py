@@ -1,0 +1,1 @@
+"""SooPath API routes."""

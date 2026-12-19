@@ -1,10 +1,15 @@
-"""Frozen Pydantic v2 data and API contracts for dongwu_xuetu (Plan 5++)."""
+"""
+Frozen Pydantic v2 data & API contracts for 东吴学途参谋 (SooPath Advisor v2.0).
+
+All backend engines, FastAPI routers, data loaders, and frontend TypeScript types
+MUST adhere strictly to these contracts.
+"""
 
 from __future__ import annotations
 
-from typing import Dict, List, Literal, Optional
-from pydantic import BaseModel, Field
-
+from typing import Annotated, Any, Dict, List, Literal, Optional
+from pydantic import BaseModel, Field, HttpUrl, StringConstraints, TypeAdapter, ValidationError, field_validator
+from pydantic_core import PydanticCustomError
 
 ConfidenceStatus = Literal["已核实", "待核实", "未检索到"]
 GoalType = Literal[
@@ -14,305 +19,439 @@ GoalType = Literal[
     "civil_service",
     "research_lab",
     "major_transfer",
+    "scholarship",
+    "entrepreneurship",
 ]
 CourseNodeStatus = Literal["completed", "unlocked", "locked_by_prereq"]
+CompetitionTier = Literal["T0", "T1", "T2", "T3"]
+RecognitionLevel = Literal["极高", "高", "中", "基础", "入门"]
+
+
+class ProvenanceMixin(BaseModel):
+    source_url: str = Field(default="未检索到公开信息")
+    collected_at: str = Field(default="2026-12-19")
+    confidence_status: ConfidenceStatus = Field(default="待核实")
+    stale_warning: bool = Field(default=False)
+
+
+# ---------------------------------------------------------------------------
+# 1. Curriculum & Transfer Rules
+# ---------------------------------------------------------------------------
 
 
 class ModuleRequirement(BaseModel):
-    module_id: str
+    module_id: str = ""
     module_name: str
-    min_credits: float = Field(ge=0)
-    note: str = ""
+    required_credits: float = 0.0
+    description: str = ""
 
 
 class CourseItem(BaseModel):
     course_id: str
-    course_name: str
-    credits: float = Field(gt=0)
-    semester_suggested: int = Field(ge=1, le=8)
-    module_id: str
-    difficulty_load: int = Field(default=3, ge=1, le=5)
+    name: str
+    credits: float = 2.0
+    recommended_semester: int = Field(default=1, ge=1, le=8)
+    module: str = "专业核心"
     prerequisites: List[str] = Field(default_factory=list)
-    skills_covered: List[str] = Field(default_factory=list)
     is_core: bool = True
+    skills_gained: List[str] = Field(default_factory=list)
+    description: str = ""
 
 
 class TransferEquivalence(BaseModel):
-    source_course_keyword: str
-    target_course_id: str
-    equivalent: bool
-    reason: str
+    source_course_id: str = ""
+    source_course_name: str
+    target_course_id: str = ""
+    target_course_name: str
+    credit_ratio: float = 1.0
+    note: str = ""
 
 
-class MajorPlan(BaseModel):
+class TransferRules(BaseModel):
+    gpa_requirement: str = "未检索到公开信息"
+    assessment_method: str = "未检索到公开信息"
+    common_equivalences: List[TransferEquivalence] = Field(default_factory=list)
+    tips: List[str] = Field(default_factory=list)
+
+
+class MajorPlan(ProvenanceMixin):
     major_id: str
     major_name: str
-    college_name: str
-    college_url: str
-    plan_year: str
-    total_credits_required: float = Field(gt=0)
-    source_url: str
-    collected_at: str
-    confidence_status: ConfidenceStatus
-    disclaimer: str = "仅供参考，最终学分与毕业审核以苏州大学教务处及学院最新培养方案为准"
-    module_requirements: List[ModuleRequirement]
-    courses: List[CourseItem]
-    transfer_equivalences: List[TransferEquivalence] = Field(default_factory=list)
+    college: str
+    college_url: str = ""
+    degree: str = ""
+    total_credits_required: float = 160.0
+    modules: List[ModuleRequirement] = Field(default_factory=list)
+    courses: List[CourseItem] = Field(default_factory=list)
+    transfer_rules: Optional[TransferRules] = None
 
 
-class MajorSummary(BaseModel):
+class MajorSummary(ProvenanceMixin):
     major_id: str
     major_name: str
-    college_name: str
-    college_url: str
-    plan_year: str
-    course_count: int
-    total_credits_required: float
-    confidence_status: ConfidenceStatus
-    source_url: str
-    collected_at: str
+    college: str
+    college_url: str = ""
+    degree: str = ""
+    total_credits_required: float = 160.0
+    course_count: int = 0
+
+
+# ---------------------------------------------------------------------------
+# 2. Research Labs & Advisors
+# ---------------------------------------------------------------------------
 
 
 class PaperItem(BaseModel):
     title: str
-    venue_or_source: str
-    year: int
-    db_source: str
-    retrieved_at: str
+    venue: str = ""
+    year: Optional[int] = None
+    url: str = ""
 
 
-class LabItem(BaseModel):
+class LabRequiredSkills(BaseModel):
+    core_tech: List[str] = Field(default_factory=list)
+    nice_to_have: List[str] = Field(default_factory=list)
+    freshman_prep_advice: str = ""
+
+
+class LabItem(ProvenanceMixin):
     lab_id: str
     lab_name: str
-    college_name: str
-    majors: List[str]
-    research_summary_plain: str
-    keywords: List[str] = Field(default_factory=list)
+    college: str
+    related_majors: List[str] = Field(default_factory=list)
     advisor_name: str
-    advisor_title: str
-    public_work_email: str
-    recent_papers: List[PaperItem] = Field(default_factory=list)
-    required_skills: List[str] = Field(default_factory=list)
-    recruitment_info: str
-    suitable_grades: str
-    cross_major_friendly: bool = True
-    source_url: str
-    collected_at: str
-    confidence_status: ConfidenceStatus
-    verified_by: str = "未人工复核"
-    stale_warning: Optional[str] = None
-    disclaimer: str = "以上信息均整理自公开网页，以苏州大学及各学院官网最新公布信息为准"
+    advisor_title: str = ""
+    research_directions: List[str] = Field(default_factory=list)
+    achievements: List[str] = Field(default_factory=list)
+    representative_papers: List[PaperItem] = Field(default_factory=list)
+    required_skills: LabRequiredSkills = Field(default_factory=LabRequiredSkills)
+    public_email: str = "未检索到公开信息"
+    homepage_url: str = ""
+
+
+# ---------------------------------------------------------------------------
+# 3. Tiered Competitions & 84 Whitelist
+# ---------------------------------------------------------------------------
 
 
 class CrossMajorRole(BaseModel):
-    major_id: str
-    role_suggestion: str
+    role: str
+    recommended_majors: List[str] = Field(default_factory=list)
+    responsibilities: str = ""
 
 
-class CompetitionItem(BaseModel):
+class CompetitionItem(ProvenanceMixin):
     comp_id: str
-    whitelist_rank_index: Optional[int] = None
     name: str
-    organizer: str
-    category: str
-    registration_window: str
-    competition_window: str
-    recognition_level: str
-    registration_fee: str
-    recommended_majors: List[str]
-    cross_major_team_roles: List[CrossMajorRole] = Field(default_factory=list)
-    suda_notice_channel: str
-    suda_notice_url: str
-    suda_qq_group: str
-    skills_boosted: List[str] = Field(default_factory=list)
-    prep_weeks_recommended: int = Field(default=6, ge=1)
-    source_url: str
-    collected_at: str
-    confidence_status: ConfidenceStatus
-    stale_warning: Optional[str] = None
-    disclaimer: str = "比赛时间、费用及校内群号可能随届次变动，以官方最新通知为准"
+    tier: CompetitionTier = "T1"
+    tier_label: str = "国家级高含金量"
+    in_84_whitelist: bool = True
+    organizer: str = ""
+    related_majors: List[str] = Field(default_factory=list)
+    enterprise_recognition: str = "高"
+    postgrad_recognition: str = "高"
+    suitable_grades: List[str] = Field(default_factory=list)
+    typical_schedule: str = ""
+    required_skills: List[str] = Field(default_factory=list)
+    cross_major_roles: List[CrossMajorRole] = Field(default_factory=list)
+    suda_prep_tips: str = ""
 
 
 class WhitelistSummaryItem(BaseModel):
-    whitelist_rank_index: int
+    index: int
     name: str
-    category: str
-    recommended_majors: List[str] = Field(default_factory=list)
+    category: str = ""
+    organizer: str = ""
+    suitable_disciplines: List[str] = Field(default_factory=list)
 
 
-class WhitelistCatalogMeta(BaseModel):
-    whitelist_source: str
-    whitelist_version_year: str
-    snapshot_date: str
-    total_count: int
-    source_url: str
+class WhitelistCatalogMeta(ProvenanceMixin):
+    edition: str = "全国普通高校大学生竞赛分析报告（84项）"
+    total_count: int = 84
     items: List[WhitelistSummaryItem] = Field(default_factory=list)
 
 
-class OutletItem(BaseModel):
-    """Strictly salary-free pathway/job direction schema."""
+# ---------------------------------------------------------------------------
+# 4. Salary-Free Multi-Direction Career Pathways
+# ---------------------------------------------------------------------------
 
+
+class RoadmapStage(BaseModel):
+    stage: str  # e.g. "大一" / "大二" / "大三" / "大四"
+    focus: str = ""
+    topics: List[str] = Field(default_factory=list)
+    deliverables: List[str] = Field(default_factory=list)
+
+
+class OutletItem(ProvenanceMixin):
     outlet_id: str
     title: str
-    goal_type: GoalType
-    suitable_majors: List[str]
-    typical_responsibilities: str
-    core_competencies: List[str]
-    in_school_courses_mapped: List[str]
-    extra_skills_to_learn: List[str]
-    cert_comp_internship_advice: str
-    related_lab_ids: List[str] = Field(default_factory=list)
-    related_comp_ids: List[str] = Field(default_factory=list)
+    category: str = "就业方向"
+    related_majors: List[str] = Field(default_factory=list)
+    role_summary: str = ""
+    jd_core_requirements: List[str] = Field(default_factory=list)
+    learning_roadmap: List[RoadmapStage] = Field(default_factory=list)
+    must_have_skills: List[str] = Field(default_factory=list)
+    bonus_skills: List[str] = Field(default_factory=list)
+    recommended_projects: List[str] = Field(default_factory=list)
+    recommended_certs_or_tools: List[str] = Field(default_factory=list)
+    internship_timeline: str = ""
 
 
-# ---------- Academic Evaluation ----------
+# ---------------------------------------------------------------------------
+# 5. Policies: Advancement (保研/考研/考公/学生工作/志愿), Scholarships, Entrepreneurship
+# ---------------------------------------------------------------------------
+
+
+class PolicyItem(ProvenanceMixin):
+    policy_id: str
+    title: str
+    category: str
+    summary: str = ""
+    requirements: List[str] = Field(default_factory=list)
+    bonus_rules: List[str] = Field(default_factory=list)
+    timeline: str = ""
+    tips: List[str] = Field(default_factory=list)
+    extra: Dict[str, Any] = Field(default_factory=dict)
+
+
+class PoliciesBundle(BaseModel):
+    advancement: Dict[str, Any] = Field(default_factory=dict)
+    scholarships: List[Dict[str, Any]] = Field(default_factory=list)
+    entrepreneurship: Dict[str, Any] = Field(default_factory=dict)
+    metadata: Dict[str, ProvenanceMixin] = Field(default_factory=dict)
+
+
+# ---------------------------------------------------------------------------
+# 6. Academic Evaluate, Pathway Recommend, Planner, Email Draft, Counselor View
+# ---------------------------------------------------------------------------
+
 
 class AcademicEvaluateRequest(BaseModel):
     major_id: str
+    current_semester: int = Field(default=1, ge=1, le=8)
     completed_course_ids: List[str] = Field(default_factory=list)
     target_transfer_major_id: Optional[str] = None
 
 
 class CourseTreeNode(BaseModel):
     course_id: str
-    course_name: str
+    name: str
     credits: float
-    semester_suggested: int
-    module_id: str
-    difficulty_load: int
+    recommended_semester: int
+    module: str
     prerequisites: List[str]
-    skills_covered: List[str]
+    is_core: bool
+    skills_gained: List[str]
     status: CourseNodeStatus
-    blocked_by: List[str] = Field(default_factory=list)
-    unlocks_count: int = 0
+    missing_prereqs: List[str] = Field(default_factory=list)
 
 
 class ModuleGapItem(BaseModel):
-    module_id: str
     module_name: str
-    min_credits: float
-    earned_credits: float
-    gap_credits: float
-    status: Literal["satisfied", "gap"]
+    required_credits: float
+    completed_credits: float
+    remaining_credits: float
+    completion_pct: float
 
 
 class TransferDiffResult(BaseModel):
     target_major_id: str
     target_major_name: str
-    recognized_courses: List[Dict[str, str]]
-    recognized_credits: float
-    missing_core_courses: List[Dict[str, str]]
-    additional_credits_needed: float
-    delay_risk_warnings: List[str]
+    gpa_requirement: str = "未检索到公开信息"
+    assessment_method: str = "未检索到公开信息"
+    recognized_courses: List[str] = Field(default_factory=list)
+    recognized_credits: float = 0.0
+    required_makeup_courses: List[str] = Field(default_factory=list)
+    makeup_credits: float = 0.0
+    tips: List[str] = Field(default_factory=list)
 
 
 class AcademicEvaluateResponse(BaseModel):
     major_id: str
     major_name: str
+    college: str
+    current_semester: int
     total_credits_required: float
-    earned_credits: float
-    remaining_credits: float
-    course_tree: List[CourseTreeNode]
+    completed_credits: float
+    completion_pct: float
+    course_nodes: List[CourseTreeNode]
     module_gaps: List[ModuleGapItem]
-    graduation_warnings: List[str]
-    skills_acquired: List[str]
+    unlocked_next_courses: List[CourseTreeNode]
+    acquired_skills: List[str]
     transfer_diff: Optional[TransferDiffResult] = None
-    disclaimer: str
+    provenance: ProvenanceMixin
 
-
-# ---------- Pathways, Labs & Competitions Recommendation ----------
 
 class PathwayRecommendRequest(BaseModel):
     major_id: str
-    grade: int = Field(default=2, ge=1, le=4)
-    goal_type: GoalType = "research_lab"
-    completed_course_ids: List[str] = Field(default_factory=list)
-    interests: List[str] = Field(default_factory=list)
+    grade: int = Field(default=1, ge=1, le=4)
+    goals: List[GoalType] = Field(default_factory=lambda: ["postgrad_recommend", "research_lab"])
+    current_skills: List[str] = Field(default_factory=list)
+    gpa_rank_pct: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+    preferred_directions: List[str] = Field(default_factory=list)
 
 
 class SkillGapItem(BaseModel):
     skill: str
-    status: Literal["covered_by_completed", "planned_in_curriculum", "extra_learning_needed"]
+    priority: Literal["核心必备", "进阶加分"]
+    status: Literal["已具备", "待补齐"]
+    suggested_action: str
 
 
 class RecommendedLab(BaseModel):
     lab: LabItem
-    match_score: int
-    match_reasons: List[str]
-    skill_gaps: List[SkillGapItem]
+    match_score: int = Field(ge=0, le=100)
+    matched_skills: List[str] = Field(default_factory=list)
+    missing_skills: List[str] = Field(default_factory=list)
+    match_reason: str = ""
 
 
 class RecommendedCompetition(BaseModel):
     competition: CompetitionItem
-    match_score: int
-    match_reasons: List[str]
+    match_score: int = Field(ge=0, le=100)
+    match_reason: str = ""
 
 
 class PathwayRecommendResponse(BaseModel):
     major_id: str
     grade: int
-    goal_type: GoalType
-    outlets: List[OutletItem]
-    skill_gaps: List[SkillGapItem]
+    goals: List[GoalType]
+    matched_outlets: List[OutletItem]
     recommended_labs: List[RecommendedLab]
     recommended_competitions: List[RecommendedCompetition]
-    whitelist_meta: Dict[str, str]
-    disclaimer: str
+    skill_gaps: List[SkillGapItem]
+    policy_highlights: List[str] = Field(default_factory=list)
+    disclaimer: str = (
+        "本系统基于苏州大学公开信息与开源资料整理，严禁虚构事实与薪资信息；具体保研、转专业、奖学金及竞赛认定请以教务处、学生工作处及学院最新正式通知为准。"
+    )
 
 
-# ---------- Three-Tier Task Planner & Multi-round Adjustment ----------
+class EmailDraftRequest(BaseModel):
+    lab_id: str
+    student_major: str
+    student_grade: int = Field(default=1, ge=1, le=4)
+    student_skills: List[str] = Field(default_factory=list)
+    completed_courses: List[str] = Field(default_factory=list)
+    student_note: str = Field(default="", max_length=1500)
+
+
+class EmailDraftResponse(BaseModel):
+    lab_id: str
+    advisor_name: str
+    public_email: str
+    subject: str
+    body: str
+    checklist: List[str] = Field(default_factory=list)
+    guardrail_passed: bool = True
+
 
 class TaskItem(BaseModel):
     task_id: str
     horizon: Literal["semester", "month", "week"]
-    period_label: str
-    category: Literal["course", "lab_prep", "paper_reading", "competition", "skill_build", "outreach"]
     title: str
-    detail: str
-    estimated_hours: float = Field(ge=0.5)
+    category: Literal["课程与绩点", "科研进组", "竞赛冲刺", "就业实战", "奖学金与综测", "志愿与双创"]
+    estimated_hours: float = Field(default=2.0, ge=0, allow_inf_nan=False)
+    deadline_hint: str = ""
+    detail: str = ""
     completed: bool = False
-    priority: Literal["high", "medium", "low"] = "medium"
 
 
 class PlannerGenerateRequest(BaseModel):
     major_id: str
-    grade: int = Field(default=2, ge=1, le=4)
-    goal_type: GoalType = "research_lab"
-    completed_course_ids: List[str] = Field(default_factory=list)
-    selected_lab_id: Optional[str] = None
-    selected_comp_id: Optional[str] = None
-    selected_outlet_id: Optional[str] = None
-    weekly_hours_budget: float = Field(default=10.0, ge=2.0, le=40.0)
-    constraints_text: str = ""
+    grade: int = Field(default=1, ge=1, le=4)
+    goals: List[GoalType] = Field(default_factory=lambda: ["postgrad_recommend", "research_lab"])
+    current_skills: List[str] = Field(default_factory=list)
+    weekly_available_hours: float = Field(default=14.0, ge=2.0, le=45.0)
+    target_lab_id: Optional[str] = None
+    target_comp_ids: List[str] = Field(default_factory=list)
+    target_outlet_id: Optional[str] = None
+    custom_note: str = Field(default="", max_length=1500)
+    model_name: Optional[str] = None
 
 
 class PlannerResponse(BaseModel):
-    plan_summary: str
-    semester_load_note: str
+    plan_id: str
+    summary: str
+    weekly_planned_hours: float
+    overload_warning: Optional[str] = None
     tasks: List[TaskItem]
-    advisor_email_draft: Optional[str] = None
-    llm_mode: Literal["live", "offline_fallback"]
-    guardrail_notes: List[str] = Field(default_factory=list)
-    pii_masked: bool = False
+    advisor_reply: str
+    model_used: str = "offline-deterministic-v2"
+    guardrail_passed: bool = True
 
 
 class PlannerAdjustRequest(BaseModel):
-    major_id: str
+    plan_id: str
     current_tasks: List[TaskItem]
-    user_message: str
-    weekly_hours_budget: float = Field(default=10.0, ge=2.0, le=40.0)
+    instruction: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
+    weekly_available_hours: float = Field(default=14.0, ge=2.0, le=45.0)
+    model_name: Optional[str] = None
 
 
-# ---------- Correction Feedback ----------
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=6000)
+
+
+class AdvisorChatRequest(BaseModel):
+    major_id: str
+    grade: int = Field(default=1, ge=1, le=4)
+    goals: List[GoalType] = Field(default_factory=list)
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1200)]
+    history: List[ChatMessage] = Field(default_factory=list, max_length=30)
+    model_name: Optional[str] = None
+
+
+class CitedSource(BaseModel):
+    title: str
+    url: str
+    status: str
+    collected_at: str
+
+
+class AdvisorChatResponse(BaseModel):
+    reply: str
+    cited_sources: List[CitedSource] = Field(default_factory=list)
+    suggested_actions: List[str] = Field(default_factory=list)
+    model_used: str = "offline-deterministic-v2"
+    guardrail_passed: bool = True
+
 
 class CorrectionRequest(BaseModel):
-    target_type: Literal["lab", "competition", "major_plan"]
-    target_id: Optional[str] = None
-    description: str = Field(min_length=5)
-    source_url: str = Field(min_length=8)
+    target_type: Literal["major", "lab", "competition", "outlet", "policy", "other"]
+    target_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
+    issue_description: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1500)]
+    suggested_source_url: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2083)] = ""
+
+    @field_validator("suggested_source_url")
+    @classmethod
+    def validate_source_url(cls, value: str) -> str:
+        if not value:
+            return value
+        if value.lower().startswith(("http://", "https://")):
+            try:
+                TypeAdapter(HttpUrl).validate_python(value)
+                return value
+            except ValidationError:
+                pass
+        raise PydanticCustomError("invalid_source_url", "请填写有效的 HTTP 或 HTTPS 链接。")
 
 
 class CorrectionResponse(BaseModel):
     ticket_id: str
-    status: Literal["待核实"] = "待核实"
+    status: Literal["recorded"] = "recorded"
     message: str
+    guardrail_passed: bool = True
+
+
+class CounselorOverviewResponse(BaseModel):
+    role_scope: Literal["counselor_anonymized"] = "counselor_anonymized"
+    generated_at: str
+    anonymization_note: str
+    total_simulated_students: int
+    major_distribution: List[Dict[str, Any]]
+    top_student_concerns: List[Dict[str, Any]]
+    workload_alert_stats: Dict[str, Any]
+    data_freshness_summary: Dict[str, Any]
+    guardrail_audit_summary: Dict[str, Any]

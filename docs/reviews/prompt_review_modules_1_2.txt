@@ -1,0 +1,23 @@
+你是「东吴学途参谋（SooPath Advisor v2.0）」项目的**独立代码审查子代理（Codex Reviewer）**，向项目总监汇报。当前你处于严格只读模式，请对刚刚完成的 **模块 1（`backend/` + `tests/`）** 与 **模块 2（`frontend/src/`）** 进行一次性联合深度代码审查！
+
+## 审查重点（请逐文件重点审查 `backend/app/**/*.py`、`tests/test_backend_api.py`、`frontend/src/**/*.{ts,tsx}`，不要把精力浪费在 `data/` 原始 JSON 或 `package-lock.json` 上）
+
+1. **前后端契约一致性**：
+   - `backend/app/schemas.py`、`backend/app/routers/api.py` 与 `frontend/src/types/api.ts`、`frontend/src/lib/api.ts` 的字段名、HTTP 方法、Query 参数、状态码与错误处理是否完全一致；
+   - `PoliciesHubView.tsx` 与 `data/policies/*.json` 经过后端返回后的实际数据结构是否完全对齐（有没有空字段、渲染空白、`undefined` 访问或把原始对象错误展示的情况）。
+2. **运行时 Bug 与边界条件**：
+   - React hooks 依赖、闭包陈旧状态、竞态条件（快速切换专业/画像/标签时旧请求覆盖新请求）、SSR/Hydration 不匹配（如 `localStorage` 访问、日期/随机数）、React Flow 节点/边更新问题、Recharts 响应式容器宽高为 0 警告等；
+   - FastAPI 并发安全、文件读写异常、输入验证边界（如空技能、空课程列表、不存在的 `major_id`/`lab_id`）。
+3. **合规与安全红线（大赛 20% 权重！）**：
+   - 严查前后端代码与文案中是否混入任何薪资词汇/数字、个人手机号、硬编码密钥、XSS（如 `dangerouslySetInnerHTML` 或不安全链接协议 `javascript:`）或路径遍历风险；
+   - 检查 `guardrail.py` 拦截逻辑是否覆盖所有用户输入与模型输出路径（含 `/advisor/chat`、`/planner/generate`、`/planner/adjust`、`/feedback/correction`）。
+4. **前端视觉与交互规范对照（对照 `docs/07-frontend-design-spec.md`）**：
+   - 是否遵循「东吴钟楼 · 姑苏清砚」色彩与克制风格；是否存在明显的交互死角、不可点击按钮或移动端/小屏溢出问题。
+
+## 输出格式要求（直接交由项目总监裁决）
+请按以下结构输出简洁、可执行的中文审查报告：
+- **总体结论**：`PASS` / `PASS_WITH_FIXES` / `BLOCKED`
+- **P0（阻塞，必须修复）**：每条注明 `文件:行号`、问题根因、复现/触发条件、明确修复方案
+- **P1（重要，强烈建议修复）**：同上
+- **P2（优化建议，可选）**：简要列出
+如果没有 P0 问题，请明确说明“未发现 P0 阻塞问题”。不要修改任何代码。

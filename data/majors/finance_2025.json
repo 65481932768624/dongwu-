@@ -1,0 +1,358 @@
+{
+  "major_id": "finance_2025",
+  "major_name": "金融学",
+  "college": "商学院（原东吴商学院）",
+  "college_url": "https://sxy.suda.edu.cn",
+  "degree": "经济学学士",
+  "duration_years": 4,
+  "total_credits_required": 146,
+  "credits_note": "苏州大学金融学创建于1992年，系省重点建设学科；完整2025培养方案学分细目需内网确认，此处为基于苏大金融系公开主干课整理的参考结构",
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（经济数学与经济学大类）",
+      "required_credits": 34
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（金融核心必修）",
+      "required_credits": 30
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（量化金融、金融科技、保险与风险方向）",
+      "required_credits": 22
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（沙盘实训、实习、学年/毕业论文）",
+      "required_credits": 18
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "FIN101",
+      "name": "微积分（上/下）",
+      "credits": 6.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "经济数学分析",
+        "最优化基础"
+      ]
+    },
+    {
+      "course_id": "FIN102",
+      "name": "政治经济学",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "宏观制度分析"
+      ]
+    },
+    {
+      "course_id": "FIN103",
+      "name": "微观经济学",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "FIN101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "供需与博弈",
+        "市场均衡分析"
+      ]
+    },
+    {
+      "course_id": "FIN104",
+      "name": "线性代数",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "矩阵建模",
+        "回归运算基础"
+      ]
+    },
+    {
+      "course_id": "FIN105",
+      "name": "会计学原理",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "三张报表解读",
+        "借贷记账"
+      ]
+    },
+    {
+      "course_id": "FIN201",
+      "name": "宏观经济学",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "FIN103"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "IS-LM模型",
+        "货币与财政政策"
+      ]
+    },
+    {
+      "course_id": "FIN202",
+      "name": "概率论与数理统计",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "FIN101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "风险分布",
+        "假设检验"
+      ]
+    },
+    {
+      "course_id": "FIN203",
+      "name": "货币银行学",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "FIN103"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "货币供给",
+        "商业银行体系",
+        "央行政策"
+      ]
+    },
+    {
+      "course_id": "FIN204",
+      "name": "财务管理",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "FIN105"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "估值建模",
+        "资本结构"
+      ]
+    },
+    {
+      "course_id": "FIN205",
+      "name": "计量经济学",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "FIN104",
+        "FIN202"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "OLS回归",
+        "Stata/R实证",
+        "因果推断"
+      ]
+    },
+    {
+      "course_id": "FIN206",
+      "name": "国际金融",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "FIN201",
+        "FIN203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "汇率决定",
+        "国际收支"
+      ]
+    },
+    {
+      "course_id": "FIN301",
+      "name": "公司金融",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "FIN204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "DCF估值",
+        "并购重组",
+        "股利政策"
+      ]
+    },
+    {
+      "course_id": "FIN302",
+      "name": "证券投资学",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "FIN202",
+        "FIN204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "CAPM/APT",
+        "组合管理",
+        "资产定价"
+      ]
+    },
+    {
+      "course_id": "FIN303",
+      "name": "金融工程与衍生品",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "FIN302"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "期权期货定价",
+        "对冲策略"
+      ]
+    },
+    {
+      "course_id": "FIN304",
+      "name": "Python金融数据分析",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "FIN205"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Python量化回测",
+        "Wind/AkShare数据"
+      ]
+    },
+    {
+      "course_id": "FIN305",
+      "name": "商业银行经营管理",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "FIN203"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "信贷风控",
+        "资产负债管理"
+      ]
+    },
+    {
+      "course_id": "FIN306",
+      "name": "金融风险管理",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "prerequisites": [
+        "FIN302",
+        "FIN303"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "VaR度量",
+        "巴塞尔协议"
+      ]
+    },
+    {
+      "course_id": "FIN307",
+      "name": "金融科技与大数据征信",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "FIN203",
+        "FIN304"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "区块链金融认知",
+        "风控建模"
+      ]
+    },
+    {
+      "course_id": "FIN401",
+      "name": "专业实习与金融综合实训",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "FIN301",
+        "FIN302"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "行业研究报告",
+        "模拟交易实操"
+      ]
+    },
+    {
+      "course_id": "FIN402",
+      "name": "毕业论文",
+      "credits": 8.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "FIN205",
+        "FIN301"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "实证研究",
+        "论文写作"
+      ]
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；无特殊全校统一高GPA硬杠，但热门接收学院会按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "商学院一般结合笔试（数学/经济学基础）与面试综合选拔（具体以当年商学院公示细则为准）",
+    "common_credit_substitutions": [
+      "微积分 ⇄ 高等数学（上/下）",
+      "线性代数、概率论 ⇄ 理工科同类数学课程",
+      "通识类课程直接互认"
+    ]
+  },
+  "source_url": "https://sxy.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

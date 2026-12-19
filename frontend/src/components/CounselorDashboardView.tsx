@@ -1,0 +1,119 @@
+"use client";
+
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ShieldCheck, UsersRound } from "lucide-react";
+import { api } from "@/lib/api";
+import { safeText, useRemote } from "@/lib/workspace";
+import { DataNote, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
+
+const colors = { pine: "#1F6E58", lake: "#255C99", ginkgo: "#B7791F", dongwu: "#9B1B30" };
+
+export function CounselorDashboardView() {
+  const result = useRemote("counselor", () => api.getCounselorOverview());
+  const data = result.data;
+  const workload = data ? [
+    { name: "健康", value: data.workload_alert_stats.healthy_pct, color: colors.pine },
+    { name: "需关注", value: data.workload_alert_stats.watch_pct, color: colors.ginkgo },
+    { name: "超载", value: data.workload_alert_stats.overload_pct, color: colors.dongwu },
+  ] : [];
+  const freshness = data ? [
+    { name: "已核实", value: data.data_freshness_summary.verified_count, color: colors.pine },
+    { name: "待核查", value: data.data_freshness_summary.pending_count, color: colors.ginkgo },
+    { name: "逾期需复核", value: data.data_freshness_summary.stale_count, color: colors.lake },
+  ] : [];
+  const audit = data ? [
+    { name: "敏感内容拦截", value: data.guardrail_audit_summary.salary_blocked },
+    { name: "联系方式拦截", value: data.guardrail_audit_summary.phone_blocked + data.guardrail_audit_summary.email_blocked },
+    { name: "姓名与学号拦截", value: data.guardrail_audit_summary.name_blocked + data.guardrail_audit_summary.student_id_blocked },
+    { name: "无依据输出预警", value: data.guardrail_audit_summary.hallucination_flagged },
+  ] : [];
+  return <>
+    <PageHeading title="辅导员脱敏看板" description="查看模拟学生群体的目标、学业进度与负荷，以及当前知识库核验情况。" />
+    <div className="flex flex-wrap items-center gap-2.5 border border-pine-border bg-pine-soft px-4 py-3 text-sm text-pine">
+      <ShieldCheck size={19} /> <strong>脱敏演示视图 · 符合数智学工隐私保护规范</strong>
+    </div>
+    {result.loading && <Loading label="正在汇总脱敏演示数据…" />}
+    {result.error && <Failure message={result.error} retry={result.retry} />}
+    {data && <>
+      <div className="studio-panel flex flex-wrap items-center gap-4 p-4">
+        <span className="feature-icon"><UsersRound size={19} /></span>
+        <span className="font-mono text-2xl font-semibold">{data.total_simulated_students}</span>
+        <div><strong className="block text-sm">模拟学生场景</strong><p className="mt-1 text-xs text-ink-muted">{safeText(data.anonymization_note)}</p></div>
+        <time dateTime={data.generated_at} className="ml-auto font-mono text-xs text-ink-muted">生成于 {data.generated_at.slice(0, 16).replace("T", " ")} UTC</time>
+      </div>
+      <div className="counselor-grid">
+        <section className="studio-panel min-w-0">
+          <div className="section-bar"><h2 className="section-title">脱敏专业分布</h2></div>
+          <div className="chart-frame">
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={data.major_distribution} margin={{ left: 0, right: 12, top: 12, bottom: 8 }}>
+                <CartesianGrid vertical={false} stroke="#E2E6EC" /><XAxis dataKey="major" interval={0} tick={{ fontSize: 11, fill: "#425066" }} tickFormatter={(v: string) => (v.length > 4 ? v.slice(0, 4) : v)} /><YAxis allowDecimals={false} width={38} />
+                <Tooltip formatter={(value) => [value, "模拟学生"]} /><Bar dataKey="count" name="模拟学生" fill={colors.lake} maxBarSize={38} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="table-scroll"><table className="studio-table"><thead><tr><th>专业</th><th>人数</th><th>平均学分进度</th></tr></thead>
+            <tbody>{data.major_distribution.map((row) => <tr key={row.major}><th scope="row">{safeText(row.major)}</th><td>{row.count}</td><td>{row.avg_progress_pct}%</td></tr>)}</tbody>
+          </table></div>
+        </section>
+        <section className="studio-panel min-w-0">
+          <div className="section-bar"><h2 className="section-title">学生高频困惑主题</h2></div>
+          <div className="chart-frame">
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={data.top_student_concerns} layout="vertical" margin={{ right: 20, top: 10 }}>
+                <CartesianGrid horizontal={false} stroke="#E2E6EC" /><XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
+                <YAxis dataKey="topic" type="category" width={92} interval={0} tick={{ fontSize: 11 }} />
+                <Tooltip formatter={(value) => [`${value}%`, "场景占比"]} /><Bar dataKey="share_pct" fill={colors.lake} maxBarSize={17} isAnimationActive={false} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <ul className="divide-y divide-stone text-sm">
+            {data.top_student_concerns.map((row) => <li className="flex justify-between gap-3 px-4 py-2" key={row.topic}>
+              <span>{safeText(row.topic)}</span><span className="text-ink-muted">{safeText(row.trend)} · {row.share_pct}%</span>
+            </li>)}
+          </ul>
+        </section>
+        <section className="studio-panel min-w-0">
+          <div className="section-bar"><h2 className="section-title">学业负荷预警分布</h2></div>
+          <div className="chart-frame">
+            <ResponsiveContainer width="100%" height={210}>
+              <PieChart><Pie data={workload} dataKey="value" nameKey="name" innerRadius={51} outerRadius={79} isAnimationActive={false}>
+                {workload.map((row) => <Cell key={row.name} fill={row.color} />)}
+              </Pie><Tooltip formatter={(value) => [`${value}%`, "场景占比"]} /></PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3 px-4 pb-4 text-sm">
+            {workload.map((row) => <span className="flex items-center gap-1.5" key={row.name}>
+              <i className="h-2.5 w-2.5 rounded-sm" style={{ background: row.color }} /> {row.name} {row.value}%
+            </span>)}
+          </div>
+        </section>
+        <section className="studio-panel min-w-0">
+          <div className="section-bar"><h2 className="section-title">知识库新鲜度</h2></div>
+          <div className="chart-frame">
+            <ResponsiveContainer width="100%" height={210}>
+              <BarChart data={freshness} margin={{ top: 12, right: 12 }}>
+                <CartesianGrid vertical={false} stroke="#E2E6EC" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis width={38} allowDecimals={false} />
+                <Tooltip /><Bar dataKey="value" name="资料条目" maxBarSize={44} isAnimationActive={false}>
+                  {freshness.map((row) => <Cell key={row.name} fill={row.color} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <p className="px-4 pb-4 text-xs text-ink-muted">{freshness.map((row) => `${row.name} ${row.value} 条`).join(" · ")}。逾期条目可同时计入核验状态。</p>
+        </section>
+      </div>
+      <section className="studio-panel">
+        <div className="section-bar"><h2 className="section-title">内容安全护栏审计</h2><span className="studio-tag studio-tag-pine">{safeText(data.guardrail_audit_summary.status)}</span></div>
+        <dl className="grid gap-3 p-4 sm:grid-cols-3">
+          {audit.map((row) => <div className="border-l-2 border-stone pl-3" key={row.name}><dt className="text-sm text-ink-secondary">{row.name}</dt>
+            <dd className="font-mono text-xl font-semibold">{row.value}</dd></div>)}
+        </dl>
+      </section>
+    </>}
+    <DataNote target={{ type: "other", id: "counselor_anonymized" }}>
+      {data && <><Source value={{ confidence_status: "脱敏演示" }} compact />
+        <span>来源为模拟场景与服务审计统计 · 生成日期 {data.generated_at.slice(0, 10)}</span></>}
+    </DataNote>
+  </>;
+}

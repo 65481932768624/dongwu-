@@ -1,0 +1,352 @@
+{
+  "major_id": "law_2025",
+  "major_name": "法学",
+  "college": "王健法学院",
+  "college_url": "https://law.suda.edu.cn",
+  "degree": "法学学士",
+  "duration_years": 4,
+  "total_credits_required": 150,
+  "credits_note": "苏州大学王健法学院秉承东吴法科传统；完整2025培养方案精确学分细目需教务内网核实",
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（法理、宪法、法制史等）",
+      "required_credits": 24
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（教育部10+X法学核心主干课）",
+      "required_credits": 44
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（知识产权、公司证券、数据法、涉外法治）",
+      "required_credits": 22
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学（法律诊所、模拟法庭、法院/律所实习、毕业论文）",
+      "required_credits": 18
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "LAW101",
+      "name": "法理学",
+      "credits": 4.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "法律思维",
+        "法解释学入门"
+      ]
+    },
+    {
+      "course_id": "LAW102",
+      "name": "宪法学",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "公法框架",
+        "基本权利分析"
+      ]
+    },
+    {
+      "course_id": "LAW103",
+      "name": "中国法制史",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "制度演变脉络"
+      ]
+    },
+    {
+      "course_id": "LAW104",
+      "name": "民法总论",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "请求权基础",
+        "法律行为分析"
+      ]
+    },
+    {
+      "course_id": "LAW105",
+      "name": "刑法总论",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "犯罪构成三阶层/四要件",
+        "刑法解释"
+      ]
+    },
+    {
+      "course_id": "LAW201",
+      "name": "物权法与担保制度",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "物权变动",
+        "案例鉴定式分析"
+      ]
+    },
+    {
+      "course_id": "LAW202",
+      "name": "刑法分论",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW105"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "罪名辨析",
+        "实务量刑"
+      ]
+    },
+    {
+      "course_id": "LAW203",
+      "name": "行政法与行政诉讼法",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "依法行政",
+        "复议与诉讼审查"
+      ]
+    },
+    {
+      "course_id": "LAW204",
+      "name": "债法与合同法",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW104",
+        "LAW201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "合同审查",
+        "违约救济"
+      ]
+    },
+    {
+      "course_id": "LAW205",
+      "name": "商法总论与公司法",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "公司治理",
+        "股东权利与合规"
+      ]
+    },
+    {
+      "course_id": "LAW206",
+      "name": "刑事诉讼法",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW105"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "证据规则",
+        "辩护与庭审流程"
+      ]
+    },
+    {
+      "course_id": "LAW301",
+      "name": "民事诉讼法",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "诉讼策略",
+        "执行程序"
+      ]
+    },
+    {
+      "course_id": "LAW302",
+      "name": "侵权责任法",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "归责原则",
+        "损害赔偿计算"
+      ]
+    },
+    {
+      "course_id": "LAW303",
+      "name": "经济法学",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW102",
+        "LAW204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "反垄断与竞争法",
+        "市场规制"
+      ]
+    },
+    {
+      "course_id": "LAW304",
+      "name": "知识产权法学",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "LAW201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "著作权/专利/商标",
+        "IP维权检索"
+      ]
+    },
+    {
+      "course_id": "LAW305",
+      "name": "国际公法与国际私法",
+      "credits": 4.0,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "prerequisites": [
+        "LAW102",
+        "LAW204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "冲突规范",
+        "涉外争端解决"
+      ]
+    },
+    {
+      "course_id": "LAW306",
+      "name": "国际经济法",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "LAW305"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "国际贸易合规",
+        "WTO规则"
+      ]
+    },
+    {
+      "course_id": "LAW307",
+      "name": "法律检索与实证研究方法",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "LAW204"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "北大法宝/威科先行",
+        "判例分析报告"
+      ]
+    },
+    {
+      "course_id": "LAW401",
+      "name": "模拟法庭与专业实习",
+      "credits": 6.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "LAW206",
+        "LAW301"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "法庭辩论",
+        "律师/法务文书"
+      ]
+    },
+    {
+      "course_id": "LAW402",
+      "name": "毕业论文",
+      "credits": 8.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "LAW307"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "规范分析",
+        "法学论文写作"
+      ]
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；无特殊全校统一高GPA硬杠，但热门接收学院会按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "王健法学院一般组织笔试/面试考查逻辑表达与法学基础素养（具体名额与科目以学院当年细则为准）",
+    "common_credit_substitutions": [
+      "思想道德与法治不可替代法理学/宪法学核心专业课",
+      "通识教育课直接置换"
+    ]
+  },
+  "source_url": "https://law.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

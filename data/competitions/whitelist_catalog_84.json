@@ -1,0 +1,1136 @@
+{
+  "catalog_name": "中国高等教育学会《2023全国普通高校大学生竞赛分析报告》84项竞赛目录（2024延续口径）",
+  "note": "79-84项随高职/世界技能大赛口径微调，具体当年有效名单以中国高等教育学会及苏州大学教务部当年认定文件为准",
+  "collected_at": "2026-12-19",
+  "total": 84,
+  "items": [
+    {
+      "no": 1,
+      "name": "中国国际大学生创新大赛（原“互联网+”）",
+      "category": "综合创新",
+      "applicable_disciplines": [
+        "全学科",
+        "人工智能",
+        "计算机科学与技术",
+        "金融学",
+        "汉语言文学",
+        "法学",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 2,
+      "name": "“挑战杯”全国大学生课外学术科技作品竞赛",
+      "category": "综合创新",
+      "applicable_disciplines": [
+        "全学科",
+        "人工智能",
+        "计算机科学与技术",
+        "金融学",
+        "汉语言文学",
+        "法学",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 3,
+      "name": "“挑战杯”中国大学生创业计划大赛",
+      "category": "综合创新",
+      "applicable_disciplines": [
+        "全学科",
+        "金融学",
+        "人工智能",
+        "计算机科学与技术",
+        "汉语言文学",
+        "法学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 4,
+      "name": "ACM-ICPC国际大学生程序设计竞赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 5,
+      "name": "全国大学生数学建模竞赛",
+      "category": "数学与统计",
+      "applicable_disciplines": [
+        "数学与应用数学",
+        "人工智能",
+        "计算机科学与技术",
+        "金融学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 6,
+      "name": "全国大学生电子设计竞赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "电子信息",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 7,
+      "name": "中国大学生医学技术技能大赛",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "医学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 8,
+      "name": "全国大学生机械创新设计大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "机械工程",
+        "机器人工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 9,
+      "name": "全国大学生结构设计竞赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "土木工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 10,
+      "name": "全国大学生广告艺术大赛",
+      "category": "艺术设计",
+      "applicable_disciplines": [
+        "汉语言文学",
+        "艺术设计",
+        "新闻传播"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 11,
+      "name": "全国大学生智能汽车竞赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "自动化",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 12,
+      "name": "全国大学生电子商务“创新、创意及创业”挑战赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "经管类",
+        "计算机科学与技术",
+        "汉语言文学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 13,
+      "name": "中国大学生工程实践与创新能力大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "机械工程",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 14,
+      "name": "全国大学生物流设计大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "经管类",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 15,
+      "name": "“外研社·国才杯”“理解当代中国”全国大学生外语能力大赛",
+      "category": "人文与外语",
+      "applicable_disciplines": [
+        "全学科",
+        "汉语言文学",
+        "法学",
+        "金融学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 16,
+      "name": "两岸新锐设计竞赛·华灿奖",
+      "category": "艺术设计",
+      "applicable_disciplines": [
+        "艺术设计",
+        "汉语言文学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 17,
+      "name": "全国大学生创新创业训练计划年会展示",
+      "category": "综合创新",
+      "applicable_disciplines": [
+        "全学科"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 18,
+      "name": "全国大学生化工设计竞赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "化工材料"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 19,
+      "name": "全国大学生机器人大赛（RoboMaster / RoboCon）",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "机器人工程",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 20,
+      "name": "全国大学生市场调查与分析大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "数学与应用数学",
+        "汉语言文学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 21,
+      "name": "全国大学生先进成图技术与产品信息建模创新大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "机械工程",
+        "土木工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 22,
+      "name": "全国三维数字化创新设计大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "机械工程",
+        "艺术设计"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 23,
+      "name": "“西门子杯”中国智能制造挑战赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "自动化",
+        "人工智能",
+        "机械工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 24,
+      "name": "中国大学生服务外包创新创业大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "金融学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 25,
+      "name": "中国大学生计算机设计大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "汉语言文学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 26,
+      "name": "中国高校计算机大赛（大数据/天梯赛/移动应用/网络技术/AI创意）",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 27,
+      "name": "蓝桥杯全国软件和信息技术专业人才大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 28,
+      "name": "米兰设计周—中国高校设计学科师生优秀作品展",
+      "category": "艺术设计",
+      "applicable_disciplines": [
+        "艺术设计"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 29,
+      "name": "全国大学生地质技能竞赛",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "地质学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 30,
+      "name": "全国大学生光电设计竞赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "光电信息",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 31,
+      "name": "全国大学生集成电路创新创业大赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "微电子",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 32,
+      "name": "全国大学生金相技能大赛",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "材料科学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 33,
+      "name": "全国大学生信息安全竞赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "网络空间安全",
+        "法学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 34,
+      "name": "未来设计师·全国高校数字艺术设计大赛",
+      "category": "艺术设计",
+      "applicable_disciplines": [
+        "艺术设计",
+        "汉语言文学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 35,
+      "name": "全国周培源大学生力学竞赛",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "力学",
+        "物理",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 36,
+      "name": "中国大学生机械工程创新创意大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "机械工程",
+        "材料科学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 37,
+      "name": "中国机器人大赛暨RoboCup机器人世界杯中国赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "机器人工程",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 38,
+      "name": "“中国软件杯”大学生软件设计大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 39,
+      "name": "中美青年创客大赛",
+      "category": "综合创新",
+      "applicable_disciplines": [
+        "全学科",
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 40,
+      "name": "睿抗机器人开发者大赛（RAICOM）",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "计算机科学与技术",
+        "机器人工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 41,
+      "name": "“大唐杯”全国大学生新一代信息通信技术大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "通信工程",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 42,
+      "name": "华为ICT大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "网络工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 43,
+      "name": "全国大学生嵌入式芯片与系统设计竞赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "计算机科学与技术",
+        "电子信息"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 44,
+      "name": "全国大学生生命科学竞赛（CULSC）",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "生命科学",
+        "医学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 45,
+      "name": "全国大学生物理实验竞赛",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "物理学",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 46,
+      "name": "全国高校BIM毕业设计创新大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "土木工程",
+        "建筑学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 47,
+      "name": "全国高校商业精英挑战赛（品牌/国贸/双创/会计等）",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "经管类",
+        "汉语言文学",
+        "法学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 48,
+      "name": "“学创杯”全国大学生创业综合模拟大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "经管类"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 49,
+      "name": "中国高校智能机器人创意大赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "机器人工程",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 50,
+      "name": "中国好创意暨全国数字艺术设计大赛",
+      "category": "艺术设计",
+      "applicable_disciplines": [
+        "艺术设计",
+        "汉语言文学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 51,
+      "name": "中国机器人及人工智能大赛",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "计算机科学与技术",
+        "机器人工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 52,
+      "name": "全国大学生节能减排社会实践与科技竞赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "能源动力",
+        "环境",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 53,
+      "name": "“21世纪杯”全国英语演讲比赛",
+      "category": "人文与外语",
+      "applicable_disciplines": [
+        "全学科",
+        "汉语言文学",
+        "法学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 54,
+      "name": "iCAN大学生创新创业大赛",
+      "category": "综合创新",
+      "applicable_disciplines": [
+        "全学科",
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 55,
+      "name": "“工行杯”全国大学生金融科技创新大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 56,
+      "name": "中华经典诵写讲大赛",
+      "category": "人文与外语",
+      "applicable_disciplines": [
+        "汉语言文学",
+        "教育学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 57,
+      "name": "“外教社杯”全国高校学生跨文化能力大赛",
+      "category": "人文与外语",
+      "applicable_disciplines": [
+        "汉语言文学",
+        "外语",
+        "法学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 58,
+      "name": "百度之星·程序设计大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 59,
+      "name": "全国大学生工业设计大赛",
+      "category": "艺术设计",
+      "applicable_disciplines": [
+        "工业设计"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 60,
+      "name": "全国大学生水利创新设计大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "水利工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 61,
+      "name": "全国大学生化工实验大赛",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "化学化工"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 62,
+      "name": "全国大学生化学实验创新设计大赛",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "化学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 63,
+      "name": "全国大学生计算机系统能力大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 64,
+      "name": "全国大学生花园设计建造竞赛",
+      "category": "艺术设计",
+      "applicable_disciplines": [
+        "风景园林"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 65,
+      "name": "全国大学生物联网设计竞赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "物联网"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 66,
+      "name": "全国大学生信息安全与对抗技术竞赛（ISCC）",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "网络空间安全"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 67,
+      "name": "全国大学生测绘学科创新创业智能大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "测绘工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 68,
+      "name": "全国大学生统计建模大赛",
+      "category": "数学与统计",
+      "applicable_disciplines": [
+        "数学与应用数学",
+        "金融学",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 69,
+      "name": "全国大学生能源经济学术创意大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "经济学",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 70,
+      "name": "全国大学生基础医学创新研究暨实验设计论坛（大赛）",
+      "category": "理学与医学",
+      "applicable_disciplines": [
+        "基础医学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 71,
+      "name": "全国大学生数字媒体科技作品及创意竞赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "计算机科学与技术",
+        "人工智能",
+        "汉语言文学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 72,
+      "name": "全国本科院校税收风险管控案例大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "财税会计",
+        "法学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 73,
+      "name": "全国企业竞争模拟大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "经管类"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 74,
+      "name": "全国高等院校数智化企业经营沙盘大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "金融学",
+        "经管类"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 75,
+      "name": "全国数字建筑创新应用大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "土木工程",
+        "建筑学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 76,
+      "name": "全球校园人工智能算法精英大赛",
+      "category": "信息与计算机",
+      "applicable_disciplines": [
+        "人工智能",
+        "计算机科学与技术",
+        "数学与应用数学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 77,
+      "name": "国际大学生智能农业装备创新大赛",
+      "category": "机械与工程",
+      "applicable_disciplines": [
+        "农业工程",
+        "人工智能"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 78,
+      "name": "“科云杯”全国大学生财会职业能力大赛",
+      "category": "商科与经济",
+      "applicable_disciplines": [
+        "会计学",
+        "金融学"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "no": 79,
+      "name": "世界职业院校技能大赛（含高职体系调整项）",
+      "category": "职业技能",
+      "applicable_disciplines": [
+        "职业技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "no": 80,
+      "name": "全国大学生机器人大赛—RoboTac",
+      "category": "电子与机器人",
+      "applicable_disciplines": [
+        "人工智能",
+        "机器人工程"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "no": 81,
+      "name": "世界技能大赛",
+      "category": "职业技能",
+      "applicable_disciplines": [
+        "职业技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "no": 82,
+      "name": "世界技能大赛中国选拔赛",
+      "category": "职业技能",
+      "applicable_disciplines": [
+        "职业技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "no": 83,
+      "name": "一带一路暨金砖国家技能发展与技术创新大赛",
+      "category": "职业技能",
+      "applicable_disciplines": [
+        "职业技术",
+        "信息与计算机"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    },
+    {
+      "no": 84,
+      "name": "码蹄杯全国职业院校程序设计大赛",
+      "category": "职业技能",
+      "applicable_disciplines": [
+        "计算机科学与技术"
+      ],
+      "source_url": "https://www.cahe.edu.cn",
+      "secondary_ref_url": "http://rank.moocollege.com",
+      "collected_at": "2026-12-19",
+      "confidence_status": "待核实"
+    }
+  ]
+}

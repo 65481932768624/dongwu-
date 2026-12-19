@@ -1,0 +1,196 @@
+import json
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from threading import Lock
+from typing import Annotated
+from uuid import uuid4
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+
+from ..config import OFFICIAL_MODELS
+from ..data_loader import DataSnapshot
+from ..engines.academic_graph import completion_pct, evaluate_academic
+from ..engines.planner import UnknownPlanTarget, adjust_plan, generate_plan
+from ..engines.recommender import (
+    GOAL_LABELS, filter_competitions, filter_labs, filter_outlets, generate_lab_email_draft, recommend_pathways,
+)
+from ..schemas import (
+    AcademicEvaluateRequest, AcademicEvaluateResponse, AdvisorChatRequest, AdvisorChatResponse, CompetitionItem,
+    CorrectionRequest, CorrectionResponse, CounselorOverviewResponse, EmailDraftRequest, EmailDraftResponse,
+    LabItem, MajorPlan, MajorSummary, OutletItem, PathwayRecommendRequest, PathwayRecommendResponse,
+    PlannerAdjustRequest, PlannerGenerateRequest, PlannerResponse, PoliciesBundle, TaskItem, WhitelistCatalogMeta,
+)
+
+router = APIRouter(prefix="/api/v1")
+
+
+class CorrectionLog:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self._lock = Lock()
+
+    def append(self, ticket: str, payload: dict) -> None:
+        entry = {"ticket_id": ticket, "recorded_at": datetime.now(timezone.utc).isoformat(), **payload}
+        line = json.dumps(entry, ensure_ascii=False) + "\n"
+        with self._lock, self.path.open("a", encoding="utf-8") as stream:
+            stream.write(line)
+
+
+def get_data(request: Request) -> DataSnapshot:
+    return request.app.state.loader.reload(force=False)
+
+
+Data = Annotated[DataSnapshot, Depends(get_data)]
+
+
+def require_major(major_id: str, data: DataSnapshot) -> MajorPlan:
+    major = data.majors.get(major_id)
+    if not major:
+        raise HTTPException(status_code=404, detail="未找到对应专业的培养方案。")
+    return major
+
+
+@router.get("/health")
+def health(request: Request):
+    return {"status": "ok", "llm_mode": request.app.state.settings.llm_mode, "models": OFFICIAL_MODELS}
+
+
+@router.get("/majors", response_model=list[MajorSummary])
+def list_majors(data: Data):
+    return [MajorSummary.model_validate({**major.model_dump(), "course_count": len(major.courses)})
+            for major in data.majors.values()]
+
+
+@router.get("/majors/{major_id}/plan", response_model=MajorPlan)
+def major_plan(major_id: str, data: Data):
+    return require_major(major_id, data)
+
+
+@router.post("/academic/evaluate", response_model=AcademicEvaluateResponse)
+def academic_evaluate(payload: AcademicEvaluateRequest, data: Data):
+    major = require_major(payload.major_id, data)
+    target = require_major(payload.target_transfer_major_id, data) if payload.target_transfer_major_id else None
+    return evaluate_academic(payload, major, target)
+
+
+@router.get("/labs", response_model=list[LabItem])
+def list_labs(data: Data, college: str = "", major_id: str = "", skill: str = "", q: str = ""):
+    return filter_labs(data, college, major_id, skill, q)
+
+
+@router.post("/labs/email-draft", response_model=EmailDraftResponse)
+def lab_email(payload: EmailDraftRequest, request: Request, data: Data):
+    lab = next((item for item in data.labs if item.lab_id == payload.lab_id), None)
+    if lab is None:
+        raise HTTPException(status_code=404, detail="未找到对应课题组。")
+    guardrail = request.app.state.guardrail
+
+    clean, passed = guardrail.filter_fields(payload.model_dump(exclude={"lab_id"}))
+    draft = generate_lab_email_draft(payload.model_copy(update=clean), lab)
+    text, draft_passed = guardrail.filter_fields(draft.model_dump(include={"subject", "body", "checklist"}))
+    return draft.model_copy(update={**text, "guardrail_passed": passed and draft_passed})
+
+
+@router.get("/outlets", response_model=list[OutletItem])
+def list_outlets(data: Data, major_id: str = "", category: str = "", q: str = ""):
+    return filter_outlets(data, major_id, category, q)
+
+
+@router.get("/competitions", response_model=list[CompetitionItem])
+def list_competitions(data: Data, tier: str = "", major_id: str = "", q: str = ""):
+    return filter_competitions(data, tier, major_id, q)
+
+
+@router.get("/competitions/whitelist-84", response_model=WhitelistCatalogMeta)
+def whitelist(data: Data):
+    return data.whitelist
+
+
+@router.get("/policies", response_model=PoliciesBundle)
+def policies(data: Data):
+    return data.policies
+
+
+@router.post("/pathways/recommend", response_model=PathwayRecommendResponse)
+def pathways(payload: PathwayRecommendRequest, data: Data):
+    require_major(payload.major_id, data)
+    return recommend_pathways(payload, data)
+
+
+@router.post("/planner/generate", response_model=PlannerResponse)
+async def planner_generate(payload: PlannerGenerateRequest, request: Request, data: Data):
+    require_major(payload.major_id, data)
+    guardrail = request.app.state.guardrail
+    clean, passed = guardrail.filter_fields(payload.model_dump(include={"custom_note", "current_skills"}))
+    try:
+        plan = generate_plan(payload.model_copy(update=clean), data)
+    except UnknownPlanTarget as error:
+        raise HTTPException(status_code=404, detail=str(error)) from None
+    context = f"{plan.summary}。学生每周可用 {payload.weekly_available_hours:g} 小时。{clean['custom_note']}"
+    return await request.app.state.provider.enhance_plan(plan, context, payload.model_name, input_passed=passed)
+
+
+@router.post("/planner/adjust", response_model=PlannerResponse)
+async def planner_adjust(payload: PlannerAdjustRequest, request: Request):
+    guardrail = request.app.state.guardrail
+    clean, passed = guardrail.filter_fields(payload.model_dump(exclude={"model_name", "plan_id"}))
+    clean["current_tasks"] = [TaskItem.model_validate(task) for task in clean["current_tasks"]]
+    plan = adjust_plan(payload.model_copy(update=clean))
+    return await request.app.state.provider.enhance_plan(plan, clean["instruction"], payload.model_name, input_passed=passed)
+
+
+@router.post("/advisor/chat", response_model=AdvisorChatResponse)
+async def advisor_chat(payload: AdvisorChatRequest, request: Request, data: Data):
+    return await request.app.state.provider.chat(payload, data)
+
+
+@router.post("/feedback/correction", response_model=CorrectionResponse)
+def correction(payload: CorrectionRequest, request: Request):
+    guardrail = request.app.state.guardrail
+    clean, passed = guardrail.filter_fields(payload.model_dump())
+    ticket = uuid4().hex
+    try:
+        request.app.state.correction_log.append(ticket, clean)
+    except OSError:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="纠错记录暂时无法保存，请稍后重试。") from None
+    return CorrectionResponse(ticket_id=ticket, message="已记录纠错反馈，感谢提供核查线索。", guardrail_passed=passed)
+
+
+@router.get("/counselor/overview", response_model=CounselorOverviewResponse)
+def counselor_overview(request: Request, data: Data):
+    distribution = []
+    concerns: Counter[str] = Counter()
+    workload: Counter[str] = Counter()
+    profiles = (
+        (1, ["research_lab", "major_transfer"], 15), (2, ["scholarship", "research_lab"], 12),
+        (3, ["postgrad_recommend", "direct_employment", "research_lab", "entrepreneurship"], 15),
+        (4, ["postgrad_exam", "civil_service", "direct_employment"], 18),
+    )
+    for major in data.majors.values():
+        progress = []
+        for grade, goals, available in profiles:
+            credits = sum(course.credits for course in major.courses if course.recommended_semester < grade * 2 - 1)
+            progress.append(completion_pct(credits, major.total_credits_required))
+            concerns.update(GOAL_LABELS[goal] for goal in goals)
+            payload = PlannerGenerateRequest(major_id=major.major_id, grade=grade, goals=goals,
+                                             weekly_available_hours=available)
+            plan = generate_plan(payload, data)
+            workload["overload" if plan.overload_warning else
+                     "watch" if plan.weekly_planned_hours >= 0.8 * min(available, 18) else "healthy"] += 1
+        distribution.append({"major": major.major_name, "count": len(progress),
+                             "avg_progress_pct": round(sum(progress) / len(progress), 1)})
+    students = len(distribution) * len(profiles)
+
+    def pct(n, total):
+        return round(n / total * 100, 1) if total else 0.0
+
+    return CounselorOverviewResponse(
+        generated_at=datetime.now(timezone.utc).isoformat(),
+        anonymization_note="学业进度、目标及负荷使用各专业的模拟场景。数据新鲜度与护栏计数来自当前资料及服务进程。",
+        total_simulated_students=students, major_distribution=distribution,
+        top_student_concerns=[{"topic": topic, "share_pct": pct(n, students), "trend": "模拟场景"}
+                              for topic, n in concerns.most_common()],
+        workload_alert_stats={f"{level}_pct": pct(workload[level], students) for level in ("healthy", "watch", "overload")},
+        data_freshness_summary=data.freshness, guardrail_audit_summary=request.app.state.guardrail.summary(),
+    )

@@ -1,0 +1,53 @@
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from .config import BACKEND_DIR, Settings
+from .data_loader import DataLoader
+from .llm.guardrail import Guardrail
+from .llm.provider import LLMProvider
+from .routers.api import CorrectionLog, router
+
+
+def create_app(settings: Settings | None = None, *, correction_log_path: Path | None = None) -> FastAPI:
+    settings = settings or Settings()
+    app = FastAPI(title="东吴学途参谋 SooPath Advisor", version="2.0")
+    app.state.settings = settings
+    app.state.loader = DataLoader(settings.data_dir)
+    app.state.guardrail = Guardrail()
+    app.state.provider = LLMProvider(settings, app.state.guardrail)
+    app.state.correction_log = CorrectionLog(correction_log_path or BACKEND_DIR / "corrections_log.jsonl")
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
+                       allow_methods=["GET", "POST"], allow_headers=["*"])
+    app.include_router(router)
+
+    @app.get("/")
+    def root():
+        return {"service": "东吴学途参谋 SooPath Advisor", "status": "ok", "health": "/api/v1/health", "docs": "/docs"}
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(request: Request, exc: RequestValidationError):
+        guardrail = request.app.state.guardrail
+        # Validation errors otherwise echo invalid request values to clients.
+        messages = {
+            "missing": "请填写此项",
+            "string_too_short": "内容不能为空",
+            "string_too_long": "内容超出长度限制",
+            "too_long": "条目数量超出限制",
+            "invalid_source_url": "请填写有效的 HTTP 或 HTTPS 链接",
+            "greater_than_equal": "数值低于允许范围",
+            "less_than_equal": "数值超出允许范围",
+            "finite_number": "请输入有限数值",
+        }
+        detail = [{"type": error["type"], "msg": messages.get(error["type"], "格式不符合要求"),
+                   "loc": [guardrail.filter_text(part)[0] if isinstance(part, str) else part
+                           for part in error["loc"]]} for error in exc.errors()]
+        return JSONResponse(status_code=422, content={"detail": detail})
+
+    return app
+
+
+app = create_app()

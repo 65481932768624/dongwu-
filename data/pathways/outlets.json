@@ -1,0 +1,1898 @@
+{
+  "version": "2.0",
+  "collected_at": "2026-12-19",
+  "salary_policy": "严格合规：本文件已剔除所有收入与回报数值描述",
+  "total": 33,
+  "outlets": [
+    {
+      "outlet_id": "out_llm_app",
+      "title": "大模型应用开发工程师",
+      "category": "AI与软件工程",
+      "related_majors": [
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "role_summary": "基于主流大语言模型与智能体框架，面向业务场景构建RAG知识库、Agent工作流、Prompt评测及端到端AI产品。",
+      "jd_core_requirements": [
+        "精通Python工程开发及异步Web框架（FastAPI/Flask）",
+        "熟练掌握RAG检索增强生成（切分、Embedding、重排、向量数据库）",
+        "具备Agent工具调用（Function Calling/MCP）与多步编排经验",
+        "掌握Prompt设计、幻觉抑制与自动化评测指标构建",
+        "了解主流模型微调（LoRA/QLoRA）与Docker容器化部署"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "学好Python、C/C++基础、高等数学与线性代数",
+          "完成“X+ai”通识课程并日常使用LLM辅助学习"
+        ],
+        "大二": [
+          "掌握数据结构、数据库SQL、HTTP与Linux命令行",
+          "阅读《大模型应用开发：动手做AI Agent》并上线个人首个RAG问答Demo"
+        ],
+        "大三": [
+          "深入FastAPI+Vue全栈集成、LangGraph/MCP工具编排、模型评测体系",
+          "参加AI创新赛/计算机设计大赛并争取暑期互联网AI应用实习"
+        ],
+        "大四": [
+          "打磨开源GitHub作品集与技术博客，备战秋招笔面试与毕业设计"
+        ]
+      },
+      "must_have_skills": [
+        "Python",
+        "FastAPI",
+        "RAG与向量数据库",
+        "Prompt工程",
+        "Agent编排",
+        "Git/Linux"
+      ],
+      "bonus_skills": [
+        "vLLM推理部署",
+        "LoRA微调",
+        "前端React/Vue",
+        "模型评测框架(Ragas)"
+      ],
+      "recommended_projects": [
+        "垂直领域RAG智能参谋系统（带引用溯源与防幻觉校验）",
+        "多工具协同Agent自动化工作流平台",
+        "大模型输出质量离线评测套件"
+      ],
+      "recommended_certs_or_tools": [
+        "LangChain/LangGraph",
+        "Milvus/Chroma/Qdrant",
+        "Docker",
+        "HuggingFace"
+      ],
+      "internship_timeline": "大二暑期可投递苏州本地或上海AI初创实习；大三暑期冲刺头部科技企业日常/暑期实习",
+      "source_url": "https://future.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_dl_algo",
+      "title": "深度学习算法工程师",
+      "category": "AI与算法",
+      "related_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "数学与应用数学"
+      ],
+      "role_summary": "围绕表征学习、模型架构创新、训练加速与下游任务落地开展研究与工程实现。",
+      "jd_core_requirements": [
+        "扎实的微积分、线性代数、概率论与最优化数学基础",
+        "熟练使用PyTorch编写、调试与分布式训练深度神经网络",
+        "深入理解Transformer、CNN、Diffusion等核心架构原理",
+        "具备扎实的LeetCode算法与数据结构编码能力",
+        "能够精读并快速复现顶会论文（NeurIPS/ICLR/CVPR/ACL）"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "死磕高数、线代、C++与Python基础",
+          "开始在LeetCode刷基础数据结构题目"
+        ],
+        "大二": [
+          "精学概率统计、最优化、机器学习（西瓜书/李航统计学习方法）",
+          "学习李沐《动手学深度学习》并尝试联系苏大AI/CS导师进组"
+        ],
+        "大三": [
+          "深入深度学习核心领域，尝试产出论文/专利或高水平竞赛（Kaggle/数学建模）",
+          "大三暑期争取研究型实习"
+        ],
+        "大四": [
+          "确定保研/考研深造或算法岗秋招冲刺（算法岗多数偏好硕士及以上学历，本科需强论文或实习）"
+        ]
+      },
+      "must_have_skills": [
+        "PyTorch",
+        "Python",
+        "线性代数与概率论",
+        "深度学习理论",
+        "数据结构与算法"
+      ],
+      "bonus_skills": [
+        "CUDA/Triton算子",
+        "DDP/DeepSpeed分布式训练",
+        "顶会论文发表"
+      ],
+      "recommended_projects": [
+        "经典论文复现与消融实验仓库",
+        "Kaggle/天池竞赛银牌及以上方案"
+      ],
+      "recommended_certs_or_tools": [
+        "PyTorch",
+        "Weights & Biases",
+        "Git",
+        "Linux/GPU集群"
+      ],
+      "internship_timeline": "大二起进入校内课题组；大三寒暑假寻找高校科研实习或企业算法实习",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_nlp",
+      "title": "自然语言处理 / 大模型算法工程师",
+      "category": "AI与算法",
+      "related_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "汉语言文学"
+      ],
+      "role_summary": "聚焦大语言模型预训练/后训练（SFT/RLHF/DPO）、信息抽取、多语言理解与评测对齐。",
+      "jd_core_requirements": [
+        "熟练掌握Transformer、Tokenizer、Attention及主流开源LLM结构",
+        "具备SFT监督微调、LoRA、RLHF/DPO对齐实验经验",
+        "熟悉中文信息处理、文本分类、命名实体识别与信息抽取",
+        "掌握PyTorch、HuggingFace Transformers与Accelerate生态",
+        "具备数据清洗、配比设计与Benchmark评测能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "掌握Python编程、离散数学与概率基础",
+          "阅读自然语言处理科普与语言学常识"
+        ],
+        "大二": [
+          "学好数据结构与机器学习，重点关注苏大NLP实验室学术讲座与招新"
+        ],
+        "大三": [
+          "掌握《自然语言处理导论》及LLM微调技术栈，参与情感分析/信息抽取/Agent科研项目"
+        ],
+        "大四": [
+          "结合毕业设计产出高质量微调评测报告或学术论文，对接读研深造或秋招"
+        ]
+      },
+      "must_have_skills": [
+        "Python",
+        "PyTorch",
+        "Transformer/LLM",
+        "HuggingFace",
+        "NLP基础"
+      ],
+      "bonus_skills": [
+        "RLHF/DPO/GRPO对齐",
+        "Megatron/DeepSpeed",
+        "语言学背景"
+      ],
+      "recommended_projects": [
+        "垂直行业指令微调模型及防幻觉评测集",
+        "中文长文档结构化信息抽取系统"
+      ],
+      "recommended_certs_or_tools": [
+        "Transformers",
+        "PEFT",
+        "LLaMA-Factory",
+        "vLLM"
+      ],
+      "internship_timeline": "大二大三优先争取苏州大学NLP实验室科研助理机会，大三暑期冲刺大模型团队实习",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_cv",
+      "title": "计算机视觉算法工程师",
+      "category": "AI与算法",
+      "related_majors": [
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "role_summary": "从事目标检测、图像分割、三维重建、多模态理解及工业质检/自动驾驶感知研发。",
+      "jd_core_requirements": [
+        "扎实的数字图像处理与OpenCV编程能力",
+        "精通PyTorch与主流视觉框架（YOLO/MMDetection/Detectron2）",
+        "了解ViT、CLIP、SAM及多模态视觉语言模型（VLM）",
+        "具备C++与模型部署（ONNX/TensorRT）工程意识",
+        "较强的数学矩阵运算与几何投影（相机标定）基础"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打牢线代、微积分、C++与Python基础"
+        ],
+        "大二": [
+          "掌握OpenCV基础处理与深度学习入门，参与智能车/RoboMaster视觉组或学院实验室"
+        ],
+        "大三": [
+          "完成工业质检、医学影像或自动驾驶感知实战项目，并学习模型轻量化量化部署"
+        ],
+        "大四": [
+          "沉淀可演示的实时视觉推理系统与毕业设计，衔接读研或企业研发"
+        ]
+      },
+      "must_have_skills": [
+        "Python",
+        "C++",
+        "PyTorch",
+        "OpenCV",
+        "目标检测与分割"
+      ],
+      "bonus_skills": [
+        "TensorRT/ONNX加速",
+        "3D视觉/SLAM",
+        "多模态VLM"
+      ],
+      "recommended_projects": [
+        "基于YOLO+TensorRT的实时边缘缺陷检测系统",
+        "多模态图文检索与文档解析应用"
+      ],
+      "recommended_certs_or_tools": [
+        "OpenCV",
+        "Ultralytics",
+        "TensorRT",
+        "ONNX Runtime"
+      ],
+      "internship_timeline": "大二加入实验室/机器人战队积累视觉工程经验，大三暑期投递车企/工业视觉/互联网视觉实习",
+      "source_url": "https://future.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_ai_infra",
+      "title": "AI Infra与推理优化工程师",
+      "category": "AI与系统",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "role_summary": "负责大模型训练与推理底层系统架构、算子优化、显存调度、量化压缩与异构计算平台。",
+      "jd_core_requirements": [
+        "扎实的C++与操作系统、计算机组成原理、计算机网络功底",
+        "熟悉GPU体系结构与CUDA/Triton并行编程",
+        "理解KV Cache、PagedAttention、连续批处理等推理加速原理",
+        "熟悉主流推理引擎（vLLM/TensorRT-LLM/SGLang）与分布式通信（NCCL）",
+        "具备Linux性能剖析（Nsight/perf）与Docker/K8s云原生部署能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "把C语言、计算机导论和Linux命令练熟"
+        ],
+        "大二": [
+          "死磕数据结构、计组、OS（推荐MIT 6.S081或同类实验）与现代C++"
+        ],
+        "大三": [
+          "学习CUDA编程与PyTorch底层源码，参与AI系统课程项目或vLLM开源社区贡献"
+        ],
+        "大四": [
+          "准备系统方向面试八股与手撕算子，冲击头部AI云厂与算力芯片公司"
+        ]
+      },
+      "must_have_skills": [
+        "C++",
+        "CUDA基础",
+        "操作系统",
+        "Linux",
+        "推理引擎(vLLM)"
+      ],
+      "bonus_skills": [
+        "Triton",
+        "NCCL分布式通信",
+        "量化(INT4/FP8)",
+        "K8s调度"
+      ],
+      "recommended_projects": [
+        "手写GEMM/FlashAttention玩具版CUDA算子并测速",
+        "本地多卡部署量化LLM压测与吞吐优化报告"
+      ],
+      "recommended_certs_or_tools": [
+        "CUDA Toolkit",
+        "Nsight",
+        "vLLM",
+        "Docker/Kubernetes"
+      ],
+      "internship_timeline": "大三暑期极其推荐投递云厂商、国产算力芯片与大模型Infra团队暑期实习",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_backend",
+      "title": "后端开发工程师（Java/Go/Python）",
+      "category": "AI与软件工程",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "role_summary": "负责高并发业务服务端架构、API网关、数据库设计与分布式中间件运维。",
+      "jd_core_requirements": [
+        "精通至少一门后端语言（Java/Go/Python/C++）",
+        "扎实的408计算机基础（OS、网络、数据结构与算法）",
+        "精通关系型数据库（MySQL索引/事务/锁）与缓存（Redis）",
+        "掌握消息队列（Kafka/RabbitMQ）、微服务与容器化（Docker）",
+        "具备接口安全、日志监控与线上故障排查能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打好C/Java/Python基础与数据结构刷题习惯"
+        ],
+        "大二": [
+          "精学操作系统、计网、数据库，完成一个完整带登录鉴权与CRUD的后端服务"
+        ],
+        "大三": [
+          "深入JVM/Go并发模型、Redis缓存一致性、分布式事务与高并发压测，积极投递暑期实习"
+        ],
+        "大四": [
+          "复盘实习架构经验，刷熟算法高频题，冲刺大厂/金融科技/苏州外企秋招"
+        ]
+      },
+      "must_have_skills": [
+        "Java/Go/Python",
+        "MySQL",
+        "Redis",
+        "计算机网络",
+        "操作系统",
+        "Git"
+      ],
+      "bonus_skills": [
+        "Kafka/RocketMQ",
+        "Kubernetes",
+        "AI接口集成",
+        "开源贡献"
+      ],
+      "recommended_projects": [
+        "仿高并发秒杀/预约系统（含限流、防超卖与压测报告）",
+        "分布式任务调度与日志监控平台"
+      ],
+      "recommended_certs_or_tools": [
+        "Spring Boot / Gin / FastAPI",
+        "MySQL",
+        "Redis",
+        "Docker",
+        "Postman"
+      ],
+      "internship_timeline": "大三下（3-5月）务必冲刺大厂暑期实习，暑期实习转正率远高于裸投秋招",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_frontend",
+      "title": "前端 / 全栈开发工程师",
+      "category": "AI与软件工程",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "role_summary": "打造高质量Web交互体验、设计系统、数据可视化看板及AI原生产品全栈交付。",
+      "jd_core_requirements": [
+        "精通HTML5、CSS3、TypeScript与现代JavaScript（ES6+）",
+        "熟练掌握React或Vue3生态、状态管理与构建工具（Vite）",
+        "了解浏览器渲染原理、HTTP缓存、性能优化与Web安全（XSS/CSRF）",
+        "具备前后端联调、Node.js/FastAPI接口开发及基本UI审美",
+        "能构建流式输出（SSE/WebSocket）等AI交互界面"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "掌握HTML/CSS/JS基础并亲手写个人静态主页"
+        ],
+        "大二": [
+          "学习TypeScript与React/Vue3，配合TailwindCSS复刻经典应用并部署上线"
+        ],
+        "大三": [
+          "补充前端工程化、性能优化、Node.js或Python后端，参加计算机设计大赛或黑客松"
+        ],
+        "大四": [
+          "沉淀在线可点击访问的高颜值作品集网站，冲刺互联网与独立开发者方向"
+        ]
+      },
+      "must_have_skills": [
+        "TypeScript",
+        "React/Vue3",
+        "HTML/CSS",
+        "HTTP/浏览器原理",
+        "Git"
+      ],
+      "bonus_skills": [
+        "Next.js/Nuxt",
+        "Three.js/ECharts可视化",
+        "SSE流式AI交互",
+        "FastAPI全栈"
+      ],
+      "recommended_projects": [
+        "可交互数据可视化与知识图谱Web工作台",
+        "支持流式对话与卡片渲染的AI应用前端"
+      ],
+      "recommended_certs_or_tools": [
+        "Vite",
+        "TailwindCSS",
+        "ESLint/Playwright",
+        "ECharts"
+      ],
+      "internship_timeline": "大二起可承接校园项目或黑客松积累线上作品，大三暑期冲刺互联网大厂实习",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_embedded",
+      "title": "嵌入式与单片机工程师",
+      "category": "硬件与物联网",
+      "related_majors": [
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "role_summary": "负责单片机（STM32/ESP32）固件开发、传感器驱动、嵌入式Linux系统与边缘设备联调。",
+      "jd_core_requirements": [
+        "精通C语言（指针、位运算、内存对齐、状态机）与基础C++",
+        "熟悉STM32/ESP32外设（GPIO/UART/SPI/I2C/PWM/ADC/DMA）",
+        "掌握RTOS（FreeRTOS）多任务调度与中断机制",
+        "能阅读英文芯片手册与硬件原理图，熟练使用示波器/逻辑分析仪",
+        "了解MQTT/CAN/Modbus通信协议及嵌入式Linux基本裁剪"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "认真学好C语言与电路基础，购入STM32或ESP32入门板点亮外设"
+        ],
+        "大二": [
+          "学习FreeRTOS、基础PCB（嘉立创EDA）并组队备战全国大学生电子设计竞赛"
+        ],
+        "大三": [
+          "进阶嵌入式Linux驱动、CAN总线或边缘AI部署（TinyML/RKNN），寻找硬件企业实习"
+        ],
+        "大四": [
+          "携带实物Demo与示波器调试记录参加车企、半导体、工控与物联网企业秋招"
+        ]
+      },
+      "must_have_skills": [
+        "C语言",
+        "STM32/ESP32",
+        "SPI/I2C/UART",
+        "FreeRTOS",
+        "示波器与原理图读图"
+      ],
+      "bonus_skills": [
+        "嵌入式Linux驱动",
+        "PCB设计(嘉立创EDA)",
+        "CAN总线",
+        "边缘AI量化"
+      ],
+      "recommended_projects": [
+        "基于STM32+FreeRTOS的多传感器环境监测与PID控制终端",
+        "ESP32语音交互+MQTT智能家居节点"
+      ],
+      "recommended_certs_or_tools": [
+        "Keil/PlatformIO/VSCode",
+        "CubeMX",
+        "嘉立创EDA",
+        "逻辑分析仪"
+      ],
+      "internship_timeline": "苏州及长三角制造业、芯片与汽车电子企业密集，大三暑期极适合就近实习",
+      "source_url": "https://future.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_robotics",
+      "title": "机器人 / 具身智能工程师",
+      "category": "硬件与物联网",
+      "related_majors": [
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "role_summary": "聚焦移动机器人与机械臂的SLAM建图、导航规划、控制算法及VLA具身智能策略研发。",
+      "jd_core_requirements": [
+        "熟练掌握C++、Python及Linux开发环境",
+        "精通ROS2节点通信、TF坐标变换、Gazebo/Isaac仿真",
+        "了解激光/视觉SLAM、路径规划（A*/RRT/TEB）或运动控制（PID/MPC）",
+        "理解强化学习/模仿学习（ACT/Diffusion Policy）在机械臂控制中的应用",
+        "具备软硬联调与传感器标定能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打好高数、线代、物理力学与C++基础，加入校内机器人社团/战队"
+        ],
+        "大二": [
+          "系统学习ROS2、OpenCV与控制理论，完成仿真小车建图导航实验"
+        ],
+        "大三": [
+          "进阶RoboMaster/未来学院具身实验室课题，尝试真机或Isaac Gym仿真策略训练"
+        ],
+        "大四": [
+          "积累可播放视频的真机Demo与代码仓库，衔接读研深造或具身企业研发"
+        ]
+      },
+      "must_have_skills": [
+        "C++",
+        "Python",
+        "ROS2",
+        "控制理论/PID",
+        "Linux"
+      ],
+      "bonus_skills": [
+        "SLAM",
+        "MuJoCo/Isaac Sim",
+        "强化学习/VLA",
+        "机械臂运动学"
+      ],
+      "recommended_projects": [
+        "ROS2移动机器人自主建图与避障导航全链路",
+        "基于仿真平台的机械臂视觉抓取策略复现"
+      ],
+      "recommended_certs_or_tools": [
+        "ROS2",
+        "Gazebo/MuJoCo",
+        "Eigen/PCL",
+        "PyTorch"
+      ],
+      "internship_timeline": "大二进入苏大未来科学与工程学院机器人团队；大三暑期投递具身智能/无人机/自动驾驶实习",
+      "source_url": "https://future.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_sdet",
+      "title": "测试开发工程师（SDET）",
+      "category": "AI与软件工程",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "role_summary": "构建自动化测试框架、性能压测平台、CI/CD质量门禁以及AI大模型评测防线。",
+      "jd_core_requirements": [
+        "熟悉软件测试方法论（黑盒/白盒、边界值、回归测试）",
+        "熟练掌握Python/Java与自动化测试工具（Pytest/Playwright/Selenium）",
+        "熟悉接口测试、JMeter/Locust性能压测与SQL校验",
+        "了解Linux日志分析、Docker容器与CI/CD流水线（GitHub Actions/Jenkins）",
+        "具备较强的缺陷复现、定位与跨团队沟通推动能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打牢编程基础与软件工程思维"
+        ],
+        "大二": [
+          "学习Python Pytest、SQL与HTTP抓包工具（Charles/Fiddler）"
+        ],
+        "大三": [
+          "搭建前后端+接口自动化测试流水线，尝试使用LLM辅助生成测试用例与评测"
+        ],
+        "大四": [
+          "积累质量保障实习经历，冲刺互联网、银行科技与车载软件测试开发岗"
+        ]
+      },
+      "must_have_skills": [
+        "Python/Java",
+        "Pytest/Playwright",
+        "SQL",
+        "Linux",
+        "接口测试"
+      ],
+      "bonus_skills": [
+        "JMeter性能压测",
+        "CI/CD",
+        "LLM评测自动化"
+      ],
+      "recommended_projects": [
+        "面向Web与API的一键自动化测试与HTML报告平台",
+        "RAG系统幻觉与鲁棒性回归评测脚本"
+      ],
+      "recommended_certs_or_tools": [
+        "Pytest",
+        "Playwright",
+        "JMeter",
+        "GitHub Actions"
+      ],
+      "internship_timeline": "大三暑期实习对测试开发岗录用非常关键，可与后端开发岗位同步准备",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_sec",
+      "title": "网络安全工程师 / 数据安全工程师",
+      "category": "系统与安全",
+      "related_majors": [
+        "计算机科学与技术",
+        "法学"
+      ],
+      "role_summary": "负责Web/云原生漏洞挖掘与渗透测试、蓝队应急响应、安全架构设计及数据安全合规治理。",
+      "jd_core_requirements": [
+        "扎实的计算机网络（TCP/IP/HTTP）、操作系统与Linux底层知识",
+        "理解OWASP Top 10常见漏洞原理与防护（SQL注入/XSS/SSRF/反序列化）",
+        "熟练使用Burp Suite、Nmap、Wireshark等安全分析工具",
+        "掌握Python脚本编写或代码审计能力",
+        "了解《网络安全法》《数据安全法》《个人信息保护法》基本合规框架"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "学好计算机网络与Linux，合规在靶场（DVWA/CTFd）练习基础题"
+        ],
+        "大二": [
+          "加入校内安全/CTF兴趣组，学习Web安全、密码学并参与信息安全竞赛"
+        ],
+        "大三": [
+          "区分攻防研发（渗透/逆向）或安全建设/数据合规方向，争取安全厂商实习"
+        ],
+        "大四": [
+          "总结CTF与合规报告，关注网络安全/金融科技/车联网安全岗位"
+        ]
+      },
+      "must_have_skills": [
+        "计算机网络",
+        "Linux",
+        "OWASP Top 10",
+        "Python",
+        "密码学基础"
+      ],
+      "bonus_skills": [
+        "逆向/Pwn",
+        "K8s云安全",
+        "数据安全合规法规",
+        "CTF获奖"
+      ],
+      "recommended_projects": [
+        "基于Flask的安全漏洞演练与防御修复对照靶场",
+        "自动化Web安全配置检查与合规报告工具"
+      ],
+      "recommended_certs_or_tools": [
+        "Burp Suite",
+        "Wireshark",
+        "Nmap",
+        "Linux"
+      ],
+      "internship_timeline": "严守法律底线仅在授权靶场测试；大三暑期投递安全大厂、互联网SRC运营或银行安全部实习",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_ds",
+      "title": "数据科学 / 机器学习工程师",
+      "category": "数据与量化",
+      "related_majors": [
+        "数学与应用数学",
+        "人工智能",
+        "金融学",
+        "计算机科学与技术"
+      ],
+      "role_summary": "面向推荐、搜索、风控、增长与商业智能场景，完成指标建模、特征工程与A/B实验分析。",
+      "jd_core_requirements": [
+        "扎实的概率统计、假设检验、因果推断与A/B测试原理",
+        "精通SQL复杂查询与Python（Pandas/NumPy/Scikit-learn/LightGBM）",
+        "掌握特征工程、时间序列预测与业务指标拆解能力",
+        "能够用Tableau/PowerBI/Matplotlib清晰呈现分析结论",
+        "理解机器学习与深度学习在业务中的投入产出权衡"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打牢微积分、线代、概率论与Python基础"
+        ],
+        "大二": [
+          "精学数理统计、SQL与Pandas，参加市场调查大赛或统计建模大赛"
+        ],
+        "大三": [
+          "参加天池/Kaggle或数学建模国赛，学习因果推断与A/B实验设计并找数据科学实习"
+        ],
+        "大四": [
+          "构建端到端数据产品作品集，冲刺互联网、咨询与金融科技数据岗"
+        ]
+      },
+      "must_have_skills": [
+        "SQL",
+        "Python",
+        "统计学与A/B测试",
+        "Scikit-learn/LightGBM",
+        "可视化"
+      ],
+      "bonus_skills": [
+        "Spark/Hive大数据",
+        "因果推断(DID/PSM)",
+        "LLM数据分析Agent"
+      ],
+      "recommended_projects": [
+        "电商用户留存与流失预测+可解释性报告（SHAP）",
+        "基于A/B测试模拟的策略收益评估项目"
+      ],
+      "recommended_certs_or_tools": [
+        "Pandas/Polars",
+        "LightGBM",
+        "SQL",
+        "Tableau/PowerBI"
+      ],
+      "internship_timeline": "大二暑期起可投递商业分析(BA)/数据分析(DA)实习，大三暑期进阶数据科学(DS)实习",
+      "source_url": "https://math.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_bigdata",
+      "title": "大数据平台开发工程师",
+      "category": "数据与量化",
+      "related_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "role_summary": "建设离线/实时数仓、流批一体计算管道、调度系统与大数据治理平台。",
+      "jd_core_requirements": [
+        "精通Java/Scala/Python与高阶SQL（窗口函数/执行计划调优）",
+        "熟悉Hadoop/Hive/Spark/Flink核心架构与数据倾斜治理",
+        "理解维度建模、ODS/DWD/DWS/ADS数仓分层规范",
+        "掌握Kafka消息队列与Airflow/DolphinScheduler任务调度",
+        "熟悉Linux集群运维与云原生数据湖（Iceberg/ClickHouse）认知"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打好Java/Python、数据结构与Linux基础"
+        ],
+        "大二": [
+          "精学数据库原理与SQL优化，了解分布式计算MapReduce思想"
+        ],
+        "大三": [
+          "上手搭建Spark/Flink小集群并完成实时大屏数仓项目，投递互联网或银行数仓实习"
+        ],
+        "大四": [
+          "强化调优案例复盘（数据倾斜、OOM、小文件合并），准备秋招技术面"
+        ]
+      },
+      "must_have_skills": [
+        "SQL",
+        "Java/Scala/Python",
+        "Spark/Flink",
+        "Kafka",
+        "数仓分层建模"
+      ],
+      "bonus_skills": [
+        "ClickHouse/Doris",
+        "Iceberg/Paimon湖仓",
+        "Docker/K8s"
+      ],
+      "recommended_projects": [
+        "实时日志流计算与多维指标聚合看板（Kafka+Flink+ClickHouse）",
+        "电商离线分层数仓建设与调优文档"
+      ],
+      "recommended_certs_or_tools": [
+        "Spark",
+        "Flink",
+        "Kafka",
+        "Hive",
+        "DolphinScheduler"
+      ],
+      "internship_timeline": "大三暑期是大数据开发实习黄金期，互联网、金融科技与车企均持续招聘",
+      "source_url": "https://scst.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_quant",
+      "title": "量化投研 / 策略研究员",
+      "category": "数据与量化",
+      "related_majors": [
+        "数学与应用数学",
+        "金融学",
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "role_summary": "利用统计学、机器学习与高速计算挖掘市场alpha因子，构建风险控制与组合优化策略。",
+      "jd_core_requirements": [
+        "极强的概率论、随机过程、时间序列与最优化数学功底",
+        "精通Python（NumPy/Pandas/SciPy/Statsmodels）与C++性能认知",
+        "理解多因子选股、IC/IR检验、回测防过拟合（未来函数/幸存者偏差）",
+        "掌握机器学习/深度学习在时序信号上的审慎建模",
+        "具备极强的自我驱动与严谨实证精神"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "数学/CS/AI大一打牢数分、高代、概率论与C++/Python，金融同学主动加修数学分析与编程"
+        ],
+        "大二": [
+          "精学时间序列、随机过程与证券投资学，关注苏大数学学院金融数学与金融AI团队"
+        ],
+        "大三": [
+          "学习使用公开行情数据搭建无未来函数回测框架，冲击Kaggle或量化私募实习"
+        ],
+        "大四": [
+          "多数头部量化研究岗偏好硕博或顶尖数理竞赛背景，本科可从量化开发/中低频辅助研究切入"
+        ]
+      },
+      "must_have_skills": [
+        "概率统计与随机过程",
+        "Python",
+        "时间序列",
+        "多因子建模",
+        "回测框架"
+      ],
+      "bonus_skills": [
+        "C++低延迟",
+        "PyTorch时序/强化学习",
+        "数学建模国奖/ACM"
+      ],
+      "recommended_projects": [
+        "基于A股公开数据的多因子选股与风控回测引擎",
+        "高频订单簿特征提取与波动率预测研究报告"
+      ],
+      "recommended_certs_or_tools": [
+        "NumPy/Pandas",
+        "Backtrader/Qlib",
+        "SQL",
+        "C++"
+      ],
+      "internship_timeline": "大二大三即可尝试长三角（上海/苏州/杭州）量化机构研究助理实习",
+      "source_url": "https://math.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_research",
+      "title": "券商行业研究 / 卖方研究员",
+      "category": "金融与投资",
+      "related_majors": [
+        "金融学",
+        "人工智能",
+        "数学与应用数学"
+      ],
+      "role_summary": "围绕宏观策略或细分行业（如AI算力、半导体、新能源、医药）开展深度调研、财务建模与研报撰写。",
+      "jd_core_requirements": [
+        "扎实的三张财务报表分析与估值建模能力（DCF/PE/PB/EV-EBITDA）",
+        "出色的信息搜集、专家访谈提纲设计与逻辑写作能力",
+        "熟练使用Wind/Choice/Excel数据透视与财务模型",
+        "具备产业直觉与跨学科视野（理工/AI背景看硬科技极具优势）",
+        "能承受高频研报交付与路演沟通节奏"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "学好会计学原理、微宏观经济学与金融学基础"
+        ],
+        "大二": [
+          "熟练掌握Excel财务建模、Wind终端与PPT图表规范，精读头部券商深度研报"
+        ],
+        "大三": [
+          "通过大二暑期/大三日常行研实习产出2-3篇独立署名的行业/公司深度报告"
+        ],
+        "大四": [
+          "结合秋招或考研保研（金融专硕/复合硕士），冲刺头部券商研究所或公募买方"
+        ]
+      },
+      "must_have_skills": [
+        "财务报表分析",
+        "估值建模(DCF/相对估值)",
+        "Excel/PPT",
+        "行业研究写作",
+        "Wind"
+      ],
+      "bonus_skills": [
+        "Python数据抓取",
+        "CFA一级/CPA核心科",
+        "理工/AI产业背景"
+      ],
+      "recommended_projects": [
+        "上市公司独立深度覆盖报告（含盈利预测三张表模型）",
+        "细分科技赛道产业链图谱与竞争格局专题"
+      ],
+      "recommended_certs_or_tools": [
+        "Wind/iFinD",
+        "Excel",
+        "Think-Cell/PPT",
+        "Python"
+      ],
+      "internship_timeline": "券商行研非常看重“连环实习”，建议大二起积累至少2段相关研究实习",
+      "source_url": "https://sxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_ib",
+      "title": "投资银行 / 股权投资（IBD/PE/VC）",
+      "category": "金融与投资",
+      "related_majors": [
+        "金融学",
+        "法学"
+      ],
+      "role_summary": "参与企业IPO、再融资、并购重组尽职调查、法律财务梳理及一级市场项目投研。",
+      "jd_core_requirements": [
+        "精通公司金融、企业会计准则与资本市场法律法规基础",
+        "极强的细节把控、数据核查与长时间抗压执行能力",
+        "熟练制作Pitchbook、招股说明书底稿与财务测算模型",
+        "优秀的跨部门沟通与中英文商业表达能力",
+        "熟悉苏州/长三角硬科技专精特新企业生态"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打牢金融与会计核心课，关注并购/IPO新闻案例"
+        ],
+        "大二": [
+          "推进CPA会计/财管/经济法或CFA一级备考，练好Excel快捷键与财报勾稽"
+        ],
+        "大三": [
+          "冲刺券商投行部、会计师事务所审计（四大）、律所资本市场或本地国资创投实习"
+        ],
+        "大四": [
+          "梳理尽调与估值实操成果，做好投行群面与技术面复盘"
+        ]
+      },
+      "must_have_skills": [
+        "公司金融",
+        "财务会计",
+        "法律合规基础",
+        "Excel/PPT",
+        "尽职调查"
+      ],
+      "bonus_skills": [
+        "CPA部分通过",
+        "法考知识",
+        "硬科技行业理解"
+      ],
+      "recommended_projects": [
+        "拟上市企业公开招股书财务拆解与同业可比估值报告",
+        "一级市场赛道投资备忘录(IM)模拟案例"
+      ],
+      "recommended_certs_or_tools": [
+        "Wind/企查查",
+        "Excel",
+        "PPT",
+        "巨潮资讯网"
+      ],
+      "internship_timeline": "大二四大审计或中小投行入门，大三冲刺头部券商投行与创投机构日常实习",
+      "source_url": "https://sxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_bank_mt",
+      "title": "商业银行总分行管培生 / 金融科技岗",
+      "category": "金融与投资",
+      "related_majors": [
+        "金融学",
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "role_summary": "涵盖对公/零售业务管理培训、产品经理、信贷审批及银行总行科技开发与数字化转型。",
+      "jd_core_requirements": [
+        "扎实的宏观金融、货币银行学与商业银行经营管理基础",
+        "金融科技岗需具备Java/Python/SQL开发与数据分析能力",
+        "出色的客户沟通、结构化表达与团队协作（群面核心）",
+        "熟悉银行基础风控、反洗钱及金融监管政策",
+        "良好的抗压能力与服务意识"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "保持优良GPA、争取奖学金与学生干部/志愿服务经历"
+        ],
+        "大二": [
+          "考取英语六级，参与“工行杯”金融科技创新大赛积累对口亮点"
+        ],
+        "大三": [
+          "准备银行秋招行测EPI/英语/综合知识笔试，大三暑期争取国有大行/股份行/城商行实习"
+        ],
+        "大四": [
+          "同步投递总行管培、长三角重点分行及科技子公司，稳扎稳打拿多个Offer"
+        ]
+      },
+      "must_have_skills": [
+        "货币银行学",
+        "宏观金融",
+        "行测EPI与英语",
+        "沟通协作"
+      ],
+      "bonus_skills": [
+        "SQL/Python",
+        "工行杯等金融科技奖项",
+        "党员/学生干部"
+      ],
+      "recommended_projects": [
+        "中小微企业数字化普惠金融产品策划方案",
+        "银行客户分层与精准营销分析报告"
+      ],
+      "recommended_certs_or_tools": [
+        "Excel",
+        "SQL",
+        "Python",
+        "Wind"
+      ],
+      "internship_timeline": "国有大行/股份行暑期实习（通常大三下启动）常附带秋招免笔试或优先录用通道",
+      "source_url": "https://sxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_risk",
+      "title": "金融风控 / 信贷策略建模",
+      "category": "数据与量化",
+      "related_majors": [
+        "金融学",
+        "数学与应用数学",
+        "人工智能"
+      ],
+      "role_summary": "运用统计与机器学习（逻辑回归/XGBoost/评分卡）管控银行、消金与互联网信贷信用风险及反欺诈。",
+      "jd_core_requirements": [
+        "扎实的统计学、计量经济学与逻辑回归/WOE/IV评分卡原理",
+        "熟练掌握SQL取数与Python机器学习建模（LightGBM/XGBoost）",
+        "熟悉风控指标体系（KS、AUC、PSI、Vintage、逾期率）",
+        "理解信贷业务生命周期（贷前/贷中/贷后）与监管合规",
+        "严谨的逻辑推理与策略AB测试能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "学好概率统计、线性代数与金融基础"
+        ],
+        "大二": [
+          "掌握SQL与Python，学习风控经典评分卡流程与《信用风险评分卡研究》"
+        ],
+        "大三": [
+          "参与银行/金融科技风控数据挖掘比赛或实习，理解黑样本定义与特征稳定性"
+        ],
+        "大四": [
+          "整理建模与策略复盘案例，备战金融机构与互联网金融风控岗"
+        ]
+      },
+      "must_have_skills": [
+        "SQL",
+        "Python",
+        "评分卡/GBDT",
+        "风控指标(KS/AUC/PSI)",
+        "统计学"
+      ],
+      "bonus_skills": [
+        "反欺诈图神经网络",
+        "巴塞尔协议认知",
+        "SAS/R"
+      ],
+      "recommended_projects": [
+        "公开信贷数据集A卡（申请评分卡）端到端构建与监控报告",
+        "欺诈交易异常检测特征工程与规则优化方案"
+      ],
+      "recommended_certs_or_tools": [
+        "Python",
+        "SQL",
+        "LightGBM/Toad",
+        "Excel"
+      ],
+      "internship_timeline": "大三暑期推荐投递互联网消费金融、股份制银行信用卡中心或风控部实习",
+      "source_url": "https://sxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_actuary",
+      "title": "保险精算师 / 精算分析师",
+      "category": "金融与投资",
+      "related_majors": [
+        "数学与应用数学",
+        "金融学"
+      ],
+      "role_summary": "负责保险产品定价、准备金评估、偿付能力管理及资产负债模型建构。",
+      "jd_core_requirements": [
+        "扎实的微积分、概率论、数理统计与利息理论基础",
+        "熟练使用Excel/VBA与R/Python/SQL处理大规模保单数据",
+        "持续推进中国精算师（CAA）或北美精算师（SOA）资格考试",
+        "严谨的财务报告分析与精算建模文档规范",
+        "良好的风险意识与跨部门沟通能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打好数学分析/微积分与概率论，提前了解SOA或CAA考试路径"
+        ],
+        "大二": [
+          "大二起备考并尝试通过2-3门基础精算考试（FM/P等），掌握Excel VBA与SQL"
+        ],
+        "大三": [
+          "大三争取保险公司总部精算部、咨询机构或再保险公司实习"
+        ],
+        "大四": [
+          "平衡毕业论文、秋招与精算科目进阶"
+        ]
+      },
+      "must_have_skills": [
+        "概率论与数理统计",
+        "利息理论",
+        "Excel/VBA",
+        "SQL/R/Python"
+      ],
+      "bonus_skills": [
+        "SOA/CAA通过科目",
+        "保险会计准则(IFRS17)"
+      ],
+      "recommended_projects": [
+        "基于公开死亡率/理赔数据的简化定价与准备金测算模型"
+      ],
+      "recommended_certs_or_tools": [
+        "Excel/VBA",
+        "R/Python",
+        "SQL",
+        "Prophet/MoSes认知"
+      ],
+      "internship_timeline": "精算岗高度看重“通过科目数+对口精算实习”，建议大二暑假开始准备",
+      "source_url": "https://math.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_math_algo",
+      "title": "数学 / 算法建模工程师（工业与仿真）",
+      "category": "数据与量化",
+      "related_majors": [
+        "数学与应用数学",
+        "人工智能"
+      ],
+      "role_summary": "将物理、制造、物流、能源等复杂工程问题抽象为偏微分方程、数值计算或统计优化模型。",
+      "jd_core_requirements": [
+        "扎实的微积分、线代、偏微分方程与数值分析基础",
+        "熟练掌握MATLAB/Python/C++进行科学计算与矩阵求解",
+        "熟悉有限元、有限差分、插值逼近或代理模型（PINNs）",
+        "具备全国数学建模竞赛等实战问题拆解能力",
+        "良好的科研文献理解与技术方案撰写能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "把数分、高代、解几打扎实，同时掌握一门编程语言"
+        ],
+        "大二": [
+          "学习常微分、复变、数值分析与Python/MATLAB，备战全国大学生数学建模竞赛"
+        ],
+        "大三": [
+          "探索AI4Science（物理信息神经网络等）或工业仿真软件研发课题"
+        ],
+        "大四": [
+          "根据兴趣衔接计算数学读研或长三角高端制造/研发企业仿真岗"
+        ]
+      },
+      "must_have_skills": [
+        "数学分析与高等代数",
+        "数值分析",
+        "MATLAB/Python",
+        "C++"
+      ],
+      "bonus_skills": [
+        "偏微分方程/有限元",
+        "PyTorch(AI4Science)",
+        "数模国奖"
+      ],
+      "recommended_projects": [
+        "多物理场数值求解器原型及误差收敛分析",
+        "基于PINNs的简化流体/热传导代理模型复现"
+      ],
+      "recommended_certs_or_tools": [
+        "MATLAB",
+        "Python(SciPy)",
+        "COMSOL/ANSYS基础",
+        "C++"
+      ],
+      "internship_timeline": "大二大三联系苏大数学科学学院应用/计算数学课题组，暑期投递工业仿真与研发中心",
+      "source_url": "https://math.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_or",
+      "title": "运筹优化工程师",
+      "category": "数据与量化",
+      "related_majors": [
+        "数学与应用数学",
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "role_summary": "面向供应链、排产排班、路径规划、算力调度等场景建立线性/整数规划与启发式算法求解。",
+      "jd_core_requirements": [
+        "扎实的运筹学、凸优化、图论与组合优化理论",
+        "熟练掌握求解器建模（Gurobi/SCIP/OR-Tools/CPLEX）",
+        "精通Python或C++，理解启发式算法（模拟退火/遗传/LNS）",
+        "能将模糊业务约束准确翻译为数学规划模型并做灵敏度分析",
+        "熟悉数据结构与算法复杂度优化"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "学好高等代数、离散/图论与程序设计"
+        ],
+        "大二": [
+          "精学运筹学与最优化，尝试用OR-Tools解VRP路径规划与排班问题"
+        ],
+        "大三": [
+          "参与数模竞赛或物流/制造企业排产实习，提升大规模算例求解加速能力"
+        ],
+        "大四": [
+          "整理建模与提效案例（注明求解时间缩短比例、约束满足度等非涉密指标）"
+        ]
+      },
+      "must_have_skills": [
+        "运筹学/凸优化",
+        "Python/C++",
+        "OR-Tools/Gurobi",
+        "图论与算法"
+      ],
+      "bonus_skills": [
+        "列生成/分支定界",
+        "强化学习辅助优化",
+        "供应链业务认知"
+      ],
+      "recommended_projects": [
+        "带时间窗车辆路径问题(CVRPTW)混合求解器",
+        "高校自动排课/考务智能调度系统"
+      ],
+      "recommended_certs_or_tools": [
+        "Google OR-Tools",
+        "Gurobi/Pyomo",
+        "C++",
+        "Python"
+      ],
+      "internship_timeline": "大三暑期推荐投递电商物流、新能源排产、航司或工业软件公司优化算法岗",
+      "source_url": "https://math.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_stat",
+      "title": "统计分析师 / 生物统计师",
+      "category": "数据与量化",
+      "related_majors": [
+        "数学与应用数学",
+        "金融学"
+      ],
+      "role_summary": "负责临床试验统计设计、市场调研抽样、宏观指标监测与可靠度统计分析。",
+      "jd_core_requirements": [
+        "扎实的数理统计、回归分析、非参数统计与实验设计理论",
+        "熟练掌握R、SAS或Python进行数据处理与统计推断",
+        "严谨的缺失值处理、样本量估算与多重检验校正意识",
+        "具备规范的统计分析报告（SAP/图表）撰写能力",
+        "苏州生物医药产业集群对生物统计需求稳定，需了解GCP/CDISC基础概念"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "扎实掌握微积分、高代与概率统计"
+        ],
+        "大二": [
+          "学习R/Python统计建模与实验设计，参加全国大学生统计建模大赛"
+        ],
+        "大三": [
+          "如有意医药赛道可自学SAS与临床试验统计基础，争取苏州园区药企/CRO实习"
+        ],
+        "大四": [
+          "对接应用统计专硕/理学学硕深造或医药、快消、调研机构秋招"
+        ]
+      },
+      "must_have_skills": [
+        "数理统计",
+        "R/Python",
+        "假设检验与回归",
+        "实验设计"
+      ],
+      "bonus_skills": [
+        "SAS认证",
+        "生物统计基础(CDISC)",
+        "统计建模国奖"
+      ],
+      "recommended_projects": [
+        "公开生存分析/医学统计数据建模与可视化报告",
+        "抽样调查问卷信效度与结构方程模型分析"
+      ],
+      "recommended_certs_or_tools": [
+        "R (Tidyverse)",
+        "Python",
+        "SAS",
+        "SPSS"
+      ],
+      "internship_timeline": "苏州工业园区生物医药企业与CRO众多，大三暑期非常适合申请生物统计实习",
+      "source_url": "https://math.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_math_edu",
+      "title": "中学数学教师 / 教研员",
+      "category": "教育与公考",
+      "related_majors": [
+        "数学与应用数学"
+      ],
+      "role_summary": "面向重点初高中开展数学教学、竞赛培优、课程研发与班级育人工作。",
+      "jd_core_requirements": [
+        "扎实的数学学科专业功底与清晰的板书/表达逻辑",
+        "考取高级中学数学教师资格证与普通话二级乙等及以上证书",
+        "掌握课程标准、教学设计、试讲说课与学情诊断能力",
+        "具备耐心、共情力与班主任家校沟通素养",
+        "部分江苏名校招聘偏好师范背景、硕士学历或校级以上教学技能奖项"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "稳固数分/高代/解几基础，锻炼上台表达与社团授课经验"
+        ],
+        "大二": [
+          "大二参加支教志愿活动，熟悉中学新课标与高考数学压轴题体系"
+        ],
+        "大三": [
+          "大三备考并拿下高中数学教资与普通话证书，系统训练10分钟无生试讲"
+        ],
+        "大四": [
+          "关注长三角各地市教育局教师编制统考、校园提前批校招或学科教学（数学）考研"
+        ]
+      },
+      "must_have_skills": [
+        "高中数学教师资格证",
+        "普通话二乙+",
+        "教学设计与无生试讲",
+        "学科功底"
+      ],
+      "bonus_skills": [
+        "数学建模/CMC竞赛奖项",
+        "班干部/支教经历",
+        "几何画板/GeoGebra"
+      ],
+      "recommended_projects": [
+        "完整单元教学设计方案与15分钟示范微课视频"
+      ],
+      "recommended_certs_or_tools": [
+        "GeoGebra",
+        "LaTeX/Word公式排版",
+        "PPT教学动画"
+      ],
+      "internship_timeline": "大三下争取中学教育实习或优质教研机构助教经历，积累真实课堂反馈",
+      "source_url": "https://math.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_media_ops",
+      "title": "新媒体与内容运营专员/主管",
+      "category": "人文与互联网",
+      "related_majors": [
+        "汉语言文学",
+        "金融学"
+      ],
+      "role_summary": "负责品牌官方账号矩阵（公众号/小红书/B站/抖音）选题策划、爆款文案、用户增长与数据复盘。",
+      "jd_core_requirements": [
+        "出色的网感、共情力与多平台差异化文风驾驭能力",
+        "具备内容选题策划、脚本撰写、基础视觉排版与短视频剪辑能力",
+        "熟练阅读播放/点赞/完播/转化等数据并驱动内容迭代",
+        "善于运用AI工具（文案辅助、生图、选题分析）提升生产效率",
+        "具备热点追踪与活动运营闭环执行力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "阅读传播与写作经典，尝试运营个人小红书/B站/公众号积累实操感"
+        ],
+        "大二": [
+          "参加大广赛或校媒新媒体中心，打造有真实阅读量与互动量的账号案例"
+        ],
+        "大三": [
+          "争取互联网大厂、消费品牌或头部MCN内容运营实习，沉淀数据复盘作品集"
+        ],
+        "大四": [
+          "把实习数据与个人账号链接整理为在线Portfolio投递秋招"
+        ]
+      },
+      "must_have_skills": [
+        "文案写作",
+        "选题策划",
+        "数据分析复盘",
+        "AI提效工具",
+        "排版剪辑"
+      ],
+      "bonus_skills": [
+        "个人千粉/万粉账号",
+        "SEO/GEO认知",
+        "PS/Figma基础"
+      ],
+      "recommended_projects": [
+        "垂直文化/校园知识类自媒体运营闭环复盘报告",
+        "完整品牌节点传播方案与短视频脚本集"
+      ],
+      "recommended_certs_or_tools": [
+        "秀米/135编辑器",
+        "剪映/PR",
+        "Canva/Figma",
+        "飞书文档"
+      ],
+      "internship_timeline": "互联网内容运营极其看重实习经历与作品集，大二下即可开始第一段实习",
+      "source_url": "https://wxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_pm",
+      "title": "互联网产品经理（含AI产品经理）",
+      "category": "人文与互联网",
+      "related_majors": [
+        "汉语言文学",
+        "计算机科学与技术",
+        "人工智能",
+        "金融学"
+      ],
+      "role_summary": "洞察用户痛点与业务目标，完成需求分析、原型设计、PRD撰写、跨团队推进及上线后数据迭代。",
+      "jd_core_requirements": [
+        "极强的同理心、用户研究能力与结构化逻辑拆解能力",
+        "熟练绘制原型图/流程图（Figma/Axure/墨刀）并撰写清晰PRD",
+        "具备基础数据指标体系认知（漏斗/留存/NPS）与SQL基础",
+        "AI产品方向需理解LLM能力边界、Prompt设计与RAG/Agent工作流",
+        "出色的跨职能沟通协作（与开发、设计、运营对齐节奏）"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "阅读《启示录》《结网》，拆解日常高频使用的App功能逻辑"
+        ],
+        "大二": [
+          "学习Figma/Axure画原型，与CS/AI同学跨专业组队参加互联网+/计算机设计赛"
+        ],
+        "大三": [
+          "争取大厂产品实习（先从体验运营或助理PM切入），沉淀真实上线功能复盘"
+        ],
+        "大四": [
+          "打磨2-3份深度竞品分析报告与完整PRD作品集，冲刺产品校招与AI产品岗"
+        ]
+      },
+      "must_have_skills": [
+        "需求分析与PRD",
+        "Figma/Axure原型",
+        "逻辑结构化",
+        "竞品分析",
+        "沟通协调"
+      ],
+      "bonus_skills": [
+        "SQL数据分析",
+        "LLM/Agent认知",
+        "跨专业竞赛获奖"
+      ],
+      "recommended_projects": [
+        "AI学习/校园助手产品完整PRD+可交互Figma原型",
+        "两款头部同类App深度体验拆解与迭代方案"
+      ],
+      "recommended_certs_or_tools": [
+        "Figma",
+        "Axure/墨刀",
+        "XMind",
+        "飞书/Notion"
+      ],
+      "internship_timeline": "文科生转产品经理的核心壁垒是“业务洞察+真实原型+大厂实习”，务必大二下启动",
+      "source_url": "https://wxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_pr",
+      "title": "品牌公关与整合营销",
+      "category": "人文与互联网",
+      "related_majors": [
+        "汉语言文学",
+        "金融学",
+        "法学"
+      ],
+      "role_summary": "负责企业品牌形象建设、新闻稿件撰写、媒体关系维护、危机公关预案与整合营销战役。",
+      "jd_core_requirements": [
+        "卓越的文字功底（深度报道、新闻通稿、品牌故事、高层发言稿）",
+        "敏锐的社会情绪洞察力与舆情危机研判能力",
+        "熟悉主流科技/财经/文化媒体传播机制与KOL合作流程",
+        "具备项目统筹、活动执行与跨部门协作能力",
+        "较强的抗压能力、合规意识与英语加分项"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "精读优质人物专访与商业深度报道，锻炼事实核查与新闻写作"
+        ],
+        "大二": [
+          "加入校融媒体/宣传部并参加大广赛/品牌策划赛，积累活动稿件与传播案例"
+        ],
+        "大三": [
+          "冲刺知名公关公司（4A/本土头部）或大厂PR/市场部实习"
+        ],
+        "大四": [
+          "整理个人已发表报道、活动执行SOP与危机复盘报告迎接秋招"
+        ]
+      },
+      "must_have_skills": [
+        "新闻与品牌写作",
+        "舆情分析",
+        "活动统筹",
+        "媒体沟通"
+      ],
+      "bonus_skills": [
+        "英语读写流利",
+        "法务合规常识",
+        "数据分析"
+      ],
+      "recommended_projects": [
+        "虚构消费品牌年度整合营销与舆情应急演练手册",
+        "个人深度商业/人物特稿作品集"
+      ],
+      "recommended_certs_or_tools": [
+        "新榜/清博舆情认知",
+        "PPT",
+        "飞书",
+        "AI写作辅助"
+      ],
+      "internship_timeline": "大二大三优先积累公关乙方或甲方品牌市场部实习，锻炼真实节奏感",
+      "source_url": "https://wxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_editor",
+      "title": "出版编辑与文化策划",
+      "category": "人文与互联网",
+      "related_majors": [
+        "汉语言文学"
+      ],
+      "role_summary": "承担图书/数字出版物选题策划、文稿审校、作者联络、营销文案与IP衍生联动。",
+      "jd_core_requirements": [
+        "极扎实的现代汉语与古代汉语功底，对错别字、病句与体例极度敏感",
+        "出色的阅读视野与选题判断力（兼顾文化价值与读者需求）",
+        "熟悉出版流程、三审三校规范与基础著作权法规",
+        "具备良好的作者沟通与图书推广文案策划能力",
+        "关注有声书、知识付费、文旅文创等融合出版形态"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "建立广博的跨学科书单与书评输出习惯"
+        ],
+        "大二": [
+          "掌握规范校对符号与《标点符号用法》国家标准，参与校刊编辑"
+        ],
+        "大三": [
+          "争取知名出版社、学术期刊或数字内容平台（如微信读书/得到等）编辑实习"
+        ],
+        "大四": [
+          "考取英语六级，关注出版专业硕士或出版社校招编辑/策划岗"
+        ]
+      },
+      "must_have_skills": [
+        "文字审校",
+        "选题策划",
+        "阅读视野",
+        "著作权基础",
+        "沟通协调"
+      ],
+      "bonus_skills": [
+        "数字出版/IP运营",
+        "二外/古籍阅读",
+        "新媒体带书文案"
+      ],
+      "recommended_projects": [
+        "完整的图书选题策划案（定位、竞品、目录、营销）",
+        "规范校对样例与书评合集"
+      ],
+      "recommended_certs_or_tools": [
+        "Word审阅修订",
+        "InDesign认知",
+        "CNKI/读秀"
+      ],
+      "internship_timeline": "大三暑期或寒假申请一线城市及苏州/南京正规出版机构实习",
+      "source_url": "https://wxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_cn_edu",
+      "title": "中学语文教师 / 语文教研",
+      "category": "教育与公考",
+      "related_majors": [
+        "汉语言文学"
+      ],
+      "role_summary": "从事初高中语文教学、阅读与写作指导、传统文化育人及课程教研开发。",
+      "jd_core_requirements": [
+        "深厚的中国古代/现当代文学素养与语言文字功底",
+        "考取高级中学语文教师资格证与普通话二级甲等及以上证书",
+        "出色的文本细读教学转化能力、板书设计与朗诵表达",
+        "熟悉新课标任务群理念与高考阅读作文命题逻辑",
+        "爱心、责任心及班级管理沟通能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "扎实学好文学史与现代/古代汉语，积累经典背诵与书写基本功"
+        ],
+        "大二": [
+          "参加中华经典诵写讲大赛、粉笔字/板书训练与支教公益志愿"
+        ],
+        "大三": [
+          "拿下普通话二甲与高中语文教资，系统打磨无生试讲与教案撰写"
+        ],
+        "大四": [
+          "备战地区教师招聘编制考试或学科教学（语文）考研"
+        ]
+      },
+      "must_have_skills": [
+        "高中语文教师资格证",
+        "普通话二甲+",
+        "文本细读与教案设计",
+        "板书表达"
+      ],
+      "bonus_skills": [
+        "经典诵写讲奖项",
+        "发表文章",
+        "学生干部/班主任助理"
+      ],
+      "recommended_projects": [
+        "整本书阅读教学设计方案与15分钟精品示范课视频"
+      ],
+      "recommended_certs_or_tools": [
+        "PPT",
+        "汉字规范书写",
+        "古籍检索工具"
+      ],
+      "internship_timeline": "大三教育见习与实习，尽量争取完整跟班上课和改作文经验",
+      "source_url": "https://wxy.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_litigation",
+      "title": "律所诉讼 / 争议解决律师（助理）",
+      "category": "法律实务",
+      "related_majors": [
+        "法学"
+      ],
+      "role_summary": "围绕民商事诉讼、仲裁或刑事辩护，完成法律检索、证据梳理、起诉状/答辩状撰写与出庭协助。",
+      "jd_core_requirements": [
+        "通过国家统一法律职业资格考试（A证）为核心门槛",
+        "扎实的民法典/刑法/民诉/刑诉法理与请求权基础分析能力",
+        "熟练掌握北大法宝、威科先行、裁判文书网等高效检索工具",
+        "严谨细致的证据清单制作、时间轴可视化与法律文书写作",
+        "良好的庭辩逻辑、抗压能力与客户沟通素养"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "学好法理、宪法、民总、刑总，养成做笔记与看指导案例的习惯"
+        ],
+        "大二": [
+          "参加校内外模拟法庭（Jessup/理律杯等），强化文书与口头抗辩训练"
+        ],
+        "大三": [
+          "大三备战法考（大四上考试），并争取苏州/上海精品或红圈律所争议解决团队实习"
+        ],
+        "大四": [
+          "完成律所留用答辩或法考/考研双线冲刺"
+        ]
+      },
+      "must_have_skills": [
+        "法律检索",
+        "法律文书写作",
+        "诉讼程序思维",
+        "证据梳理",
+        "法考A证"
+      ],
+      "bonus_skills": [
+        "模拟法庭奖项",
+        "英语阅读",
+        "可视化时间轴"
+      ],
+      "recommended_projects": [
+        "基于真实公开判决的诉讼策略分析报告与模拟起诉状"
+      ],
+      "recommended_certs_or_tools": [
+        "北大法宝",
+        "威科先行",
+        "Alpha",
+        "Word排版/修订"
+      ],
+      "internship_timeline": "法学就业极度看重律所实习链条，大二暑假起即可投递当地法院/律所见习实习",
+      "source_url": "https://law.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_nonlit",
+      "title": "律所非诉 / 资本市场与投融资合规律师",
+      "category": "法律实务",
+      "related_majors": [
+        "法学",
+        "金融学"
+      ],
+      "role_summary": "服务企业IPO、并购重组、私募股权融资、债券发行及跨境投资法律尽调与交易文件起草。",
+      "jd_core_requirements": [
+        "通过法考A证，英文优秀者（六级高分/雅思托福）在涉外非诉极具优势",
+        "扎实的公司法、证券法、合同法及商业逻辑理解",
+        "极强的细节审校、尽职调查底稿整理与中英文合同审查能力",
+        "熟悉Excel/Word长文档修订排版与项目管理协作",
+        "能够适应高强度项目周期与客户快速响应要求"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打好民商法基础，兼顾财经新闻与公司商业常识"
+        ],
+        "大二": [
+          "加强法律英语与合同法学习，可选修财务/会计通识课理解财报"
+        ],
+        "大三": [
+          "备战法考A证，争取红圈/一流大所或上海/苏州资本市场团队长期实习"
+        ],
+        "大四": [
+          "明确非诉细分方向（IPO/PE/跨境/破产重整），完成留用或法硕/LLM深造"
+        ]
+      },
+      "must_have_skills": [
+        "公司法/证券法",
+        "法律尽职调查",
+        "合同审查与起草",
+        "法考A证",
+        "Word长文档规范"
+      ],
+      "bonus_skills": [
+        "法律英语流利",
+        "基础财务阅读",
+        "CPA经济法/会计"
+      ],
+      "recommended_projects": [
+        "模拟企业股权融资Term Sheet审查要点清单",
+        "上市公司公开法律意见书结构拆解笔记"
+      ],
+      "recommended_certs_or_tools": [
+        "威科先行",
+        "北大法宝",
+        "巨潮资讯网",
+        "Word/Excel"
+      ],
+      "internship_timeline": "头部非诉团队往往通过大三寒暑假实习直接留用，建议尽早进入上海/苏州强所实习",
+      "source_url": "https://law.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_inhouse",
+      "title": "企业法务与数据合规专员",
+      "category": "法律实务",
+      "related_majors": [
+        "法学",
+        "人工智能"
+      ],
+      "role_summary": "嵌入互联网、制造或金融企业，负责日常合同审核、劳动用工风控、数据隐私与AI合规治理。",
+      "jd_core_requirements": [
+        "扎实的合同法、劳动法、公司法与反不正当竞争法基础",
+        "数据合规方向需精通《个保法》《数据安全法》及跨境传输规则",
+        "商业思维突出：能在风险控制与业务推进之间给出可执行替代方案",
+        "出色的跨部门沟通推动能力与合规培训文档输出",
+        "具备法考A证或知名企业法务实习经历显著加分"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "打牢民商法与行政法基础，关注互联网与AI监管新闻"
+        ],
+        "大二": [
+          "系统学习数据保护与平台合规案例，关注王健法学院相关前沿课程"
+        ],
+        "大三": [
+          "争取互联网大厂、苏州外企或高新制造企业法务部实习，积累真实合同审核量"
+        ],
+        "大四": [
+          "沉淀行业合规SOP手册与实习复盘，冲刺企业校招法务管培或合规岗"
+        ]
+      },
+      "must_have_skills": [
+        "合同审查",
+        "商业沟通",
+        "法律检索",
+        "劳动与公司合规",
+        "个保法/数安法"
+      ],
+      "bonus_skills": [
+        "法考A证",
+        "英文合同读写",
+        "AI伦理与算法备案认知"
+      ],
+      "recommended_projects": [
+        "App隐私政策合规自查表与整改建议书",
+        "常见商事采购/合作合同审查Checklist"
+      ],
+      "recommended_certs_or_tools": [
+        "威科先行",
+        "Word审阅",
+        "飞书/钉钉协同"
+      ],
+      "internship_timeline": "企业法务看重连续3-6个月的日常实习经历，大三上/下尤为关键",
+      "source_url": "https://law.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_ip",
+      "title": "知识产权律师 / 专利代理与合规",
+      "category": "法律实务",
+      "related_majors": [
+        "法学",
+        "人工智能",
+        "计算机科学与技术"
+      ],
+      "role_summary": "负责专利布局检索、商标版权维权、FTO自由实施分析、技术许可谈判与AI版权前沿研究。",
+      "jd_core_requirements": [
+        "扎实的著作权法、专利法、商标法与反不正当竞争法功底",
+        "具备技术理解力（理工/AI双背景极为抢手）与专利检索分析能力",
+        "熟悉智慧芽/Incopat/国家知识产权局检索数据库",
+        "能够协助完成侵权比对分析表、答复审查意见与维权取证",
+        "通过法考A证（专利代理方向可考专利代理师资格证）"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "学好民法与物权基础，关注热点IP与AI侵权判例"
+        ],
+        "大二": [
+          "选修王健法学院知识产权法课程，练习专利检索与案例评析写作"
+        ],
+        "大三": [
+          "争取苏州工业园区高新企业IP部或专业IP律所/代理所实习"
+        ],
+        "大四": [
+          "同步规划法考A证与专利代理师考试（理工/法学双背景路径极宽）"
+        ]
+      },
+      "must_have_skills": [
+        "知识产权三大法",
+        "专利/商标检索",
+        "侵权比对思维",
+        "法条检索"
+      ],
+      "bonus_skills": [
+        "法考A证/专利代理师",
+        "AI/软件技术理解",
+        "英文读写"
+      ],
+      "recommended_projects": [
+        "开源协议合规与AI训练数据版权争议分析报告",
+        "某细分技术领域公开专利检索与布局简报"
+      ],
+      "recommended_certs_or_tools": [
+        "智慧芽/国家知识产权局系统",
+        "北大法宝",
+        "威科先行"
+      ],
+      "internship_timeline": "苏州高新制造与科技企业云集，知识产权实习机会丰富且成长路径清晰",
+      "source_url": "https://law.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "outlet_id": "out_gov_law",
+      "title": "公检法实务与党政机关（公务员/选调生）",
+      "category": "教育与公考",
+      "related_majors": [
+        "法学",
+        "汉语言文学",
+        "金融学"
+      ],
+      "role_summary": "通过国考、省考或江苏名校优生选调生进入法院、检察院、司法行政或党政综合部门。",
+      "jd_core_requirements": [
+        "法检专业岗通常要求法律类专业且录用前须取得国家法律职业资格证书（A类）",
+        "选调生要求中共党员（含预备党员）、满1学年学生干部经历及排名/奖学金要求",
+        "扎实的行政职业能力测验（行测）与申论/公文写作功底",
+        "高度的政治素养、保密意识、严谨作风与群众服务能力",
+        "出色的结构化面试与无领导小组讨论表达能力"
+      ],
+      "learning_roadmap": {
+        "大一": [
+          "大一即递交入党申请书，争取班委/团支书/学生会任职并保持GPA班级前50%"
+        ],
+        "大二": [
+          "积极参加志愿汇公益积累时长、争取校二等及以上奖学金与院系/校级评优"
+        ],
+        "大三": [
+          "大三重点备考法考A证（法检必考）并同步启动行测申论系统训练，关注法院/检察院见习"
+        ],
+        "大四": [
+          "大四10月起盯紧江苏名校优生选调公告、国考与江苏省考，稳步推进笔面试"
+        ]
+      },
+      "must_have_skills": [
+        "政治素质与党员身份(选调)",
+        "学生干部与评优",
+        "行测与申论",
+        "法考A证(法检)"
+      ],
+      "bonus_skills": [
+        "法院/检察院实习见习",
+        "公文写作",
+        "高志愿时长"
+      ],
+      "recommended_projects": [
+        "基层法治调研或乡村振兴社会实践优秀调研报告"
+      ],
+      "recommended_certs_or_tools": [
+        "公考真题系统",
+        "北大法宝",
+        "学习强国"
+      ],
+      "internship_timeline": "大二大三暑期可申请基层法院、检察院或地方党政机关“返家乡”实习实践",
+      "source_url": "https://law.suda.edu.cn",
+      "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    }
+  ]
+}

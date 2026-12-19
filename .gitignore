@@ -22,3 +22,9 @@ frontend/out/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local npm cache & runtime logs
+.npm-cache/
+backend/corrections_log.jsonl
+frontend/tsconfig.tsbuildinfo
+frontend/next-env.d.ts

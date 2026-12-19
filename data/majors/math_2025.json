@@ -1,0 +1,355 @@
+{
+  "major_id": "math_2025",
+  "major_name": "数学与应用数学",
+  "college": "数学科学学院",
+  "college_url": "https://math.suda.edu.cn",
+  "degree": "理学学士",
+  "duration_years": 4,
+  "total_credits_required": 148,
+  "credits_note": "苏州大学数学科学学院基础数学与计算应用实力突出；具体2025教学计划各模块精确学分待教务内网核实",
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程",
+      "required_credits": 40
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（分析/代数/几何三大支柱）",
+      "required_credits": 38
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（常微、实变、复变、抽代、概率统计、偏微）",
+      "required_credits": 32
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（计算数学、金融数学、数据科学、教育类）",
+      "required_credits": 20
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与毕业论文",
+      "required_credits": 18
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "MATH101",
+      "name": "数学分析（一）",
+      "credits": 5.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "ε-δ严格证明",
+        "实数完备性"
+      ]
+    },
+    {
+      "course_id": "MATH102",
+      "name": "高等代数（一）",
+      "credits": 4.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "多项式",
+        "行列式与矩阵"
+      ]
+    },
+    {
+      "course_id": "MATH103",
+      "name": "解析几何",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "向量代数",
+        "二次曲面"
+      ]
+    },
+    {
+      "course_id": "MATH104",
+      "name": "数学分析（二）",
+      "credits": 5.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "MATH101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "积分理论",
+        "级数敛散"
+      ]
+    },
+    {
+      "course_id": "MATH105",
+      "name": "高等代数（二）",
+      "credits": 4.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "MATH102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "线性变换",
+        "若尔当标准型",
+        "欧氏空间"
+      ]
+    },
+    {
+      "course_id": "MATH106",
+      "name": "程序设计基础（C/Python）",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "算法编程",
+        "科学计算入门"
+      ]
+    },
+    {
+      "course_id": "MATH201",
+      "name": "数学分析（三）",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "MATH104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多元微积分",
+        "曲线曲面积分"
+      ]
+    },
+    {
+      "course_id": "MATH202",
+      "name": "常微分方程",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH104",
+        "MATH105"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "ODE求解",
+        "动力系统定性分析"
+      ]
+    },
+    {
+      "course_id": "MATH203",
+      "name": "抽象代数",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH105"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "群环域结构",
+        "代数抽象思维"
+      ]
+    },
+    {
+      "course_id": "MATH204",
+      "name": "概率论",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "测度直观",
+        "随机变量与极限定理"
+      ]
+    },
+    {
+      "course_id": "MATH205",
+      "name": "复变函数",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "解析函数",
+        "留数定理"
+      ]
+    },
+    {
+      "course_id": "MATH206",
+      "name": "实变函数",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "勒贝格测度",
+        "勒贝格积分"
+      ]
+    },
+    {
+      "course_id": "MATH301",
+      "name": "泛函分析",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH105",
+        "MATH206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "巴拿赫/希尔伯特空间",
+        "算子理论"
+      ]
+    },
+    {
+      "course_id": "MATH302",
+      "name": "数理统计",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "参数估计",
+        "假设检验",
+        "R/Python统计"
+      ]
+    },
+    {
+      "course_id": "MATH303",
+      "name": "偏微分方程",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "MATH201",
+        "MATH202"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "热/波/拉普拉斯方程"
+      ]
+    },
+    {
+      "course_id": "MATH304",
+      "name": "数值分析",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "MATH105",
+        "MATH106",
+        "MATH201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "数值逼近",
+        "MATLAB/Python求解"
+      ]
+    },
+    {
+      "course_id": "MATH305",
+      "name": "微分几何/拓扑学",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "MATH103",
+        "MATH201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "点集拓扑",
+        "曲面曲率"
+      ]
+    },
+    {
+      "course_id": "MATH306",
+      "name": "运筹学与最优化",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "MATH105",
+        "MATH201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "线性/非线性规划",
+        "建模竞赛利器"
+      ]
+    },
+    {
+      "course_id": "MATH307",
+      "name": "随机过程与金融数学导论",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "MATH204"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "布朗运动",
+        "伊藤引理入门"
+      ]
+    },
+    {
+      "course_id": "MATH401",
+      "name": "数学建模与毕业论文",
+      "credits": 8.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "MATH301",
+        "MATH302"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "严格证明写作",
+        "应用建模"
+      ]
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；无特殊全校统一高GPA硬杠，但热门接收学院会按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "数学科学学院一般考核数学分析/高等代数或高等数学综合基础笔试与面试（具体以学院当年细则为准）",
+    "common_credit_substitutions": [
+      "高等数学（上/下）通常无法完全等效替代数学分析（一/二/三），转入学生多需补修数分/高代核心课"
+    ]
+  },
+  "source_url": "https://math.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

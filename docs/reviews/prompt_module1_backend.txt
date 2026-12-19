@@ -1,0 +1,59 @@
+你是「东吴学途参谋（SooPath Advisor v2.0）」项目的编码代理（Codex Coder），当前负责 **模块 1：FastAPI 后端引擎、数据加载器、LLM 护栏/路由、全部 API 端点与单元测试**。
+
+## 严格边界与冻结契约
+1. **文件写入边界**：仅允许创建/修改 `E:\dongwu_xuetu\backend\` 与 `E:\dongwu_xuetu\tests\` 下的文件。绝对不要修改 `data/`（另一个资料子代理正在并行写入 `data/`）或 `frontend/`！
+2. **冻结契约**：严格遵守 `E:\dongwu_xuetu\backend\app\schemas.py` 中已冻结的 Pydantic v2 模型，不要删除或破坏已有字段名；前端 `frontend/src/lib/api.ts` 已按这些接口名写好客户端。
+3. **合规红线**：
+   - 绝对禁止输出或编造薪资信息、个人手机号、虚假导师邮箱/论文；
+   - 所有 LLM 输出必须经过 `backend/app/llm/guardrail.py` 过滤（检测并拦截薪资表述与 11 位手机号，若检测到自动脱敏并记录审计计数）。
+
+## 需要实现的完整后端文件清单
+1. `backend/app/__init__.py`
+2. `backend/app/config.py`：
+   - 使用 `pydantic-settings`（或 `os.environ` 兼容回退），读取 `APP_LLM_MODE`（默认 `offline`）、`OPENAI_API_KEY`、`OPENAI_BASE_URL`、`DEFAULT_MODEL`、`DATA_DIR`（默认指向 `E:\dongwu_xuetu\data` 相对路径）、`CORS_ORIGINS`（默认允许 `http://localhost:3000` 和 `*` 以便演示）。
+   - 内置大赛官方 8 大算力模型清单：`DeepSeek-v4-pro-0813`, `DeepSeek-v4.1-flash-1017`, `GLM-5.3-flash`, `GLM-5.3`, `MiniMax-m3.1-flash`, `MiniMax-m3`, `Qwen3.8-flash`, `Qwen3.8-max`。
+3. `backend/app/data_loader.py`：
+   - 加载 `data/majors/*.json`、`data/labs/labs_suda.json`、`data/competitions/core_competitions.json`、`data/competitions/whitelist_catalog_84.json`、`data/pathways/outlets.json`、`data/policies/{advancement_policies,scholarships_suda,entrepreneurship_suda}.json`。
+   - **健壮兼容**：由于资料代理可能使用裸数组 `[...]` 或包装对象 `{"items": [...]}` / `{"labs": [...]}` / `{"competitions": [...]}` / `{"outlets": [...]}` / `{"scholarships": [...]}`，加载器必须优雅兼容两种结构，并在字段略有差异（例如 `required_skills` 可能是 `list[str]` 或 `dict`、`transfer_equivalences` 命名差异）时做宽容归一化以匹配 `schemas.py`，绝不因个别缺失字段崩溃！若某个 JSON 文件尚未写入，安全返回空集合并在后续请求支持 `reload()`。
+   - **90 天过期检测**：根据 `collected_at`（`YYYY-MM-DD`）对比当前日期，超 90 天自动设置 `stale_warning=True`。
+4. `backend/app/engines/__init__.py`
+5. `backend/app/engines/academic_graph.py`：
+   - 使用 `networkx.DiGraph` 构建课程先修 DAG，计算每门课的状态（`completed` / `unlocked` / `locked_by_prereq`）与 `missing_prereqs`。
+   - 计算毕业学分模块缺口 `module_gaps`、已掌握技能 `acquired_skills`、下一阶段可解锁课程 `unlocked_next_courses`。
+   - 若传入 `target_transfer_major_id`，计算转专业学分置换对比 `TransferDiffResult`（根据课程名相似/通用数学英语思政课/专业 `transfer_rules` 识别可置换课程与需补修核心课）。
+6. `backend/app/engines/recommender.py`：
+   - 支持课题组多条件过滤（college / major_id / skill / q）与智能匹配打分（按专业相关性 + 技能命中率给出 `match_score`, `matched_skills`, `missing_skills`, `match_reason`）。
+   - 支持礼貌导师自荐/套磁邮件生成 `generate_lab_email_draft`（真诚得体，结合学生年级、专业、已修课、技能与导师真实研究方向；若 `public_email == "未检索到公开信息"` 需在 checklist 提醒通过学院官网查询）。
+   - 支持竞赛 T0–T3 分档筛选与匹配推荐、30+ 就业方向匹配、技能缺口分析 `skill_gaps` 以及结合 `policies` 输出 `policy_highlights`。
+7. `backend/app/engines/planner.py`：
+   - 生成学期/月/周三层行动计划 `generate_plan`（结合年级、多目标组合：保研/考研/考公/进组/就业/奖学金/双创，覆盖课程绩点、科研进组、竞赛冲刺、就业实战、奖学金综测、志愿双创）。
+   - **防内卷负荷预警**：计算 `weekly_planned_hours`，若超过 `weekly_available_hours` 或 > 18h 给出温和具体的 `overload_warning` 与取舍建议。
+   - 支持多轮自然语言动态调整 `adjust_plan`（在 `offline` 模式下也要能准确解析中文指令，如“推迟/后移竞赛”、“期末/期中减少任务”、“增加英语四六级/论文阅读”、“降低每周时长/防内卷”，真实修改任务列表并返回清晰中文回复；若配置了 API key 且为 `online` 模式，则调用 `llm/provider.py` 增强回复）。
+8. `backend/app/llm/__init__.py`、`backend/app/llm/guardrail.py`、`backend/app/llm/provider.py`：
+   - `guardrail.py`：校验输入/输出文本，拦截/脱敏任何薪资数字与词、11 位手机号，维护内存审计计数器（供辅导员看板展示）。
+   - `provider.py`：OpenAI 兼容异步客户端（`httpx`），原生支持官方 8 大模型，无 key 或 `APP_LLM_MODE=offline` 时零报错平滑降级到基于本地真实知识库检索的确定性问答引擎（带 `cited_sources` 与 `suggested_actions`）。
+9. `backend/app/routers/__init__.py`、`backend/app/routers/api.py`：
+   - 严格实现前端 `frontend/src/lib/api.ts` 对接的全部 `/api/v1/*` 端点：
+     - `GET /api/v1/health`
+     - `GET /api/v1/majors`
+     - `GET /api/v1/majors/{major_id}/plan`
+     - `POST /api/v1/academic/evaluate`
+     - `GET /api/v1/labs`（query: `college`, `major_id`, `skill`, `q`）
+     - `POST /api/v1/labs/email-draft`
+     - `GET /api/v1/outlets`（query: `major_id`, `category`, `q`）
+     - `GET /api/v1/competitions`（query: `tier`, `major_id`, `q`）
+     - `GET /api/v1/competitions/whitelist-84`
+     - `GET /api/v1/policies`
+     - `POST /api/v1/pathways/recommend`
+     - `POST /api/v1/planner/generate`
+     - `POST /api/v1/planner/adjust`
+     - `POST /api/v1/advisor/chat`
+     - `POST /api/v1/feedback/correction`（持久化记录到 `backend/corrections_log.jsonl` 或安全内存+临时日志）
+     - `GET /api/v1/counselor/overview`（辅导员脱敏分析看板，返回符合 `CounselorOverviewResponse` 的结构化脱敏统计与真实数据新鲜度/护栏审计统计）
+10. `backend/app/main.py`：创建 FastAPI 应用、配置 CORS、挂载 `/api/v1` 路由、支持根路径健康说明。
+11. `tests/test_backend_api.py`：使用 Python 标准库 `unittest` + `fastapi.testclient.TestClient` 编写完整自动化测试（不依赖 pytest，覆盖 DAG 评估、转专业对比、课题组过滤与邮件生成、竞赛分档、三层计划生成与多轮调整、护栏拦截薪资/手机号、AI 对话、纠错反馈、辅导员脱敏看板）。测试中使用独立 fixture 或兼容当前 `data/` 状态，确保立即能跑通！
+
+## 验收要求
+写完后在 `E:\dongwu_xuetu` 运行：
+`python -m unittest discover -s tests -p "test_*.py" -v`
+确认全部测试 PASS，然后在最终回复中简明列出新建/修改的文件清单与测试结果。

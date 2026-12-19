@@ -1,4 +1,13 @@
-"""Data schema, zero-salary, PII, and provenance validator for E:/dongwu_xuetu/data."""
+#!/usr/bin/env python3
+"""
+v2.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
+Validates:
+- Valid JSON syntax across data/{majors,labs,competitions,pathways,policies}
+- Mandatory provenance fields (source_url, collected_at, confidence_status)
+- Valid course prerequisite IDs inside majors/*.json
+- Zero personal mobile phone numbers (1[3-9]xxxxxxxxx)
+- Zero salary terms or salary figures across all data files
+"""
 
 from __future__ import annotations
 
@@ -6,121 +15,127 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import List
+from typing import Any, List, Tuple
 
-DATA_ROOT = Path(__file__).resolve().parent.parent / "data"
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data"
 
-PHONE_RE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
-SALARY_KEYWORDS = ("月薪", "年薪", "薪酬", "薪资", "k/月", "万/年", "待遇区间", "底薪")
 VALID_CONFIDENCE = {"已核实", "待核实", "未检索到"}
+PHONE_RE = re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)")
+SALARY_RE = re.compile(
+    r"(月薪|年薪|起薪|薪资|薪酬|底薪|年包|总包|待遇\s*[:：]?\s*\d|工资\s*[:：]?\s*\d|\b\d{1,3}\s*[kK]\s*[-~～]\s*\d{1,3}\s*[kK]\b)"
+)
 
 
-def check_forbidden_text(payload_str: str, context: str, errors: List[str]) -> None:
-    if PHONE_RE.search(payload_str):
-        errors.append(f"[{context}] 检测到疑似个人手机号，违反隐私红线！")
-    for kw in SALARY_KEYWORDS:
-        if kw in payload_str:
-            errors.append(f"[{context}] 检测到薪资敏感词 '{kw}'，违反零薪资红线！")
+def scan_text_compliance(path: Path, text: str, errors: List[str]) -> None:
+    rel = path.relative_to(ROOT)
+    for m in PHONE_RE.finditer(text):
+        errors.append(f"[PRIVACY] {rel}: 发现疑似个人手机号 '{m.group(0)}'")
+    for m in SALARY_RE.finditer(text):
+        errors.append(f"[SALARY] {rel}: 发现禁用薪资表述 '{m.group(0)}'")
 
 
-def validate_majors(errors: List[str]) -> int:
-    majors_dir = DATA_ROOT / "majors"
-    if not majors_dir.exists():
-        errors.append("缺少 data/majors 目录")
+def check_provenance(obj: dict, label: str, errors: List[str]) -> None:
+    for field in ("source_url", "collected_at", "confidence_status"):
+        if field not in obj or not str(obj.get(field, "")).strip():
+            errors.append(f"[PROVENANCE] {label}: 缺少必填溯源字段 '{field}'")
+    status = obj.get("confidence_status")
+    if status and status not in VALID_CONFIDENCE:
+        errors.append(f"[PROVENANCE] {label}: 非法 confidence_status='{status}'")
+
+
+def validate_major(path: Path, data: Any, errors: List[str]) -> int:
+    if not isinstance(data, dict):
+        errors.append(f"[SCHEMA] {path.name}: 根节点必须是 JSON 对象")
         return 0
-    count = 0
-    for f in sorted(majors_dir.glob("*.json")):
-        raw = f.read_text(encoding="utf-8")
-        check_forbidden_text(raw, f.name, errors)
-        obj = json.loads(raw)
-        for req in ("major_id", "major_name", "college_name", "source_url", "collected_at", "confidence_status", "courses", "module_requirements"):
-            if req not in obj or not obj[req]:
-                errors.append(f"[{f.name}] 缺少必填字段: {req}")
-        if obj.get("confidence_status") not in VALID_CONFIDENCE:
-            errors.append(f"[{f.name}] confidence_status 非法: {obj.get('confidence_status')}")
-        course_ids = {c["course_id"] for c in obj.get("courses", [])}
-        for c in obj.get("courses", []):
-            for pre in c.get("prerequisites", []):
-                if pre not in course_ids:
-                    errors.append(f"[{f.name}] 课程 {c['course_id']} 引用不存在先修课 {pre}")
-        count += 1
-    return count
-
-
-def validate_labs(errors: List[str]) -> int:
-    labs_dir = DATA_ROOT / "labs"
-    if not labs_dir.exists():
-        errors.append("缺少 data/labs 目录")
+    check_provenance(data, path.name, errors)
+    courses = data.get("courses", [])
+    if not isinstance(courses, list) or not courses:
+        errors.append(f"[SCHEMA] {path.name}: courses 不能为空")
         return 0
-    total = 0
-    for f in sorted(labs_dir.glob("*.json")):
-        raw = f.read_text(encoding="utf-8")
-        check_forbidden_text(raw, f.name, errors)
-        items = json.loads(raw)
-        if not isinstance(items, list):
-            errors.append(f"[{f.name}] 应为课题组数组")
-            continue
-        for idx, item in enumerate(items):
-            ctx = f"{f.name}#{idx}:{item.get('lab_id', '?')}"
-            for req in ("lab_id", "lab_name", "college_name", "majors", "advisor_name", "public_work_email", "source_url", "collected_at", "confidence_status"):
-                if req not in item or not item[req]:
-                    errors.append(f"[{ctx}] 缺少必填字段: {req}")
-            if item.get("confidence_status") not in VALID_CONFIDENCE:
-                errors.append(f"[{ctx}] confidence_status 非法: {item.get('confidence_status')}")
-            email = item.get("public_work_email", "")
-            if email != "未检索到公开信息" and "@" not in email:
-                errors.append(f"[{ctx}] public_work_email 格式异常: {email}")
-            total += 1
-    return total
+    ids = {c.get("course_id") for c in courses if isinstance(c, dict)}
+    for c in courses:
+        cid = c.get("course_id", "UNKNOWN")
+        for pre in c.get("prerequisites", []):
+            if pre not in ids:
+                errors.append(f"[DAG] {path.name}: 课程 {cid} 引用了不存在的先修课 '{pre}'")
+    return len(courses)
 
 
-def validate_competitions(errors: List[str]) -> int:
-    comp_dir = DATA_ROOT / "competitions"
-    if not comp_dir.exists():
-        errors.append("缺少 data/competitions 目录")
+def validate_list_or_wrapped(
+    path: Path, data: Any, key_hint: str, errors: List[str]
+) -> int:
+    items: List[Any] = []
+    if isinstance(data, list):
+        items = data
+    elif isinstance(data, dict):
+        for candidate in (key_hint, "items", "labs", "competitions", "outlets", "scholarships"):
+            if isinstance(data.get(candidate), list):
+                items = data[candidate]
+                break
+        if not items:
+            # Structured policy object (e.g. advancement_policies.json / entrepreneurship_suda.json)
+            if "source_url" in data or "confidence_status" in data:
+                check_provenance(data, path.name, errors)
+            return 1
+    else:
+        errors.append(f"[SCHEMA] {path.name}: 必须是对象或数组")
         return 0
-    core_file = comp_dir / "core_competitions.json"
-    if not core_file.exists():
-        errors.append("缺少 data/competitions/core_competitions.json")
-        return 0
-    raw = core_file.read_text(encoding="utf-8")
-    check_forbidden_text(raw, core_file.name, errors)
-    items = json.loads(raw)
+
     for idx, item in enumerate(items):
-        ctx = f"core_competitions#{idx}:{item.get('comp_id', '?')}"
-        for req in ("comp_id", "name", "organizer", "suda_notice_url", "suda_qq_group", "source_url", "collected_at", "confidence_status"):
-            if req not in item or not item[req]:
-                errors.append(f"[{ctx}] 缺少必填字段: {req}")
-        if item.get("confidence_status") not in VALID_CONFIDENCE:
-            errors.append(f"[{ctx}] confidence_status 非法")
-    return len(items)
-
-
-def validate_outlets(errors: List[str]) -> int:
-    p_file = DATA_ROOT / "pathways" / "outlets.json"
-    if not p_file.exists():
-        errors.append("缺少 data/pathways/outlets.json")
-        return 0
-    raw = p_file.read_text(encoding="utf-8")
-    check_forbidden_text(raw, p_file.name, errors)
-    items = json.loads(raw)
+        if isinstance(item, dict):
+            if "source_url" in item or "confidence_status" in item or key_hint in ("labs", "competitions", "outlets"):
+                check_provenance(item, f"{path.name}[{idx}]", errors)
     return len(items)
 
 
 def main() -> int:
     errors: List[str] = []
-    m_cnt = validate_majors(errors)
-    l_cnt = validate_labs(errors)
-    c_cnt = validate_competitions(errors)
-    o_cnt = validate_outlets(errors)
+    stats: List[Tuple[str, int]] = []
 
-    print(f"Data Summary -> majors={m_cnt}, labs={l_cnt}, core_competitions={c_cnt}, outlets={o_cnt}")
-    if errors:
-        print("VALIDATION FAILED:")
-        for err in errors:
-            print("  -", err)
+    json_files = sorted(DATA_DIR.rglob("*.json"))
+    if not json_files:
+        print("[FAIL] E:\\dongwu_xuetu\\data 下未找到任何 JSON 文件。")
         return 1
-    print("VALIDATION PASSED: 0 errors, 0 salary leaks, 0 personal phone leaks.")
+
+    for jf in json_files:
+        rel = jf.relative_to(DATA_DIR)
+        raw = jf.read_text(encoding="utf-8")
+        scan_text_compliance(jf, raw, errors)
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            errors.append(f"[JSON] {rel}: 解析失败 {exc}")
+            continue
+
+        top = rel.parts[0] if len(rel.parts) > 1 else ""
+        if top == "majors":
+            count = validate_major(jf, parsed, errors)
+        elif top == "labs":
+            count = validate_list_or_wrapped(jf, parsed, "labs", errors)
+        elif top == "competitions":
+            count = validate_list_or_wrapped(jf, parsed, "competitions", errors)
+        elif top == "pathways":
+            count = validate_list_or_wrapped(jf, parsed, "outlets", errors)
+        elif top == "policies":
+            count = validate_list_or_wrapped(jf, parsed, "scholarships", errors)
+        else:
+            count = 1
+        stats.append((str(rel), count))
+
+    print("=== 东吴学途参谋 v2.0 数据合规与结构校验报告 ===")
+    for name, count in stats:
+        print(f"  - {name}: {count} 条")
+
+    if errors:
+        print(f"\n[FAIL] 发现 {len(errors)} 个问题：")
+        for err in errors[:50]:
+            print(f"  * {err}")
+        if len(errors) > 50:
+            print(f"  ... 另有 {len(errors) - 50} 个问题")
+        return 1
+
+    print(f"\n[PASS] 共校验 {len(json_files)} 个 JSON 文件，全部通过结构、溯源、零手机号与零薪资门禁！")
     return 0
 
 

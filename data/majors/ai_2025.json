@@ -1,0 +1,611 @@
+{
+  "major_id": "ai_2025",
+  "major_name": "人工智能",
+  "college": "未来科学与工程学院（江苏省人工智能学院）",
+  "college_url": "https://future.suda.edu.cn",
+  "degree": "工学学士",
+  "duration_years": 4,
+  "total_credits_required": 152,
+  "credits_note": "苏州大学内部完整版2025培养方案PDF需统一身份认证查阅，以下总学分与模块学分为基于苏大工科及新工科培养规范与公开课程体系整理的参考骨架，具体细目以教务系统最新执行方案为准",
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（含思政、外语、体育、美育、劳育及通识选修）",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（数理基础、编程与电路基础）",
+      "required_credits": 36
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（AI理论、机器学习、视觉/NLP/机器人核心）",
+      "required_credits": 32
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（大模型、具身智能、AI交叉方向）",
+      "required_credits": 20
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与创新创业（实验课、科研训练、实习、毕设、双创学分）",
+      "required_credits": 22
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "AI101",
+      "name": "高等数学（上）",
+      "credits": 5.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "微积分建模",
+        "极限与导数",
+        "数学推导"
+      ]
+    },
+    {
+      "course_id": "AI102",
+      "name": "线性代数",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "矩阵运算",
+        "特征值分解",
+        "向量空间"
+      ]
+    },
+    {
+      "course_id": "AI103",
+      "name": "程序设计基础（C/C++）",
+      "credits": 4.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "C/C++编程",
+        "指针与内存",
+        "基础算法思维"
+      ]
+    },
+    {
+      "course_id": "AI104",
+      "name": "人工智能导论（含X+ai基础）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "专业核心",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "AI全景认知",
+        "Prompt工程入门",
+        "智能伦理"
+      ]
+    },
+    {
+      "course_id": "AI105",
+      "name": "大学英语（一）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "学术英语阅读",
+        "技术文献理解"
+      ]
+    },
+    {
+      "course_id": "AI106",
+      "name": "高等数学（下）",
+      "credits": 5.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多元微积分",
+        "级数与微分方程",
+        "梯度计算"
+      ]
+    },
+    {
+      "course_id": "AI107",
+      "name": "大学物理（上）",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI101"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "力学建模",
+        "电磁基础",
+        "物理直觉"
+      ]
+    },
+    {
+      "course_id": "AI108",
+      "name": "离散数学",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "数理逻辑",
+        "图论",
+        "集合与组合"
+      ]
+    },
+    {
+      "course_id": "AI109",
+      "name": "Python程序设计",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI103"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "Python工程",
+        "NumPy/Pandas",
+        "数据处理"
+      ]
+    },
+    {
+      "course_id": "AI110",
+      "name": "电路与电子技术基础",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI101"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "模拟/数字电路",
+        "传感器接口",
+        "硬件认知"
+      ]
+    },
+    {
+      "course_id": "AI201",
+      "name": "数据结构与算法",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI103",
+        "AI108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "树与图算法",
+        "复杂度分析",
+        "STL/工程实现"
+      ]
+    },
+    {
+      "course_id": "AI202",
+      "name": "概率论与数理统计",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI106"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "贝叶斯推断",
+        "随机过程基础",
+        "假设检验"
+      ]
+    },
+    {
+      "course_id": "AI203",
+      "name": "最优化方法",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "AI102",
+        "AI106"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "凸优化",
+        "梯度下降",
+        "拉格朗日对偶"
+      ]
+    },
+    {
+      "course_id": "AI204",
+      "name": "数字逻辑与计算机组成",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "CPU体系结构",
+        "算力硬件基础",
+        "指令集"
+      ]
+    },
+    {
+      "course_id": "AI205",
+      "name": "面向对象程序设计（C++/Java）",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业选修",
+      "prerequisites": [
+        "AI103"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "软件架构",
+        "设计模式",
+        "工程模块化"
+      ]
+    },
+    {
+      "course_id": "AI206",
+      "name": "机器学习",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "AI102",
+        "AI109",
+        "AI202",
+        "AI203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "监督/无监督学习",
+        "Scikit-learn",
+        "特征工程",
+        "模型评估"
+      ]
+    },
+    {
+      "course_id": "AI207",
+      "name": "人工智能原理与搜索",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "AI108",
+        "AI201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "启发式搜索",
+        "知识表示",
+        "逻辑推理"
+      ]
+    },
+    {
+      "course_id": "AI208",
+      "name": "操作系统",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI201",
+        "AI204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "Linux系统",
+        "并发与调度",
+        "内存管理"
+      ]
+    },
+    {
+      "course_id": "AI209",
+      "name": "数据库系统原理",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业选修",
+      "prerequisites": [
+        "AI201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "SQL",
+        "关系代数",
+        "索引与事务"
+      ]
+    },
+    {
+      "course_id": "AI210",
+      "name": "信号与系统",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI106"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "傅里叶变换",
+        "滤波处理",
+        "时频分析"
+      ]
+    },
+    {
+      "course_id": "AI211",
+      "name": "人工智能综合课程设计（一）",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "实践教学",
+      "prerequisites": [
+        "AI109",
+        "AI201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "项目协作",
+        "Git版本控制",
+        "算法原型开发"
+      ]
+    },
+    {
+      "course_id": "AI301",
+      "name": "深度学习",
+      "credits": 4.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "AI203",
+        "AI206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "PyTorch",
+        "CNN/RNN/Transformer",
+        "GPU训练调优"
+      ]
+    },
+    {
+      "course_id": "AI302",
+      "name": "计算机视觉与模式识别",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "AI206",
+        "AI210"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "OpenCV",
+        "目标检测与分割",
+        "视觉表征"
+      ]
+    },
+    {
+      "course_id": "AI303",
+      "name": "自然语言处理",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "AI206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "文本表示",
+        "序列建模",
+        "HuggingFace"
+      ]
+    },
+    {
+      "course_id": "AI304",
+      "name": "计算机网络",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "学科基础",
+      "prerequisites": [
+        "AI208"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "TCP/IP",
+        "HTTP协议",
+        "分布式通信"
+      ]
+    },
+    {
+      "course_id": "AI305",
+      "name": "嵌入式系统与智能感知",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "AI110",
+        "AI204"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "STM32/单片机",
+        "边缘计算部署",
+        "传感器融合"
+      ]
+    },
+    {
+      "course_id": "AI306",
+      "name": "大语言模型与智能体技术",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "AI301",
+        "AI303"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "LLM微调(LoRA)",
+        "RAG架构",
+        "Agent工具调用"
+      ]
+    },
+    {
+      "course_id": "AI307",
+      "name": "强化学习",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "prerequisites": [
+        "AI202",
+        "AI301"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "MDP建模",
+        "DQN/PPO",
+        "决策控制"
+      ]
+    },
+    {
+      "course_id": "AI308",
+      "name": "机器人学与具身智能",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "AI102",
+        "AI302",
+        "AI307"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "ROS2",
+        "SLAM",
+        "运动规划与仿真"
+      ]
+    },
+    {
+      "course_id": "AI309",
+      "name": "AI系统与算力优化（MLOps）",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "AI208",
+        "AI301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Docker/CUDA",
+        "模型量化部署",
+        "推理加速"
+      ]
+    },
+    {
+      "course_id": "AI310",
+      "name": "人工智能综合项目实训",
+      "credits": 4.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "AI301",
+        "AI302"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "全栈AI交付",
+        "企业级工程规范",
+        "路演答辩"
+      ]
+    },
+    {
+      "course_id": "AI401",
+      "name": "多模态智能前沿",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "专业选修",
+      "prerequisites": [
+        "AI302",
+        "AI303"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "图文音对齐",
+        "VLM理解",
+        "文献综述"
+      ]
+    },
+    {
+      "course_id": "AI402",
+      "name": "企业工程实习",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "AI310"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "产业实践",
+        "协作交付",
+        "职业规划"
+      ]
+    },
+    {
+      "course_id": "AI403",
+      "name": "毕业设计（论文）",
+      "credits": 10.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "AI301",
+        "AI310"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "独立科研",
+        "实验复现",
+        "学术写作与答辩"
+      ]
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；无特殊全校统一高GPA硬杠，但热门接收学院会按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "一般包含高等数学/程序设计或计算机综合笔试及综合面试（具体科目与名额以当年未来科学与工程学院公布的转专业细则为准）",
+    "common_credit_substitutions": [
+      "高等数学（上/下）⇄ 数学分析（需评估学分与难度差）",
+      "大学物理 ⇄ 理工科同类物理课程",
+      "程序设计基础（C/C++）⇄ 高级语言程序设计",
+      "通识必修（思政、大学英语、体育）一般可直接互认"
+    ],
+    "competition_or_portfolio_bonus": "如有ACM/ICPC、数学建模、机器人或人工智能竞赛省奖及以上经历，在面试环节具备明显优势"
+  },
+  "source_url": "https://future.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

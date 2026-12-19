@@ -1,0 +1,205 @@
+import type {
+  AcademicEvaluateResponse,
+  AdvisorChatResponse,
+  CompetitionItem,
+  CounselorOverviewResponse,
+  EmailDraftResponse,
+  GoalType,
+  LabItem,
+  MajorPlan,
+  MajorSummary,
+  OutletItem,
+  PathwayRecommendResponse,
+  PlannerResponse,
+  PoliciesBundle,
+  TaskItem,
+  WhitelistCatalogMeta,
+} from "@/types/api";
+
+export function getApiBase(): string {
+  const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+  if (configured) return configured.replace(/\/$/, "");
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return "/api/v1";
+    }
+  }
+  return "http://localhost:8000/api/v1";
+}
+
+export const API_BASE =
+  (process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
+
+export class ApiError extends Error {
+  constructor(public readonly status: number, message = "") {
+    super(message);
+  }
+}
+
+const fieldLabels: Record<string, string> = {
+  message: "聊天问题", instruction: "调整指令", issue_description: "问题描述", target_id: "条目名称或编号",
+  suggested_source_url: "建议来源链接", weekly_available_hours: "每周可用时长", current_semester: "当前学期",
+  estimated_hours: "任务预估时长", current_tasks: "当前任务", target_lab_id: "目标课题组",
+  target_comp_ids: "目标赛事", target_outlet_id: "目标就业方向", major_id: "专业", grade: "年级",
+  custom_note: "计划备注", student_note: "学生备注", history: "聊天历史",
+};
+
+function errorDetail(body: unknown): string {
+  if (!body || typeof body !== "object" || !("detail" in body)) return "";
+  const detail = body.detail;
+  if (typeof detail === "string") return detail.trim();
+  if (!Array.isArray(detail)) return "";
+  const errors = detail.flatMap((item: unknown) => {
+    if (!item || typeof item !== "object" || !("msg" in item) || typeof item.msg !== "string") return [];
+    const loc = "loc" in item && Array.isArray(item.loc) ? item.loc : [];
+    const field = [...loc].reverse().find((part: unknown) =>
+      typeof part === "string" && Object.hasOwn(fieldLabels, part));
+    const message = /[\u3400-\u9fff]/.test(item.msg) ? item.msg : "请检查填写内容";
+    return [field ? `「${fieldLabels[field]}」${message}` : message];
+  });
+  return Array.from(new Set(errors)).slice(0, 3).join("。");
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${getApiBase()}${path}`, {
+    ...init,
+    signal: init?.signal ?? AbortSignal.timeout(15000),
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers || {}),
+    },
+    cache: "no-store",
+  });
+  if (!res.ok) throw new ApiError(res.status, errorDetail(await res.json().catch(() => undefined)));
+  return (await res.json()) as T;
+}
+
+export const api = {
+  health: () => request<{ status: string; llm_mode: string; models: string[] }>("/health"),
+  listMajors: () => request<MajorSummary[]>("/majors"),
+  getMajorPlan: (majorId: string) => request<MajorPlan>(`/majors/${majorId}/plan`),
+  evaluateAcademic: (payload: {
+    major_id: string;
+    current_semester: number;
+    completed_course_ids: string[];
+    target_transfer_major_id?: string | null;
+  }) =>
+    request<AcademicEvaluateResponse>("/academic/evaluate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listLabs: (params?: { college?: string; major_id?: string; skill?: string; q?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.college) qs.set("college", params.college);
+    if (params?.major_id) qs.set("major_id", params.major_id);
+    if (params?.skill) qs.set("skill", params.skill);
+    if (params?.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<LabItem[]>(`/labs${suffix}`);
+  },
+
+  draftLabEmail: (payload: {
+    lab_id: string;
+    student_major: string;
+    student_grade: number;
+    student_skills: string[];
+    completed_courses: string[];
+    student_note?: string;
+  }) =>
+    request<EmailDraftResponse>("/labs/email-draft", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listOutlets: (params?: { major_id?: string; category?: string; q?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.major_id) qs.set("major_id", params.major_id);
+    if (params?.category) qs.set("category", params.category);
+    if (params?.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<OutletItem[]>(`/outlets${suffix}`);
+  },
+
+  listCompetitions: (params?: { tier?: string; major_id?: string; q?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.tier) qs.set("tier", params.tier);
+    if (params?.major_id) qs.set("major_id", params.major_id);
+    if (params?.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<CompetitionItem[]>(`/competitions${suffix}`);
+  },
+
+  getWhitelist84: () => request<WhitelistCatalogMeta>("/competitions/whitelist-84"),
+
+  getPolicies: () => request<PoliciesBundle>("/policies"),
+
+  recommendPathways: (payload: {
+    major_id: string;
+    grade: number;
+    goals: GoalType[];
+    current_skills: string[];
+    gpa_rank_pct?: number | null;
+    preferred_directions?: string[];
+  }) =>
+    request<PathwayRecommendResponse>("/pathways/recommend", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  generatePlan: (payload: {
+    major_id: string;
+    grade: number;
+    goals: GoalType[];
+    current_skills: string[];
+    weekly_available_hours: number;
+    target_lab_id?: string | null;
+    target_comp_ids?: string[];
+    target_outlet_id?: string | null;
+    custom_note?: string;
+    model_name?: string;
+  }) =>
+    request<PlannerResponse>("/planner/generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  adjustPlan: (payload: {
+    plan_id: string;
+    current_tasks: TaskItem[];
+    instruction: string;
+    weekly_available_hours: number;
+    model_name?: string;
+  }) =>
+    request<PlannerResponse>("/planner/adjust", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  advisorChat: (payload: {
+    major_id: string;
+    grade: number;
+    goals: GoalType[];
+    message: string;
+    history: Array<{ role: "user" | "assistant"; content: string }>;
+    model_name?: string;
+  }) =>
+    request<AdvisorChatResponse>("/advisor/chat", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  submitCorrection: (payload: {
+    target_type: "major" | "lab" | "competition" | "outlet" | "policy" | "other";
+    target_id: string;
+    issue_description: string;
+    suggested_source_url?: string;
+  }) =>
+    request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  getCounselorOverview: () => request<CounselorOverviewResponse>("/counselor/overview"),
+};

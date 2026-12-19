@@ -1,0 +1,38 @@
+你是「东吴学途参谋（SooPath Advisor v2.0）」项目的编码代理（Codex Coder）。
+代码审查代理（`gpt-6.2-sol high`）刚刚对模块 1（后端）与模块 2（前端）完成了联合审查，报告位于 `E:\dongwu_xuetu\docs\reviews\review_modules_1_2.md`。
+
+请先完整阅读 `E:\dongwu_xuetu\docs\reviews\review_modules_1_2.md`，并**一次性、彻底修复其中的全部 2 个 P0 阻塞问题 + 全部 6 个 P1 重要问题 + P2 中的第 1 项（金融画像优先匹配“量化投研/策略研究员”）**。
+
+## 逐项修复验收标准
+1. **[P0-1] 全链路学生隐私脱敏（前端气泡 + 后端模型边界 + 审计计数）**：
+   - 前端 `AdvisorChatDrawer.tsx` 与 `workspace.ts`：写入待发送气泡和历史记录前，统一对 11 位手机号、常见 10-12 位学号、个人邮箱及“我叫/姓名是XXX”模式进行脱敏替换（如 `[已脱敏手机号]` / `[已脱敏学号]` / `[已脱敏邮箱]` / `[已脱敏姓名]`）。
+   - 后端 `guardrail.py` & `provider.py` & `routers/api.py`：在发送给在线模型前及响应返回前，统一清洗 `message`、`history`、`custom_note`、`instruction`、`student_note`、`current_tasks` 与 `issue_description` 中的手机号、学号、个人邮箱（注意保留苏大公开办公邮箱字段不受破坏，仅脱敏用户自由文本中的个人隐私）与“我叫/姓名”模式；命中任何脱敏规则时准确递增审计计数并置 `guardrail_passed=False`。
+2. **[P0-2] 待遇/薪资全面拦截（保留奖学金金额与学分数字）**：
+   - 强化 `guardrail.py`：除关键词外，识别“按月/每月/实习/转正/试用期 + 金额/k/万/元/待遇”及“待遇+金额”组合，覆盖 `/advisor/chat`、`/planner/generate`、`/planner/adjust`（含 `current_tasks` 标题/详情与 `overload_warning`）以及 `/feedback/correction`（持久化落盘前必须先经过脱敏清洗）；同时确保合法的“奖学金 8000 元 / 160 学分 / 36 小时”不被误伤。
+3. **[P1-1] 计划异步请求与指令清空竞态修复**：
+   - 将计划的生成/调整异步请求保存与请求版本号归属提升到 `WorkspaceShell.tsx`（或稳定 store），确保切换页面/专业不会丢失已完成结果，且旧请求回调绝不抹掉新会话刚带入的 `pendingInstruction`。
+4. **[P1-2] 自然语言调整补齐界面可见示例语义**：
+   - 在 `backend/app/engines/planner.py` 中补齐延期语义（覆盖“竞赛任务往后推一周 / 往后挪 / 延后一周 / 推迟”等，真实更新 `deadline_hint` 并记录变更）及新增任务类型（覆盖“大一入党申请 / 入党”、“志愿时长 / 志愿服务”、“四六级 / 英语”、“论文阅读 / 科研文献”、“大创 / 创业”、“奖学金 / 综测”等），确保前端所有快捷示例按钮点击后均产生明确、可断言的任务变更！
+5. **[P1-3] 双创总入口溯源归一化 + 聊天引用带 `collected_at`**：
+   - 在 `backend/app/data_loader.py` 归一化 `entrepreneurship_suda.json` 根对象的 `official_url` -> `source_url` 与 `collected_at`、`confidence_status`；`PoliciesHubView.tsx` 正确渲染有效官方链接与缺失空态。
+   - 在 `backend/app/llm/provider.py` 与 `schemas.py` / `types/api.ts` 中为聊天 `cited_sources` 补充真实 `collected_at` 字段。
+6. **[P1-4] 严格输入校验与清晰错误提示**：
+   - 后端 `schemas.py` / `routers/api.py` / `planner.py`：拒绝空白的 `instruction` / `message` / `issue_description`（返回 `422`）；校验 `target_lab_id` / `target_comp_ids` / `target_outlet_id` 存在性（不存在返回 `404`）；校验 `suggested_source_url` 仅允许 `http://` 或 `https://`（非法返回 `422`）。
+   - 前端 `lib/api.ts`：解析 FastAPI JSON 响应中的 `detail`（含数组型验证错误），返回简洁清晰的中文错误提示给用户。
+7. **[P1-5] 科研名录交互规范与邮件草稿前置就绪**：
+   - `ResearchLabsView.tsx`：将课题组条目选择按钮与官方来源链接改为同级控件（消除 `<button>` 内嵌套 `<a>` 的 HTML 违规）；等待当前专业培养方案/技能加载完成后再启用「生成礼貌进组自荐邮件」按钮，失败时提供重试按钮。
+8. **[P1-6] 热更新容错保留上一份可用快照**：
+   - `backend/app/data_loader.py`：读取或解析已有 JSON 文件失败时，不覆盖已发布的可用快照、不缓存坏签名，记录告警并允许下次重试。
+9. **[P2-1] 金融画像默认方向精准匹配**：
+   - 就业岗位搜索/预设匹配优先标题命中（或为金融预设直接绑定「量化投研」方向）。
+
+## 回归测试与验收要求
+1. 在 `tests/test_backend_api.py` 中新增针对上述全部 P0/P1 修复的回归测试（含隐私脱敏、待遇拦截+不误伤奖学金/学分、两条可见中文调整指令、404/422 校验、热更新解析失败保留旧快照、双创溯源与聊天引用日期）。
+2. 在 `E:\dongwu_xuetu` 依次运行并确认全部通过：
+   - `python -m unittest discover -s tests -p "test_*.py" -v`
+   - `python scripts/validate_data.py`
+   - `python scripts/security_scan.py`
+3. 在 `E:\dongwu_xuetu\frontend` 依次运行并确认 0 报错：
+   - `npm run typecheck`
+   - `npm run build`
+不要修改 `data/` 下的原始数据文件。完成后简明汇报修改清单与所有命令执行结果。
