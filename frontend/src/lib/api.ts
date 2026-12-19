@@ -16,6 +16,10 @@ import type {
   WhitelistCatalogMeta,
 } from "@/types/api";
 
+import { staticDemoApi } from "./staticDemo";
+
+const USE_STATIC = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
+
 export function getApiBase(): string {
   const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
@@ -76,21 +80,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => request<{ status: string; llm_mode: string; models: string[] }>("/health"),
-  listMajors: () => request<MajorSummary[]>("/majors"),
-  getMajorPlan: (majorId: string) => request<MajorPlan>(`/majors/${majorId}/plan`),
+  health: () => (USE_STATIC ? staticDemoApi.health() : request<{ status: string; llm_mode: string; models: string[] }>("/health")),
+  listMajors: () => (USE_STATIC ? staticDemoApi.listMajors() : request<MajorSummary[]>("/majors")),
+  getMajorPlan: (majorId: string) =>
+    USE_STATIC ? staticDemoApi.getMajorPlan(majorId) : request<MajorPlan>(`/majors/${majorId}/plan`),
   evaluateAcademic: (payload: {
     major_id: string;
     current_semester: number;
     completed_course_ids: string[];
     target_transfer_major_id?: string | null;
   }) =>
-    request<AcademicEvaluateResponse>("/academic/evaluate", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    USE_STATIC
+      ? staticDemoApi.evaluateAcademic(payload)
+      : request<AcademicEvaluateResponse>("/academic/evaluate", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   listLabs: (params?: { college?: string; major_id?: string; skill?: string; q?: string }) => {
+    if (USE_STATIC) return staticDemoApi.listLabs(params);
     const qs = new URLSearchParams();
     if (params?.college) qs.set("college", params.college);
     if (params?.major_id) qs.set("major_id", params.major_id);
@@ -108,12 +116,15 @@ export const api = {
     completed_courses: string[];
     student_note?: string;
   }) =>
-    request<EmailDraftResponse>("/labs/email-draft", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    USE_STATIC
+      ? staticDemoApi.draftLabEmail(payload)
+      : request<EmailDraftResponse>("/labs/email-draft", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   listOutlets: (params?: { major_id?: string; category?: string; q?: string }) => {
+    if (USE_STATIC) return staticDemoApi.listOutlets(params);
     const qs = new URLSearchParams();
     if (params?.major_id) qs.set("major_id", params.major_id);
     if (params?.category) qs.set("category", params.category);
@@ -123,6 +134,7 @@ export const api = {
   },
 
   listCompetitions: (params?: { tier?: string; major_id?: string; q?: string }) => {
+    if (USE_STATIC) return staticDemoApi.listCompetitions(params);
     const qs = new URLSearchParams();
     if (params?.tier) qs.set("tier", params.tier);
     if (params?.major_id) qs.set("major_id", params.major_id);
@@ -131,9 +143,9 @@ export const api = {
     return request<CompetitionItem[]>(`/competitions${suffix}`);
   },
 
-  getWhitelist84: () => request<WhitelistCatalogMeta>("/competitions/whitelist-84"),
+  getWhitelist84: () => (USE_STATIC ? staticDemoApi.getWhitelist84() : request<WhitelistCatalogMeta>("/competitions/whitelist-84")),
 
-  getPolicies: () => request<PoliciesBundle>("/policies"),
+  getPolicies: () => (USE_STATIC ? staticDemoApi.getPolicies() : request<PoliciesBundle>("/policies")),
 
   recommendPathways: (payload: {
     major_id: string;
@@ -160,10 +172,12 @@ export const api = {
     custom_note?: string;
     model_name?: string;
   }) =>
-    request<PlannerResponse>("/planner/generate", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    USE_STATIC
+      ? staticDemoApi.generatePlan(payload)
+      : request<PlannerResponse>("/planner/generate", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   adjustPlan: (payload: {
     plan_id: string;
@@ -172,10 +186,12 @@ export const api = {
     weekly_available_hours: number;
     model_name?: string;
   }) =>
-    request<PlannerResponse>("/planner/adjust", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    USE_STATIC
+      ? staticDemoApi.adjustPlan(payload)
+      : request<PlannerResponse>("/planner/adjust", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   advisorChat: (payload: {
     major_id: string;
@@ -185,10 +201,12 @@ export const api = {
     history: Array<{ role: "user" | "assistant"; content: string }>;
     model_name?: string;
   }) =>
-    request<AdvisorChatResponse>("/advisor/chat", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    USE_STATIC
+      ? staticDemoApi.advisorChat(payload)
+      : request<AdvisorChatResponse>("/advisor/chat", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
   submitCorrection: (payload: {
     target_type: "major" | "lab" | "competition" | "outlet" | "policy" | "other";
@@ -196,10 +214,13 @@ export const api = {
     issue_description: string;
     suggested_source_url?: string;
   }) =>
-    request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+    USE_STATIC
+      ? staticDemoApi.submitCorrection(payload)
+      : request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }),
 
-  getCounselorOverview: () => request<CounselorOverviewResponse>("/counselor/overview"),
+  getCounselorOverview: () =>
+    USE_STATIC ? staticDemoApi.getCounselorOverview() : request<CounselorOverviewResponse>("/counselor/overview"),
 };
