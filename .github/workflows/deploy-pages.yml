@@ -27,6 +27,7 @@ jobs:
         env:
           STATIC_EXPORT: "1"
           NEXT_PUBLIC_STATIC_DEMO: "1"
+          NEXT_PUBLIC_BASE_PATH: "/${{ github.event.repository.name }}"
         run: |
           npm ci --no-audit --no-fund
           npm run build

@@ -34,7 +34,8 @@ let cachedPromise: Promise<DemoSnapshot> | null = null;
 
 async function loadSnapshot(): Promise<DemoSnapshot> {
   if (!cachedPromise) {
-    cachedPromise = fetch("./demo-snapshot.json", { cache: "force-cache" }).then(async (res) => {
+    const base = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+    cachedPromise = fetch(`${base}/demo-snapshot.json`, { cache: "force-cache" }).then(async (res) => {
       if (!res.ok) throw new Error("无法加载静态演示快照数据");
       return (await res.json()) as DemoSnapshot;
     });
