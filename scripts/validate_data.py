@@ -110,7 +110,10 @@ def main() -> int:
 
         top = rel.parts[0] if len(rel.parts) > 1 else ""
         if top == "majors":
-            count = validate_major(jf, parsed, errors)
+            if jf.name == "suda_all_majors_catalog.json":
+                count = validate_list_or_wrapped(jf, parsed, "majors", errors)
+            else:
+                count = validate_major(jf, parsed, errors)
         elif top == "labs":
             count = validate_list_or_wrapped(jf, parsed, "labs", errors)
         elif top == "competitions":

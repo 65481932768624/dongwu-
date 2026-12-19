@@ -32,7 +32,8 @@ export function AdvisorChatDrawer({ open, onClose, profile, onPlan }: {
     setError("");
     try {
       const answer = await api.advisorChat({
-        major_id: profile.major, grade: profile.grade, goals: profile.goals, message: message.trim(),
+        major_id: profile.major, grade: profile.grade, goals: profile.goals, message: question.slice(0, 1200),
+        profile_context: safeStudentText(profile.interviewContext ?? "").slice(0, 6000),
         history: turns.slice(-4).flatMap((turn) => [
           { role: "user", content: safeStudentText(turn.question) }, { role: "assistant", content: safeStudentText(turn.answer.reply) },
         ]),
@@ -40,7 +41,7 @@ export function AdvisorChatDrawer({ open, onClose, profile, onPlan }: {
       setTurns((old) => [...old, { question, answer: {
         ...answer, reply: safeStudentText(answer.reply),
         cited_sources: answer.cited_sources.map((cite) => ({ ...cite, title: safeStudentText(cite.title) })),
-        suggested_actions: answer.suggested_actions.map(safeStudentText),
+        suggested_actions: answer.suggested_actions.map((action) => safeStudentText(action)),
       } }]);
     } catch (cause) {
       setError(requestError(cause));

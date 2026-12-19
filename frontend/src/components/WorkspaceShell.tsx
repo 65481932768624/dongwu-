@@ -4,34 +4,44 @@ import { useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import {
   BookOpenCheck, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
-  Compass, Landmark, MessageSquare, ShieldCheck, Sparkles, Trophy, X,
+  BriefcaseBusiness, Landmark, MessageSquare, ShieldCheck, Sparkles, Trophy, X,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { sanitizeCorrection } from "@/lib/privacy";
 import {
-  goalLabels, grades, httpUrl, majorName, presets, requestError,
+  goalLabels, grades, majorName, presets, requestError, undergraduateYears,
   useRemote, useStoredState, type Profile,
 } from "@/lib/workspace";
 import type { PolicyTab } from "@/types/api";
 import { ConversationalHubView, type ChatPrompt, type ResourceTarget } from "./ConversationalHubView";
 import { CourseDagView } from "./CourseDagView";
-import { CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorSelect, Modal, type CorrectionTarget } from "./WorkspaceUI";
+import { CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorPicker, Modal, type CorrectionTarget } from "./WorkspaceUI";
 
 const CounselorDashboardView = dynamic(() => import("./CounselorDashboardView").then((module) => module.CounselorDashboardView), {
   loading: () => <Loading label="正在打开辅导员脱敏看板…" />,
 });
 const loadingView = () => <Loading />;
 const ResearchLabsView = dynamic(() => import("./ResearchLabsView").then((module) => module.ResearchLabsView), { loading: loadingView });
-const DirectionsCatalogView = dynamic(() => import("./DirectionsCatalogView").then((module) => module.DirectionsCatalogView), { loading: loadingView });
+const CareerAndSkillsHubView = dynamic(() => import("./CareerAndSkillsHubView").then((module) => module.CareerAndSkillsHubView), { loading: loadingView });
 const CompetitionsView = dynamic(() => import("./CompetitionsView").then((module) => module.CompetitionsView), { loading: loadingView });
 const PoliciesHubView = dynamic(() => import("./PoliciesHubView").then((module) => module.PoliciesHubView), { loading: loadingView });
-const navigation = [
-  { id: "chat", title: "对话参谋中心", icon: MessageSquare },
-  { id: "directions", title: "全景方向与技能", icon: Compass },
-  { id: "labs", title: "全校科研课题组", icon: FlaskConical },
-  { id: "competitions", title: "最全竞赛分档库", icon: Trophy },
-  { id: "courses", title: "学业与课程图谱", icon: GitFork },
-  { id: "policies", title: "全量升学与校园政策", icon: BookOpenCheck },
+const groups = [
+  { label: "智能引导", items: [
+    { id: "chat", title: "AI 引导访谈参谋", icon: MessageSquare },
+  ] },
+  { label: "学业与能力探索", items: [
+    { id: "courses", title: "苏大全专业培养方案", icon: GitFork },
+    { id: "career", title: "工作岗位与能力库", icon: BriefcaseBusiness },
+    { id: "labs", title: "全校科研课题组", icon: FlaskConical },
+    { id: "competitions", title: "最全竞赛分档库", icon: Trophy },
+  ] },
+  { label: "升学 · 体制 · 校园政策", items: [
+    { id: "grad_paths", title: "考研 · 保研 · 海外留学", icon: GraduationCap },
+    { id: "public_party", title: "考公 · 选调 · 入团入党", icon: Landmark },
+    { id: "awards_academies", title: "奖学金 · 双创 · 书院选拔", icon: BookOpenCheck },
+  ] },
 ] as const;
+const navigation = groups.flatMap((group) => [...group.items]);
 type View = (typeof navigation)[number]["id"];
 const blankTarget: CorrectionTarget = { type: "other", id: "" };
 
@@ -45,12 +55,16 @@ export function WorkspaceShell() {
   const [target, setTarget] = useState<ResourceTarget>();
   const [context, setContext] = useState("");
   const [correction, setCorrection] = useState<CorrectionTarget>();
+  const catalog = useRemote("majors-catalog", () => api.getMajorsCatalog());
+  const profileMajor = catalog.data?.majors.find((row) => row.major_id === profile.major);
+  const profileMajorName = profileMajor?.major_name ?? majorName(profile.major);
+  const policySectionId = target && "sectionId" in target ? target.sectionId : undefined;
   const completed = completedMap[profile.major] ?? [];
   const majorPlan = useRemote(profile.major, () => api.getMajorPlan(profile.major), !counselor && view === "labs");
   const completedCourses = majorPlan.data?.courses.filter((item) => completed.includes(item.course_id)) ?? [];
   const skills = Array.from(new Set(completedCourses.flatMap((item) => item.skills_gained)));
   const profileContext = String(profile.major) + "-" + profile.grade;
-  const targetId = target?.view === view ? target?.id : undefined;
+  const targetId = target?.view === view || (view === "career" && (target?.view === "directions" || target?.view === "outlets")) ? target?.id : undefined;
   const profileDataReady = ready && Boolean(majorPlan.data);
   const preset = presets.find((item) => item.profile.major === profile.major && item.profile.grade === profile.grade &&
     item.profile.direction === profile.direction && item.profile.competition === profile.competition &&
@@ -67,6 +81,12 @@ export function WorkspaceShell() {
     setProfile(next);
   }
 
+  function changeMajor(major: string) {
+    const duration = catalog.data?.majors.find((row) => row.major_id === major)?.duration_years;
+    applyProfile({ ...profile, major, grade: Math.min(profile.grade, undergraduateYears(duration)),
+      direction: undefined, interviewContext: undefined });
+  }
+
   function navigate(next: View, resource?: ResourceTarget) {
     setContext("");
     setTarget(resource);
@@ -79,8 +99,12 @@ export function WorkspaceShell() {
     navigate("chat");
   }
 
+  function openResource(resource: ResourceTarget) {
+    navigate(resource.view === "outlets" || resource.view === "directions" ? "career" : resource.view, resource);
+  }
+
   function askAboutPage() {
-    const title = context || (view === "courses" ? majorName(profile.major) + "培养方案"
+    const title = context || (view === "courses" ? profileMajorName + "培养方案"
       : navigation.find((item) => item.id === view)?.title);
     ask(title ? "关于「" + title + "」，我想了解" : "");
   }
@@ -97,7 +121,7 @@ export function WorkspaceShell() {
       <div className="top-tools">
         {!counselor && <button type="button" className="studio-button profile-trigger" onClick={() => setEditProfile(true)}
           aria-label="切换学生画像" aria-haspopup="dialog"><GraduationCap size={17} className="shrink-0 text-lake" />
-          <span>{grades[profile.grade - 1]} · {majorName(profile.major)}</span><ChevronDown size={14} className="ml-auto shrink-0 text-ink-muted" />
+          <span>{grades[profile.grade - 1]} · {profileMajorName}</span><ChevronDown size={14} className="ml-auto shrink-0 text-ink-muted" />
         </button>}
         <div className="role-switch" role="group" aria-label="工作台权限视图">
           <button type="button" aria-pressed={!counselor} onClick={() => setCounselor(false)}>学生端</button>
@@ -110,12 +134,14 @@ export function WorkspaceShell() {
     </header>
     <div className={counselor ? "workspace-layout counselor-layout" : "workspace-layout"}>
       {!counselor && <aside className="workspace-sidebar">
-        <div className="sidebar-heading">学生工作台</div>
         <nav aria-label="工作台导航">
-          {navigation.map(({ id, title, icon: Icon }) => <button type="button" key={id} aria-current={view === id ? "page" : undefined}
-            onClick={() => { if (view !== id) navigate(id); }}>
-            <Icon size={17} className="shrink-0" /><span>{title}</span><ChevronRight size={13} className="nav-arrow" />
-          </button>)}
+          {groups.map(({ label, items }) => <section className="workspace-nav-group" key={label} aria-label={label}>
+            <h2 className="sidebar-heading">{label}</h2>
+            {items.map(({ id, title, icon: Icon }) => <button type="button" key={id} aria-current={view === id ? "page" : undefined}
+              onClick={() => { if (view !== id) navigate(id); }}>
+              <Icon size={17} className="shrink-0" /><span>{title}</span><ChevronRight size={13} className="nav-arrow" />
+            </button>)}
+          </section>)}
         </nav>
         <section className="sidebar-profile">
           <div className="flex items-center justify-between gap-2"><h2 className="text-xs font-semibold text-ink-muted">当前规划目标</h2>
@@ -130,17 +156,20 @@ export function WorkspaceShell() {
       </aside>}
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
         <ConversationalHubView profile={profile} active={!counselor && view === "chat"} prompt={prompt}
-          onOpen={(resource) => navigate(resource.view, resource)} />
+          onOpen={openResource} onProfile={applyProfile} />
         {counselor ? <CounselorDashboardView /> : <>
-          {view === "directions" && <DirectionsCatalogView initialId={targetId} key={targetId ?? "directions"}
-            onContext={setContext} onOpen={(resource) => navigate(resource.view, resource)} onAsk={(text) => ask(text, true)} />}
-          {view === "courses" && (ready ? <CourseDagView key={profileContext} profile={profile} completed={completed} onToggle={toggleCourse} />
+          {view === "career" && <CareerAndSkillsHubView profile={profile} target={targetId ? target : undefined} key={targetId ?? "career"}
+            onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} />}
+          {view === "courses" && (ready ? <CourseDagView profile={profile} completed={completed} onToggle={toggleCourse}
+            onOpen={openResource} focusCredits={targetId === "credits"} onMajor={changeMajor} />
             : <Loading label="正在恢复本地选课进度…" />)}
           {view === "labs" && <ResearchLabsView key={profileContext + (targetId ?? "")} profile={profile} skills={skills}
             courses={completedCourses.map((item) => item.name)} initialId={targetId} onContext={setContext}
-            profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} />}
+            profileMajorName={profileMajorName} profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} />}
           {view === "competitions" && <CompetitionsView key={targetId ?? "competitions"} initialId={targetId} onContext={setContext} />}
-          {view === "policies" && <PoliciesHubView key={targetId ?? "policies"} initialTab={targetId as PolicyTab | undefined} onContext={setContext} />}
+          {(view === "grad_paths" || view === "public_party" || view === "awards_academies") &&
+            <PoliciesHubView key={view + (targetId ?? "") + (policySectionId ?? "")} section={view}
+              initialTab={targetId as PolicyTab | undefined} initialSectionId={policySectionId} onContext={setContext} />}
         </>}
       </main>
     </div>
@@ -161,10 +190,10 @@ export function WorkspaceShell() {
         </fieldset>
         <fieldset className="space-y-3"><legend className="mb-2 text-sm font-semibold">自定义画像</legend>
           <div className="flex flex-wrap gap-2">
-            <MajorSelect value={profile.major} onChange={(major) => applyProfile({ ...profile, major, direction: undefined })} />
+            <MajorPicker value={profile.major} onChange={changeMajor} />
             <select className="studio-input" aria-label="年级" value={profile.grade}
               onChange={(event) => applyProfile({ ...profile, grade: Number(event.target.value) })}>
-              {grades.map((grade, index) => <option value={index + 1} key={grade}>{grade}</option>)}
+              {grades.slice(0, undergraduateYears(profileMajor?.duration_years)).map((grade, index) => <option value={index + 1} key={grade}>{grade}</option>)}
             </select>
           </div>
           <GoalChecks goals={profile.goals} competition={profile.competition}
@@ -173,33 +202,39 @@ export function WorkspaceShell() {
         <button className="studio-primary" type="button" onClick={() => setEditProfile(false)}>完成</button>
       </div>
     </Modal>
-    {correction && <CorrectionDialog initial={correction} onClose={() => setCorrection(undefined)} />}
+    {correction && <CorrectionDialog initial={correction} majorNames={new Set(catalog.data?.majors.map((row) => row.major_name))}
+      onClose={() => setCorrection(undefined)} />}
   </CorrectionContext.Provider>;
 }
 
-function CorrectionDialog({ initial, onClose }: { initial: CorrectionTarget; onClose: () => void }) {
+function CorrectionDialog({ initial, onClose, majorNames }: { initial: CorrectionTarget; onClose: () => void; majorNames: ReadonlySet<string> }) {
   const [target, setTarget] = useState(initial);
   const [description, setDescription] = useState("");
   const [source, setSource] = useState("");
   const [busy, setBusy] = useState(false);
   const [ticket, setTicket] = useState("");
+  const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy || !description.trim() || !target.id.trim()) return;
-    if (source.trim() && !httpUrl(source.trim())) {
-      setError("请填写以 https:// 或 http:// 开头的来源链接。");
+    const prepared = sanitizeCorrection({ target_type: target.type, target_id: target.id,
+      issue_description: description, suggested_source_url: source }, majorNames);
+    if (prepared.invalidUrl) {
+      setError("请填写有效的 HTTP 或 HTTPS 来源链接。");
       return;
     }
     setBusy(true);
     setError("");
     try {
-      const result = await api.submitCorrection({
-        target_type: target.type, target_id: target.id.trim(), issue_description: description.trim(),
-        suggested_source_url: source.trim(),
-      });
+      const result = await api.submitCorrection({ ...prepared.fields, target_type: target.type }, prepared.passed);
+      if (result.status !== "recorded") {
+        setError(result.message);
+        return;
+      }
       setTicket(result.ticket_id);
+      setFeedback(result.message + (result.guardrail_passed ? "" : " 已脱敏反馈中的敏感内容。"));
     } catch (cause) {
       setError(requestError(cause));
     } finally {
@@ -213,6 +248,7 @@ function CorrectionDialog({ initial, onClose }: { initial: CorrectionTarget; onC
     </div>
     {ticket ? <div className="space-y-3 p-5 text-sm" role="status">
       <p className="font-semibold text-pine">已记录纠错反馈</p>
+      <p>{feedback}</p>
       <p className="break-all">反馈编号 <span className="font-mono">{ticket}</span></p>
       <button type="button" className="studio-button" onClick={onClose}>完成</button>
     </div> : <form onSubmit={submit} className="space-y-3 p-5">
@@ -227,7 +263,7 @@ function CorrectionDialog({ initial, onClose }: { initial: CorrectionTarget; onC
       </div>
       <label className="block text-sm">问题描述<textarea className="studio-input mt-1 min-h-24 w-full" required maxLength={1500}
         placeholder="说明需要核对的内容与建议改法" value={description} onChange={(event) => setDescription(event.target.value)} /></label>
-      <label className="block text-sm">建议来源链接（可选）<input className="studio-input mt-1 w-full" type="url"
+      <label className="block text-sm">建议来源链接（可选）<input className="studio-input mt-1 w-full" type="url" maxLength={2083}
         placeholder="https://…" value={source} onChange={(event) => setSource(event.target.value)} /></label>
       {error && <Failure message={error} />}
       <button type="submit" className="studio-primary" disabled={busy || !target.id.trim() || !description.trim()}>{busy ? "提交中…" : "提交纠错"}</button>

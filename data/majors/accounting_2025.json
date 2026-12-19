@@ -1,0 +1,621 @@
+{
+  "major_id": "accounting_2025",
+  "major_name": "会计学",
+  "college": "商学院（原东吴商学院）",
+  "college_url": "https://sxy.suda.edu.cn",
+  "degree": "管理学学士",
+  "duration_years": 4,
+  "total_credits_required": 148,
+  "credits_note": "苏州大学会计学依托商学院，课程体系融合传统财会审计核心（初级/中级/高级财会、成本管理会计、审计、财管）与数智化新商科趋势（财务大数据、Python、智能审计）；具体以教务系统执行方案为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 148.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），结合财税调研/企业财务实习/公益服务完成。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期共6-8学分），建议国际化方向强化商务英语；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
+    "graduation_thesis_credits": 8.0,
+    "elective_selection_tips": [
+      "会计学核心递进极为清晰：会计学原理 -> 中级财务会计(上/下) -> 高级财务会计 + 审计学 + 成本管理会计 + 财务管理",
+      "通识选修10学分须在第5学期前修满“文学与艺术/美育”>=2学分",
+      "有意向事务所/央国企财务/投行行研者，大学期间建议同步规划初级会计、CPA核心科目（毕业后或大四备考）及财务Python/SQL分析能力"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含文学与艺术>=2学分）",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（微积分上/下、线代、概率统计、宏微观、管理学、经济法、会计原理）",
+      "required_credits": 36
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（中财上/下、高财、成本会计、管理会计、财管、审计学、税法、财报分析）",
+      "required_credits": 32
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（会计信息系统、财务大数据/Python、内部控制、国际会计、大数据审计）",
+      "required_credits": 18
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（会计综合模拟、ERP沙盘、劳育、双创、实习、毕业论文）",
+      "required_credits": 20
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "ACC101",
+      "name": "微积分（上）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "一元微积分",
+        "经管数学"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC102",
+      "name": "管理学原理",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "组织与决策",
+        "管理职能"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC103",
+      "name": "政治经济学",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "经济运行规律"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC104",
+      "name": "会计学原理（初级会计学）",
+      "credits": 3.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "借贷记账",
+        "凭证账簿",
+        "三张报表"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC105",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "商务英语阅读"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC106",
+      "name": "思想道德与法治",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "财经诚信",
+        "法治素养"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC107",
+      "name": "新生研讨课（数智财务与商业伦理）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "案例研讨",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "ACC108",
+      "name": "微积分（下）",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "ACC101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多元微积分",
+        "最优化基础"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC109",
+      "name": "线性代数",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "矩阵运算",
+        "统计建模前置"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC110",
+      "name": "微观经济学",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "ACC101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "供需均衡",
+        "企业成本理论"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC111",
+      "name": "中级财务会计（上）",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "金融资产",
+        "存货/固定/无形资产"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC112",
+      "name": "通识选修·文学与艺术（美育限定）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "审美素养",
+        "人文底蕴"
+      ],
+      "description": "毕业硬性要求>=2学分。"
+    },
+    {
+      "course_id": "ACC201",
+      "name": "宏观经济学",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "ACC110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "财政货币政策",
+        "国民收入"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC202",
+      "name": "概率论与数理统计（含统计学）",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "ACC108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "抽样分布",
+        "审计抽样前置"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC203",
+      "name": "中级财务会计（下）",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC111"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "负债与所有者权益",
+        "收入确认",
+        "现金流量表"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC204",
+      "name": "经济法（含商法基础）",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "公司法/合同法/证券合规"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC205",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论素养",
+        "国情认知"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC206",
+      "name": "成本会计",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "要素归集分配",
+        "品种/分批/分步法"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC207",
+      "name": "财务管理",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC104",
+        "ACC202"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "货币时间价值",
+        "资本预算",
+        "资本结构"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC208",
+      "name": "税法与纳税筹划",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC203",
+        "ACC204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "增值税/企业所得税",
+        "合规筹划"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC209",
+      "name": "会计信息系统与数据库基础",
+      "credits": 2.5,
+      "recommended_semester": 4,
+      "module": "专业选修",
+      "prerequisites": [
+        "ACC104"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "SQL",
+        "用友/金蝶账务流程"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC210",
+      "name": "通识选修·跨学科拓展（补足10学分）",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史哲学",
+        "AI与科技素养"
+      ],
+      "description": "与新生研讨(2)+文学艺术(2)凑满10学分通选。"
+    },
+    {
+      "course_id": "ACC301",
+      "name": "高级财务会计",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "企业合并",
+        "合并报表抵销",
+        "外币折算"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC302",
+      "name": "管理会计",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "本量利分析",
+        "全面预算",
+        "绩效评价"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC303",
+      "name": "审计学",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC202",
+        "ACC203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "风险导向审计",
+        "实质性程序",
+        "审计底稿"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC304",
+      "name": "财务报表分析",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ACC203",
+        "ACC207"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "杜邦分析",
+        "舞弊识别",
+        "估值视角"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC305",
+      "name": "财务大数据与Python应用",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "ACC202",
+        "ACC209"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Pandas清洗",
+        "自动化对账分析"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC306",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 5,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "职业道德",
+        "调研实践"
+      ],
+      "description": "苏大必修：32课堂学时 + 4周专业实践。"
+    },
+    {
+      "course_id": "ACC307",
+      "name": "内部控制与公司治理",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ACC303"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "COSO框架",
+        "内控测试"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC308",
+      "name": "大数据审计与智能财务",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ACC303",
+        "ACC305"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "异常交易检测",
+        "RPA财务机器人"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC309",
+      "name": "国际会计准则与前沿专题",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ACC301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "IFRS对比",
+        "ESG披露"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC310",
+      "name": "会计综合模拟与ERP沙盘实训",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "ACC203",
+        "ACC206",
+        "ACC303"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "全盘账务",
+        "经营决策沙盘"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC401",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "ACC310"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "财会案例大赛/大创"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC402",
+      "name": "专业实习（会计师事务所/企业财务）",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "ACC303",
+        "ACC310"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "年审函证",
+        "税务申报实操"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ACC403",
+      "name": "毕业论文",
+      "credits": 8.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "ACC202",
+        "ACC304"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "实证/案例研究",
+        "论文答辩"
+      ],
+      "description": ""
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "商学院一般结合数学/会计或经济学基础笔试与面试择优录取（具体以商学院当年细则为准）",
+    "common_credit_substitutions": [
+      "微积分（上/下）⇄ 高等数学（上/下）",
+      "线性代数、概率论 ⇄ 理工科同类课程",
+      "通识必修直接互认"
+    ]
+  },
+  "source_url": "https://sxy.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

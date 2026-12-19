@@ -1,0 +1,585 @@
+{
+  "major_id": "journalism_2025",
+  "major_name": "新闻学（新闻传播学类）",
+  "college": "传媒学院",
+  "college_url": "https://sc.suda.edu.cn",
+  "degree": "文学学士",
+  "duration_years": 4,
+  "total_credits_required": 146,
+  "credits_note": "说明：苏州大学“新闻学”隶属传媒学院（国家级一流本科专业建设点），而偏编程/图形学的“数字媒体技术”传统上依托计算机工科体系。本培养方案以新闻传播学主干为基础，融合融合媒体、视听后期、数据新闻与新媒体内容制作能力；精确学分以教务系统执行方案为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 146.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），常结合田野调查、融媒体采风与公益传播项目完成。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期共6-8学分），国际传播方向建议强化英文写作与口语；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
+    "graduation_thesis_credits": 8.0,
+    "elective_selection_tips": [
+      "传媒专业“理论+作品集”双轮驱动：新闻史论夯实学术底座，同时从大一起持续积累摄影/短视频/深度稿件/数据可视化作品",
+      "推荐搭配《“X+ai”人工智能基础》及《数据新闻与可视化》，显著提升新媒体产品、AIGC内容策划与用户分析竞争力",
+      "通识选修10学分须含“文学与艺术/美育”>=2学分（注意本专业核心课不得重复冲抵跨学科美育要求）"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含公共艺术/美育>=2学分）",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（新闻学概论、传播学、马克思主义新闻观、基础写作、媒介法规伦理）",
+      "required_credits": 28
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（采访、写作、编辑、评论、中外新闻史、新闻摄影摄像、融合媒体报道）",
+      "required_credits": 38
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（数据新闻与可视化、视听后期、跨文化与国际传播、数字媒体内容创作）",
+      "required_credits": 20
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（采风实训、劳育、双创、媒体实习、毕业论文/作品）",
+      "required_credits": 18
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "JRN101",
+      "name": "新闻学概论",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "新闻价值判断",
+        "学科框架"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN102",
+      "name": "传播学概论（大众传播学）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "传播效果理论",
+        "议程设置"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN103",
+      "name": "基础写作与表达",
+      "credits": 2.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "非虚构叙事",
+        "文字功底"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN104",
+      "name": "新闻摄影与视觉叙事",
+      "credits": 2.5,
+      "recommended_semester": 1,
+      "module": "专业核心",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "构图用光",
+        "纪实摄影"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN105",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "外刊阅读",
+        "跨文化表达"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN106",
+      "name": "思想道德与法治",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "法治观念",
+        "新闻职业道德"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN107",
+      "name": "新生研讨课（融媒体与数字社会）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "媒介批判",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "JRN108",
+      "name": "马克思主义新闻观",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "JRN101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "党报传统",
+        "舆论导向"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN109",
+      "name": "中国新闻传播史",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "报刊史脉络",
+        "史料梳理"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN110",
+      "name": "新闻采访",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN101",
+        "JRN103"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "选题策划",
+        "深度访谈",
+        "事实核查"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN111",
+      "name": "数字视听与非线性编辑",
+      "credits": 2.5,
+      "recommended_semester": 2,
+      "module": "专业选修",
+      "prerequisites": [
+        "JRN104"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Pr/AE/达芬奇",
+        "短视频制作"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN112",
+      "name": "通识选修·文学与艺术（美育限定·跨专业）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "艺术审美",
+        "文化修养"
+      ],
+      "description": "毕业硬性要求>=2学分。"
+    },
+    {
+      "course_id": "JRN201",
+      "name": "新闻写作",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "消息/通讯/特稿",
+        "倒金字塔"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN202",
+      "name": "外国新闻传播史",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "国际媒介格局演变"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN203",
+      "name": "传播学研究方法（定量与定性）",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "JRN102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "问卷抽样",
+        "内容分析",
+        "SPSS/访谈"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN204",
+      "name": "媒介伦理与法规",
+      "credits": 2.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "JRN101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "名誉权/著作权",
+        "合规把关"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN205",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "舆论引导",
+        "理论素养"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN206",
+      "name": "新闻编辑",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "标题制作",
+        "版面与平台分发"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN207",
+      "name": "新闻评论",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "论点建构",
+        "时评写作"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN208",
+      "name": "广播电视与融合媒体报道",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN111",
+        "JRN201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "出镜/采编播",
+        "H5与多端叙事"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN209",
+      "name": "数据新闻与信息可视化",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业选修",
+      "prerequisites": [
+        "JRN203"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Python爬虫入门",
+        "Flourish/ECharts"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN210",
+      "name": "通识选修·跨学科拓展（含AI素养补足10学分）",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "科技/历史/经济视野"
+      ],
+      "description": "与新生研讨(2)+美育限定(2)凑满10学分通选。"
+    },
+    {
+      "course_id": "JRN301",
+      "name": "深度报道与调查性新闻",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "JRN201",
+        "JRN204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多源印证",
+        "非虚构长文"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN302",
+      "name": "网络与新媒体运营实务",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "JRN206",
+        "JRN208"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "内容策划",
+        "用户增长与指标"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN303",
+      "name": "跨文化与国际传播",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "JRN202"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "国际舆论场",
+        "英文故事讲述"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN304",
+      "name": "AIGC与智能媒体创作工作坊",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "JRN209"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "AI脚本/视觉辅助",
+        "版权合规"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN305",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 5,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "田野调研",
+        "公益传播"
+      ],
+      "description": "苏大必修：32课堂学时 + 4周专业实践。"
+    },
+    {
+      "course_id": "JRN306",
+      "name": "数字媒体交互内容与UI基础",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "JRN208",
+        "JRN209"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Figma原型",
+        "互动叙事"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN307",
+      "name": "品牌传播与公共关系",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "JRN102"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "危机公关",
+        "品牌策划案"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN308",
+      "name": "融媒体综合项目实训",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "JRN208",
+        "JRN301"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "全媒体产品交付",
+        "团队协作"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN401",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "JRN308"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "大广赛/好创意/挑战杯"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN402",
+      "name": "新闻媒体专业实习",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "JRN301",
+        "JRN308"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "报社/广电/互联网内容岗实务"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "JRN403",
+      "name": "毕业论文（或毕业作品）",
+      "credits": 8.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "JRN203",
+        "JRN301"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "实证论文/深度作品答辩"
+      ],
+      "description": ""
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "传媒学院一般考察新闻传播素养、写作能力测试及综合面试（具体以当年学院细则为准）",
+    "common_credit_substitutions": [
+      "基础写作/大学语文可评估置换部分通选，无法替代新闻史论与采写核心课",
+      "通识必修直接互认"
+    ],
+    "competition_or_portfolio_bonus": "校媒记者经历、公开刊发作品、视频/摄影作品集或大广赛获奖具备明显面试优势"
+  },
+  "source_url": "https://sc.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

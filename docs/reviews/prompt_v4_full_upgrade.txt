@@ -1,0 +1,109 @@
+你是「东吴学途参谋（SooPath Advisor v4.0）」项目的全栈编码代理（Codex Coder）。
+请先阅读 `E:\dongwu_xuetu\docs\09-v4-full-suda-diagnostic-agent-plan.md` 和 `E:\dongwu_xuetu\docs\07-frontend-design-spec.md`。
+
+本次任务是**一次性完成完整的 v4.0 升级（后端 + 前端 + 静态演示同步 + 回归测试 + 构建验收）**。绝对不要修改 `data/` 下的任何 31 个原始 JSON 文件！
+
+## 已通过全量校验的 31 份知识库（`E:\dongwu_xuetu\data\`）
+1. **苏州大学全部本科专业总库**：`data/majors/suda_all_majors_catalog.json`（**29 个学院/学部、12 大学科门类、143 个本科专业**；顶层含 `colleges`、`discipline_categories`、`academy_system_notes`、`university_wide_credit_rules_summary`、`majors`）。
+2. **16 个热门专业精确学期培养方案 DAG**：`data/majors/{ai,cs,se,eie,oe,me,chem,physics,clinical_med,pharmacy,finance,accounting,math,chinese,law,journalism}_2025.json`（每份 32–38 门课、模块学分完全闭合、含完整 `curriculum_requirements` 对象）。
+3. **苏大本科课程体系与学分政策总则**：`data/policies/curriculum_credit_rules_suda.json`（含 `general_education_required`、`general_education_electives`[通识选修+新生研讨课合计 10 学分、文学与艺术/美育 ≥ 2 学分及真实课程例]、`freshman_seminar`[2学分/最低10人开班/不可缓考]、`innovation_and_practice`、`graduation_and_credit_system`）。
+4. **120 个真实细分工作岗位与海量能力库**（零薪资）：
+   - `data/pathways/outlets_stem_med.json`（65 个理工医岗位）
+   - `data/pathways/outlets_biz_law_arts.json`（55 个经管法政人文艺术教育岗位）
+   - 每条含 `outlet_id`, `title`, `category`, `industry_sector`, `related_majors`, `role_summary`, `jd_core_requirements`（6–7条）, `hard_skills_matrix`（`must_have` / `tools_and_frameworks` / `bonus_skills` / `campus_foundations`）, `must_have_skills`, `bonus_skills`, `learning_roadmap`, `recommended_projects`, `recommended_certs_or_tools`, `typical_employers`, `internship_timeline`, 溯源三件套。
+5. **其余已有全量资产**：30 个全景方向（`data/directions/directions_catalog.json`）、156 个跨学院苏大课题组（`data/labs/labs_suda.json`）、65 项 T0–T3 竞赛 + 84 项白名单（`data/competitions/`）、其余 6 份政策文件（`all_advancement_policies_suda.json`, `advancement_policies.json`, `party_youth_league_suda.json`, `study_abroad_suda.json`, `scholarships_suda.json`, `entrepreneurship_suda.json`）。
+
+---
+
+## 一、后端升级要求（`backend/` + `scripts/sync_static_data.py` + `tests/`）
+
+1. **全量数据加载与模型升级（`backend/app/schemas.py` & `backend/app/data_loader.py`）**：
+   - 加载 `data/majors/suda_all_majors_catalog.json`（新增 `CatalogMajorItem`、`AllMajorsCatalogResponse`），同时加载全部 16 份详细 `*_2025.json`（在 `MajorPlan` 上保留 `credits_note` 和 `curriculum_requirements: Optional[Dict[str, Any]] = None`）。
+   - **支持全部 143 个专业评估与查看**：在 `GET /api/v1/majors/{major_id}/plan` 与 `POST /api/v1/academic/evaluate` 中，若 `major_id` 属于 16 个详细 DAG，返回完整 32–38 门课方案；若 `major_id` 属于其余 127 个目录专业，基于 `suda_all_majors_catalog.json` 中该专业的真实 `module_credits`、`core_courses_by_stage`（大一→大四）与全校通用 `university_wide_credit_rules_summary` 动态生成合法的 `MajorPlan`（带真实溯源与 `has_detailed_dag=False` 提示），确保全校 143 个专业均可在前端查看学分结构、核心课路径与转专业指引！
+   - 新增 `GET /api/v1/majors/catalog`（支持 `college`、`discipline_category`、`has_detailed_dag`、`q` 筛选）返回全部 143 个专业与学院/学科目录。
+   - **合并加载 120 个 v4 深度岗位**：优先加载 `outlets_stem_med.json`（65）+ `outlets_biz_law_arts.json`（55）= **120 条深度岗位**（若两者都不存在，如独立最小单元测试夹具中，再回退加载 `outlets.json`）。在 `OutletItem` 中增加可选字段 `industry_sector: str = ""`、`hard_skills_matrix: Dict[str, List[str]] = Field(default_factory=dict)`、`typical_employers: List[str] = Field(default_factory=list)`。升级 `GET /api/v1/outlets` 支持 `industry_sector`、`category`、`major_id`（兼容专业 ID 或中文专业名匹配）、`skill`、`q` 筛选！
+   - **加载苏大培养方案学分总则**：将 `curriculum_credit_rules_suda.json` 加载进 `PoliciesBundle.curriculum_credit_rules`（保留全部现有 6 份政策字段不破坏！）。
+   - **绝对保留已有安全护栏**：保留我们刚修好的 `guardrail.py` 全部隐私（含 `我是张小明`、`学号 2025-1234-5678`）与薪资（含时薪/年入拦截、保护奖学金金额与“9月入学，12月入团”）修复，以及热更新结构校验容错！
+
+2. **设计「智能体先主动分步提问 → 用户补充 → 精准诊断推荐」引擎（`backend/app/engines/advisor.py` & `routers/api.py`）**：
+   - 新增接口 **`POST /api/v1/advisor/interview`**（请求模型 `AdvisorInterviewRequest`，响应模型 `AdvisorInterviewResponse`）：
+     - 请求体携带结构化访谈状态 `intake`（`step: int = 1`, `grade: Optional[int]`, `major_id: Optional[str]`, `major_name: Optional[str]`, `college: Optional[str]`, `primary_goals: List[str]` [如 `direct_employment`/`postgrad_exam`/`postgrad_recommend`/`civil_service`/`study_abroad`/`research_lab`/`entrepreneurship`/`undecided`], `interest_areas: List[str]`, `skill_level: str`, `extra_notes: str`）+ `user_input: str = ""` + `generate_now: bool = False`。
+     - **主动分步提问机制（4 步渐进访谈，智能体先问、用户点选或打字补充！）**：
+       - `step = 1`（尚未确认年级/专业）：智能体主动发问，引导选择或补充年级（大一–大四）与所属学院/专业（支持全校 143 个专业），给出快捷选项与下一步指引；
+       - `step = 2`（已了解起点，追问毕业/成长主线）：智能体结合学生专业追问——更倾向「直接找工作 / 国内考研 / 保研推免 / 考公选调 / 海外留学 / 进课题组科研 / 创新创业 / 目前迷茫没想好」（可多选或补充）；
+       - `step = 3`（已了解主线，追问兴趣技能与基础）：智能体追问具体感兴趣的细分方向或工具（编程语言、AI、游戏/Unity/图形学、单片机/硬件、金融量化、法学合规、医学材料、传媒设计等）以及目前零基础还是已有一定基础；
+       - `step = 4`（补充个性化诉求）：总结已收集画像，温和询问是否还有额外关心事项（如转专业、大一入党、冲奖学金、大创、通识选修 10 学分/新生研讨课避坑等）；
+       - **当 `generate_now = True` 或第 4 步提交完毕**：生成**深度定制的全景诊断推荐包**（`completed: True`），一次性返回：
+         - `diagnosis_summary`（针对该年级+专业+主线+兴趣的个性化分析与行动总纲）
+         - `recommended_directions`（1–3 个最匹配课外+课内方向，若含迷茫则设 `show_all_directions_picker=True` 并返回 8 大领域代表方向）
+         - `recommended_outlets`（**3–6 个最匹配的真实工作岗位**，来自 120 岗位库，带 `hard_skills_matrix` 与高频 JD 核心能力！）
+         - `recommended_labs`（3–5 个跨学院苏大课题组，来自 156 课题组库）
+         - `recommended_competitions`（3–5 项 T0–T3 竞赛，来自 65 竞赛库）
+         - `policy_cards`（按用户勾选主线精准匹配：考研、保研、考公选调、海外留学、入团入党、奖学金、大创、以及苏大通识选修 10 学分/文化艺术 2 学分/新生研讨课培养方案要点！）
+         - `follow_up_questions`（2–3 个自然的后续深入追问，直接衔接自由多轮对话 `POST /api/v1/advisor/chat`！）
+     - **同时升级 `POST /api/v1/advisor/chat`** 的 `AdvisorChatResponse` 新增 `recommended_outlets: List[OutletItem] = Field(default_factory=list)`，当学生在自由对话里聊工作/找实习/岗位能力/某方向时，一并推荐匹配的真实细分岗位卡片！
+     - 全链路继续执行 `guardrail` 隐私与零薪资过滤！
+
+3. **同步更新 `scripts/sync_static_data.py` 与 `frontend/src/lib/staticDemo.ts` & `staticAdvisor.ts`**：
+   - 将全校 **143 个专业总目录**、**16 个详细 DAG**、**`curriculum_credit_rules`**、**120 个深度岗位**、30 个方向、156 个课题组、65 项竞赛、84 项白名单、全部 7 份政策与辅导员统计一次性从同一份已验证快照导出到 `frontend/public/demo-snapshot.json`。
+   - 静态引擎完整支持 `getMajorsCatalog`、全部 143 专业的 `getMajorPlan` / `evaluateAcademic`、120 岗位的 `listOutlets` 多维筛选、4 步引导访谈 `advisorInterview` 与升级版 `advisorChat`！
+
+---
+
+## 二、前端升级要求（`frontend/src/`，严守「东吴钟楼 · 姑苏清砚」建筑美学）
+
+1. **全新 8 大显性分组左侧导航（彻底把工作、考研、考公、保研、留学、入党、奖学金、双创、全校 143 专业全部摆到台面！）**：
+   - **分组 1 · 智能引导**：
+     1. **`AI 引导访谈参谋`**（默认首页，`ConversationalHubView.tsx`）
+   - **分组 2 · 学业与能力探索**：
+     2. **`苏大全专业培养方案`**（`CourseDagView.tsx` 升级版：覆盖全校 29 学院 **143 个本科专业** + 16 专业精确 DAG + 苏大通识选修 10 学分/文化与艺术 2 学分/新生研讨课/劳育/双创学分政策专卡 + 转专业对比）
+     3. **`工作岗位与能力库`**（新建/升级旗舰视图 `CareerAndSkillsHubView.tsx`：顶栏清晰双切「**120+ 细分岗位与能力图谱**」与「**30 个跨专业课外技能方向**」，彻底满足用户大规模工作岗位与能力需求！）
+     4. **`全校科研课题组`**（`ResearchLabsView.tsx`：22 学院 156 位真实苏大导师，不限专业 + 礼貌自荐信）
+     5. **`最全竞赛分档库`**（`CompetitionsView.tsx`：65 项 T0–T3 + 84 项白名单）
+   - **分组 3 · 升学·体制·校园政策**（拆分原本拥挤的单页，让考研、考公、保研、留学、入党、奖学金、双创每一项都一眼可见！）：
+     6. **`考研 · 保研 · 海外留学`**（独立专屏：`国内考研全景` | `保研推免全通道` | `海外与港澳台留学`）
+     7. **`考公 · 选调 · 入团入党`**（独立专屏：`国考与江苏省考` | `江苏名校优生与乡镇选调` | `军队文职与西部计划/三支一扶` | `入团与入党五阶段` | `学生干部与志愿时长`）
+     8. **`奖学金 · 双创 · 书院选拔`**（独立专屏：`苏大 7 项奖学金` | `大创、双创学分与孵化` | `敬文/唐文治书院二次选拔、辅修双学位与学业预警`）
+
+2. **重点打磨默认首页 `ConversationalHubView.tsx`（智能体先主动提问 → 用户逐步补充！）**：
+   - 顶部紧凑模式切换：`引导式诊断访谈（推荐）` | `自由多轮对话`；
+   - 在**引导式诊断访谈**模式下：
+     - 打开页面，**智能体已经主动发出了第 1 问**（带清晰步骤进度条 `第 1/4 步：了解你的起点 → 主线意向 → 兴趣现状 → 个性化补充`），并在右侧/上方实时展示「已收集到的你的学途画像」标签条；
+     - 每一问下方同时提供**清晰可点选快捷选项（如第 1 步可快速搜索/选择全校 143 个专业与大一~大四，第 2 步可多选工作/考研/保研/考公选调/留学/科研/创业/迷茫，第 3 步可多选编程语言/AI/游戏图形/单片机硬件/金融量化/法学/医材/传媒等）+ 自由补充输入框**，用户可以点选也可以打字补充任何细节，点「提交并进入下一问」由智能体承接上下文继续发问（也支持从第 2 步起点击「直接生成我的专属推荐」或随时切到自由聊）；
+     - 访谈完成后，在对话流中直接展开**全景定制学途诊断报告**：
+       1. 专属诊断总结与本阶段建议
+       2. **推荐细分工作岗位卡**（来自 120 岗位库，展示必备硬技能 + 高频 JD 要点，点击直达 `工作岗位与能力库` 并定位该岗位）
+       3. **推荐课外+课内学习方向卡**（点击直达详情）
+       4. **跨学院苏大课题组推荐卡**（点击直达写自荐信）
+       5. **T0–T3 竞赛推荐卡**（点击直达竞赛库）
+       6. **专属政策直达卡**（如考研/保研/考公选调/海外留学/入团入党/奖学金/双创/通识选修 10 学分避坑，点击精确跳转对应一级专屏与子页签！）
+       7. 若用户选了「迷茫」，同步展开 **30 方向全景选择盘**！
+     - 报告生成后下方无缝保留自由追问输入框，支持无限多轮继续追问（且前端发送前保持严格隐私与薪资脱敏）！
+
+3. **重点打磨 `CourseDagView.tsx`（全校 143 专业 + 培养方案学分规则透视）**：
+   - 顶部提供**「全校 29 学院 · 143 个专业检索选择器」**（可按学院/学科门类过滤或搜索任意苏大专业，优先高亮标注 16 个精确学期 DAG 专业，同时选中其余 127 个专业也能清晰查看其完整学分构成、大一至大四核心课与先修图谱、考研方向、转专业备注与匹配岗位！）。
+   - 在培养方案主界面醒目增设 **「苏大培养方案硬性学分与选课细则」** 面板（读取 `curriculum_credit_rules_suda.json` 与当前专业的 `curriculum_requirements`）：
+     - 一眼展示：**通识选修+新生研讨课合计 10 学分**、**“文学与艺术”/美育至少 2 学分（附苏大真实推荐课例）**、**新生研讨课（大一 2 学分、最低 10 人开班、过程考核不可缓考）**、**专业劳动教育实践（1 学分 = 32 学时 + 4 周实践）**、**双创学分最高 10 学分折抵四类选修**、**思政 7 门与大学英语 CET-4 425 免修窗口**、**选课避坑指南**！
+   - 保留已精修的 React Flow DAG 鼠标点击切换已修状态、顶部右上角控件避让与转专业学分置换对比器！
+
+4. **重点打磨 `CareerAndSkillsHubView.tsx`（120+ 工作岗位海量能力库 + 30 跨专业课外方向）**：
+   - 顶栏两个醒目主视图切换：`工作岗位与能力图谱（120 岗位）` | `跨专业课外技能方向（30 方向）`；
+   - 在「120 岗位」视图中：支持按**行业板块（软件互联网 / AI算法游戏 / 电子单片机IC光电机器人 / 材料化工能源 / 临床医药生科 / 金融财会咨询 / 法学体制考公 / 产品设计建筑传媒教育）**、关键词、技能标签、关联专业快速检索；
+   - 右侧深度详情完整展示：**岗位概述 + 6–7 条高频真实 JD 核心要求 + 四维硬技能矩阵（必备硬技能 / 工具与框架 / 进阶加分 / 校内基础课）+ 大一至大四学习路线（支持勾选进度）+ 实战项目推荐 + 证书工具 + 代表雇主类型 + 实习校招时间线**（严守零薪资），并附「去 AI 参谋针对此岗位做进一步规划」快捷按钮！
+
+5. **精修 `PoliciesHubView.tsx` 拆分为 3 个独立专屏（支持传入 `section` 属性：`grad_paths` | `public_party` | `awards_academies`）**：
+   - 传入 `grad_paths`（`考研 · 保研 · 海外留学`）：清晰展示国内考研全景（全专业初试科目、学硕专硕、跨考、退役士兵/少干专项、调剂）、保研推免全通道（普通推免/研支团/行政保研/直博/加分细则）、海外与港澳台留学（苏大交换/CSC/港新英美欧澳路线与时间轴）；
+   - 传入 `public_party`（`考公 · 选调 · 入团入党`）：清晰展示国考/江苏省考、江苏名校优生与乡镇选调硬条件、军队文职/西部计划/三支一扶、入团与入党五阶段全流程、学生干部与志愿时长策略；
+   - 传入 `awards_academies`（`奖学金 · 双创 · 书院选拔`）：清晰展示苏大 7 项奖学金（完整保留真实分档金额不被护栏误删！）、大创/双创学分最高 10 学分置换与孵化、敬文/唐文治书院与拔尖班二次选拔、转专业、辅修双学位微专业与毕业学位学业预警！
+
+---
+
+## 三、验收要求（全部跑通后汇报）
+在 `E:\dongwu_xuetu` 依次运行并确认全部通过：
+1. `python -m unittest discover -s tests -p "test_*.py" -v`（新增 `tests/test_v4_full_platform.py` 回归测试：143 专业目录、16 专业精确 DAG、任意目录专业 evaluate、120 深度岗位与技能矩阵、苏大通识选修 10 学分/文化艺术 2 学分/新生研讨课规则、4 步引导式访谈全流程与最终诊断推荐、隐私与零薪资护栏）
+2. `python scripts/validate_data.py`（31 个 JSON 全过）
+3. `python scripts/security_scan.py`（0 泄露、0 手机号）
+4. `python scripts/sync_static_data.py`（生成完整 v4.0 快照，确认包含 143 专业、16 详细 DAG、120 岗位、156 课题组、65 竞赛、7 份政策且奖学金金额未被误删）
+5. 在 `E:\dongwu_xuetu\frontend` 运行 `npm run typecheck`、`npm run build` 以及 `STATIC_EXPORT=1 NEXT_PUBLIC_STATIC_DEMO=1 npm run build` 均 0 报错！
+
+完成后简明汇报新增/修改文件列表与所有验收命令执行结果。

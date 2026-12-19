@@ -3,15 +3,41 @@
 import { useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardCheck } from "lucide-react";
 import { api } from "@/lib/api";
-import { safeText, useRemote, useStoredState, type Profile } from "@/lib/workspace";
-import { BulletList, DataNote, Empty, Failure, Loading, MajorSelect, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";
+import { safeText, useDebounced, useRemote, useStoredState, type Profile } from "@/lib/workspace";
+import { BulletList, DataNote, Empty, Failure, Loading, MajorPicker, Meter, Source, Tags } from "./WorkspaceUI";
 
-export function CareerRoadmapsView({ profile }: { profile: Profile }) {
+const sectors: ReadonlyArray<readonly [string, RegExp]> = [
+  ["软件互联网", /软件与后端/],
+  ["AI 算法与游戏", /AI与算法|游戏/],
+  ["电子、单片机、IC、光电与机器人", /硬件与嵌入式|芯片与半导体|光电|机器人/],
+  ["材料、化工与能源", /材料与新能源/],
+  ["临床、医药与生命科学", /临床|医药|生命科学/],
+  ["金融、财会与咨询", /金融|财会|咨询|人力|市场|运营与供应链/],
+  ["法学、体制与考公", /法学|合规|公共管理/],
+  ["产品、设计、建筑、传媒与教育", /视觉|建筑|传媒|教育|外语|产品/],
+];
+
+const matrixLabels = {
+  must_have: "必备硬技能", tools_and_frameworks: "工具与框架", bonus_skills: "进阶加分", campus_foundations: "校内基础课",
+};
+
+export function CareerRoadmapsView({ profile, initialId, onAsk, onContext }: {
+  profile: Profile; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void;
+}) {
   const [major, setMajor] = useState("");
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialId ?? "");
+  const [sector, setSector] = useState("");
+  const [industry, setIndustry] = useState("");
+  const [keyword, setKeyword] = useState("");
+  const [skill, setSkill] = useState("");
   const [progress, setProgress] = useStoredState<Record<string, string[]>>("soopath-roadmap-progress", {});
-  const results = useRemote(major, () => api.listOutlets({ major_id: major }));
-  const outlets = results.data ?? [];
+  const filters = { major_id: major, industry_sector: industry, q: useDebounced(keyword), skill: useDebounced(skill) };
+  const results = useRemote(JSON.stringify(filters), () => api.listOutlets(filters));
+  const all = useRemote("outlet-sectors", () => api.listOutlets());
+  const pattern = sectors.find(([label]) => label === sector)?.[1];
+  const outlets = (results.data ?? []).filter((row) => !pattern || pattern.test(row.category));
+  const industries = Array.from(new Set((all.data ?? []).filter((row) => !pattern || pattern.test(row.category))
+    .map((row) => row.industry_sector).filter(Boolean))).sort();
   const categories = Array.from(new Set(outlets.map((item) => item.category)));
   const outlet = outlets.find((item) => item.outlet_id === selected) ??
     outlets.find((item) => profile.direction && item.title.includes(profile.direction)) ?? outlets[0];
@@ -29,20 +55,37 @@ export function CareerRoadmapsView({ profile }: { profile: Profile }) {
   }
 
   return <>
-    <PageHeading title="就业能力路线" description="从岗位要求倒推四年准备，把课程、项目与实习安排放在同一条路线里。"
-      aside={<MajorSelect value={major} onChange={(value) => { setMajor(value); setSelected(""); }} allLabel="全部专业方向" />} />
+    <section className="studio-panel space-y-3 p-4" aria-label="岗位筛选">
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <select className="studio-input min-w-0" aria-label="行业板块" value={sector} onChange={(event) => { setSector(event.target.value); setIndustry(""); }}>
+          <option value="">全部行业板块</option>{sectors.map(([label]) => <option key={label}>{label}</option>)}
+        </select>
+        <select className="studio-input min-w-0" aria-label="细分行业" value={industry} onChange={(event) => setIndustry(event.target.value)}>
+          <option value="">全部细分行业</option>{industries.map((entry) => <option key={entry}>{entry}</option>)}
+        </select>
+        <input className="studio-input min-w-0" aria-label="岗位关键词" placeholder="搜索岗位或 JD 关键词" value={keyword}
+          onChange={(event) => setKeyword(event.target.value)} />
+        <input className="studio-input min-w-0" aria-label="岗位技能" list="roadmap-skills" placeholder="筛选技能，如 Python" value={skill}
+          onChange={(event) => setSkill(event.target.value)} />
+        <datalist id="roadmap-skills">{["Python", "SQL", "Java", "Unity", "FPGA", "Figma", "计量经济学", "法律检索"].map((item) =>
+          <option key={item} value={item} />)}</datalist>
+      </div>
+      <details open={major ? true : undefined}><summary className="mb-2 cursor-pointer text-sm font-medium">按关联专业筛选</summary>
+        <MajorPicker label="岗位关联专业" value={major} onChange={setMajor} allowAll />
+      </details>
+    </section>
     {results.loading && <Loading label="正在加载就业方向…" />}
     {results.error && <Failure message={results.error} retry={results.retry} />}
-    {results.data && !outlet && <Empty>该专业暂无匹配方向，可切换到全部专业查看。</Empty>}
+    {results.data && !outlet && <Empty>暂无匹配岗位。可缩短关键词或调整行业、技能与专业筛选。</Empty>}
     {outlet && <div className="master-grid career-grid studio-panel">
       <nav aria-label="就业方向" className="master-list">
-        <div className="section-bar"><h2 className="section-title">方向目录</h2><span className="text-xs text-ink-muted">{outlets.length} 个方向</span></div>
+        <div className="section-bar"><h2 className="section-title">岗位目录</h2><span className="text-xs text-ink-muted">{outlets.length} 个岗位</span></div>
         <div className="master-scroll">
           {categories.map((category) => <div key={category}>
             <h3 className="border-b border-stone bg-canvas px-4 py-2 text-xs font-medium text-ink-muted">{safeText(category)}</h3>
             {outlets.filter((item) => item.category === category).map((item) =>
               <button className="master-option" aria-current={outlet.outlet_id === item.outlet_id ? "true" : undefined} key={item.outlet_id}
-                type="button" onClick={() => setSelected(item.outlet_id)}>
+                type="button" onClick={() => { setSelected(item.outlet_id); onContext(item.title); }}>
                 <span className="flex items-center justify-between gap-2"><span>{safeText(item.title)}</span><ArrowRight size={14} className="shrink-0" /></span>
               </button>)}
           </div>)}
@@ -51,14 +94,22 @@ export function CareerRoadmapsView({ profile }: { profile: Profile }) {
       <article className="min-w-0 divide-y divide-stone">
         <header className="space-y-3 p-5 lg:p-6">
           <h2 className="text-xl font-semibold">{safeText(outlet.title)}</h2>
+          <Tags items={[outlet.category, outlet.industry_sector].filter(Boolean)} color="lake" />
           <p className="max-w-[72ch] text-sm leading-6 text-ink-secondary">{safeText(outlet.role_summary)}</p>
           <Source value={outlet} />
+          <button type="button" className="studio-button" onClick={() => onAsk("我想为「" + outlet.title + "」这个岗位做进一步规划，应该先补哪些能力？")}>
+            去 AI 参谋规划此岗位 <ArrowRight size={15} />
+          </button>
         </header>
         <section className="space-y-3 p-5 lg:p-6">
-          <h3 className="section-title">高频岗位核心能力</h3><Tags items={outlet.jd_core_requirements} color="lake" />
+          <h3 className="section-title">高频 JD 核心要求</h3>
+          <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-ink-secondary">{outlet.jd_core_requirements.map((line, index) =>
+            <li key={index}>{safeText(line.replace(/^\d+[.、]\s*/, ""))}</li>)}</ol>
+          <h3 className="section-title pt-2">四维硬技能矩阵</h3>
           <dl className="studio-definition">
-            <div><dt>必备技能</dt><dd><Tags items={outlet.must_have_skills} /></dd></div>
-            <div><dt>加分技能</dt><dd><Tags items={outlet.bonus_skills} color="pine" /></dd></div>
+            {Object.entries(matrixLabels).map(([key, label]) => <div key={key}><dt>{label}</dt>
+              <dd><Tags items={outlet.hard_skills_matrix[key] ?? (key === "must_have" ? outlet.must_have_skills : key === "bonus_skills" ? outlet.bonus_skills : [])} /></dd>
+            </div>)}
           </dl>
         </section>
         <section className="space-y-4 p-5 lg:p-6">
@@ -83,6 +134,7 @@ export function CareerRoadmapsView({ profile }: { profile: Profile }) {
         <div className="grid gap-5 p-5 lg:grid-cols-2 lg:p-6">
           <section><h3 className="section-title mb-2">简历实战项目</h3><BulletList items={outlet.recommended_projects} /></section>
           <section><h3 className="section-title mb-2">工具与证书</h3><Tags items={outlet.recommended_certs_or_tools} /></section>
+          <section className="lg:col-span-2"><h3 className="section-title mb-2">代表雇主类型</h3><Tags items={outlet.typical_employers} /></section>
           <section className="lg:col-span-2">
             <h3 className="section-title mb-2 flex items-center gap-2"><CalendarDays size={17} className="text-lake" /> 实习与秋招时间线</h3>
             <ol className="vertical-timeline">{outlet.internship_timeline.split(/\s*(?:→|；|;)\s*/).filter(Boolean).map((item, index) =>

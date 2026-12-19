@@ -11,13 +11,15 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from ..config import OFFICIAL_MODELS
 from ..data_loader import DataSnapshot
 from ..engines.academic_graph import completion_pct, evaluate_academic
+from ..engines.advisor import conduct_interview
 from ..engines.planner import UnknownPlanTarget, adjust_plan, generate_plan
 from ..engines.recommender import (
-    GOAL_LABELS, filter_competitions, filter_labs, filter_outlets, generate_lab_email_draft, list_directions,
+    GOAL_LABELS, contains, key, filter_competitions, filter_labs, filter_outlets, generate_lab_email_draft, list_directions,
     match_direction_resources, recommend_pathways,
 )
 from ..schemas import (
     AcademicEvaluateRequest, AcademicEvaluateResponse, AdvisorChatRequest, AdvisorChatResponse, CompetitionItem,
+    AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse,
     CorrectionRequest, CorrectionResponse, CounselorOverviewResponse, DirectionDetailResponse, DirectionsCatalogResponse,
     EmailDraftRequest, EmailDraftResponse,
     LabItem, MajorPlan, MajorSummary, OutletItem, PathwayRecommendRequest, PathwayRecommendResponse,
@@ -69,6 +71,18 @@ def major_plan(major_id: str, data: Data):
     return require_major(major_id, data)
 
 
+@router.get("/majors/catalog", response_model=AllMajorsCatalogResponse)
+def majors_catalog(data: Data, college: str = "", discipline_category: str = "", has_detailed_dag: bool | None = None,
+                   q: str = ""):
+    catalog = data.majors_catalog
+    filtered = [row for row in catalog.majors
+                if (not college or key(college) == key(row.college))
+                and (not discipline_category or key(discipline_category) == key(row.discipline_category))
+                and (has_detailed_dag is None or row.has_detailed_dag == has_detailed_dag)
+                and contains(q, row.major_name, row.major_id, row.major_code, row.college, row.discipline_category)]
+    return catalog.model_copy(update={"majors": filtered, "total": len(filtered)})
+
+
 @router.post("/academic/evaluate", response_model=AcademicEvaluateResponse)
 def academic_evaluate(payload: AcademicEvaluateRequest, data: Data):
     major = require_major(payload.major_id, data)
@@ -95,8 +109,8 @@ def lab_email(payload: EmailDraftRequest, request: Request, data: Data):
 
 
 @router.get("/outlets", response_model=list[OutletItem])
-def list_outlets(data: Data, major_id: str = "", category: str = "", q: str = ""):
-    return filter_outlets(data, major_id, category, q)
+def list_outlets(data: Data, major_id: str = "", category: str = "", q: str = "", industry_sector: str = "", skill: str = ""):
+    return filter_outlets(data, major_id, category, q, industry_sector, skill)
 
 
 @router.get("/competitions", response_model=list[CompetitionItem])
@@ -160,16 +174,25 @@ async def advisor_chat(payload: AdvisorChatRequest, request: Request, data: Data
     return await request.app.state.provider.chat(payload, data)
 
 
+@router.post("/advisor/interview", response_model=AdvisorInterviewResponse)
+def advisor_interview(payload: AdvisorInterviewRequest, request: Request, data: Data):
+    return conduct_interview(payload, data, request.app.state.guardrail)
+
+
 @router.post("/feedback/correction", response_model=CorrectionResponse)
-def correction(payload: CorrectionRequest, request: Request):
+def correction(payload: CorrectionRequest, request: Request, data: Data):
     guardrail = request.app.state.guardrail
-    clean, passed = guardrail.filter_fields(payload.model_dump())
+    clean, passed = guardrail.filter_fields(payload.model_dump(exclude={"suggested_source_url"}),
+                                            major_names={row.major_name for row in data.majors_catalog.majors})
+    clean["target_id"] = clean["target_id"][:150]
+    clean["issue_description"] = clean["issue_description"][:1500]
+    clean["suggested_source_url"], url_passed = guardrail.filter_url(payload.suggested_source_url)
     ticket = uuid4().hex
     try:
         request.app.state.correction_log.append(ticket, clean)
     except OSError:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="纠错记录暂时无法保存，请稍后重试。") from None
-    return CorrectionResponse(ticket_id=ticket, message="已记录纠错反馈，感谢提供核查线索。", guardrail_passed=passed)
+    return CorrectionResponse(ticket_id=ticket, message="已记录纠错反馈，感谢提供核查线索。", guardrail_passed=passed and url_passed)
 
 
 @router.get("/counselor/overview", response_model=CounselorOverviewResponse)

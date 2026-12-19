@@ -2,6 +2,7 @@ import type {
   AcademicEvaluateResponse,
   AdvisorChatRequest,
   AdvisorChatResponse,
+  AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse, MajorCatalogFilters, OutletFilters,
   CompetitionItem,
   CounselorOverviewResponse,
   DirectionDetailResponse,
@@ -85,6 +86,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => (USE_STATIC ? staticDemoApi.health() : request<{ status: string; llm_mode: string; models: string[] }>("/health")),
   listMajors: () => (USE_STATIC ? staticDemoApi.listMajors() : request<MajorSummary[]>("/majors")),
+  getMajorsCatalog: (params: MajorCatalogFilters = {}) => {
+    if (USE_STATIC) return staticDemoApi.getMajorsCatalog(params);
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== "") qs.set(key, String(value));
+    return request<AllMajorsCatalogResponse>(`/majors/catalog${qs.size ? `?${qs}` : ""}`);
+  },
   getMajorPlan: (majorId: string) =>
     USE_STATIC ? staticDemoApi.getMajorPlan(majorId) : request<MajorPlan>(`/majors/${majorId}/plan`),
   evaluateAcademic: (payload: {
@@ -126,11 +133,13 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  listOutlets: (params?: { major_id?: string; category?: string; q?: string }) => {
+  listOutlets: (params?: OutletFilters) => {
     if (USE_STATIC) return staticDemoApi.listOutlets(params);
     const qs = new URLSearchParams();
     if (params?.major_id) qs.set("major_id", params.major_id);
     if (params?.category) qs.set("category", params.category);
+    if (params?.industry_sector) qs.set("industry_sector", params.industry_sector);
+    if (params?.skill) qs.set("skill", params.skill);
     if (params?.q) qs.set("q", params.q);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return request<OutletItem[]>(`/outlets${suffix}`);
@@ -207,6 +216,10 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
+  advisorInterview: (payload: AdvisorInterviewRequest = {}) =>
+    USE_STATIC ? staticDemoApi.advisorInterview(payload)
+      : request<AdvisorInterviewResponse>("/advisor/interview", { method: "POST", body: JSON.stringify(payload) }),
+
   advisorChat: (payload: AdvisorChatRequest) =>
     USE_STATIC
       ? staticDemoApi.advisorChat(payload)
@@ -215,18 +228,20 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  submitCorrection: (payload: {
+  submitCorrection: async (payload: {
     target_type: "major" | "lab" | "competition" | "outlet" | "policy" | "other";
     target_id: string;
     issue_description: string;
     suggested_source_url?: string;
-  }) =>
-    USE_STATIC
-      ? staticDemoApi.submitCorrection(payload)
-      : request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
+  }, inputPassed = true) => {
+    const result = USE_STATIC
+      ? await staticDemoApi.submitCorrection(payload)
+      : await request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
           method: "POST",
           body: JSON.stringify(payload),
-        }),
+        });
+    return { ...result, guardrail_passed: inputPassed && result.guardrail_passed };
+  },
 
   getCounselorOverview: () =>
     USE_STATIC ? staticDemoApi.getCounselorOverview() : request<CounselorOverviewResponse>("/counselor/overview"),

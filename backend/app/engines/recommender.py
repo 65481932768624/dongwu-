@@ -8,11 +8,11 @@ from ..schemas import (
     PoliciesBundle, RecommendedCompetition, RecommendedLab, SkillGapItem,
 )
 
-GRADE_LABELS = ("大一", "大二", "大三", "大四")
+GRADE_LABELS = ("大一", "大二", "大三", "大四", "大五")
 GOAL_LABELS = {
     "direct_employment": "就业", "postgrad_exam": "考研", "postgrad_recommend": "保研",
     "civil_service": "考公与选调", "research_lab": "科研进组", "major_transfer": "转专业",
-    "scholarship": "奖学金与综测", "entrepreneurship": "创新创业",
+    "scholarship": "奖学金与综测", "entrepreneurship": "创新创业", "study_abroad": "海外留学",
 }
 POLICY_SECTIONS = {
     "postgrad_recommendation": "保研", "postgrad_entrance_exam": "考研",
@@ -24,6 +24,7 @@ GOAL_POLICY_TERMS = {
     "postgrad_recommend": ("保研", "推免"), "postgrad_exam": ("考研",),
     "civil_service": ("考公", "选调"), "scholarship": ("奖学金", "奖评", "志愿"),
     "entrepreneurship": ("创新创业", "双创", "大创", "孵化"), "major_transfer": ("转专业",),
+    "study_abroad": ("留学", "交换", "境外升学", "CSC"),
 }
 
 DIRECTION_ALIASES = {
@@ -147,13 +148,23 @@ def filter_labs(data: DataSnapshot, college: str = "", major_id: str = "", skill
                          *lab.research_directions, *lab.achievements)]
 
 
-def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q: str = ""):
-    major = data.majors.get(major_id)
+def outlet_skills(outlet):
+    return [*outlet.must_have_skills, *outlet.bonus_skills,
+            *(skill for skills in outlet.hard_skills_matrix.values() for skill in skills)]
+
+
+def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q: str = "",
+                   industry_sector: str = "", skill: str = ""):
+    major = data.majors.get(major_id) or next((row for row in data.majors.values()
+                                              if key(major_id) in (key(row.major_id), key(row.major_name))), None)
     matches = [outlet for outlet in data.outlets
-               if major_match(outlet.related_majors, major_id, major.major_name if major else major_id)
+               if major_match(outlet.related_majors, major.major_id if major else major_id, major.major_name if major else major_id)
                and contains(category, outlet.category)
-               and contains(q, outlet.title, outlet.role_summary, outlet.category, *outlet.must_have_skills,
-                            *outlet.bonus_skills, *outlet.recommended_projects)]
+               and contains(industry_sector, outlet.industry_sector)
+               and contains(skill, *outlet_skills(outlet))
+               and contains(q, outlet.title, outlet.outlet_id, outlet.role_summary, outlet.category, outlet.industry_sector,
+                            *outlet_skills(outlet), *outlet.related_majors, *outlet.jd_core_requirements,
+                            *outlet.recommended_projects, *outlet.typical_employers)]
     return sorted(matches, key=lambda outlet: not contains(q, outlet.title))
 
 

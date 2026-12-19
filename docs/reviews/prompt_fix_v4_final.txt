@@ -1,0 +1,44 @@
+你是「东吴学途参谋（SooPath Advisor v4.0）」项目的编码代理（Codex Coder）。
+代码审查代理（`gpt-6.2-sol high`）刚完成了 v4.0 全量只读审查，报告位于 `E:\dongwu_xuetu\docs\reviews\review_v4_full.md`。
+
+请先完整阅读 `E:\dongwu_xuetu\docs\reviews\review_v4_full.md`，**一次性彻底修复全部 3 项 P0 阻塞问题 + 全部 7 项 P1 重要问题**（绝对不要修改 `data/` 下 31 个原始 JSON 文件！）。
+
+## 逐项修复验收要求
+1. **[P0-1] 统一全链路隐私与薪资护栏（`guardrail.py` + `privacy.ts` + `advisor.py` + `provider.py` + `api.py` + `data_loader.py`）**：
+   - `LABELED_STUDENT_ID` 支持 8–12 位带标签学号（含连字符/空格分隔，如 `学号 20251234`、`学号 2025-1234-5678`）。
+   - `SALARY_TERMS` / `PAY_CONTEXT` / `privacy.ts` 补齐“约/大概/左右”等修饰词后的薪资/时薪表述（如 `月薪约 10k`、`待遇约 8000`、`每小时约 100 元`、`年入十万`），同时**保持 `9月入学，12月入团`、`通识 10 学分`、`美育 2 学分` 与奖学金分档金额不被误伤**。
+   - **关键配合 [P1-3]**：优化 `INTRO_NAME`（`我是XXX`），绝不误伤专业名（如 `我是新闻学，大二`、`我是会计学`、`我是临床医学`、`我是建筑学` 等以 `学/工程/技术/科学/管理/设计/教育/医学/艺术/专业` 结尾或匹配全校 143 专业名称的词），同时拦截真实的“我是张小明”等姓名；后端 `data_loader` 导入 `outlets` 时也清洗异常混入的邮箱/手机号/薪资字段（保留公开导师办公邮箱字段 `public_email` 不受影响）。
+2. **[P0-2] 纠错表单与静态版逐字段脱敏（`WorkspaceShell.tsx` + `staticDemo.ts`）**：
+   - 提交前对 `target_id`、`issue_description` 和 `suggested_source_url`（校验并剥离 URL 中含邮箱/敏感参数的查询串或拒绝含个人邮箱的 URL）全部执行统一脱敏校验；静态版写入 `localStorage` 仅保存脱敏后的字段，且若命中脱敏准确返回 `guardrail_passed: false`；存储失败时向用户明确提示而非假报成功。
+3. **[P0-3] 恢复两项苏大奖学金分档金额的前端正常显示（`PoliciesHubView.tsx`）**：
+   - `PoliciesHubView.tsx` 渲染 `scholarships` 的 `amount_reference` 字段时，走专用官方奖学金金额渲染分支（仅脱敏手机号，不走通用 `safeText` 隐藏 `元/年`），确保学习优秀奖学金（1500/1000/750 元/年）与创新创业奖学金等全部 7 项奖学金在页面清晰展示！
+4. **[P1-1] 统一静态版与后端转专业置换口径（`staticDemo.ts` 对齐 `academic_graph.py`）**：
+   - 保持一对一课程匹配、单门学分上限与补修课程范围一致，确保 AI 转计科（第 1 学期未勾选已修）在后端与静态版给出完全一致的补修门数与学分。
+5. **[P1-2] 热更新与快照完整性门禁（`data_loader.py` + `advisor.py` + `sync_static_data.py` + `staticDemo.ts`）**：
+   - 热更新时若任一必需分片（如 `outlets_stem_med.json` / `outlets_biz_law_arts.json`）解析或结构校验失败导致有效条目缩水，拒绝替换并保留上一份可用快照；
+   - `advisor.py` 读取 `general_education_electives` 内部嵌套列表前做类型防护（`isinstance(..., list)`）；
+   - `sync_static_data.py` 导出前校验完整规模门槛，`staticDemo.ts` 校验快照全部关键键（`majors_catalog` / `outlets` / `directions` / `advisor` / `policies`）。
+6. **[P1-3] 修复访谈输入丢失、长度超限 500 与重开竞态（`ConversationalHubView.tsx` + `advisor.py` + `staticAdvisor.ts`）**：
+   - 同一步未推进时不清空用户草稿；未匹配目录的自由兴趣文字正常保留进 `interest_areas` 与画像展示；脱敏占位符导致超长时安全截断而非引发 Pydantic `ValidationError` 500；点击「重新开始访谈」时递增请求版本号，彻底丢弃旧请求的迟到回调！
+7. **[P1-4] 修复“迷茫”修订、留学目标保留与跨模式上下文传递（`advisor.py` + `staticAdvisor.ts` + `ConversationalHubView.tsx` + `workspace.ts`）**：
+   - 当用户先选“迷茫”、随后明确表示“我决定直接找工作/考研/保研/考公/留学”等具体目标时，自动移除 `undecided` 且不再强制展开迷茫选盘；工作台画像与自由追问完整保留 `study_abroad` 及已收集的脱敏访谈画像摘要。
+8. **[P1-5] 修复港澳台与中外合作硕士政策卡跳转错屏（`advisor.py` + `ConversationalHubView.tsx` + `PoliciesHubView.tsx`）**：
+   - 将 `hk_macau_tw_and_joint_master` 明确映射到 `study_abroad`（`考研 · 保研 · 海外留学` 专屏），并在政策索引与前端跳转中统一使用明确的目标专屏与子页签。
+9. **[P1-6] 培养方案页完整渲染全部 5 节学分规则（`CourseDagView.tsx`）**：
+   - 完整动态渲染 `curriculum_credit_rules` 的全部 5 个部分（`general_education_required`、`general_education_electives`、`freshman_seminar`、`innovation_and_practice`、`graduation_and_credit_system`），取消写死摘要，让每学期修读学分范围、补重修、学位授予、劳育与双创置换全部由真实数据驱动！
+10. **[P1-7] 支持五年制本科专业（如临床医学、建筑学）的大五年级与 9–10 学期选择（`schemas.py` + `advisor.py` + `workspace.ts` + `CourseDagView.tsx`）**：
+    - 允许 `grade` 范围 `1..5`（当所选专业 `duration_years >= 5` 时在访谈与画像中提供「大五」与第 9/10 学期选项，4 年制专业仍默认大一–大四）。
+
+## 回归测试与验收要求
+1. 在 `tests/test_v4_full_platform.py` 中补充针对上述全部 P0/P1 修复的回归测试（含 8 位学号/带“约”薪资、“我是新闻学，大二”不误伤、7 项奖学金完整金额渲染校验、先迷茫后确定工作清除 `undecided`、港澳台/联合培养跳转 `study_abroad`、热更新坏分片保留旧快照、五年制专业大五支持）。
+2. 在 `E:\dongwu_xuetu` 依次运行并全部通过：
+   - `python -m unittest discover -s tests -p "test_*.py" -v`
+   - `python scripts/validate_data.py`
+   - `python scripts/security_scan.py`
+   - `python scripts/sync_static_data.py`
+3. 在 `E:\dongwu_xuetu\frontend` 依次运行并确认 0 报错：
+   - `npm run typecheck`
+   - `npm run build`
+   - `STATIC_EXPORT=1 NEXT_PUBLIC_STATIC_DEMO=1 npm run build`
+
+完成后简明汇报修改清单与验收结果。

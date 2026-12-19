@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, CircleAlert, Database, MessageSquareWarning, RotateCw } from "lucide-react";
 import { ProvenanceBadge } from "@/components/ProvenanceBadge";
-import { goalOptions, httpUrl, majors, safeText } from "@/lib/workspace";
+import { api } from "@/lib/api";
+import { goalOptions, httpUrl, majors, safeText, useRemote } from "@/lib/workspace";
+import { searchKey } from "@/lib/staticAdvisor";
 import type { GoalType } from "@/types/api";
 
 export type CorrectionTarget = { type: "major" | "lab" | "competition" | "outlet" | "policy" | "other"; id: string };
@@ -68,10 +70,49 @@ export function Empty({ children }: { children: ReactNode }) {
 export function MajorSelect({ value, onChange, allLabel, exclude, label = "专业" }: {
   value: string; onChange: (value: string) => void; allLabel?: string; exclude?: string; label?: string;
 }) {
+  const catalog = useRemote("majors-catalog", () => api.getMajorsCatalog());
+  const options = catalog.data?.majors.map((row) => ({ id: row.major_id, name: row.major_name })) ?? majors;
   return <select className="studio-input" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
     {allLabel && <option value="">{allLabel}</option>}
-    {majors.filter((major) => major.id !== exclude).map((major) => <option value={major.id} key={major.id}>{major.name}</option>)}
+    {options.filter((major) => major.id !== exclude).map((major) => <option value={major.id} key={major.id}>{major.name}</option>)}
   </select>;
+}
+
+export function MajorPicker({ value, onChange, allowAll = false, exclude, label = "专业" }: {
+  value: string; onChange: (id: string) => void; allowAll?: boolean; exclude?: string; label?: string;
+}) {
+  const result = useRemote("majors-catalog", () => api.getMajorsCatalog());
+  const [college, setCollege] = useState("");
+  const [discipline, setDiscipline] = useState("");
+  const [query, setQuery] = useState("");
+  if (result.error) return <Failure message={result.error} retry={result.retry} />;
+  if (!result.data) return <Loading label="正在加载全校专业目录…" />;
+  const { majors: entries, colleges, discipline_categories } = result.data;
+  const picked = entries.find((row) => row.major_id === value);
+  const matches = entries.filter((row) => row.major_id !== exclude && (!college || row.college === college)
+    && (!discipline || row.discipline_category === discipline)
+    && [row.major_name, row.major_code, row.college, row.major_id].some((field) => searchKey(field).includes(searchKey(query))))
+    .sort((a, b) => Number(b.has_detailed_dag) - Number(a.has_detailed_dag));
+  return <div className="space-y-2">
+    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <input className="studio-input min-w-0" value={query} onChange={(event) => setQuery(event.target.value)}
+        aria-label={label + "关键词"} placeholder="搜索专业名称或代码" />
+      <select className="studio-input min-w-0" aria-label={label + "所属学院"} value={college} onChange={(event) => setCollege(event.target.value)}>
+        <option value="">全部学院（{colleges.length}）</option>{colleges.map((entry) => <option key={entry}>{entry}</option>)}
+      </select>
+      <select className="studio-input min-w-0" aria-label={label + "学科门类"} value={discipline} onChange={(event) => setDiscipline(event.target.value)}>
+        <option value="">全部学科门类</option>{discipline_categories.map((entry) => <option key={entry}>{entry}</option>)}
+      </select>
+    </div>
+    <select aria-label={label} className="studio-input w-full min-w-0" value={value} onChange={(event) => onChange(event.target.value)}>
+      <option value="" disabled={!allowAll}>{allowAll ? "全部关联专业" : "请选择专业"} · {matches.length} 个</option>
+      {picked && !matches.includes(picked) && <option value={picked.major_id}>{picked.major_name}（当前选择）</option>}
+      {matches.map((row) => <option key={row.major_id} value={row.major_id}>
+        {row.major_name} · {row.college}{row.has_detailed_dag ? " · 精确学期 DAG" : ""}
+      </option>)}
+    </select>
+    {!matches.length && <p className="text-xs text-ink-muted">没有符合当前筛选条件的专业。</p>}
+  </div>;
 }
 
 export function GoalChecks({ goals, competition, onChange }: {

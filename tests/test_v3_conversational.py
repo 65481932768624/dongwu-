@@ -37,8 +37,8 @@ class ConversationalUpgradeTest(unittest.TestCase):
         self.assertEqual(catalog["total"], 30)
         self.assertEqual(len(catalog["directions"]), 30)
         self.assertEqual(len(catalog["domain_groups"]), 8)
-        self.assertEqual(len(self.get("/majors")), 6)
-        self.assertEqual(len(self.get("/outlets")), 33)
+        self.assertEqual(len(self.get("/majors")), 143)
+        self.assertEqual(len(self.get("/outlets")), 120)
         labs = self.get("/labs")
         self.assertEqual(len({row["lab_id"] for row in labs}), 156)
         self.assertEqual(len({row["college"] for row in labs}), 22)
@@ -102,10 +102,11 @@ class ConversationalUpgradeTest(unittest.TestCase):
         self.assertEqual(result["intent_mode"], "targeted_recommendation")
         self.assertFalse(result["show_all_directions_picker"])
 
-    def test_six_policy_bundles_and_specific_questions(self):
+    def test_policy_bundles_and_specific_questions(self):
         bundle = self.get("/policies")
         self.assertEqual(set(bundle["metadata"]), {
             "advancement", "all_advancement", "party_youth_league", "study_abroad", "scholarships", "entrepreneurship",
+            "curriculum_credit_rules",
         })
         self.assertEqual(len(bundle["all_advancement"]["sections"]), 6)
         self.assertEqual(len(bundle["party_youth_league"]["party_membership"]["five_stages"]), 5)

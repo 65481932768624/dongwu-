@@ -2,7 +2,7 @@ import json
 import logging
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from threading import Lock
@@ -12,7 +12,8 @@ from pydantic import ValidationError
 
 from .llm.guardrail import Guardrail
 from .schemas import (
-    CompetitionItem, CourseItem, CrossMajorRole, DirectionItem, DirectionsCatalogResponse, LabItem, MajorPlan, ModuleRequirement,
+    AllMajorsCatalogResponse, CatalogMajorItem, CompetitionItem, CourseItem, CrossMajorRole,
+    DirectionItem, DirectionsCatalogResponse, LabItem, MajorPlan, ModuleRequirement,
     OutletItem, PaperItem, PoliciesBundle, RoadmapStage, TransferEquivalence, TransferRules,
     WhitelistCatalogMeta, WhitelistSummaryItem,
 )
@@ -27,7 +28,28 @@ CATALOG_PATHS = (
     "policies/entrepreneurship_suda.json",
     "directions/directions_catalog.json", "policies/all_advancement_policies_suda.json",
     "policies/party_youth_league_suda.json", "policies/study_abroad_suda.json",
+    "policies/curriculum_credit_rules_suda.json",
 )
+MAJOR_CATALOG = "suda_all_majors_catalog.json"
+DEEP_OUTLET_PATHS = ("pathways/outlets_stem_med.json", "pathways/outlets_biz_law_arts.json")
+DEEP_OUTLET_MINIMUMS = dict(zip(DEEP_OUTLET_PATHS, (65, 55)))
+CREDIT_RULE_SECTIONS = {
+    "general_education_required": (),
+    "general_education_electives": ("mandatory_category_requirements", "cross_disciplinary_restrictions",
+                                    "online_and_offline_course_notes", "pitfall_avoidance_guide"),
+    "freshman_seminar": ("teaching_features", "assessment_and_exam_rules", "research_mentor_strategy"),
+    "innovation_and_practice": ("concentrated_practice_components",),
+    "graduation_and_credit_system": ("semester_credit_load_rules", "retake_and_conflict_waiver",
+                                     "major_transfer_and_minor_recognition"),
+}
+
+
+def complete_credit_rules(rules) -> bool:
+    return isinstance(rules, dict) and all(
+        isinstance(section := rules.get(key), dict)
+        and all(isinstance(section.get(field), list) and section[field] for field in fields)
+        for key, fields in CREDIT_RULE_SECTIONS.items()
+    ) and all(isinstance(row, dict) for row in rules["general_education_electives"]["mandatory_category_requirements"])
 
 
 def as_list(value):
@@ -209,8 +231,10 @@ def load_competition(fields: dict) -> CompetitionItem | None:
 def load_outlet(fields: dict) -> OutletItem | None:
     fields = with_aliases(fields, outlet_id=("id",), title=("name",))
     for key in ("related_majors", "jd_core_requirements", "must_have_skills", "bonus_skills",
-                "recommended_projects", "recommended_certs_or_tools"):
+                "recommended_projects", "recommended_certs_or_tools", "typical_employers"):
         fields[key] = strings(fields.get(key))
+    matrix = fields.get("hard_skills_matrix")
+    fields["hard_skills_matrix"] = {key: strings(value) for key, value in matrix.items()} if isinstance(matrix, dict) else {}
     roadmap = fields.get("learning_roadmap")
     if isinstance(roadmap, dict):
         roadmap = [dict(value, stage=stage) if isinstance(value, dict) else {"stage": stage, "topics": value}
@@ -223,6 +247,24 @@ def load_outlet(fields: dict) -> OutletItem | None:
     return validated(OutletItem, fields)
 
 
+def catalog_plan(row: CatalogMajorItem, credit_rules: dict) -> MajorPlan:
+    # Stage listings do not specify individual credits or required prerequisite edges.
+    courses = [
+        CourseItem(course_id=f"{row.major_id}-stage-{year}-{index + 1}", name=name, credits=0,
+                   recommended_semester=year * 2 - 1, module="阶段核心课")
+        for year, stage in enumerate(("大一", "大二", "大三", "大四"), 1)
+        for index, name in enumerate(row.core_courses_by_stage.get(stage, []))
+    ]
+    return MajorPlan(
+        **row.model_dump(exclude={"has_detailed_dag"}), has_detailed_dag=False,
+        total_credits_required=row.total_credits_reference,
+        credits_note="学分按目录模块参考值展示。核心课按学年排列，单门学分、具体学期及先修要求以教务系统执行方案为准。",
+        curriculum_requirements=credit_rules,
+        modules=[ModuleRequirement(module_name=name, required_credits=credits) for name, credits in row.module_credits.items()],
+        courses=courses, transfer_rules=TransferRules(tips=strings(row.transfer_notes)),
+    )
+
+
 @dataclass(frozen=True)
 class DataSnapshot:
     majors: dict[str, MajorPlan]
@@ -233,6 +275,7 @@ class DataSnapshot:
     policies: PoliciesBundle
     freshness: dict[str, int]
     directions: DirectionsCatalogResponse
+    majors_catalog: AllMajorsCatalogResponse = field(default_factory=AllMajorsCatalogResponse)
 
 
 class DataLoader:
@@ -242,14 +285,15 @@ class DataLoader:
         self._guardrail = Guardrail()
         self._signature = None
         self._snapshot = None
+        self._outlet_counts: dict[Path, int] = {}
 
     def _read(self, path: Path):
         raw = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(raw, (dict, list)):
             raise ValueError("Expected a JSON object or array")
-        return self._guardrail.clean_data(raw, preserve_scholarship=(path.name == "scholarships_suda.json"))
+        return self._guardrail.clean_data(raw, free_text=path.parent.name == "pathways")
 
-    def reload(self, *, force: bool = True) -> DataSnapshot:
+    def reload(self, *, force: bool = True, strict: bool = False) -> DataSnapshot:
         with self._lock:
             today = date.today()
             failed = False
@@ -262,7 +306,9 @@ class DataLoader:
                 major_paths = []
                 failed = True
             catalog_paths = [self.data_dir / filename for filename in CATALOG_PATHS]
-            paths = major_paths + catalog_paths
+            major_catalog_path = self.data_dir / "majors" / MAJOR_CATALOG
+            deep_paths = [self.data_dir / filename for filename in DEEP_OUTLET_PATHS]
+            paths = major_paths + catalog_paths + deep_paths
             signatures = {}
             for path in paths:
                 try:
@@ -289,6 +335,8 @@ class DataLoader:
                     failed = True
             majors = {}
             for path in major_paths:
+                if path == major_catalog_path:
+                    continue
                 raw = loaded.get(path)
                 rows = items(raw, "majors", "plans")
                 if isinstance(raw, dict) and not any(key in raw for key in ("items", "majors", "plans")):
@@ -298,7 +346,9 @@ class DataLoader:
                     if plan:
                         majors[plan.major_id] = plan
             (labs_raw, comps_raw, catalog_raw, outlets_raw, advancement, scholarships, entrepreneurship,
-             directions_raw, all_advancement, party_youth_league, study_abroad) = (loaded.get(path) for path in catalog_paths)
+             directions_raw, all_advancement, party_youth_league, study_abroad, credit_rules) = (
+                loaded.get(path) for path in catalog_paths
+            )
 
             def load_rows(raw, key, convert):
                 return [item for row in items(raw, key)
@@ -306,7 +356,60 @@ class DataLoader:
 
             labs = load_rows(labs_raw, "labs", load_lab)
             competitions = load_rows(comps_raw, "competitions", load_competition)
-            outlets = load_rows(outlets_raw, "outlets", load_outlet)
+            outlet_shards = {path: load_rows(loaded[path], "outlets", load_outlet) for path in deep_paths if path in loaded}
+            outlet_counts = {path: len({row.outlet_id for row in rows}) for path, rows in outlet_shards.items()}
+            invalid_outlets = False
+            for path, count in outlet_counts.items():
+                raw = loaded[path]
+                rows = raw if isinstance(raw, list) else raw.get("outlets")
+                if (not isinstance(rows, list) or len(rows) != count
+                        or isinstance(raw, dict) and raw.get("total", count) != count):
+                    invalid_outlets = True
+            outlet_rows = [row for rows in outlet_shards.values() for row in rows] if outlet_shards else load_rows(outlets_raw, "outlets", load_outlet)
+            outlets = list({row.outlet_id: row for row in outlet_rows}.values())
+            major_root = loaded.get(major_catalog_path, {})
+            major_rows = load_rows(major_root, "majors", lambda row: validated(CatalogMajorItem, row))
+            catalog_fields = dict(major_root) if isinstance(major_root, dict) else {}
+            catalog = validated(AllMajorsCatalogResponse, {**catalog_fields, "majors": major_rows, "total": len(major_rows)})
+            invalid_v4 = (
+                major_catalog_path in loaded and (
+                    catalog is None or not isinstance(catalog_fields.get("majors"), list)
+                    or len(major_rows) != len(catalog_fields["majors"])
+                    or len({row.major_id for row in major_rows}) != len(major_rows)
+                    or catalog_fields.get("total", len(major_rows)) != len(major_rows)
+                    or any(row.has_detailed_dag and row.major_id not in majors for row in major_rows)
+                    or any(outlet_counts.get(self.data_dir / name, 0) < minimum
+                           for name, minimum in DEEP_OUTLET_MINIMUMS.items())
+                    or any(not (row.industry_sector and row.jd_core_requirements and row.typical_employers
+                                and all(row.hard_skills_matrix.get(key) for key in
+                                        ("must_have", "tools_and_frameworks", "bonus_skills", "campus_foundations")))
+                           for row in outlets)
+                )
+                or any(outlet_counts.get(path, 0) < count for path, count in self._outlet_counts.items())
+                or invalid_outlets
+                or bool(outlet_shards) and len(outlets) != sum(outlet_counts.values())
+                or (credit_rules is not None or major_catalog_path in loaded) and not complete_credit_rules(credit_rules)
+            )
+            if invalid_v4:
+                logger.warning("Invalid structure in v4 catalog or credit rules")
+                if self._snapshot is not None:
+                    return self._snapshot
+                failed = True
+            catalog = catalog or AllMajorsCatalogResponse()
+            if not catalog.majors and major_catalog_path not in loaded:
+                rows = [CatalogMajorItem.model_validate({**plan.model_dump(),
+                        "total_credits_reference": plan.total_credits_required}) for plan in majors.values()]
+                catalog = AllMajorsCatalogResponse(majors=rows, total=len(rows),
+                                                    colleges=list(dict.fromkeys(row.college for row in rows)))
+            for row in catalog.majors:
+                plan = majors.get(row.major_id)
+                if plan:
+                    majors[row.major_id] = plan.model_copy(update=row.model_dump(include={
+                        "core_courses_by_stage", "postgrad_exam_focus", "recommended_career_keywords",
+                    }))
+                else:
+                    majors[row.major_id] = catalog_plan(row, catalog.university_wide_credit_rules_summary)
+            majors_catalog = catalog
             direction_rows = load_rows(directions_raw, "directions", lambda row: validated(DirectionItem, row))
             direction_root = directions_raw if isinstance(directions_raw, dict) else {}
             directions = DirectionsCatalogResponse(
@@ -369,7 +472,8 @@ class DataLoader:
                     return self._snapshot
                 all_advancement = {}
             groups = {"advancement": advancement, "entrepreneurship": entrepreneurship, "all_advancement": all_advancement,
-                      "party_youth_league": party_youth_league, "study_abroad": study_abroad}
+                      "party_youth_league": party_youth_league, "study_abroad": study_abroad,
+                      "curriculum_credit_rules": credit_rules}
             policies = PoliciesBundle(
                 **{key: policy_group(raw, key) for key, raw in groups.items()},
                 scholarships=policy_tree(items(scholarships, "scholarships", "policies"), scholarships),
@@ -378,7 +482,21 @@ class DataLoader:
                                           else {}, today)
                           for key, raw in {**groups, "scholarships": scholarships}.items() if raw},
             )
-            snapshot = DataSnapshot(majors, labs, competitions, outlets, whitelist, policies, dict(freshness), directions)
+            snapshot = DataSnapshot(majors, labs, competitions, outlets, whitelist, policies, dict(freshness), directions,
+                                    majors_catalog)
+            if self._snapshot is not None and major_catalog_path in self._signature[1]:
+                previous = self._snapshot
+                if (any(path not in loaded for path in {major_catalog_path, *catalog_paths, *deep_paths} & self._signature[1].keys())
+                        or any(len(current) < len(old) for current, old in (
+                            (majors_catalog.majors, previous.majors_catalog.majors), (labs, previous.labs),
+                            (competitions, previous.competitions), (direction_rows, previous.directions.directions),
+                            (whitelist.items, previous.whitelist.items), (policies.scholarships, previous.policies.scholarships),
+                        )) or any(not getattr(policies, field) for field in previous.policies.metadata)):
+                    logger.warning("Incomplete v4 reload; retaining previous snapshot")
+                    return previous
             if not failed:
                 self._snapshot, self._signature = snapshot, signature
+                self._outlet_counts = outlet_counts
+            elif strict:
+                raise ValueError("Source data could not be loaded as a complete snapshot")
             return snapshot

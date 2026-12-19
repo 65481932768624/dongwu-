@@ -1,0 +1,664 @@
+{
+  "major_id": "chem_2025",
+  "major_name": "化学",
+  "college": "材料与化学化工学部",
+  "college_url": "https://chemistry.suda.edu.cn",
+  "degree": "理学学士",
+  "duration_years": 4,
+  "total_credits_required": 154,
+  "credits_note": "苏州大学材料与化学化工学部源于1914年东吴大学化学系，化学学科实力全国领先；四大基础化学+独立实验贯穿大一至大三，具体2025执行学分以教务系统个人培养方案为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 154.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），严格落实化学实验室危化品安全准入与实验实践。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期共6-8学分，科研方向须注重英文文献阅读）；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
+    "graduation_thesis_credits": 10.0,
+    "elective_selection_tips": [
+      "化学专业绝对主线：“四大化学”（无机、分析含仪器分析、有机、物理化学）+ 结构化学 + 全程配套独立实验课",
+      "进课题组开展科研训练极具优势——大一下~大二上即可在材化学部联系导师做合成/催化/能源/材料方向SRTP",
+      "通识选修10学分须在第5学期前修满“文学与艺术/美育”>=2学分"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含文学与艺术>=2学分）",
+      "required_credits": 40
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（高数、线代、大物、无机/分析/有机基础）",
+      "required_credits": 38
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（物化上下、结构化学、仪器分析、中级无机、高等有机、综合化学实验）",
+      "required_credits": 36
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（高分子化学、材料化学、催化、电化学、AI+化学计算）",
+      "required_credits": 16
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（基础/综合实验、劳育、双创、实习、毕业论文）",
+      "required_credits": 24
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "CHM101",
+      "name": "高等数学（上）",
+      "credits": 4.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "微积分基础",
+        "科学计算"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM102",
+      "name": "无机化学（上）",
+      "credits": 3.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "化学热力学入门",
+        "酸碱与氧化还原"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM103",
+      "name": "无机化学实验（一）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "基本操作",
+        "实验室安全准入"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM104",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "专业英文阅读"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM105",
+      "name": "思想道德与法治",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "法治素养",
+        "科研诚信"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM106",
+      "name": "新生研讨课（化学与新材料前沿）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "文献导读",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "CHM107",
+      "name": "高等数学（下）",
+      "credits": 4.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "CHM101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多元微积分",
+        "微分方程"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM108",
+      "name": "无机化学（下）",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "CHM102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "配位化学",
+        "元素化学"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM109",
+      "name": "分析化学",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "CHM102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "滴定分析",
+        "误差与数据处理"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM110",
+      "name": "分析化学实验",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM103"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "定量分析",
+        "分析天平与滴定"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM111",
+      "name": "线性代数",
+      "credits": 2.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "群论与矩阵基础"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM112",
+      "name": "通识选修·文学与艺术（美育限定）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "审美素养",
+        "人文底蕴"
+      ],
+      "description": "毕业硬性要求>=2学分。"
+    },
+    {
+      "course_id": "CHM201",
+      "name": "有机化学（上）",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "CHM102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "官能团反应",
+        "立体化学",
+        "机理分析"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM202",
+      "name": "有机化学实验（上）",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "蒸馏/萃取/重结晶",
+        "合成操作"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM203",
+      "name": "大学物理（上）",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "CHM107"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "力学热学",
+        "物理直觉"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM204",
+      "name": "仪器分析",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHM109"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "光谱/色谱/质谱/电化学",
+        "表征分析"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM205",
+      "name": "概率论与数理统计",
+      "credits": 2.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "CHM107"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "实验统计检验"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM206",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论素养",
+        "绿色发展"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM207",
+      "name": "有机化学（下）",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHM201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "羰基/芳杂环反应",
+        "逆合成分析"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM208",
+      "name": "有机化学实验（下）",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM202"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多步有机合成",
+        "TLC/柱层析"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM209",
+      "name": "物理化学（上）",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHM107",
+        "CHM203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "热力学三大定律",
+        "相平衡",
+        "化学平衡"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM210",
+      "name": "仪器分析实验",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "HPLC/GC/UV-Vis/IR上机"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM211",
+      "name": "大学物理（下）",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "prerequisites": [
+        "CHM203"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "电磁与光学基础"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM212",
+      "name": "通识选修·跨学科拓展（补足10学分）",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史哲学",
+        "科技与社会"
+      ],
+      "description": "与新生研讨(2)+文学艺术(2)凑满10学分通选。"
+    },
+    {
+      "course_id": "CHM301",
+      "name": "物理化学（下）",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHM209"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "化学动力学",
+        "电化学",
+        "表面胶体"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM302",
+      "name": "物理化学实验",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM209"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "热效/动力学测定",
+        "数据拟合"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM303",
+      "name": "结构化学（含量子化学基础）",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHM111",
+        "CHM209"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "波函数",
+        "分子轨道",
+        "晶体对称性"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM304",
+      "name": "中级无机化学",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHM108",
+        "CHM209"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "晶体场",
+        "金属有机化学"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM305",
+      "name": "高分子化学与物理",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "CHM207",
+        "CHM209"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "聚合反应机理",
+        "链结构与性能"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM306",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 5,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "危化安全",
+        "科研实验劳动"
+      ],
+      "description": "苏大必修：32课堂学时 + 4周专业实践。"
+    },
+    {
+      "course_id": "CHM307",
+      "name": "现代有机合成与波谱解析",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "CHM204",
+        "CHM207"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "NMR/MS解析",
+        "催化偶联"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM308",
+      "name": "能源化学与电化学储能",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "CHM301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "锂电/氢能",
+        "电极材料"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM309",
+      "name": "计算化学与AI分子设计导论",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "CHM303"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "DFT认知",
+        "AI4Science入门"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM310",
+      "name": "化工原理基础",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "CHM209"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "三传一反",
+        "工艺放大"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM311",
+      "name": "综合化学实验（科研衔接）",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM208",
+        "CHM302"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "文献复现",
+        "综合表征"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM401",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM311"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "化实赛/大创/SCI论文"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM402",
+      "name": "专业实习与科研训练",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM311"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "企业研发/课题组轮转"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHM403",
+      "name": "毕业论文（实验研究）",
+      "credits": 10.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHM301",
+        "CHM311"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "独立课题研究",
+        "论文答辩"
+      ],
+      "description": ""
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "材料与化学化工学部一般考核无机化学/高等数学基础与综合面试（具体以当年学部细则为准）",
+    "common_credit_substitutions": [
+      "高等数学（上/下）⇄ 理工科高数",
+      "普通化学/基础化学 ⇄ 视学分与实验要求评估置换"
+    ],
+    "competition_or_portfolio_bonus": "全国大学生化学实验创新设计大赛、早期科研论文或专利具有明显加分效应"
+  },
+  "source_url": "https://chemistry.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

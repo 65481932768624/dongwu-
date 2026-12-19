@@ -1,0 +1,658 @@
+{
+  "major_id": "me_2025",
+  "major_name": "机械工程",
+  "college": "机电工程学院",
+  "college_url": "https://jdxy.suda.edu.cn",
+  "degree": "工学学士",
+  "duration_years": 4,
+  "total_credits_required": 162,
+  "credits_note": "苏州大学机电工程学院培养强调“厚基础、强实践、智能机电交叉”，涵盖图学、力学、机械设计制造与自动控制；具体2025执行学分以机电工程学院官网（jdxy.suda.edu.cn）及教务系统为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 162.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），与金工实习/智能制造实践高度融合。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期共6-8学分）；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
+    "graduation_thesis_credits": 10.0,
+    "elective_selection_tips": [
+      "机械核心主线：工程图学 -> 理论力学/材料力学 -> 机械原理/机械设计 -> 制造技术基础 -> 控制工程与PLC/单片机",
+      "通识选修10学分须在第5学期前修满“文学与艺术/美育”>=2学分",
+      "机械创新设计大赛、RoboMaster机甲大师、智能车及“互联网+”是苏大机电学子高含金量竞赛出口"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含文学与艺术>=2学分）",
+      "required_credits": 40
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（高数、线代、大物上下、概率、图学、C语言、电工电子）",
+      "required_credits": 40
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（理论力学、材料力学、机械原理、机械设计、工程材料、制造技术、控制工程）",
+      "required_credits": 38
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（液压气动、PLC、单片机、机器人、CAD/CAE/CAM、智能制造）",
+      "required_credits": 18
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（金工实习、机械设计课设、劳育、双创、生产实习、毕设）",
+      "required_credits": 26
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "ME101",
+      "name": "高等数学（上）",
+      "credits": 5.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "微积分基础",
+        "工程建模"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME102",
+      "name": "线性代数",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "矩阵运算",
+        "有限元数学基础"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME103",
+      "name": "画法几何与工程制图（一）",
+      "credits": 3.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "三视图",
+        "AutoCAD",
+        "空间想象"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME104",
+      "name": "机械工程导论",
+      "credits": 1.5,
+      "recommended_semester": 1,
+      "module": "专业核心",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "装备制造全景",
+        "工程伦理"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME105",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "工程英语阅读"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME106",
+      "name": "思想道德与法治",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "法治素养",
+        "工匠精神"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME107",
+      "name": "新生研讨课（智能制造与机器人）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "创新研讨",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "ME108",
+      "name": "高等数学（下）",
+      "credits": 5.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "ME101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多元微积分",
+        "微分方程"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME109",
+      "name": "大学物理（上）",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "ME101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "刚体力学",
+        "热力学基础"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME110",
+      "name": "工程制图与三维建模（SolidWorks）",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "ME103"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "SolidWorks/CATIA",
+        "公差配合"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME111",
+      "name": "程序设计基础（C/Python）",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "控制编程",
+        "数据处理"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME112",
+      "name": "通识选修·文学与艺术（美育限定）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "工业美学认知",
+        "人文鉴赏"
+      ],
+      "description": "毕业硬性要求>=2学分。"
+    },
+    {
+      "course_id": "ME201",
+      "name": "理论力学",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME108",
+        "ME109"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "静力平衡",
+        "运动学与动力学"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME202",
+      "name": "大学物理（下）",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "ME109"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "电磁学",
+        "光学基础"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME203",
+      "name": "电工电子技术（上）",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "ME108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "电路分析",
+        "电机与拖动基础"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME204",
+      "name": "工程材料及成形技术",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME109"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "金属材料热处理",
+        "铸锻焊"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME205",
+      "name": "概率论与数理统计",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "ME108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "可靠性统计",
+        "质量控制"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME206",
+      "name": "金工实习（制造工艺基础实训）",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "实践教学",
+      "prerequisites": [
+        "ME110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "车铣刨磨",
+        "CNC/3D打印",
+        "安全规范"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME207",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论素养",
+        "制造强国认知"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME208",
+      "name": "材料力学",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "拉压弯扭",
+        "应力应变与强度校核"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME209",
+      "name": "机械原理",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME110",
+        "ME201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "连杆/凸轮/齿轮机构",
+        "运动仿真"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME210",
+      "name": "互换性与测量技术",
+      "credits": 2.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "GD&T公差",
+        "精密检测"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME211",
+      "name": "电工电子技术（下）",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "prerequisites": [
+        "ME203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "模数电路",
+        "传感器调理"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME212",
+      "name": "通识选修·跨学科拓展（补足10学分）",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史哲学",
+        "管理与法务"
+      ],
+      "description": "与新生研讨(2)+文学艺术(2)凑满10学分通选。"
+    },
+    {
+      "course_id": "ME301",
+      "name": "机械设计",
+      "credits": 4.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME204",
+        "ME208",
+        "ME209"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "轴/轴承/齿轮/螺栓设计",
+        "疲劳强度"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME302",
+      "name": "机械制造技术基础",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME204",
+        "ME206",
+        "ME210"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "切削原理",
+        "工艺规程",
+        "夹具设计"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME303",
+      "name": "机械工程控制基础（自控原理）",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ME108",
+        "ME203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "传递函数",
+        "PID",
+        "频域稳定性"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME304",
+      "name": "流体力学与液压气动技术",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "ME201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "液压回路",
+        "执行元件选型"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME305",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 5,
+      "module": "实践教学",
+      "prerequisites": [
+        "ME206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "工程劳育",
+        "制造安全"
+      ],
+      "description": "苏大必修：32课堂学时 + 4周专业实践。"
+    },
+    {
+      "course_id": "ME306",
+      "name": "机械设计综合课程设计",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "ME301"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "减速器全套设计",
+        "装配图与说明书"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME307",
+      "name": "微机原理与单片机应用",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ME111",
+        "ME211"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "STM32",
+        "机电控制"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME308",
+      "name": "电气控制与PLC技术",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ME203"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "梯形图",
+        "工业自动化产线"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME309",
+      "name": "有限元分析与CAE仿真（ANSYS）",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ME208",
+        "ME301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "结构静力/模态仿真",
+        "拓扑优化"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME310",
+      "name": "工业机器人与智能制造系统",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ME209",
+        "ME303"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "运动学正逆解",
+        "数字孪生入门"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME401",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "ME306"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "机创/RM/专利转化"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME402",
+      "name": "专业生产实习",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "ME302",
+        "ME306"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "工厂工艺与设备运维"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "ME403",
+      "name": "毕业设计（论文）",
+      "credits": 10.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "ME301",
+        "ME303",
+        "ME306"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "装备研制/仿真验证",
+        "工程答辩"
+      ],
+      "description": ""
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "机电工程学院一般考察高等数学、工程制图/物理基础与综合面试（具体以当年细则为准）",
+    "common_credit_substitutions": [
+      "高等数学（上/下）、大学物理 ⇄ 理工科同类课程",
+      "通识必修直接置换"
+    ],
+    "competition_or_portfolio_bonus": "全国大学生机械创新设计大赛、RoboMaster、智能汽车竞赛经历极具优势"
+  },
+  "source_url": "https://jdxy.suda.edu.cn",
+  "collected_at": "2026-12-19",
+  "confidence_status": "待核实"
+}

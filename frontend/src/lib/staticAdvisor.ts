@@ -1,8 +1,9 @@
 import type {
   AdvisorChatRequest, AdvisorChatResponse, CompetitionItem, DirectionDetailResponse, DirectionItem,
+  AdvisorIntake, AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse,
   DirectionsCatalogResponse, LabItem, MajorPlan, OutletItem, PolicyCard, PolicyTab, Provenance,
 } from "@/types/api";
-import { safeStudentText } from "./privacy";
+import { safeSourceUrl, safeStudentText } from "./privacy";
 
 interface IndexedPolicy extends PolicyCard {
   name: string;
@@ -16,13 +17,25 @@ export interface AdvisorIndex {
   direction_aliases: Record<string, string[]>;
   lab_skill_aliases: Record<string, string[]>;
   policies: IndexedPolicy[];
-  policy_terms: Record<PolicyTab, string[]>;
+  policy_terms: Partial<Record<PolicyTab, string[]>>;
   word_stop: string[];
   undecided_pattern: string;
   follow_up_pattern: string;
   policy_cue_pattern: string;
   direction_cue_pattern: string;
   profile_intro_pattern: string;
+  career_cue_pattern: string;
+  interview: {
+    goals: Record<string, string[]>;
+    interests: string[];
+    levels: string[];
+    questions: string[];
+    stage_advice: string[];
+    goal_revision_pattern: string;
+    level_pattern: string;
+    policy_terms: Record<string, string[]>;
+    policy_cards: (PolicyCard & { topic: string })[];
+  };
 }
 
 export interface AdvisorCatalog {
@@ -33,6 +46,7 @@ export interface AdvisorCatalog {
   competitions: CompetitionItem[];
   outlets: OutletItem[];
   major_plans: Record<string, MajorPlan>;
+  majors_catalog: AllMajorsCatalogResponse;
 }
 
 export function searchKey(value: string) {
@@ -45,6 +59,15 @@ function includesTerm(term: string, value: string) {
     return new RegExp("(?<![a-z0-9])" + escaped + "(?![a-z0-9])").test(value);
   }
   return value.includes(term);
+}
+
+export function matchesMajor(related: string[], id: string, name = id) {
+  const allowed = new Set([searchKey(id), searchKey(name), "全学科", "全专业", "不限"]);
+  return !id || related.some((field) => field.trim() && allowed.has(searchKey(field)));
+}
+
+export function outletSkills(row: OutletItem) {
+  return [...row.must_have_skills, ...row.bonus_skills, ...Object.values(row.hard_skills_matrix).flat()];
 }
 
 export function filterDirections(data: AdvisorCatalog, group = "", q = ""): DirectionsCatalogResponse {
@@ -152,15 +175,18 @@ function interleave<T>(groups: T[][], getId: (row: T) => string): T[] {
 }
 
 export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatRequest): AdvisorChatResponse {
-  const message = safeStudentText(payload.message);
-  const history = payload.history.map((turn) => ({ ...turn, content: safeStudentText(turn.content) }));
+  const majorNames = new Set(data.majors_catalog.majors.map((row) => row.major_name));
+  const clean = (value: string) => safeStudentText(value, majorNames);
+  const message = clean(payload.message);
+  const history = payload.history.map((turn) => ({ ...turn, content: clean(turn.content).slice(0, 6000) }));
+  const context = clean(payload.profile_context ?? "").slice(0, 6000);
   const response: AdvisorChatResponse = {
     reply: "", cited_sources: [], suggested_actions: [], follow_up_questions: [], show_all_directions_picker: false,
-    model_used: "offline-deterministic-v2", guardrail_passed: message === payload.message &&
+    model_used: "offline-deterministic-v2", guardrail_passed: message === payload.message && context === (payload.profile_context ?? "") &&
       history.every((turn, index) => turn.content === payload.history[index].content),
-    intent_mode: "general_guidance", recommended_directions: [], recommended_labs: [], recommended_competitions: [], policy_cards: [],
+    intent_mode: "general_guidance", recommended_directions: [], recommended_outlets: [], recommended_labs: [], recommended_competitions: [], policy_cards: [],
   };
-  const query = searchKey(message);
+  const query = searchKey(message.slice(0, 1200));
   const index = data.advisor;
   let directions = directionMatches(query, data);
   let policies = policyMatches(query, index);
@@ -179,9 +205,9 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
   let policyIntent = policies.length > 0 && (!directions.length || (!new RegExp(index.direction_cue_pattern).test(query) &&
     (new RegExp(index.policy_cue_pattern).test(query) || directions.every((row) => policyDirections.has(row.direction_id)))));
   if (!policyIntent && new RegExp(index.follow_up_pattern).test(query) && !/换(?:个|成)|改(?:问|成)|另外|转向/.test(query)) {
-    for (const turn of [...history].reverse()) {
-      if (turn.role !== "user") continue;
-      const previous = searchKey(turn.content);
+    const priorMessages = [context, ...history.filter((turn) => turn.role === "user").map((turn) => turn.content)];
+    for (const content of priorMessages.reverse()) {
+      const previous = searchKey(content);
       const prior = directionMatches(previous, data);
       if (
         prior.length &&
@@ -202,6 +228,7 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
     }
   }
 
+  response.recommended_outlets = rankOutlets(data, payload.major_id, query, policyIntent ? [] : directions);
   if (policyIntent) {
     response.intent_mode = "policy_guidance";
     response.reply = policies.map((row) => row.title + "：" + row.summary).join("\n")
@@ -235,21 +262,43 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
     response.cited_sources = directions.map((item) => citation(item.name, item));
     response.suggested_actions = ["试做方向卡上的一个起步项目，再决定是否深入。"];
     response.follow_up_questions = ["我目前是零基础，「" + lead.name + "」应该先学什么？", "「" + lead.name + "」如果想进组，怎样准备作品和自荐？"];
+  } else if (response.recommended_outlets.length) {
+    const lead = response.recommended_outlets[0].title;
+    response.intent_mode = "targeted_recommendation";
+    response.reply = "可以先对照「" + lead + "」的岗位要求与四年路线，挑一项必备技能做成小项目。";
+    response.follow_up_questions = ["「" + lead + "」的入门项目可以怎么做？", "我该怎么安排实习投递和作品集？"];
   } else {
-    return generalReply(data, payload, query, response);
+    return sanitizeAdvisorOutput(generalReply(data, payload, query, response), clean);
   }
 
-  response.policy_cards = policies.map(({ title, summary, policy_tab, source_url, confidence_status, collected_at }) =>
-    ({ title, summary, policy_tab, source_url, confidence_status, collected_at }));
+  response.policy_cards = policies.map(({ name, aliases, search_text, stale_warning, ...card }) => card);
   response.cited_sources.push(...policies.map((row) => ({
     title: row.title, url: row.source_url, collected_at: row.collected_at,
     status: row.confidence_status + (row.stale_warning || Date.now() - Date.parse(row.collected_at) > 90 * 86400000
       ? " · 待复核（采集已超过90天）" : ""),
   })));
   response.cited_sources = response.cited_sources.filter((item) => /^https?:\/\//.test(item.url));
-  const clean = safeStudentText(response.reply);
-  response.guardrail_passed &&= clean === response.reply;
-  response.reply = clean;
+  return sanitizeAdvisorOutput(response, clean);
+}
+
+function sanitizeAdvisorOutput<T extends AdvisorChatResponse>(response: T, clean: (value: string) => string): T {
+  const redact = (value: string) => {
+    const filtered = clean(value);
+    response.guardrail_passed &&= filtered === value;
+    return filtered;
+  };
+  const cleanUrl = (value: string) => {
+    const result = safeSourceUrl(value);
+    response.guardrail_passed &&= result.passed;
+    return result.url;
+  };
+  response.reply = redact(response.reply);
+  response.suggested_actions = response.suggested_actions.map(redact);
+  response.follow_up_questions = response.follow_up_questions.map(redact);
+  response.policy_cards = response.policy_cards.map((row) => ({ ...row, title: redact(row.title), summary: redact(row.summary),
+    source_url: /^https?:\/\//.test(row.source_url) ? cleanUrl(row.source_url) : "" }));
+  response.cited_sources = response.cited_sources.map((row) => ({ ...row, title: redact(row.title), url: cleanUrl(row.url) }))
+    .filter((row) => row.url);
   return response;
 }
 
@@ -281,4 +330,146 @@ function generalReply(data: AdvisorCatalog, payload: AdvisorChatRequest, query: 
   response.suggested_actions = ["补充感兴趣的课程、赛事或课题组名称。"];
   response.follow_up_questions = ["我还没想好，帮我看看所有方向。", "我想先了解怎么准备科研进组。"];
   return response;
+}
+
+function rankOutlets(data: AdvisorCatalog, majorId: string, query: string, directions: DirectionItem[] = [], fallback = false) {
+  const words = wordSet(query, data.advisor.word_stop);
+  const major = data.major_plans[majorId];
+  const directionScores = new Map<string, number>();
+  for (const direction of directions) {
+    data.direction_matches[direction.direction_id].outlets.forEach((id, rank) =>
+      directionScores.set(id, Math.max(directionScores.get(id) ?? 0, 24 - rank * 2)));
+  }
+  const overlap = (value: string) => Array.from(wordSet(searchKey(value), data.advisor.word_stop)).filter((word) => words.has(word)).length;
+  return data.outlets.map((row) => {
+    const exact = row.title.split(/[/（(]/).map(searchKey).some((part) => part.length > 2 && includesTerm(part, query));
+    const related = major && matchesMajor(row.related_majors, majorId, major.major_name);
+    const score = 60 * Number(exact) + 12 * Number(Boolean(related)) + (directionScores.get(row.outlet_id) ?? 0)
+      + Math.min(20, 4 * overlap(row.title)) + Math.min(10, overlap(outletSkills(row).join(" ")));
+    return { row, score };
+  }).sort((a, b) => b.score - a.score)
+    .filter(({ row, score }) => fallback || new RegExp(data.advisor.career_cue_pattern).test(query)
+      || directionScores.has(row.outlet_id) || score >= 60)
+    .slice(0, 5).map(({ row }) => row);
+}
+
+const grades = ["大一", "大二", "大三", "大四", "大五"];
+
+export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInterviewRequest): AdvisorInterviewResponse {
+  const original: AdvisorIntake = payload.intake ?? { step: 1, primary_goals: [], interest_areas: [], skill_level: "", extra_notes: "" };
+  const { goals: goalOptions, questions, levels, interests: interestOptions, policy_terms, policy_cards, stage_advice,
+    goal_revision_pattern, level_pattern } = data.advisor.interview;
+  const majors = data.majors_catalog.majors;
+  const majorNames = new Set(majors.map((row) => row.major_name));
+  const clean = (value: string) => safeStudentText(value, majorNames);
+  const answer = clean(payload.user_input ?? "").slice(0, 1200).trim();
+  const query = searchKey(answer);
+  const selected = original.major_id ? majors.find((row) => searchKey(row.major_id) === searchKey(clean(original.major_id!))) : undefined;
+  const major = selected ?? majors.filter((row) =>
+    (!original.college || clean(original.college) === row.college) &&
+    (Boolean(original.major_name && searchKey(row.major_name) === searchKey(clean(original.major_name))) ||
+      (original.step === 1 && [row.major_name, row.major_id].some((name) => includesTerm(searchKey(name), query))))
+  ).sort((a, b) => b.major_name.length - a.major_name.length)[0];
+  const gradeText = original.step === 1 ? query.match(/(?:大|本科)(?:学)?([一二三四五1-5])|([1-5])年级/) : null;
+  const enteredGrade = gradeText ? "一二三四五12345".indexOf(gradeText[1] || gradeText[2]) % 5 + 1 : original.grade;
+  const eligibleGrades = major && major.duration_years >= 5 ? 5 : 4;
+  const grade = major && enteredGrade && enteredGrade > eligibleGrades ? null : enteredGrade;
+  let goals = Array.from(new Set([...original.primary_goals.map(clean).filter((goal) => Object.hasOwn(goalOptions, goal)),
+    ...Object.keys(goalOptions).filter((goal) => ([2, 4].includes(original.step) || new RegExp(goal_revision_pattern).test(query)) &&
+      goalOptions[goal].some((term) => includesTerm(searchKey(term), query)))]));
+  if (goals.some((goal) => goal !== "undecided")) goals = goals.filter((goal) => goal !== "undecided");
+  const interestText = original.step === 3 ? answer.replace(new RegExp(level_pattern, "g"), "").replace(/^[ ，,。；;、!?！？]+|[ ，,。；;、!?！？]+$/g, "") : "";
+  const matchedInterests = interestText ? directionMatches(searchKey(interestText), data).map((row) => row.name) : [];
+  const interests = Array.from(new Set([...original.interest_areas.map((value) => clean(value).slice(0, 100)),
+    ...(matchedInterests.length || !interestText ? matchedInterests : [interestText.slice(0, 100)])])).slice(0, 24);
+  let level = levels.find((value) => original.step === 3 && answer.includes(value)) ?? clean(original.skill_level).slice(0, 150);
+  if (original.step === 3 && /没基础|没有基础|不会|小白/.test(answer)) level = "零基础";
+  const completed = Boolean(grade && major && (payload.generate_now || original.step === 4));
+  let step = original.step;
+  if (!grade || !major) step = 1;
+  else if (!completed && (step === 1 || (step === 2 && goals.length) || (step === 3 && (interests.length || level || answer)))) step += 1;
+  const notes = [clean(original.extra_notes), completed || step > original.step ? answer : ""].filter(Boolean).join("。").slice(0, 2400);
+
+  const intake: AdvisorIntake = {
+    step, grade: grade ?? null, major_id: major?.major_id ?? null, major_name: major?.major_name ?? null,
+    college: major?.college ?? null, primary_goals: goals, interest_areas: interests, skill_level: level, extra_notes: notes,
+  };
+  const freeText = [payload.user_input ?? "", original.extra_notes, original.skill_level,
+    original.major_id ?? "", original.major_name ?? "", original.college ?? "", ...original.primary_goals, ...original.interest_areas];
+  const response: AdvisorInterviewResponse = {
+    intake, completed, question: "", quick_options: {}, diagnosis_summary: "", reply: "", cited_sources: [],
+    suggested_actions: [], model_used: "offline-deterministic-v2", guardrail_passed: freeText.every((value) => clean(value) === value),
+    intent_mode: "general_guidance", follow_up_questions: [], show_all_directions_picker: false,
+    recommended_directions: [], recommended_outlets: [], recommended_labs: [], recommended_competitions: [], policy_cards: [],
+  };
+  const goalNames = goals.map((goal) => goalOptions[goal][0]).join("、");
+  const options = (values: string[]) => values.map((label) => ({ value: label, label }));
+  if (!completed || !grade || !major) {
+    response.question = questions[step - 1];
+    if (step === 2 && major) response.question = "从" + major.major_name + "出发，" + response.question;
+    if (step === 3 && goals.length) response.question = "围绕" + goalNames + "，" + response.question;
+    if (step === 4 && grade && major) response.question = "你目前是" + grades[grade - 1] + major.major_name + "，在考虑" + goalNames + "。"
+      + (interests.length ? "你提到的兴趣有" + interests.slice(0, 3).join("、") + "。" : "") + response.question;
+    const safeQuestion = clean(response.question);
+    response.guardrail_passed &&= safeQuestion === response.question;
+    response.question = safeQuestion;
+    response.reply = response.question;
+    response.quick_options = [
+      { grade: grades.slice(0, eligibleGrades).map((label, i) => ({ value: String(i + 1), label })) },
+      { primary_goals: Object.entries(goalOptions).slice(0, 8).map(([value, [label]]) => ({ value, label })) },
+      { interest_areas: options(interestOptions), skill_level: options(levels) },
+      { extra_notes: options(["转专业", "入团入党", "奖学金", "大创", "通识与新生研讨课"]) },
+    ][step - 1];
+    return response;
+  }
+
+  const focus = searchKey([...interests, notes].join(" "));
+  const context = searchKey([major.major_name, ...major.recommended_career_keywords, ...goals.map((goal) => goalOptions[goal][0])].join(" "));
+  let directions = directionMatches(focus, data);
+  if (!directions.length) directions = directionMatches(context, data);
+  if (!directions.length) {
+    const outlets = rankOutlets(data, major.major_id, focus || context, [], true);
+    directions = directionMatches(searchKey(outlets.slice(0, 2).map((row) => [row.title, ...row.must_have_skills].join(" ")).join(" ")), data);
+    if (!directions.length) directions = data.directions.directions.slice(0, 1);
+  }
+  const outlets = rankOutlets(data, major.major_id, focus || context, directions, true);
+  const details = directions.map((row) => directionDetail(data, row.direction_id));
+  const related = (row: { related_majors: string[] }) => Number(matchesMajor(row.related_majors, major.major_id, major.major_name));
+  const rankedLabs = [...details.flatMap((detail) => detail.matched_labs), ...[...data.labs].sort((a, b) => related(b) - related(a))];
+  const labColleges = new Set<string>();
+  const labPool = Array.from(new Map(rankedLabs.map((row) => [row.lab_id, row])).values());
+  const labs = labPool.filter((row) => {
+    if (labColleges.has(row.college)) return false;
+    labColleges.add(row.college);
+    return true;
+  });
+  const rankedComps = [...data.competitions].sort((a, b) =>
+    related(b) - related(a) || Number(b.suitable_grades.includes(grades[grade - 1])) - Number(a.suitable_grades.includes(grades[grade - 1]))
+    || Number(b.tier === (grade === 1 ? "T3" : "T1")) - Number(a.tier === (grade === 1 ? "T3" : "T1")));
+  const competitions = Array.from(new Map([...details.flatMap((detail) => detail.matched_competitions), ...rankedComps]
+    .map((row) => [row.comp_id, row])).values()).slice(0, 4);
+  const topics = new Set(["credits", ...goals, ...Object.keys(policy_terms).filter((topic) =>
+    policy_terms[topic].some((term) => includesTerm(searchKey(term), focus)))]);
+  if (topics.has("civil_service")) topics.add("xuandiao");
+  const undecided = goals.includes("undecided") || (!goals.length && new RegExp(data.advisor.undecided_pattern).test(query));
+  const lead = directions[0];
+  let summary = "你现在是" + grades[grade - 1] + major.major_name + "，当前主线是" + (goalNames || "探索毕业方向") + "。" + stage_advice[grade - 1];
+  if (lead) {
+    summary += "先沿「" + lead.name + "」做一次小实践。";
+    const foundation = lead.what_to_learn.campus_foundations.slice(0, 2).join("、");
+    if (foundation) summary += "课内可优先补齐" + foundation + "。";
+    if (level) summary += level === "零基础" ? "从一个可复现的练习起步，记录遇到的问题。" : "选已有作品做一轮改进，把过程和结果整理成可分享的材料。";
+  }
+  if (undecided) summary += "可以从全景方向盘选两项尝试，再根据体验收窄方向。";
+  const result = sanitizeAdvisorOutput<AdvisorInterviewResponse>({
+    ...response, diagnosis_summary: "", reply: summary, show_all_directions_picker: undecided,
+    intent_mode: undecided ? "undecided_explore_all" : "targeted_recommendation",
+    recommended_directions: undecided ? data.directions.domain_groups.flatMap((group) =>
+      data.directions.directions.filter((row) => row.domain_group === group).slice(0, 1)) : directions,
+    recommended_outlets: outlets, recommended_labs: Array.from(new Set([...labs, ...labPool])).slice(0, 4),
+    recommended_competitions: competitions, policy_cards: policy_cards.filter(({ topic }) => topics.has(topic)),
+    follow_up_questions: [...(outlets.length ? ["我想了解「" + outlets[0].title + "」，应该先补哪项技能？"] : []),
+      "我的" + major.major_name + "培养方案中，哪些课可以作为下一步的基础？", "怎样把推荐的竞赛或课题组安排到这个学期？"],
+  }, clean);
+  return { ...result, diagnosis_summary: result.reply };
 }

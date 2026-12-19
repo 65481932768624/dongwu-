@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ChevronRight, Copy, FlaskConical, Mail, Search } from "lucide-react";
 import { api } from "@/lib/api";
-import { majorName, requestError, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
+import { requestError, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { EmailDraftResponse, LabItem } from "@/types/api";
 import { BulletList, DataNote, Empty, External, Failure, Loading, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";
 
@@ -11,6 +11,7 @@ const quickSkills = ["Python", "深度学习", "C/C++", "单片机", "STM32", "F
 
 interface LabProfile {
   profile: Profile;
+  profileMajorName: string;
   skills: string[];
   courses: string[];
   profileReady: boolean;
@@ -18,7 +19,7 @@ interface LabProfile {
   retryProfile: () => void;
 }
 
-export function ResearchLabsView({ profile, skills, courses, profileReady, profileError, retryProfile, initialId, onContext }:
+export function ResearchLabsView({ profile, profileMajorName, skills, courses, profileReady, profileError, retryProfile, initialId, onContext }:
   LabProfile & { initialId?: string; onContext: (title: string) => void }) {
   const [college, setCollege] = useState("");
   const [ownMajor, setOwnMajor] = useState(false);
@@ -77,14 +78,14 @@ export function ResearchLabsView({ profile, skills, courses, profileReady, profi
           </div>)}
         </div>
       </nav>
-      <LabDetails key={lab.lab_id} lab={lab} profile={profile} skills={skills} courses={courses}
+      <LabDetails key={lab.lab_id} lab={lab} profile={profile} profileMajorName={profileMajorName} skills={skills} courses={courses}
         profileReady={profileReady} profileError={profileError} retryProfile={retryProfile} />
     </div>}
     {!lab && <DataNote target={{ type: "lab", id: "" }} />}
   </>;
 }
 
-function LabDetails({ lab, profile, skills, courses, profileReady, profileError, retryProfile }: LabProfile & { lab: LabItem }) {
+function LabDetails({ lab, profile, profileMajorName, skills, courses, profileReady, profileError, retryProfile }: LabProfile & { lab: LabItem }) {
   const [draft, setDraft] = useState<EmailDraftResponse>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -102,7 +103,7 @@ function LabDetails({ lab, profile, skills, courses, profileReady, profileError,
     setCopyStatus("");
     try {
       setDraft(await api.draftLabEmail({
-        lab_id: lab.lab_id, student_major: majorName(profile.major), student_grade: profile.grade,
+        lab_id: lab.lab_id, student_major: profileMajorName, student_grade: profile.grade,
         student_skills: skills, completed_courses: courses,
       }));
     } catch (cause) {

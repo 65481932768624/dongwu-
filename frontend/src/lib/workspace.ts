@@ -13,10 +13,15 @@ export const majors = [
   { id: "law_2025", name: "法学" },
 ];
 
-export const grades = ["大一", "大二", "大三", "大四"];
+export const grades = ["大一", "大二", "大三", "大四", "大五"];
+
+export function undergraduateYears(duration?: number) {
+  return duration && duration >= 5 ? 5 : 4;
+}
 export const goalLabels: Record<GoalType, string> = {
   postgrad_recommend: "保研",
   postgrad_exam: "考研",
+  study_abroad: "海外留学",
   civil_service: "考公与选调",
   research_lab: "进组",
   direct_employment: "就业",
@@ -32,6 +37,7 @@ export interface Profile {
   goals: GoalType[];
   competition: boolean;
   direction?: string;
+  interviewContext?: string;
 }
 
 export type SavedPlan = { plan: PlannerResponse; changes: string[]; warningCap: number };

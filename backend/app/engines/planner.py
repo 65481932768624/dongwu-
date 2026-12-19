@@ -21,6 +21,7 @@ GOAL_TASKS = {
     "scholarship": (SCHOLARSHIP, "核对奖学金与综测细则、建立佐证目录", "补齐课程成绩、活动与志愿佐证", "整理本周活动证明并核对申报节点", 2),
     "entrepreneurship": (ENTREPRENEURSHIP, "围绕真实需求完成双创项目验证", "做一次用户访谈并拆分团队分工", "打磨一个大创原型或参加合适的志愿活动", 3),
     "major_transfer": (COURSEWORK, "核对目标专业转入要求与补修影响", "对照两个培养方案整理课程置换材料", "练习目标专业的一项基础考核内容", 3),
+    "study_abroad": (COURSEWORK, "核对境外升学与交换申请节点", "整理成绩单、语言要求与推荐材料", "完成一组语言练习并跟进申请清单", 3),
 }
 HORIZON_DEADLINES = {"semester": "本学期结束前", "month": "未来四周内", "week": "本周内"}
 POSTPONE = re.compile(r"往后[推挪移]|推迟|后移|延后|延迟|挪到|移到|延期|缓一缓|延至|挪后")
@@ -70,7 +71,8 @@ def generate_plan(request: PlannerGenerateRequest, data: DataSnapshot) -> Planne
                   and 2 * request.grade - 1 <= course.recommended_semester <= 2 * request.grade]
     focus = "、".join(coursework[:3]) or "本学期在修课程"
     grade_detail = ("优先打牢基础，先完成一个可展示的小成果。", "结合专业核心课选择一个持续投入的方向。",
-                    "倒排申请、考试或实习节点，预留材料准备时间。", "优先保障毕业要求，核对申请与交付截止时间。")
+                    "倒排申请、考试或实习节点，预留材料准备时间。", "优先保障毕业要求，核对申请与交付截止时间。",
+                    "核对毕业与实践学分，把毕业审核及升学就业材料排入日程。")
     tasks = [new_task("semester", COURSEWORK, "核对培养方案和学期学分目标", 3, grade_detail[request.grade - 1]),
              new_task("month", COURSEWORK, "完成一次核心课学习复盘", 3, f"围绕{focus}整理学习笔记。"),
              new_task("week", COURSEWORK, "预留在修课程复习时间", 3, f"从{focus}中选最需巩固的一门。")]

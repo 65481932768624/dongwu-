@@ -2,16 +2,20 @@ import re
 from collections import Counter
 from threading import Lock
 from unicodedata import normalize
+from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
+
+PAY_MODIFIER = r"(?:约莫|大约|大概|大致|约为|约|将近|接近|左右|上下|[:=\s])"
+MONEY_START = r"[¥$￥\d零一二两三四五六七八九十百千万]"
 
 SALARY_TERMS = re.compile(
     r"薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|基本|税前|税后|实习|总)薪"
     r"|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖"
-    r"|(?:月|年|日)(?:收入|入账|入(?=\s*[¥$￥\d零一二两三四五六七八九十百千万]))"
-    r"|每小时\s*[¥$￥\d零一二两三四五六七八九十百千万]+\s*(?:元|块|k|w)?"
-    r"|(?:到手|税前|税后)(?=\s*[¥$￥\d零一二两三四五六七八九十百千万])|\d+\s*薪"
+    rf"|(?:月|年|日)(?:收入|入账|入(?={PAY_MODIFIER}*{MONEY_START}))"
+    rf"|每小时{PAY_MODIFIER}*{MONEY_START}"
+    rf"|(?:到手|税前|税后)(?={PAY_MODIFIER}*{MONEY_START})|\d+\s*薪"
     r"|\b(?:salar(?:y|ies)|wages?|payroll|pay\s*(?:grade|band|range|rate|scale|package)|base\s*pay|"
     r"compensation|remuneration|take[- ]home pay|stipends?|earnings|paid\s+per)\b"
-    r"|\d+(?:\.\d+)?\s*(?:k|w|千|万|元|人民币)\s*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)",
+    rf"|\d+(?:\.\d+)?{PAY_MODIFIER}*(?:k|w|千|万|元|人民币){PAY_MODIFIER}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)",
     re.IGNORECASE,
 )
 PHONE_SEPARATOR = r"[ \t().\-‐‑–\u200b\u200c\u200d]*"
@@ -19,7 +23,7 @@ PHONE = re.compile(
     rf"(?<![A-Za-z0-9])(?:(?:\+86|0086){PHONE_SEPARATOR})?1{PHONE_SEPARATOR}[3-9]"
     rf"(?:{PHONE_SEPARATOR}[0-9]){{9}}(?![A-Za-z0-9])"
 )
-LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([0-9](?:[ \t\-‐‑–]*[0-9]){9,11})(?![0-9])")
+LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([0-9](?:[ \t\-‐‑–]*[0-9]){7,11})(?![ \t\-‐‑–]*[0-9])")
 STUDENT_ID = re.compile(r"(?<![A-Za-z0-9])[0-9]{10,12}(?![A-Za-z0-9])")
 EMAIL = re.compile(
     r"[A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}(?![A-Za-z0-9-])"
@@ -32,21 +36,23 @@ NAME = re.compile(
 )
 INTRO_NAME = re.compile(
     r"(我是[ \t]*[「『“\"']?)"
-    r"((?!(?:大一|大二|大三|大四|新生|学生|本科|硕士|博士|研一|研二|零基础|小白|新手|文科|理科|工科|商科|法学|金融|数学|中文|计科|人工|智能|苏大|转专业|在读|普通|应届|跨考|迷茫|准备|想要|打算|外院|传媒|物理|化学|材料|医学|药学|艺术|建筑))"
-    r"[\u3400-\u9fff]{2,3})(?=[，,。！？!?\s」』”\"']|$)"
+    r"((?!(?:大[一二三四五]|新生|学生|本科|硕士|博士|研一|研二|零基础|小白|新手|文科|理科|工科|商科|金融|中文|计科|苏大|转专业|在读|普通|应届|跨考|迷茫|准备|想要|打算|外院|传媒|材料))"
+    r"[\u3400-\u9fff]{2,4}?)(?=大[一二三四五1-5]|同学|老师|来自|今年|目前|现在|学号|手机|邮箱|[（(，,。！？!?；;、\s」』”\"']|$)"
 )
+MAJOR_SUFFIX = re.compile(r"(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$")
+PRIVATE_URL_KEY = re.compile(r"email|mail|phone|mobile|tel|student.?id|name|token|secret|password|session|credential|auth|学号|姓名|邮箱|手机", re.I)
 CLAUSE = re.compile(r"(?:\d,\d|[^,，。！？!?；;\r\n])+")
 AMOUNT = re.compile(
     r"(?:[¥$]\s*\d[\d,.]*|\d[\d,.]*\s*(?:[kw](?![a-z])|[千万元块]|人民币|rmb\b|usd\b)"
     r"|[零一二两三四五六七八九十百千万]+\s*[元块万])",
     re.IGNORECASE,
 )
-PAY_CONTEXT = re.compile(r"按月|每月|实习|转正|试用期|待遇")
+PAY_CONTEXT = re.compile(r"按月|每月|实习|转正|试用期|待遇|报酬")
 BARE_AMOUNT = r"\d[\d,.]{2,}(?![\d,.])(?!\s*(?:学分|学时|小时|分钟|个?月|年|周|天|人|项|次|门|名|份|字))"
 BARE_PAY = re.compile(
-    rf"(?:{PAY_CONTEXT.pattern})(?:期间|工资|待遇|发放|给到?|开到|大约|约|可达|是|为|[:=\s])*{BARE_AMOUNT}"
+    rf"(?:{PAY_CONTEXT.pattern})(?:期间|工资|待遇|发放|给到?|开到|可达|是|为|{PAY_MODIFIER})*{BARE_AMOUNT}"
 )
-LEADING_AMOUNT = re.compile(rf"(?:{AMOUNT.pattern}|{BARE_AMOUNT})", re.IGNORECASE)
+LEADING_AMOUNT = re.compile(rf"{PAY_MODIFIER}*(?:{AMOUNT.pattern}|{BARE_AMOUNT})", re.IGNORECASE)
 ACADEMIC_AMOUNT = re.compile(
     r"(?:奖学金|助学金)(?:标准|金额|额度|为|是|[:：\s])*$"
 )
@@ -62,7 +68,8 @@ class Guardrail:
         self._counts: Counter[str] = Counter()
         self._lock = Lock()
 
-    def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True) -> tuple[str, bool]:
+    def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True,
+                    major_names=()) -> tuple[str, bool]:
         normalized = normalize("NFKC", text)
         filtered = normalized
         student_ids = emails = names = 0
@@ -74,7 +81,16 @@ class Guardrail:
             filtered, unlabeled_ids = STUDENT_ID.subn(STUDENT_ID_REDACTION, filtered)
             student_ids += unlabeled_ids
             filtered, names = NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
-            filtered, intro_names = INTRO_NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
+            intro_names = 0
+
+            def redact_intro(match):
+                nonlocal intro_names
+                if MAJOR_SUFFIX.search(match[2]) or match[2] in major_names:
+                    return match[0]
+                intro_names += 1
+                return match[1] + NAME_REDACTION
+
+            filtered = INTRO_NAME.sub(redact_intro, filtered)
             names += intro_names
 
         salaries = 0
@@ -106,36 +122,67 @@ class Guardrail:
                                     name_blocked=names, salary_blocked=salaries)
         return filtered, False
 
-    def filter_fields(self, value):
+    def filter_fields(self, value, *, major_names=()):
         """Clean a validated request or response tree and report whether any value changed."""
         if isinstance(value, str):
-            return self.filter_text(value)
+            return self.filter_text(value, major_names=major_names)
         if isinstance(value, list):
-            entries = [self.filter_fields(item) for item in value]
+            entries = [self.filter_fields(item, major_names=major_names) for item in value]
             return [item for item, _ in entries], all(passed for _, passed in entries)
         if isinstance(value, dict):
-            entries = {key: self.filter_fields(item) for key, item in value.items()}
+            entries = {key: self.filter_fields(item, major_names=major_names) for key, item in value.items()}
             return {key: item for key, (item, _) in entries.items()}, all(passed for _, passed in entries.values())
         return value, True
 
-    def clean_data(self, value, *, preserve_scholarship: bool = False):
+    def filter_url(self, value: str, *, audit: bool = True) -> tuple[str, bool]:
+        if not value:
+            return "", True
+        try:
+            url = urlsplit(value)
+            if url.scheme not in ("http", "https") or not url.hostname:
+                return "", False
+            if url.username is not None or url.password is not None:
+                return "", False
+        except ValueError:
+            return "", False
+        def decoded(value):
+            while (next_value := unquote(value)) != value:
+                value = next_value
+            return value
+
+        if not self.filter_text(decoded(url.netloc + url.path), audit=audit)[1]:
+            return "", False
+        query_passed = all(
+            not PRIVATE_URL_KEY.search(decoded(key)) and self.filter_text(f"{decoded(key)}={decoded(item)}", audit=audit)[1]
+            for key, item in parse_qsl(url.query, keep_blank_values=True)
+        ) and self.filter_text(decoded(url.query), audit=audit)[1]
+        fragment = decoded(url.fragment)
+        fragment_passed = not PRIVATE_URL_KEY.search(fragment) and self.filter_text(fragment, audit=audit)[1]
+        if query_passed and fragment_passed:
+            return value, True
+        return urlunsplit(url._replace(query=url.query if query_passed else "", fragment=url.fragment if fragment_passed else "")), False
+
+    def clean_data(self, value, *, preserve_scholarship: bool = False, free_text: bool = False):
         """Sanitize source data while preserving catalog IDs, scholarship tiers, and public contact fields."""
         if isinstance(value, str):
             if preserve_scholarship:
                 return PHONE.sub(PHONE_REDACTION, value)
-            return self.filter_text(value, audit=False, free_text=False)[0]
+            return self.filter_text(value, audit=False, free_text=free_text)[0]
         if type(value) is int and PHONE.fullmatch(str(value)):
             return PHONE_REDACTION
         if isinstance(value, list):
-            return [self.clean_data(item, preserve_scholarship=preserve_scholarship) for item in value]
+            return [self.clean_data(item, preserve_scholarship=preserve_scholarship, free_text=free_text) for item in value]
         if isinstance(value, dict):
             return {
-                self.clean_data(key): self.clean_data(
+                self.clean_data(key, free_text=free_text): self.filter_url(item, audit=False)[0]
+                if isinstance(item, str) and item.lower().startswith(("http://", "https://")) else self.clean_data(
                     item,
-                    preserve_scholarship=preserve_scholarship or key in ("amount_reference", "scholarships"),
+                    preserve_scholarship=preserve_scholarship or not free_text and key in ("amount_reference", "scholarships"),
+                    free_text=free_text,
                 )
                 for key, item in value.items()
                 if not SALARY_TERMS.search(normalize("NFKC", key.replace("_", " ")))
+                and not (free_text and re.search(r"待遇|报酬|(?:^|_)pay(?:_|$)", key, re.I))
             }
         return value
 

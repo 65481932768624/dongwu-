@@ -3,6 +3,7 @@
 export type ConfidenceStatus = "已核实" | "待核实" | "未检索到";
 
 export type GoalType =
+  | "study_abroad"
   | "direct_employment"
   | "postgrad_exam"
   | "postgrad_recommend"
@@ -58,6 +59,13 @@ export interface TransferRules {
 }
 
 export interface MajorPlan extends Provenance {
+  duration_years: number;
+  has_detailed_dag: boolean;
+  credits_note: string;
+  curriculum_requirements: Record<string, unknown> | null;
+  core_courses_by_stage: Record<string, string[]>;
+  postgrad_exam_focus: string;
+  recommended_career_keywords: string[];
   major_id: string;
   major_name: string;
   college: string;
@@ -70,6 +78,7 @@ export interface MajorPlan extends Provenance {
 }
 
 export interface MajorSummary extends Provenance {
+  has_detailed_dag: boolean;
   major_id: string;
   major_name: string;
   college: string;
@@ -78,6 +87,40 @@ export interface MajorSummary extends Provenance {
   total_credits_required: number;
   course_count: number;
 }
+
+export interface CatalogMajorItem extends Provenance {
+  major_id: string;
+  major_name: string;
+  major_code: string;
+  college: string;
+  college_url: string;
+  discipline_category: string;
+  degree: string;
+  duration_years: number;
+  first_class_level: string;
+  has_detailed_dag: boolean;
+  total_credits_reference: number;
+  module_credits: Record<string, number>;
+  core_courses_by_stage: Record<string, string[]>;
+  postgrad_exam_focus: string;
+  recommended_career_keywords: string[];
+  transfer_notes: string;
+}
+
+export interface AllMajorsCatalogResponse {
+  version: string;
+  university: string;
+  collected_at: string;
+  total: number;
+  colleges: string[];
+  discipline_categories: string[];
+  academy_system_notes: Record<string, unknown>;
+  university_wide_credit_rules_summary: Record<string, unknown>;
+  majors: CatalogMajorItem[];
+}
+
+export type MajorCatalogFilters = { college?: string; discipline_category?: string; has_detailed_dag?: boolean; q?: string };
+export type OutletFilters = { major_id?: string; category?: string; industry_sector?: string; skill?: string; q?: string };
 
 export interface PaperItem {
   title: string;
@@ -152,6 +195,9 @@ export interface RoadmapStage {
 }
 
 export interface OutletItem extends Provenance {
+  industry_sector: string;
+  hard_skills_matrix: Record<string, string[]>;
+  typical_employers: string[];
   outlet_id: string;
   title: string;
   category: string;
@@ -167,6 +213,7 @@ export interface OutletItem extends Provenance {
 }
 
 export interface PoliciesBundle {
+  curriculum_credit_rules: Record<string, unknown>;
   advancement: Record<string, unknown>;
   scholarships: Array<Record<string, unknown>>;
   entrepreneurship: Record<string, unknown>;
@@ -177,8 +224,9 @@ export interface PoliciesBundle {
   metadata: Partial<Record<PolicyBundleKey, Provenance>>;
 }
 
-export type PolicyBundleKey = "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad";
-export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy";
+export type PolicyBundleKey = "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
+export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy"
+  | "domestic_kaoyan" | "public_exams" | "xuandiao" | "grassroots";
 
 export interface DirectionWhatToLearn {
   extracurricular_core: string[];
@@ -251,6 +299,7 @@ export interface TransferDiffResult {
 }
 
 export interface AcademicEvaluateResponse {
+  has_detailed_dag: boolean;
   major_id: string;
   major_name: string;
   college: string;
@@ -343,6 +392,7 @@ export interface AdvisorChatRequest {
   goals: GoalType[];
   message: string;
   history: Array<{ role: "user" | "assistant"; content: string }>;
+  profile_context?: string;
   model_name?: string;
 }
 
@@ -350,6 +400,9 @@ export interface PolicyCard {
   title: string;
   summary: string;
   policy_tab: PolicyTab;
+  policy_view?: "courses" | "grad_paths" | "public_party" | "awards_academies";
+  policy_target_tab?: PolicyTab;
+  policy_section_id?: string;
   source_url: string;
   confidence_status: string;
   collected_at?: string;
@@ -365,9 +418,36 @@ export interface AdvisorChatResponse {
   follow_up_questions: string[];
   show_all_directions_picker: boolean;
   recommended_directions: DirectionItem[];
+  recommended_outlets: OutletItem[];
   recommended_labs: LabItem[];
   recommended_competitions: CompetitionItem[];
   policy_cards: PolicyCard[];
+}
+
+export interface AdvisorIntake {
+  step: number;
+  grade?: number | null;
+  major_id?: string | null;
+  major_name?: string | null;
+  college?: string | null;
+  primary_goals: string[];
+  interest_areas: string[];
+  skill_level: string;
+  extra_notes: string;
+}
+
+export interface AdvisorInterviewRequest {
+  intake?: AdvisorIntake;
+  user_input?: string;
+  generate_now?: boolean;
+}
+
+export interface AdvisorInterviewResponse extends AdvisorChatResponse {
+  intake: AdvisorIntake;
+  completed: boolean;
+  question: string;
+  quick_options: Record<string, Array<{ value: string; label: string }>>;
+  diagnosis_summary: string;
 }
 
 export interface CounselorOverviewResponse {

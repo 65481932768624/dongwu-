@@ -1,0 +1,353 @@
+{
+  "policy_id": "curriculum_credit_rules_suda",
+  "title": "苏州大学本科人才培养方案课程体系与学分政策总则",
+  "university": "苏州大学",
+  "version": "4.0",
+  "collected_at": "2026-12-19",
+  "source_url": "https://jwc.suda.edu.cn",
+  "confidence_status": "待核实",
+  "scope_note": "本总则依据苏州大学教务处（jwc.suda.edu.cn）公开政策、各学院公开教学介绍与教育部本科教学规范整理；不同年级（如2023/2024/2025/2026级）及不同专业（文理/工科/医科/艺术/师范/中外合作）的学分与模块细目存在差异，凡标“待核实”处一律以教务系统个人执行培养方案及当年《本科教学手册》为准。",
+  "general_education_required": {
+    "section_title": "通识教育必修课全景",
+    "summary": "通识教育必修课构成所有苏州大学本科生（不含部分特殊项目例外）共同的政治素养、外语能力、身心健康、国防安全、信息与AI素养及劳动教育底座，一般集中安排在大一至大二学年修读完成。",
+    "ideological_and_political_courses": {
+      "module_name": "思想政治理论课（马院统开，公共必修）",
+      "courses": [
+        {
+          "name": "思想道德与法治",
+          "reference_credits": 3.0,
+          "reference_hours": 54,
+          "recommended_semester": "第1或第2学期（分校区春/秋开课）",
+          "note": "含理论与实践学时，侧重大学生活适应、道德规范与法治基础"
+        },
+        {
+          "name": "中国近现代史纲要",
+          "reference_credits": 3.0,
+          "reference_hours": 48,
+          "recommended_semester": "第1或第2学期",
+          "note": "对标教育部统编教材与教学要求，精确学分以本专业培养方案为准"
+        },
+        {
+          "name": "马克思主义基本原理",
+          "reference_credits": 3.0,
+          "reference_hours": 48,
+          "recommended_semester": "第3或第4学期",
+          "note": "涵盖马哲、政经与科社核心理论，为考研政治重要前置"
+        },
+        {
+          "name": "毛泽东思想和中国特色社会主义理论体系概论",
+          "reference_credits": 3.0,
+          "reference_hours": 48,
+          "recommended_semester": "第4或第5学期",
+          "note": "具体学期与学时按本专业执行方案（部分版本含实践拆分）"
+        },
+        {
+          "name": "习近平新时代中国特色社会主义思想概论",
+          "reference_credits": 3.0,
+          "reference_hours": 48,
+          "recommended_semester": "第3学期（一般为2-1学期）",
+          "note": "2021级及以后本科生培养方案全面开设的统编必修课"
+        },
+        {
+          "name": "形势与政策",
+          "reference_credits": 2.0,
+          "reference_hours": 32,
+          "recommended_semester": "贯通第1至第8学期（多学期专题讲座/修读）",
+          "note": "累计修满规定学期与考核后一次性或分段记入学分，注意勿漏查"
+        },
+        {
+          "name": "思想政治理论课综合实践",
+          "reference_credits": 2.0,
+          "reference_hours": "集中社会实践/实践周（各学院口径微调）",
+          "recommended_semester": "大一暑期至大二/大三学年（以当年通知为准）",
+          "note": "与社会调查、红色研学或志愿实践结合，具体学分拆分为待核实项"
+        }
+      ],
+      "total_reference_credits_range": "约17-19学分（含形势与政策及思政实践，各版本微调）",
+      "confidence_status": "待核实",
+      "source_url": "https://jwc.suda.edu.cn"
+    },
+    "college_foreign_language": {
+      "module_name": "大学外语 / 大学英语（分层教学）",
+      "teaching_mode": "根据高考英语成绩或新生入学分级测试成绩实施分层教学（如A/B/C不同层级及进阶学术英语模块），部分外语类或小语种专业按本专业要求修读第二外语",
+      "reference_credits_range": "通常6-8学分（分2-4个学期完成，具体视专业而定；医学、中外合作或英语加强班口径更高）",
+      "recommended_semesters": "第1至第3/4学期",
+      "exemption_and_cet_rules": [
+        "部分年级与学期允许大学英语四级（CET-4）成绩达到425分及以上（或更高分层标准）者申请相应学期免修或免修进阶替代，具体是否开放免修及折算细则以当学期教务处最新通知为准",
+        "学位授予与保研/交换生选拔中，CET-4/CET-6、雅思、托福等外语成绩常作为重要参考或准入门槛，建议大一尽量扎实备考四级，大二冲刺六级",
+        "申请免修/折算须在每学期开学初（一般第1-2周）选课试听窗口内通过教务管理系统提交并核验成绩证明"
+      ],
+      "confidence_status": "待核实",
+      "source_url": "https://jwc.suda.edu.cn"
+    },
+    "physical_education_and_health": {
+      "module_name": "体育与健康（专项选项课）",
+      "reference_credits": 4.0,
+      "semester_distribution": "第1至第4学期（体育Ⅰ、Ⅱ、Ⅲ、Ⅳ），每学期1.0学分",
+      "teaching_mode": "面向大一、大二学生开设专项选项课（篮球、足球、排球、羽毛球、乒乓球、网球、游泳、武术、健美操、瑜伽等），实行网上自主选课",
+      "fitness_and_extracurricular_requirements": [
+        "须参加《国家学生体质健康标准》年度测试（体测）；评定校设奖学金、推免资格等常参考体测达标情况",
+        "部分年级配套课外体育锻炼打卡/阳光长跑等过程性考核计入体育平时成绩（具体次数与距离以当年体育部通知为准）",
+        "因伤病无法参加剧烈运动的学生可按规定申请保健班/体育调整考核"
+      ],
+      "confidence_status": "待核实",
+      "source_url": "https://jwc.suda.edu.cn"
+    },
+    "military_and_national_defense": {
+      "module_name": "军事理论与军事技能训练（军训）",
+      "courses": [
+        {
+          "name": "军事理论",
+          "reference_credits": 2.0,
+          "recommended_semester": "第1或第2学期",
+          "note": "含国防教育、军事思想、国际战略环境等，多采用线上线下混合式教学"
+        },
+        {
+          "name": "军事技能训练（军训）",
+          "reference_credits": 2.0,
+          "recommended_semester": "大一入学初或大一学年内集中组织（约2-3周）",
+          "note": "按国家普通高等学校军事课教学大纲执行，学分归属实践或通识必修，具体1-2学分以本年级培养方案为准"
+        }
+      ],
+      "confidence_status": "待核实",
+      "source_url": "https://jwc.suda.edu.cn"
+    },
+    "mental_health_career_safety": {
+      "module_name": "心理健康、职业发展与安全教育",
+      "courses": [
+        {
+          "name": "大学生心理健康教育",
+          "reference_credits": 2.0,
+          "recommended_semester": "第1或第2学期",
+          "note": "面向全体本科生开设，侧重情绪调适、人际沟通与危机预防"
+        },
+        {
+          "name": "大学生职业发展与就业指导",
+          "reference_credits": "约1.0-2.0学分（常分大一职业规划与大三/大四就业指导两阶段）",
+          "recommended_semester": "第1-2学期及第6-7学期",
+          "note": "部分学院并入通识必修或学业指导系列，具体拆分待核实"
+        },
+        {
+          "name": "大学生安全教育（含实验室安全准入）",
+          "reference_credits": "通常0.5-1.0学分或纳入必修考核要求",
+          "recommended_semester": "第1学期；理工医涉化/涉电/涉生专业进实验室前须通过实验室安全考试",
+          "note": "含消防、防诈骗、网络安全及实验室危化/特种设备安全准入"
+        }
+      ],
+      "confidence_status": "待核实",
+      "source_url": "https://jwc.suda.edu.cn"
+    },
+    "computing_and_ai_literacy": {
+      "module_name": "计算机与人工智能通识（含“X+ai”）",
+      "summary": "苏州大学大力推进人工智能通识与学科交叉融合，依托未来科学与工程学院（江苏省人工智能学院）等单位推出面向全校本科生的“X+ai”人工智能基础核心通识课程，与传统的大学计算机基础/程序设计课形成互补。",
+      "courses": [
+        {
+          "name": "“X+ai”人工智能基础（通识核心/跨学科模块）",
+          "reference_credits": 2.0,
+          "recommended_semester": "第1至第3学期",
+          "note": "零门槛、跨校区共享，强调运用AI工具解决本专业问题；部分专业已纳入通识必修或交叉限选，具体以个人培养方案为准"
+        },
+        {
+          "name": "大学计算机基础 / 程序设计基础（按学科分层）",
+          "reference_credits": "通常2.0-4.0学分",
+          "recommended_semester": "第1或第2学期",
+          "note": "文科/社科偏计算思维、数据分析与办公自动化；理工医类多修读C/C++或Python程序设计"
+        }
+      ],
+      "confidence_status": "待核实",
+      "source_url": "https://future.suda.edu.cn"
+    },
+    "labor_education": {
+      "module_name": "劳动教育（《苏州大学本科生劳动教育课程建设指导意见（试行）》）",
+      "course_name": "专业劳动教育实践",
+      "module_placement": "自2021级起纳入本科人才培养方案中的专业必修课程模块，全学程贯通实施",
+      "reference_credits": 1.0,
+      "hours_structure": "课堂教学32学时（劳动教育通论、专题讲座、劳动伦理/法律/安全/关系等）+ 4周专业实践教学环节",
+      "practice_forms": [
+        "结合学科特点的实验实训、科研探究、田野调查、生产实习或工程创作",
+        "公益志愿服务、勤工助学、社会服务性劳动等第二、三课堂联动认定",
+        "须完成相应过程体验与考核记录，避免毕业前发现漏修劳动教育必修学分"
+      ],
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn"
+    },
+    "source_url": "https://jwc.suda.edu.cn",
+    "collected_at": "2026-12-19",
+    "confidence_status": "待核实"
+  },
+  "general_education_electives": {
+    "section_title": "通识教育选修课硬性规则（重点核查）",
+    "total_credits_required": 10.0,
+    "total_credits_note": "根据苏州大学公开本科人才培养方案口径，通识教育选修课与新生研讨课程合计通常须修满 10 学分（部分艺术类、中外合作、医学或拔尖创新班口径可能有 8-12 学分微调，务必以教务系统个人培养方案为准）。",
+    "mandatory_category_requirements": [
+      {
+        "category_name": "文学与艺术（文化与艺术 / 公共艺术美育限定模块）",
+        "min_credits": 2.0,
+        "is_hard_requirement": true,
+        "rule_detail": "非艺术类专业学生须在通识选修“文学与艺术”/美育类模块中至少修满 2 学分方满足毕业要求（部分专业或旧版文件表述为公共艺术/艺术修养/美育专项不少于 2 学分）。艺术类专业要求以本学院细则为准。",
+        "official_example_courses": [
+          "《吴文化史经典导读》",
+          "《杜诗导读》",
+          "《中国园林文化与艺术》",
+          "《艺术体验与表达》",
+          "《艺术综合体验与创作》",
+          "《影视中的戏曲艺术》",
+          "《江南音乐文化之美》"
+        ],
+        "confidence_status": "已核实"
+      },
+      {
+        "category_name": "历史与哲学（含中华优秀传统文化、“四史”专题等）",
+        "min_credits": "建议至少选修2学分（具体硬性下限因版本/专业而异，待核实）",
+        "is_hard_requirement": false,
+        "rule_detail": "鼓励学生结合“四史”（党史、新中国史、改革开放史、社会主义发展史）学习及吴文化/中华经典导读拓宽人文视野。",
+        "confidence_status": "待核实"
+      },
+      {
+        "category_name": "社会科学",
+        "min_credits": "视专业跨学科要求灵活修读（待核实）",
+        "is_hard_requirement": false,
+        "rule_detail": "涵盖经济、法学、管理、社会学与教育心理等通识课程，适合理工医科学生补足跨学科理解。",
+        "confidence_status": "待核实"
+      },
+      {
+        "category_name": "数学与自然科学 / 科技与发展",
+        "min_credits": "鼓励文科与社科专业学生选修至少2学分（待核实）",
+        "is_hard_requirement": false,
+        "rule_detail": "涵盖科普前沿、生命科学、信息社会与“X+ai”相关交叉通识课程。",
+        "confidence_status": "待核实"
+      },
+      {
+        "category_name": "创新创业通识与跨学科前沿",
+        "min_credits": "可结合创新创业实践学分折抵规则统筹规划（见创新创业模块）",
+        "is_hard_requirement": false,
+        "rule_detail": "部分创业基础、知识产权保护、设计与创新思维课程归入通识选修或跨学科模块。",
+        "confidence_status": "待核实"
+      }
+    ],
+    "cross_disciplinary_restrictions": [
+      "本专业培养方案内已列为必修或专业核心的课程，通常不得重复用于冲抵通识教育选修课学分",
+      "不得重复选修与已修课程名称相同或内容高度重叠的通识课（如不同版本的同一慕课/线下课），重复学分不累加",
+      "部分专业对跨模块选修有“本学科门类通选不计入或计入上限”规定，选课前务必核对教务系统个人“毕业审核/培养方案达成度”"
+    ],
+    "online_and_offline_course_notes": [
+      "苏州大学通识选修含校内面授课、跨校区共享课及优质网络进阶式课程（如智慧树/超星等平台引进慕课），单门多为 2.0 学分",
+      "每学期对网络通识选修课的修读门数/总占比通常设有上限规定（待核实具体最新门数），建议优先抢修校内精品面授课与教授主持的通识核心课",
+      "根据考核管理规定，全校性通识选修课、公共选修课与新生研讨课一律不可申请期末缓考"
+    ],
+    "pitfall_avoidance_guide": [
+      "毕业审计最高频漏项：务必在【大三上结束前】检查是否已修满“文学与艺术/美育类”>= 2 学分，切忌拖到大四下补选，届时可能与实习/毕设冲突或无合适班次",
+      "大一至大二每学期稳步修读 1 门通选（约 2 学分），到第 5 学期即可完成 8-10 学分，大三下和大四留出完整时间冲刺保研/考研/实习/毕设",
+      "关注退改选窗口：若初选人数不足导致课程停开，务必在第二轮选课确认阶段及时补选，避免该学期学分空档",
+      "注意区分“通识选修（计入 10 学分）”与“任意选修/专业选修/第二课堂学分”，不要把非通识属性课程误算进通识达标额"
+    ],
+    "source_url": "https://jwc.suda.edu.cn",
+    "collected_at": "2026-12-19",
+    "confidence_status": "待核实"
+  },
+  "freshman_seminar": {
+    "section_title": "新生研讨课（Freshman Seminar）制度与选修攻略",
+    "target_audience": "主要面向大一本科新生开设（部分跨年级名额以教务系统提示为准）",
+    "typical_credits": "常见单门 2.0 学分（约 36 学时），部分为 1.0 学分",
+    "credit_cap_and_placement": "归属通识教育课程平台，与通识教育选修课合并计入总学分框架（如合计 10 学分）；部分版本培养方案对新生研讨课计入毕业总学分设定上限（通常不超过 4 学分），是否强制要求至少修读 1 门因学院及年级而异（待核实）。",
+    "teaching_features": [
+      "小班制、强互动：由教授/副教授主持，围绕特定学术前沿、社会热点或交叉专题展开小组研讨、文献阅读与探究式学习",
+      "帮助大一新生完成从高中应试学习到大学自主研究型学习的过渡",
+      "最低开班人数规则：依据《苏州大学本科生选课管理办法》，新生研讨课第一轮初选后最低开班人数通常为 10 人，未达人数将停开并须在第二轮改选"
+    ],
+    "assessment_and_exam_rules": [
+      "注重过程性考核：通常采用课堂发言讨论、小组汇报、读书报告、文献综述或期末课程小论文综合评定，一般无传统闭卷笔试",
+      "不可申请期末缓考（依据学校课程考核管理规定）"
+    ],
+    "research_mentor_strategy": [
+      "新生研讨课是零门槛接触本校资深教授与博导/硕导课题组的黄金通道——提前查看主讲教师所属学院与研究方向",
+      "在研讨汇报中展现文献查阅、代码复现、数据分析或批判性思考能力，课后礼貌预约 Office Hour 请教科研入门书单",
+      "表现突出者可顺势在大一暑假或大二上申请加入导师课题组参与 SRTP / 大创项目或本科科研助理（URP），为保研与学科竞赛抢占先机"
+    ],
+    "source_url": "https://jwc.suda.edu.cn",
+    "collected_at": "2026-12-19",
+    "confidence_status": "已核实"
+  },
+  "innovation_and_practice": {
+    "section_title": "创新创业学分与集中实践教学环节",
+    "innovation_and_entrepreneurship_credits": {
+      "policy_name": "《苏州大学本科生创新创业学分认定管理条例》",
+      "minimum_graduation_requirement": "部分年级/专业人才培养方案要求至少修满 2 学分创新创业实践（或创新创业必修/限选模块）方可毕业，具体以本专业个人培养方案为准（待核实）",
+      "maximum_convertible_credits": 10.0,
+      "eligible_activities": [
+        "学科竞赛获奖（重点对标全国普通高校大学生竞赛分析报告 84 项白名单及省部级/国家级赛事）",
+        "大学生创新创业训练计划项目（国家级/省级/校级大创）及校内本科科研项目",
+        "在国内外正式学术期刊发表高水平论文",
+        "获得授权发明专利、实用新型专利或软件著作权",
+        "创新创业实践活动、商业落地孵化及艺术展演竞赛获奖等"
+      ],
+      "credit_conversion_rules": "经学院与学校认定后，最高可获 10 个“创新创业实践”学分；可按规定申请折抵通识选修课程、专业选修课程、公共选修课程、跨专业选修课程等四类选修课，认定成绩一般统一记为 90 分或 A 等（具体折算分值表与申请窗口以当年教务处/创新创业学院通知为准）。",
+      "thesis_substitution_pilot": "部分学院（如未来科学与工程学院等）已探索允许高水平创新创业实践成果（如顶级竞赛成果、发明专利、高质量论文等）按严格评审程序申请替代本科毕业论文（设计），具体适用范围以本学院当年规定为准。",
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn"
+    },
+    "concentrated_practice_components": [
+      {
+        "component": "军事技能训练（军训）",
+        "typical_timing": "大一学年内（约2-3周）",
+        "typical_credits": "1.0-2.0学分"
+      },
+      {
+        "component": "专业劳动教育实践",
+        "typical_timing": "贯通全学程，集中实践4周",
+        "typical_credits": "1.0学分（含32课堂学时+4周专业实践）"
+      },
+      {
+        "component": "认知实习 / 金工实习 / 课程设计",
+        "typical_timing": "大二至大三学年",
+        "typical_credits": "理工科一般 2.0-6.0 学分不等（多门累计）"
+      },
+      {
+        "component": "专业生产实习 / 社会实践 / 临床实习",
+        "typical_timing": "四年制多在第 7 学期（或大三暑期）；临床医学五年制在第 9-10 学期全脱产临床轮转",
+        "typical_credits": "文商法一般 4.0-6.0 学分；工科 4.0-6.0 学分；临床医学五年制毕业实习学分极高（约 30-40+ 学分，待核实）"
+      },
+      {
+        "component": "毕业论文（设计）",
+        "typical_timing": "第 7 学期开题、第 8 学期答辩（五年制临床医学按医院轮转与毕业考核进度执行）",
+        "typical_credits": "文商法理一般 6.0-8.0 学分；工科一般 8.0-12.0 学分（以具体专业培养方案为准）"
+      }
+    ],
+    "second_and_third_classroom_note": "学校设有《苏州大学本科生第二、三课堂学分管理办法》，志愿服务（如评奖常要求 >= 36 小时）、社会实践、文体活动与创新创业等均纳入第二/三课堂体系记录，建议每学期通过学校团委/学工系统及时登记认证。",
+    "source_url": "https://jwc.suda.edu.cn",
+    "collected_at": "2026-12-19",
+    "confidence_status": "待核实"
+  },
+  "graduation_and_credit_system": {
+    "section_title": "完全学分制、总学分参考区间与学籍管理核心规则",
+    "credit_system": "全面实行学分制与弹性修业年限（一般四年制专业允许 3-6 年，部分工科/五年制专业按学籍管理办法上限执行，具体以最新《苏州大学普通高等教育本科生学籍管理办法》为准）。",
+    "total_credits_reference_by_discipline": {
+      "humanities_and_social_sciences": "约 142-152 学分（如汉语言文学、新闻学、法学、金融学、会计学等）",
+      "science_and_math": "约 145-156 学分（如数学与应用数学、物理学、化学等）",
+      "engineering_and_new_engineering": "约 150-168 学分（如计算机、软工、AI、电子信息、光电、机械工程等；含大量实验与课设）",
+      "pharmacy": "约 158-168 学分（含高比例化学与药学综合实验、毕业实习）",
+      "clinical_medicine_5yr": "约 200-230 学分（含基础医学、临床课程与第五年全年临床轮转实习）",
+      "note": "以上为基于苏大各学科门类公开信息与教育部国家标准整理的参考区间，具体毕业最低总学分以个人教务系统培养方案为准。"
+    },
+    "semester_credit_load_rules": [
+      "常规学期选课一般建议并限定在约 20-30 学分范围内，保证学习质量与负荷平衡",
+      "修读辅修专业或微专业的学分通常不计入主修常规每学期学分上限限制",
+      "课程考核成绩达百分制 60 分及以上（绩点 >= 1.0）或五级制 D 等及以上视为合格，取得该课程学分"
+    ],
+    "degree_awarding_reference": "取得毕业资格同时申请学士学位时，通常须满足专业核心课程、公共外语及毕业论文（设计）等平均学分绩点达到学校规定要求（公开资料参考如普本相关平均绩点 >= 2.3，且无未解除纪律处分等；具体以最新《苏州大学学士学位授予工作细则》为准）。",
+    "retake_and_conflict_waiver": [
+      "强制重修：课程学分绩点低于 1.0、违纪作弊、无故缺考或缺课达 1/3 以上者，必须重修",
+      "自愿刷分重修：对绩点 >= 1.0 但不满意成绩的课程，可按规定申请自愿重修，最终以最高成绩作为有效成绩记入档案（是否影响保研绩点核算口径须另行核查当年学院推免细则）",
+      "冲突免听：重修课程与本学期必修课上课时间局部冲突（不超过重修课程学时的一半）时，可申请冲突时间免听，但须按时完成作业与考核"
+    ],
+    "academic_warning_rules": "学校与学院按学期核查学业进度，若单学期挂科学分过多、连续多学期未修满规定学分或累计学分远低于培养方案进度，将触发不同级别学业预警及约谈/降级/退学风险提示（具体预警学分阈值以最新教务处与各学院细则为准，标待核实）。",
+    "major_transfer_and_minor_recognition": [
+      "转专业原则：依据《苏州大学全日制本科生转专业工作实施办法》，转出专业原则上不设人数比例上限；申请人一般须已开课学期全部应修课程成绩合格（>=60分/绩点>=1.0），无挂科/弃考/缺考标注，热门接收学院另组织笔试与面试择优录取",
+      "学分互认：转专业或修读辅修专业/双学位时，内容与难度/学分相当的已修课程可申请课程替代/免修认定；经核准免修的辅修课程标注“免修”并给学分，通常不重复计入总平均学分绩点（GPA）",
+      "跨专业选修：学有余力者可跨学院选修课程拓展交叉能力，或申请修读学校开设的微专业与辅修学位，但须优先确保主修培养方案各模块（特别是核心课、美育2学分、劳动教育）按期清零"
+    ],
+    "source_url": "https://jwc.suda.edu.cn",
+    "collected_at": "2026-12-19",
+    "confidence_status": "待核实"
+  }
+}

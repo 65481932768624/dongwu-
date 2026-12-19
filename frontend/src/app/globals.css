@@ -75,8 +75,13 @@
   .workspace-layout { @apply mx-auto grid min-h-[calc(100vh-112px)] max-w-[1800px] grid-cols-[232px_minmax(0,1fr)]; }
   .workspace-layout.counselor-layout { @apply grid-cols-1; }
   .workspace-sidebar { @apply border-r border-stone bg-surface px-3 pt-7; }
-  .sidebar-heading { @apply px-3 pb-3 text-xs font-semibold text-ink-muted; }
-  .workspace-sidebar nav { @apply space-y-1; }
+  .sidebar-heading { @apply px-3 pb-2 text-xs font-semibold text-ink-muted; }
+  .workspace-sidebar nav { @apply space-y-5; }
+  .workspace-nav-group { @apply space-y-1; }
+  .interview-progress { @apply grid grid-cols-4 gap-2 border-b border-stone px-4 py-3 text-xs text-ink-muted; }
+  .interview-progress li { @apply border-t-2 border-stone pt-2; }
+  .interview-progress li[data-done="true"] { @apply border-pine text-pine; }
+  .interview-progress li[aria-current="step"] { @apply border-dongwu font-semibold text-dongwu; }
   .workspace-sidebar nav button {
     @apply flex min-h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-r-chip border-l-2 border-transparent px-3 text-left text-sm font-medium text-ink-secondary transition-colors hover:bg-canvas hover:text-ink;
   }
@@ -277,7 +282,7 @@
 }
 
 @media (max-width: 1023px) {
-  .workspace-layout { grid-template-columns: 175px minmax(0, 1fr); }
+  .workspace-layout { grid-template-columns: 204px minmax(0, 1fr); }
   .workspace-sidebar { padding-left: 8px; padding-right: 8px; }
 }
 
@@ -287,6 +292,8 @@
   .workspace-layout { display: block; }
   .workspace-sidebar { border-right: 0; border-bottom: 1px solid #e2e6ec; padding: 4px 8px; }
   .workspace-sidebar nav { display: flex; gap: 4px; overflow-x: auto; padding: 3px 1px; }
+  .workspace-nav-group { display: flex; gap: 4px; align-items: center; }
+  .workspace-nav-group > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
   .workspace-sidebar nav button { flex: 0 0 auto; gap: 6px; white-space: nowrap; min-height: 37px; border-radius: 5px; }
   .workspace-sidebar nav > :not([hidden]) ~ :not([hidden]) { margin-top: 0; }
   .sidebar-heading, .sidebar-profile, .nav-arrow { display: none; }

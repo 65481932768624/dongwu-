@@ -6,47 +6,67 @@
   "degree": "文学学士",
   "duration_years": 4,
   "total_credits_required": 144,
-  "credits_note": "苏州大学中国语言文学为江苏省优势学科；完整2025教学计划各模块精确学分需教务内网核实",
+  "credits_note": "苏州大学中国语言文学为江苏省优势学科；修正旧版《现代汉语（上/下）》《外国文学史（上/下）》合并单学期问题，已拆分至对应连续学期，并补齐通识10学分（含文学与艺术>=2）、新生研讨、劳动教育与双创实践节点。",
+  "curriculum_requirements": {
+    "total_credits_required": 144.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），可结合文化调研/采风编辑/支教志愿等完成。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期，约6-8学分）；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
+    "graduation_thesis_credits": 8.0,
+    "elective_selection_tips": [
+      "注意苏大汉语言文学专业本专业核心课程（如文学史/美学）不能重复冲抵“通识选修·文学与艺术(2学分)”，须选跨学科公共艺术/非本专业美育通识课",
+      "大一至大三文学史跨度极大（先秦两汉->魏晋隋唐->宋元->明清->现当代->外国文学），建议同步建立读书卡片与学术索引",
+      "利用文学院“中国现代通俗文学”“数字人文”特色，搭配《“X+ai”人工智能基础》提升跨媒介与文本分析竞争力",
+      "如计划考公/选调或传媒编辑，大二大三务必持续产出非虚构写作、评论文与校媒/出版实习作品集"
+    ]
+  },
   "modules": [
     {
       "module_id": "general",
-      "name": "通识教育课程",
+      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含公共艺术/美育>=2学分）",
       "required_credits": 42
     },
     {
       "module_id": "basic",
-      "name": "学科基础课程（文学与语言导论）",
+      "name": "学科基础课程（文学概论、语言学概论、基础写作、史论导论）",
       "required_credits": 28
     },
     {
       "module_id": "core",
-      "name": "专业核心课程（古代/现当代/外国文学、古代/现代汉语、文艺理论）",
-      "required_credits": 38
+      "name": "专业核心课程（现汉/古汉上下、中国古代文学一至四、现当代与外国文学、美学文论）",
+      "required_credits": 40
     },
     {
       "module_id": "elective",
-      "name": "专业选修课程（古典文献、创意写作、通俗文学、数字人文等）",
-      "required_credits": 20
+      "name": "专业选修课程（古典文献、创意写作、通俗文学、数字人文、美学专题）",
+      "required_credits": 18
     },
     {
       "module_id": "practice",
-      "name": "实践教学（采风实习、写作训练、毕业论文）",
+      "name": "实践教学与双创（劳育、双创、采风实习、毕业论文）",
       "required_credits": 16
     }
   ],
   "courses": [
     {
       "course_id": "CHN101",
-      "name": "现代汉语（上/下）",
-      "credits": 4.0,
+      "name": "现代汉语（上）",
+      "credits": 2.5,
       "recommended_semester": 1,
       "module": "专业核心",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
         "语音文字",
-        "词汇语法分析"
-      ]
+        "词汇分析"
+      ],
+      "description": "拆分修正：大一上修语音与文字词汇。"
     },
     {
       "course_id": "CHN102",
@@ -59,7 +79,8 @@
       "skills_gained": [
         "文学理论基础",
         "文本细读"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN103",
@@ -72,7 +93,8 @@
       "skills_gained": [
         "史料脉络",
         "先秦经典解读"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN104",
@@ -84,10 +106,69 @@
       "is_core": true,
       "skills_gained": [
         "非虚构与评论文写作"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN105",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "人文英语阅读",
+        "学术表达"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN106",
+      "name": "思想道德与法治",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "法治素养",
+        "人文价值"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN107",
+      "name": "新生研讨课（经典细读与学术写作）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "研讨思辨",
+        "导师衔接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "CHN108",
+      "name": "现代汉语（下）",
+      "credits": 2.5,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHN101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "语法体系",
+        "修辞分析"
+      ],
+      "description": "拆分修正：大一下修语法与修辞。"
+    },
+    {
+      "course_id": "CHN109",
       "name": "古代汉语（上）",
       "credits": 3.0,
       "recommended_semester": 2,
@@ -95,12 +176,13 @@
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
-        "训诂与字词考释",
+        "训诂考释",
         "文言阅读"
-      ]
+      ],
+      "description": ""
     },
     {
-      "course_id": "CHN106",
+      "course_id": "CHN110",
       "name": "中国古代文学史（二：魏晋南北朝隋唐）",
       "credits": 3.0,
       "recommended_semester": 2,
@@ -112,10 +194,11 @@
       "skills_gained": [
         "唐诗鉴赏",
         "断代文学分析"
-      ]
+      ],
+      "description": ""
     },
     {
-      "course_id": "CHN107",
+      "course_id": "CHN111",
       "name": "中国现代文学史（上）",
       "credits": 3.0,
       "recommended_semester": 2,
@@ -127,7 +210,21 @@
       "skills_gained": [
         "五四新文学",
         "鲁迅与现代作家"
-      ]
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN112",
+      "name": "通识选修·文学与艺术（美育限定·跨专业）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "音乐/美术/戏曲审美"
+      ],
+      "description": "须修非本专业核心冲抵的公共艺术/美育通选>=2学分。"
     },
     {
       "course_id": "CHN201",
@@ -136,13 +233,14 @@
       "recommended_semester": 3,
       "module": "专业核心",
       "prerequisites": [
-        "CHN105"
+        "CHN109"
       ],
       "is_core": true,
       "skills_gained": [
         "音韵学入门",
         "古籍标点"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN202",
@@ -151,12 +249,13 @@
       "recommended_semester": 3,
       "module": "专业核心",
       "prerequisites": [
-        "CHN106"
+        "CHN110"
       ],
       "is_core": true,
       "skills_gained": [
         "宋词元曲研读"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN203",
@@ -165,13 +264,14 @@
       "recommended_semester": 3,
       "module": "专业核心",
       "prerequisites": [
-        "CHN107"
+        "CHN111"
       ],
       "is_core": true,
       "skills_gained": [
         "新时期文学",
         "文学批评方法"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN204",
@@ -180,16 +280,31 @@
       "recommended_semester": 3,
       "module": "学科基础",
       "prerequisites": [
-        "CHN101"
+        "CHN108"
       ],
       "is_core": true,
       "skills_gained": [
         "结构语言学",
         "社会/认知语言学"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN205",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论素养",
+        "文化自信"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN206",
       "name": "中国古代文学史（四：明清）",
       "credits": 3.0,
       "recommended_semester": 4,
@@ -201,12 +316,13 @@
       "skills_gained": [
         "明清小说戏曲",
         "文学社会学视角"
-      ]
+      ],
+      "description": ""
     },
     {
-      "course_id": "CHN206",
-      "name": "外国文学史（上/下）",
-      "credits": 4.0,
+      "course_id": "CHN207",
+      "name": "外国文学史（上：欧美古代至19世纪）",
+      "credits": 2.5,
       "recommended_semester": 4,
       "module": "专业核心",
       "prerequisites": [
@@ -216,10 +332,58 @@
       "skills_gained": [
         "比较文学视野",
         "西方经典"
-      ]
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN208",
+      "name": "中国古代文论",
+      "credits": 2.5,
+      "recommended_semester": 4,
+      "module": "专业选修",
+      "prerequisites": [
+        "CHN109",
+        "CHN110"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "传统诗学",
+        "意境分析"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN209",
+      "name": "通识选修·跨学科拓展（含科技/AI补足10学分）",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "数字素养",
+        "社会科学"
+      ],
+      "description": "与新生研讨(2)+美育限定(2)凑满10学分通选。"
     },
     {
       "course_id": "CHN301",
+      "name": "外国文学史（下：20世纪及东方文学）",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "CHN207"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "现代主义文学",
+        "跨文化视野"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN302",
       "name": "中国古典文献学",
       "credits": 2.5,
       "recommended_semester": 5,
@@ -231,26 +395,28 @@
       "skills_gained": [
         "目录版本校勘",
         "古籍检索"
-      ]
+      ],
+      "description": ""
     },
     {
-      "course_id": "CHN302",
+      "course_id": "CHN303",
       "name": "文艺美学与西方文论",
       "credits": 3.0,
       "recommended_semester": 5,
       "module": "专业核心",
       "prerequisites": [
         "CHN102",
-        "CHN206"
+        "CHN207"
       ],
       "is_core": true,
       "skills_gained": [
         "批评理论",
         "叙事学分析"
-      ]
+      ],
+      "description": ""
     },
     {
-      "course_id": "CHN303",
+      "course_id": "CHN304",
       "name": "创意写作与新媒体叙事",
       "credits": 2.5,
       "recommended_semester": 5,
@@ -263,24 +429,40 @@
         "内容策划",
         "故事写作",
         "传播思维"
-      ]
+      ],
+      "description": ""
     },
     {
-      "course_id": "CHN304",
+      "course_id": "CHN305",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 5,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "文化调研",
+        "服务性劳动"
+      ],
+      "description": "苏大必修：32课堂学时 + 4周专业实践。"
+    },
+    {
+      "course_id": "CHN306",
       "name": "中国现代通俗文学专题",
       "credits": 2.0,
       "recommended_semester": 6,
       "module": "专业选修",
       "prerequisites": [
-        "CHN107"
+        "CHN111"
       ],
       "is_core": false,
       "skills_gained": [
         "类型文学研究（苏大特色）"
-      ]
+      ],
+      "description": ""
     },
     {
-      "course_id": "CHN305",
+      "course_id": "CHN307",
       "name": "数字人文与文本分析导论",
       "credits": 2.0,
       "recommended_semester": 6,
@@ -292,7 +474,38 @@
       "skills_gained": [
         "语料库工具",
         "AI辅助文献研究"
-      ]
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN308",
+      "name": "比较文学与跨文化研究",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "CHN301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "主题学/影响研究"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CHN309",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "CHN304"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "文创/写作/挑战杯调研"
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN401",
@@ -301,12 +514,13 @@
       "recommended_semester": 7,
       "module": "实践教学",
       "prerequisites": [
-        "CHN303"
+        "CHN304"
       ],
       "is_core": true,
       "skills_gained": [
         "编辑出版/教育/新媒体实务"
-      ]
+      ],
+      "description": ""
     },
     {
       "course_id": "CHN402",
@@ -315,18 +529,19 @@
       "recommended_semester": 8,
       "module": "实践教学",
       "prerequisites": [
-        "CHN302"
+        "CHN303"
       ],
       "is_core": true,
       "skills_gained": [
         "学术论证",
         "规范引注"
-      ]
+      ],
+      "description": ""
     }
   ],
   "transfer_rules": {
     "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
-    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；无特殊全校统一高GPA硬杠，但热门接收学院会按绩点与考核成绩择优录取",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
     "out_quota_rule": "各专业原则上不设转出人数比例上限",
     "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
     "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
