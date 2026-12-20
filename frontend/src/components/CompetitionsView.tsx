@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { ChevronDown, ListFilter, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { CompetitionItem, CompetitionTier } from "@/types/api";
-import { BookmarkButton, DataNote, External, Empty, Failure, Loading, MajorSelect, PageHeading, Source, Tags } from "./WorkspaceUI";
+import { CompareButton, CompareTray, competitionCompare, useCompare } from "./CompareTray";
+import { AchievementContext, BookmarkButton, BulletList, DataNote, External, Empty, Failure, Loading, MajorSelect, PageHeading, Source, Tags } from "./WorkspaceUI";
 
 const tiers: { id: "" | CompetitionTier; label: string; detail?: string }[] = [
   { id: "", label: "全部" }, { id: "T0", label: "顶尖硬核", detail: "企业与保研王牌" },
@@ -14,10 +15,15 @@ const tiers: { id: "" | CompetitionTier; label: string; detail?: string }[] = [
 const tierStyles = { T0: "bg-dongwu text-white border-dongwu", T1: "bg-lake-soft text-lake border-lake-border",
   T2: "bg-pine-soft text-pine border-pine-border", T3: "bg-canvas text-ink-secondary border-stone" };
 
-const quickFilters = [["码蹄杯", "码蹄杯"], ["百度之星", "百度之星"], ["CCF CSP", "CSP"], ["天梯赛", "天梯赛"],
-  ["数学建模", "数学建模"], ["电子设计", "电子设计"], ["师范教学", "师范"], ["医学技能", "医学技术技能"], ["广告艺术", "广告艺术"]] as const;
+const quickFilters = ["智能车", "电赛", "西门子杯", "中国机器人大赛", "工训赛", "码蹄杯", "百度之星", "数学建模", "挑战杯", "国创赛", "师范教学", "医学技能", "CCF CSP", "天梯赛", "广告艺术"]
+  .map((label) => [label, { "CCF CSP": "CSP", 师范教学: "师范", 医学技能: "医学技术技能" }[label] ?? label] as const);
 
 export function CompetitionsView({ profile, initialId, onContext }: { profile: Profile; initialId?: string; onContext: (title: string) => void }) {
+  const [view, setView] = useState<"list" | "gantt">(initialId === "gantt" ? "gantt" : "list");
+  const [focused, setFocused] = useState(initialId);
+  const compare = useCompare("competitions");
+  const { unlockBadge } = useContext(AchievementContext);
+  useEffect(() => { if (view === "gantt") unlockBadge("contest_scout"); }, [view, unlockBadge]);
   const [tier, setTier] = useState<"" | CompetitionTier>(initialId === "freshman" ? "T3" : "");
   const [major, setMajor] = useState("");
   const [query, setQuery] = useState("");
@@ -26,8 +32,12 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
   const result = useRemote(JSON.stringify([tier, major, q]), () => api.listCompetitions({ tier, major_id: major, q }));
 
   return <>
-    <PageHeading title="竞赛分档与算法名赛" description="从校招与保研综测两个维度比较赛事，核对参赛窗口和跨专业组队分工。"
+    <PageHeading title="竞赛分档与甘特作战图" description="从校招与保研综测两个维度比较赛事，核对参赛窗口和跨专业组队分工。"
       aside={<a className="studio-button" href="#competition-whitelist"><ListFilter size={16} /> 查看 84 项白名单</a>} />
+    <nav className="section-tabs studio-panel" aria-label="竞赛视图">
+      <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>分档列表视图</button>
+      <button type="button" aria-pressed={view === "gantt"} onClick={() => setView("gantt")}>12 个月甘特作战图与报名倒计时</button>
+    </nav>
     <div className="studio-panel">
       <div className="tier-tabs" aria-label="竞赛分档">
         {tiers.map((item) => <button key={item.id} type="button" aria-pressed={item.id === tier} onClick={() => setTier(item.id)}>
@@ -51,8 +61,9 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
     {result.loading && <Loading label="正在检索竞赛…" />}
     {result.error && <Failure message={result.error} retry={result.retry} />}
     {result.data && !result.data.length && <Empty>没有符合条件的赛事，请调整分档、专业或关键词。</Empty>}
-    {Boolean(result.data?.length) && <div className="studio-panel divide-y divide-stone">
-      {result.data?.map((item) => <CompetitionRow item={item} key={item.comp_id} initialOpen={item.comp_id === initialId} onContext={onContext} />)}
+    {view === "gantt" && result.data && <CompetitionGantt items={result.data} onSelect={(id) => { setFocused(id); setView("list"); }} />}
+    {view === "list" && Boolean(result.data?.length) && <div className="studio-panel divide-y divide-stone">
+      {result.data?.map((item) => <CompetitionRow item={item} key={item.comp_id} initialOpen={item.comp_id === focused} onContext={onContext} />)}
     </div>}
     <details className="studio-panel" id="competition-whitelist" open>
       <summary className="section-bar cursor-pointer">
@@ -61,12 +72,14 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
       </summary>
       <Whitelist />
     </details>
+    <CompareTray compare={compare} kind="competition" />
     <DataNote target={{ type: "competition", id: "" }} />
   </>;
 }
 
 function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionItem; initialOpen: boolean; onContext: (title: string) => void }) {
   const row = useRef<HTMLElement>(null);
+  const compare = useCompare("competitions");
   useEffect(() => {
     if (!initialOpen) return;
     onContext(item.name);
@@ -87,6 +100,11 @@ function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionIte
         <div><span>名企校招认可度</span><span className="studio-tag studio-tag-lake">{safeText(item.enterprise_recognition)}</span></div>
         <div><span>苏大保研 / 综测认可度</span><span className="studio-tag studio-tag-ginkgo">{safeText(item.postgrad_recognition)}</span></div>
       </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {[["报名时间", item.registration_window, "lake"], ["校选/培训", item.school_selection_window, "ginkgo"],
+          ["省赛/初赛", item.preliminary_window, "dongwu"], ["全国决赛", item.final_window, "pine"], ["办赛周期", item.frequency, "neutral"]]
+          .map(([label, value, color]) => <span className={`studio-tag studio-tag-${color}`} key={label}>{label} · {value || "核对当年通知"}</span>)}
+      </div>
       <p className="mt-2 text-xs leading-5 text-ink-muted">适合年级 {safeText(item.suitable_grades.join("、")) || "未检索到公开信息"}</p>
     </summary>
     <div className="space-y-4 border-t border-stone bg-canvas/50 px-4 py-4 lg:px-5">
@@ -98,6 +116,9 @@ function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionIte
       </dl>
       {item.suda_bonus_reference && <p className="studio-callout amber text-sm">{safeText(item.suda_bonus_reference)}</p>}
       {item.official_url && <External url={item.official_url}>竞赛官网</External>}
+      {!!item.cross_major_team_blueprint?.length && <div className="studio-callout lake space-y-2">
+        <h4 className="section-title">跨专业黄金组队阵型</h4><BulletList items={item.cross_major_team_blueprint} />
+      </div>}
       <h4 className="font-semibold">跨专业组队分工</h4>
       {item.cross_major_roles.length ? <div className="table-scroll"><table className="studio-table">
         <thead><tr><th>角色</th><th>适合专业</th><th>职责</th></tr></thead>
@@ -107,9 +128,66 @@ function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionIte
       </table></div> : <p className="text-sm text-ink-muted">暂无公开分工建议。</p>}
     </div>
     </details>
-    <div className="px-4 pb-3 lg:px-5"><BookmarkButton item={{ type: "competition", id: item.comp_id, title: item.name, subtitle: item.tier }} /></div>
+    <div className="flex flex-wrap gap-2 px-4 pb-3 lg:px-5">
+      <BookmarkButton item={{ type: "competition", id: item.comp_id, title: item.name, subtitle: item.tier }} />
+      <CompareButton item={competitionCompare(item)} compare={compare} label="竞赛" />
+    </div>
     <DataNote target={{ type: "competition", id: item.comp_id }}><Source value={item} /></DataNote>
   </article>;
+}
+
+const phases = [["reg", "报名期", "lake"], ["prep", "备赛冲刺", "ginkgo"], ["prelim", "省赛初赛", "dongwu"], ["final", "国赛决赛", "pine"]] as const;
+const months = Array.from({ length: 12 }, (_, index) => index + 1);
+
+export function upcomingRegistrations(items: CompetitionItem[], now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(now);
+  const part = (name: "year" | "month" | "day") => Number(parts.find((item) => item.type === name)?.value);
+  const year = part("year");
+  const month = part("month");
+  const next = month % 12 + 1;
+  const nextYear = year + Number(next === 1);
+  const daysToNext = (Date.UTC(nextYear, next - 1, 1) - Date.UTC(year, month - 1, part("day"))) / 86400000;
+  const canRegister = (row: CompetitionItem, targetYear: number, targetMonth: number) =>
+    row.timeline_months?.reg?.includes(targetMonth) &&
+    (!row.frequency?.includes("奇数年") || targetYear % 2 === 1) &&
+    (!row.frequency?.includes("偶数年") || targetYear % 2 === 0);
+  const ranked = [...items].sort((a, b) => a.tier.localeCompare(b.tier));
+  const upcoming = [{ targetYear: year, targetMonth: month, days: 0 }, { targetYear: nextYear, targetMonth: next, days: daysToNext }]
+    .flatMap((window) => ranked.filter((row) => canRegister(row, window.targetYear, window.targetMonth) &&
+      (window.days === 0 || !canRegister(row, year, month))).slice(0, 4).map((row) => ({ row, ...window })));
+  return { month, upcoming };
+}
+
+function CompetitionGantt({ items, onSelect }: { items: CompetitionItem[]; onSelect: (id: string) => void }) {
+  const { month, upcoming } = upcomingRegistrations(items);
+  return <section className="studio-panel space-y-4 p-4">
+    <h2 className="section-title">本月/下月即将开启报名的重点竞赛</h2>
+    {upcoming.length ? <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{upcoming.map(({ row, targetYear, targetMonth, days }) =>
+      <button className="gantt-highlight text-left" type="button" key={row.comp_id} onClick={() => onSelect(row.comp_id)}>
+        <span className="studio-tag studio-tag-lake tabular-nums">{targetYear}年{targetMonth}月报名 · {days ? `距报名月份 ${days} 天` : "本月报名窗口"}</span>
+        <strong className="block text-sm">{row.name}</strong><span className="block text-xs text-ink-secondary">{row.registration_window}</span>
+      </button>)}</div> : <Empty>当前筛选下，本月和下月暂无报名窗口。</Empty>}
+    <p className="text-xs text-ink-muted">按上海时间及资料所列月份估算，具体开放日和当年是否举办请核对赛事通知。</p>
+    <div className="flex flex-wrap gap-2" aria-label="赛程图例">{phases.map(([key, label, tone]) =>
+      <span className={`studio-tag studio-tag-${tone}`} key={key}>{label}</span>)}</div>
+    <div className="table-scroll gantt-scroll" tabIndex={0} aria-label="竞赛 12 个月甘特表，可横向滚动">
+      <table className="studio-table gantt-table">
+        <thead><tr><th scope="col">赛事</th>{months.map((value) => <th scope="col" key={value} data-current={value === month}>
+          {value} 月{value === month && <span className="sr-only">（本月）</span>}
+        </th>)}</tr></thead>
+        <tbody>{items.map((item) => <tr key={item.comp_id}>
+          <th scope="row"><button type="button" className="text-link text-left" onClick={() => onSelect(item.comp_id)}>{item.name}</button></th>
+          {months.map((value) => {
+            const active = phases.filter(([key]) => item.timeline_months?.[key]?.includes(value));
+            return <td key={value} data-current={value === month}>{active.length > 0 &&
+              <span className="gantt-cell" title={active.map(([, label]) => label).join("、")}>
+                {active.map(([key, label, tone]) => <span key={key} className={`gantt-phase studio-tag-${tone}`}>{label}</span>)}
+              </span>}</td>;
+          })}
+        </tr>)}</tbody>
+      </table>
+    </div>
+  </section>;
 }
 
 function Whitelist() {

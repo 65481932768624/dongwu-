@@ -6,7 +6,7 @@ import httpx
 
 from ..config import OFFICIAL_MODELS, OFFLINE_MODEL, Settings
 from ..data_loader import DataSnapshot
-from ..engines.advisor import sanitize_advisor_output, structured_reply
+from ..engines.advisor import action_takeaways, sanitize_advisor_output, structured_reply
 from ..engines.recommender import (
     GOAL_LABELS, GOAL_POLICY_TERMS, GRADE_LABELS, filter_competitions, filter_labs, filter_outlets,
     key, policy_entries, policy_excerpt,
@@ -25,6 +25,13 @@ GOAL_TOPIC = {
     "direct_employment": "career", "research_lab": "research", "major_transfer": "academic",
     "entrepreneurship": "policy", "scholarship": "policy", "civil_service": "policy",
     "postgrad_recommend": "policy", "postgrad_exam": "policy", "study_abroad": "policy",
+}
+TOPIC_ACTIONS = {
+    "academic": ("按先修顺序安排核心课，并在期中复盘学分进度。", "留意选课、补修和转专业公告的截止日。"),
+    "research": ("做一个可复现的小练习，整理过程和实验结果。", "联系前核对导师的公开渠道和本科生招募时间。"),
+    "competition": ("练习赛事要求的一项核心技能并完成组队。", "把当年报名截止日和决赛周记进日历。"),
+    "career": ("把一项核心技能做成可讲解的项目。", "核对实习资格与投递时间。"),
+    "policy": ("按政策条件准备证明材料，并逐项核对缺口。", "订阅学校通知，留意资格口径和申报截止日。"),
 }
 
 
@@ -187,7 +194,7 @@ class LLMProvider:
             # Catalog entities are already cleaned by the loader, which preserves public office contacts.
             text, output_passed = sanitize_advisor_output(self.guardrail, structured.model_dump(include={
                 "reply", "suggested_actions", "follow_up_questions", "policy_cards", "cited_sources",
-                  "understood_signals", "excluded_notes", "skill_gap_summary",
+                "understood_signals", "excluded_notes", "skill_gap_summary", "top_three_actions",
             }), major_names=major_names)
             text["cited_sources"] = [CitedSource.model_validate(source) for source in text["cited_sources"]
                                      if source["url"].startswith(("https://", "http://"))]
@@ -198,6 +205,9 @@ class LLMProvider:
             return AdvisorChatResponse(
                 reply="本地资料暂时没有可引用的匹配条目。可先从学院培养方案核对在修课与下一门核心课。",
                 suggested_actions=["通过学院官网查看最新培养方案。", "补充感兴趣的课程、竞赛或课题组名称。"],
+                top_three_actions=action_takeaways("在学院官网找到本专业最新培养方案。",
+                                                   "用培养方案排出在修课和下一门核心课的先修顺序。",
+                                                   "核对教务系统的选课截止日和毕业学分要求。"),
                 guardrail_passed=passed,
             )
         prior = "\n".join(entry.content[:400] for entry in history[-3:] if entry.role == "user")
@@ -227,6 +237,7 @@ class LLMProvider:
                                                  status=candidates[i]["status"], collected_at=candidates[i]["collected_at"]))
         return AdvisorChatResponse(reply=reply, cited_sources=citations,
                                    suggested_actions=list(dict.fromkeys(entry["action"] for entry in chosen)),
+                                   top_three_actions=action_takeaways(chosen[0]["action"], *TOPIC_ACTIONS[evidence[indices[0]].topic]),
                                    follow_up_questions=["我该先补哪项基础？", "有什么可以动手尝试的项目？"],
                                    model_used=model,
                                    guardrail_passed=passed and evidence_passed and output_passed and reply_passed)

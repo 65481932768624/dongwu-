@@ -23,6 +23,8 @@ POLICY_CUE_PATTERN = r"政策|资格|条件|流程|怎么办理|如何申请|怎
 DIRECTION_CUE_PATTERN = r"方向[」”\"']?|进组|课题组|该学|作品|技能|学习路线|职业|比赛|竞赛|项目"
 PROFILE_INTRO_PATTERN = r"(?:^|[，,。；;])(?:我(?:是|读|学|来自)|本人)[^，,。；;]{0,24}(?:专业|学院)(?=[，,。；;]|$)"
 POLICY_TERMS = {
+    "military_service": ("当兵", "入伍", "参军", "应征", "征兵", "兵役", "退役", "退伍", "士兵专项", "退役金",
+                         "女兵", "家庭优待金", "直招军官", "直招军士", "人武部", "武装部"),
     "all_advancement": ("升学", "全政策", "二次选拔", "书院", "敬文", "唐文治", "转专业", "辅修", "双学位", "微专业", "分流",
                         "拔尖", "卓越班", "英才班", "毕业", "结业", "肄业", "学士学位", "学业预警", "退学", "缓退",
                         "补考", "重修", "四六级", "cet-4", "cet-6"),
@@ -36,7 +38,7 @@ POLICY_TERMS = {
     "study_abroad": ("留学", "出国", "出境", "交换", "交流生", "csc", "公派", "港新", "申研", "香港", "新加坡", "澳门", "联合培养", "中外合作", "港澳台",
                      "港硕", "英硕", "美硕", "澳硕", "英国", "美国", "澳大利亚", "澳洲", "英美澳", "欧陆", "雅思", "托福", "gre", "gmat"),
     "student_work_and_volunteer_strategy": ("学生干部", "班委", "班长", "团支书", "学生会", "志愿", "志愿汇", "综测", "德育分"),
-    "scholarships": ("奖学金", "奖励", "国奖", "励志奖学金", "评奖"),
+    "scholarships": ("奖学金", "奖励", "国奖", "国励", "励志奖学金", "励志奖", "评奖"),
     "financial_aid": ("贫困助学金", "助学金", "助学贷款", "困难认定", "困难补助", "资助", "贫补",
                       "勤工助学", "勤工俭学", "绿色通道", "学费减免", "学费补偿", "贷款代偿", "贴息"),
     "entrepreneurship": ("大创", "双创", "创新创业", "学分置换", "结题", "立项", "孵化", "众创", "天宫", "创业"),
@@ -48,6 +50,7 @@ POLICY_LABELS = {
     "required_materials": "申请材料清单",
     "pitfalls_and_tips": "常见误区与申请提示",
     "financial_aid": "贫困助学金与苏大学生资助体系",
+    "military_service": "大学生征兵入伍与退役优待",
     "postgrad_recommendation": "保研推免", "postgrad_entrance_exam": "苏大六专业考研初试科目",
     "civil_service_and_xuandiao": "考公与江苏选调", "student_work_and_volunteer_strategy": "学生干部与志愿",
     "moral_score_and_volunteer_rules": "综测德育分与志愿时长",
@@ -60,6 +63,12 @@ POLICY_LABELS = {
     "innovation_credits": "双创学分认定与置换", "incubation_and_spaces": "创业孵化与校内空间", "micro_major": "双创微专业",
 }
 POLICY_ALIASES = {
+    "征兵「一年两征」": ("征兵时间", "兵役登记", "春季征兵", "秋季征兵"),
+    "退役复学转专业": ("保留学籍", "复学转专业", "退伍复学"),
+    "学费补偿/代偿/减免": ("当兵优待", "退役优待", "退役金", "家庭优待金", "入伍奖励金"),
+    "女大学生应征": ("女兵", "女生当兵"),
+    "在校生入伍": ("在校入伍", "毕业入伍", "直招军官", "直招军士"),
+    "权威官方办理入口": ("全国征兵网", "人武部", "武装部"),
     "国家助学金": ("助学金", "贫补", "贫困助学金", "家里条件一般"),
     "国家助学贷款": ("助学贷款", "贷款上限", "生源地贷款"),
     "勤工助学": ("勤工俭学", "勤工助学"),
@@ -81,6 +90,7 @@ POLICY_ALIASES = {
     "出国交流课程认定": ("交换学分", "交流学分", "学分怎么算", "学分转换"),
     "综测德育分与志愿": ("综测", "德育分", "志愿时长"),
     "本科生国家奖学金": ("国奖", "国家奖学金"),
+    "国家励志奖学金": ("国励", "励志奖学金", "励志奖"),
     "双创学分": ("双创学分", "创新创业学分", "学分置换"),
     "创新创业学分认定": ("双创学分", "创新创业学分", "学分置换"),
     "军队文职": ("军队文职", "文职招考"),
@@ -88,6 +98,7 @@ POLICY_ALIASES = {
 }
 
 SUMMARY_FIELDS = (
+    "amount_reference", "amount_or_standard",
     "summary", "description", "overview", "detail", "impact", "responsibility", "core_role", "action", "actions",
     "application_mode", "application_process", "typical_duration", "key_requirements", "key_rules", "key_process",
     "basic_eligibility", "requirements", "eligibility", "eligibility_conditions", "eligibility_summary",
@@ -140,7 +151,7 @@ def policy_destination(tab, section_id="", *, title=""):
         view = "courses"
     elif tab in ("postgrad_recommendation", "domestic_kaoyan", "study_abroad"):
         view = "grad_paths"
-    elif tab in ("party_youth_league", "student_work_and_volunteer_strategy", "public_exams", "xuandiao", "grassroots"):
+    elif tab in ("party_youth_league", "student_work_and_volunteer_strategy", "public_exams", "xuandiao", "grassroots", "military_service"):
         view = "public_party"
     else:
         view = "awards_academies"
@@ -165,15 +176,14 @@ def policy_index(policies: PoliciesBundle) -> list[dict]:
                                       "section_title", "category_name", "module_name", "module_title")
              if isinstance(value.get(name), str)), "",
         )
-        facts = [text for name in SUMMARY_FIELDS for text in _text_parts(value.get(name))]
-        if extended:
-            facts = list(dict.fromkeys([
-                *(text for name in ("amount_or_standard", "key_point", "amount_reference")
-                  for text in _text_parts(value.get(name))),
-                *facts,
-                *([] if facts else _text_parts({name: child for name, child in value.items()
-                                               if name not in ("title", "module_title", "name")})),
-            ]))
+        fields = (*SUMMARY_FIELDS[:2], "key_point", *SUMMARY_FIELDS[2:]) if extended else SUMMARY_FIELDS
+        facts = [text for name in fields for text in _text_parts(value.get(name))]
+        if tab == "military_service":
+            facts = ["。".join(row["title"] for row in value.get("policy_highlights", []) if row.get("title"))]
+            facts.extend(_text_parts(value.get("application_timeline")))
+        elif extended:
+            facts = list(dict.fromkeys(facts or _text_parts({name: child for name, child in value.items()
+                                                           if name not in ("title", "module_title", "name")})))
         source = locate_policy_source(value) or parent_source or value
         if field == "party_membership":
             stages = " → ".join(row["stage_name"] for row in value.get("five_stages", [])
@@ -190,8 +200,9 @@ def policy_index(policies: PoliciesBundle) -> list[dict]:
                 "subjects_by_major", "overseas_grad_tracks",
             } and parent_title else title
             summary = " ".join(fact.strip() for fact in facts[:3])[:340]
-            official = tab in ("financial_aid", "scholarships") and source.get("confidence_status") == "已核实"
+            official = tab in ("financial_aid", "scholarships", "military_service") and source.get("confidence_status") == "已核实"
             if official:
+                summary = summary.replace("元/生/年", "元/年")
                 summary = privacy.filter_text(summary, audit=False, preserve_scholarship=True)[0]
             entries.append({
                 "title": display_title, "name": title, "summary": summary, "policy_tab": tab,
@@ -201,6 +212,8 @@ def policy_index(policies: PoliciesBundle) -> list[dict]:
                 "collected_at": source.get("collected_at", ""), "stale_warning": source.get("stale_warning", False),
                 "aliases": aliases, "search_text": " ".join(dict.fromkeys(_text_parts(value)))[:2600],
             })
+        if tab == "military_service":
+            return
         for name, child in value.items():
             if isinstance(child, (dict, list)):
                 walk(child, tab, name, title or parent_title, section_id or name,
@@ -228,6 +241,8 @@ def policy_index(policies: PoliciesBundle) -> list[dict]:
             if isinstance(section, list) and section and all(isinstance(item, str) for item in section):
                 section = {"summary": section}
             walk(section, tab, section_id, section_id=section_id, extended=True, parent_source=source)
+    for section_id, section in policies.military_service.get("detailed_summary", {}).items():
+        walk(section, "military_service", section_id, section_id=section_id, parent_source=policies.military_service)
     return entries
 
 
@@ -236,6 +251,17 @@ def _query_words(text: str) -> set[str]:
     for phrase in re.findall(r"[\u3400-\u9fff]+", text):
         words.update(phrase[i:i + 2] for i in range(len(phrase) - 1))
     return words - WORD_STOP
+
+
+def direct_aid_matches(message: str, index: list[dict]) -> list[dict]:
+    if re.search(r"当兵.*(?:学费|多少钱)|入伍.*学费|退役.*补偿", message):
+        return [row for row in index if row["policy_tab"] == "military_service"
+                and row["policy_section_id"] == "financial_and_tuition_benefits"]
+    if re.search(r"多少钱|多少元|金额|奖学金标准|国奖.*国励|国励.*国奖", message):
+        return [row for row in index if row["policy_tab"] == "scholarships"
+                and row["policy_section_id"] in ("sch_national", "sch_national_励志")
+                and any(term_in(key(alias), message) for alias in row["aliases"])]
+    return []
 
 
 def policy_matches(message: str, index: list[dict], *, allowed_tabs=None) -> list[dict]:
@@ -251,12 +277,18 @@ def policy_matches(message: str, index: list[dict], *, allowed_tabs=None) -> lis
         search = key(row["search_text"])
         aliases = [key(alias) for alias in row["aliases"] if term_in(key(alias), message)]
         topic = scopes[row["policy_tab"]]
+        if row["policy_tab"] == "military_service" and not topic:
+            continue
         title_hits = [term for term in topic if term_in(term, title)]
         body_hits = [term for term in topic if term_in(term, search)]
         if not (aliases or title_hits or body_hits):
             continue
         score = (25 if title and term_in(title, message) else 0) + 5 * min(3, len(words & _query_words(title)))
         score += min(10, len(words & _query_words(search))) + 12 * len(aliases) + 9 * len(title_hits) + 2 * len(body_hits)
+        if (topic and row["policy_tab"] == "military_service"
+                and row["policy_section_id"] == "financial_and_tuition_benefits"
+                and re.search(r"优待|待遇|补贴|福利|好处|多少钱|补偿|代偿|减免", message)):
+            score += 30
         ranked.append((score, row))
     ranked.sort(key=lambda item: -item[0])
     if not ranked:
@@ -270,6 +302,12 @@ def policy_matches(message: str, index: list[dict], *, allowed_tabs=None) -> lis
         if score >= 9 and scopes[row["policy_tab"]]:
             first_per_tab.setdefault(row["policy_tab"], row)
     chosen = list(first_per_tab.values())[:4]
+    if scopes["military_service"] and re.search(r"有(?:什么|哪些|啥)(?:优待|福利|好处)", message):
+        military_overview = ("financial_and_tuition_benefits", "academic_and_transfer_benefits", "postgrad_and_baoyan_benefits")
+        military_rows = {row["policy_section_id"]: row for row in index if row["policy_tab"] == "military_service"}
+        chosen = list(military_rows[section] for section in military_overview if section in military_rows) + [
+            row for row in chosen if row["policy_tab"] != "military_service"
+        ]
     if len(scopes["study_abroad"]) >= 3:
         regional = [row for score, row in ranked if score >= 14 and " · " in row["title"]
                     and any(term_in(alias, message) for alias in row["aliases"])]
@@ -282,6 +320,8 @@ def advisor_intent(request: AdvisorChatRequest, data: DataSnapshot, index: list[
     if signals is None:
         signals = understand_query(request.message, data, major_id=request.major_id)
     message = re.sub(PROFILE_INTRO_PATTERN, "", signals["positive_text"])
+    if direct_aid := direct_aid_matches(message, index):
+        return "policy_guidance", [], direct_aid
     directions = direction_matches(
         message, data.directions.directions, semantic_ids=signals["direction_ids"],
         alternative_ids=signals["recommended_direction_ids"], excluded_ids=signals["downweight_direction_ids"],
@@ -367,6 +407,51 @@ def rank_outlets(data, major_id, message, directions=(), *, include_fallback=Fal
     return [row for row in ranked if matches.get(row.outlet_id) or score(row) >= 60][:5]
 
 
+def action_takeaways(week: str, semester: str, watch: str) -> list[str]:
+    return [f"本周行动：{week}", f"本学期主攻：{semester}", f"重点盯防：{watch}"]
+
+
+def grounded_takeaways(*, directions=(), labs=(), competitions=(), policies=(), outlets=()) -> list[str]:
+    if any(card["policy_tab"] == "military_service" for card in policies):
+        return action_takeaways("向学校人武部核对当年报名窗口和保留学籍材料。",
+                                "和辅导员梳理在校入伍及退役复学的学业衔接安排。",
+                                "记录学费补偿和退役复学的办理期限，核对当年官方通知。")
+    watch = (f"核对「{policies[0]['title']}」的适用条件与截止日。" if policies
+             else "每周检查核心课与通识学分进度，给课外项目留出余量。")
+    if competitions:
+        lead = competitions[0]
+        focus = "、".join(lead.required_skills[:2]) or "作品演示与答辩"
+        return action_takeaways(f"打开「{lead.name}」当年通知，核对报名和校内选拔。",
+                                f"围绕{focus}做一个可演示的参赛作品。", watch if policies else "标记报名截止日和决赛周，提前核对组队资格。")
+    if directions:
+        lead = directions[0]
+        focus = "、".join(lead.recommended_skills[:2]) or lead.name
+        return action_takeaways(f"从「{lead.name}」选一个入门练习并记录结果。",
+                                f"集中练习{focus}，整理一份可展示的成果。", watch)
+    if policies:
+        return action_takeaways(f"打开「{policies[0]['title']}」的官方通知，列出待核对的问题。",
+                                "按适用条件补齐证明材料，在日历上预留提交时间。", watch)
+    if labs:
+        lead = labs[0]
+        focus = "、".join((lead.missing_skills or lead.required_skills.core_tech)[:2]) or "课题组的公开研究方向"
+        return action_takeaways(f"查阅「{lead.lab_name}」的公开项目与进组要求。",
+                                f"围绕{focus}做一次可复现的小练习。", "联系前确认导师的公开渠道与本科生招募安排。")
+    if outlets:
+        lead = outlets[0]
+        focus = "、".join(lead.must_have_skills[:2]) or "岗位要求中的一项核心技能"
+        return action_takeaways(f"对照「{lead.title}」的要求做一份技能差距表。",
+                                f"练习{focus}并把结果整理成作品。", "提前核对实习投递与课程考试的时间冲突。")
+    return action_takeaways("选一个感兴趣的方向，用一小时完成入门练习。",
+                            "每两周做一个小项目，用成果比较两个方向。", watch)
+
+
+def competition_schedule(competitions) -> str:
+    return "\n".join(
+        f"「{row.name}」报名：{row.registration_window or '查当年通知'}；决赛：{row.final_window or '查当年通知'}。"
+        for row in competitions
+    )
+
+
 def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> AdvisorChatResponse | None:
     index = policy_index(data.policies)
     major_id = request.major_id
@@ -395,6 +480,7 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
                 intent_mode="targeted_recommendation", recommended_outlets=outlets,
                 reply=f"可以先对照「{outlets[0].title}」的岗位要求与四年路线，挑一项必备技能做成小项目。",
                 follow_up_questions=[f"「{outlets[0].title}」的入门项目可以怎么做？", "我该怎么安排实习投递和作品集？"],
+                top_three_actions=grounded_takeaways(outlets=outlets),
             )
         return None
     if mode == "undecided_explore_all":
@@ -408,6 +494,7 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
                   "下面按领域整理了学习方向，点一个就能继续聊。也可以告诉我，最近哪门课、哪次活动或哪件事让你有点好奇？",
             follow_up_questions=["我想试做机器人或单片机，应该先学什么？", "我喜欢分析和写作，想看看数据分析和新媒体。"],
             suggested_actions=["从全景方向选择盘挑一个方向试着了解。"],
+            top_three_actions=grounded_takeaways(),
         )
 
     citations = []
@@ -472,25 +559,29 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
         citations.extend(CitedSource(title=row.lab_name, url=row.source_url, status=row.confidence_status,
                                      collected_at=row.collected_at) for row in labs[:2])
 
+    direct = []
     if signals["competition_ids"]:
         comp_by_id = {row.comp_id: row for row in data.competitions}
         direct = [comp_by_id[comp_id] for comp_id in signals["competition_ids"]]
         competitions = list({row.comp_id: row for row in [*direct, *competitions]}.values())[:5]
-        reply = "相关赛事包括" + "、".join(f"「{row.name}」" for row in direct[:4]) + "。核对当年赛程、参赛资格和组队要求。\n" + reply
+        reply = competition_schedule(direct[:5]) + "\n核对当年赛程、参赛资格和组队要求。\n" + reply
         citations.extend(CitedSource(title=row.name, url=row.official_url or row.source_url,
-                                     status=row.confidence_status, collected_at=row.collected_at) for row in direct[:4])
-    if directions and policies and (signals["gentle_notes"] or "financial_aid" in signals["policy_tabs"]):
+                                     status=row.confidence_status, collected_at=row.collected_at) for row in direct[:5])
+    if directions and policies and (signals["gentle_notes"] or {"financial_aid", "military_service"} & set(signals["policy_tabs"])):
         reply += "\n" + "\n".join(f"{row['title']}：{row['summary']}" for row in policies if row["policy_tab"] in signals["policy_tabs"])
 
     citations.extend(CitedSource(
         title=row["title"], url=row["source_url"], collected_at=row["collected_at"],
         status=row["confidence_status"] + (" · 待复核（采集已超过90天）" if row["stale_warning"] else ""),
     ) for row in policies if is_http_url(row["source_url"]))
+    outlets = rank_outlets(data, request.major_id, signals["positive_text"], directions, excluded_keywords=excluded)
     return AdvisorChatResponse(
         **response_signals, skill_gap_summary=skill_gap(known, (), labs, request.grade) if known else {},
         reply=reply, intent_mode=mode, recommended_directions=directions, recommended_labs=labs,
-        recommended_outlets=rank_outlets(data, request.major_id, signals["positive_text"], directions, excluded_keywords=excluded),
+        recommended_outlets=outlets,
         recommended_competitions=competitions, suggested_actions=actions, follow_up_questions=questions,
+        top_three_actions=grounded_takeaways(directions=directions, labs=labs, competitions=direct,
+                                            policies=policies, outlets=outlets),
         cited_sources=[source for source in citations if is_http_url(source.url)],
         policy_cards=[{field: row[field] for field in ("title", "summary", "policy_tab", "source_url", "confidence_status", "collected_at",
                                                       "policy_view", "policy_target_tab", "policy_section_id", "official_policy_text") if field in row}
@@ -533,7 +624,8 @@ INTERVIEW_QUESTIONS = (
 )
 ACADEMIC_PACES = ("先稳住课程与绩点", "按部就班", "想加速探索")
 WEEKLY_HOURS = ("3 小时以内", "3–6 小时", "7–12 小时", "12 小时以上")
-SPECIAL_CONCERNS = ("贫困助学金与资助", "奖学金", "入团入党", "转专业", "大创", "通识与美育学分")
+SPECIAL_CONCERNS = ("贫困助学金与资助", "奖学金", "入团入党", "转专业", "大创", "通识与美育学分",
+                    POLICY_LABELS["military_service"])
 
 
 def stated_skills(*texts):
@@ -614,13 +706,16 @@ def interview_policy_cards(policies, indexed_policies=None):
             ("financial_aid", "贫困助学金与苏大学生资助体系",
              "先了解家庭经济困难认定，再按情况核对国家助学金、助学贷款、绿色通道和勤工助学。通过苏大智慧资助办理。",
              "financial_aid", policies.financial_aid),
+            ("military_service", POLICY_LABELS["military_service"], "核对当年征兵时间、学籍保留和退役复学手续。",
+             "military_service", policies.military_service),
             ("entrepreneurship", "大创、双创学分与孵化", "查看申报、结题、孵化与双创学分折抵细则。",
              "entrepreneurship", policies.entrepreneurship.get("dachuang_program", {})),
             ("major_transfer", "书院选拔、转专业与学业预警", "核对二次选拔、转专业、辅修及毕业学位要求。",
              "all_advancement", next(iter(advanced.get("campus_elevation_and_selection", {}).get("items", [])), {})),
         ) if summary and source
     ]
-    destinations = {"financial_aid": "national_grants", "scholarship": "national_standard_update_2024_2026"}
+    destinations = {"financial_aid": "national_grants", "scholarship": "national_standard_update_2024_2026",
+                    "military_service": "financial_and_tuition_benefits"}
     if indexed_policies is None:
         indexed_policies = policy_index(policies)
     indexed = {}
@@ -632,6 +727,8 @@ def interview_policy_cards(policies, indexed_policies=None):
         if entry:
             for field in ("summary", "official_policy_text", "policy_section_id"):
                 card[field] = entry[field]
+            if card["topic"] == "military_service":
+                card.update({field: entry[field] for field in ("source_url", "confidence_status", "collected_at")})
     return cards
 
 
@@ -663,6 +760,7 @@ def sanitize_advisor_output(guardrail, fields, major_names):
 
 INTERVIEW_POLICY_TERMS = {
     "financial_aid": POLICY_TERMS["financial_aid"],
+    "military_service": POLICY_TERMS["military_service"],
     "scholarship": POLICY_TERMS["scholarships"],
     "entrepreneurship": POLICY_TERMS["entrepreneurship"],
     "party": POLICY_TERMS["party_youth_league"],
@@ -846,7 +944,8 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
 
     topics = {"credits", *goals}
     topics.update(topic for topic, terms in INTERVIEW_POLICY_TERMS.items() if any(term_in(key(term), focus) for term in terms))
-    tab_topics = {"financial_aid": "financial_aid", "scholarships": "scholarship", "party_youth_league": "party",
+    tab_topics = {"financial_aid": "financial_aid", "military_service": "military_service",
+                  "scholarships": "scholarship", "party_youth_league": "party",
                   "study_abroad": "study_abroad", "postgrad_recommendation": "postgrad_recommend",
                   "entrepreneurship": "entrepreneurship"}
     topics.update(tab_topics[tab] for tab in signals["policy_tabs"] if tab in tab_topics)
@@ -873,17 +972,23 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
         summary += "可以从全景方向盘选两项尝试，再根据体验收窄方向。"
     if intake.academic_pace or intake.weekly_hours:
         summary += "按你选择的学业节奏和每周时间预算，先安排一个可完成的小任务。"
+    direct_competitions = [row for row in selected_competitions if row.comp_id in signals["competition_ids"]]
+    if direct_competitions:
+        summary += "\n" + competition_schedule(direct_competitions)
     questions = [f"我的{chosen.major_name}培养方案中，哪些课可以作为下一步的基础？",
                  "怎样把推荐的竞赛或课题组安排到这个学期？"]
     if outlets:
         questions.insert(0, f"我想了解「{outlets[0].title}」，应该先补哪项技能？")
+    summary += "".join(f"\n{card['title']}：{card['official_policy_text']}" for card in cards if card.get("official_policy_text"))
     safe, output_passed = sanitize_advisor_output(guardrail, {
-        "diagnosis_summary": summary, "follow_up_questions": questions, "policy_cards": cards,
+        "reply": summary, "follow_up_questions": questions, "policy_cards": cards,
+        "top_three_actions": grounded_takeaways(directions=directions, labs=selected_labs,
+                                               competitions=direct_competitions, policies=cards, outlets=outlets),
         "understood_signals": signals["understood_signals"], "excluded_notes": signals["gentle_notes"],
         "skill_gap_summary": skill_gap(known, intake.prior_achievements, selected_labs, grade),
     }, major_names=major_names)
     return AdvisorInterviewResponse(
-        intake=intake, completed=True, reply=safe["diagnosis_summary"], **safe,
+        intake=intake, completed=True, diagnosis_summary=safe["reply"], **safe,
         intent_mode="undecided_explore_all" if undecided else "targeted_recommendation", show_all_directions_picker=undecided,
         recommended_directions=list(representatives.values()) if undecided else directions,
         recommended_outlets=outlets, recommended_labs=selected_labs[:4], recommended_competitions=selected_competitions,

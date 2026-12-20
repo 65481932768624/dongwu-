@@ -81,7 +81,7 @@ function queryList(values: string[] = []) {
 }
 
 export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, excluded: string[] = []) {
-  const { mode = "all", major_id = "", college, q, skill } = filters;
+  const { mode = "all", major_id = "", college, campus, q, skill } = filters;
   const major = data.major_plans[major_id];
   const aliases = data.advisor.lab_skill_aliases;
   const current = [...queryList(filters.known_skills), ...queryList(filters.completed_skills)];
@@ -103,8 +103,9 @@ export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, exclud
   const interesting = new Set(interests.flatMap(tokens));
   const results = data.labs.flatMap((lab) => {
     const skills = allLabSkills(lab);
-    const fields = [lab.lab_id, lab.lab_name, lab.advisor_name, lab.college, lab.department ?? "", lab.advisor_title,
+    const fields = [lab.lab_id, lab.lab_name, lab.advisor_name, lab.college, lab.campus ?? "", ...(lab.secondary_campuses ?? []), lab.department ?? "", lab.advisor_title,
       ...lab.research_directions, ...lab.related_majors, ...lab.achievements, ...skills];
+    if (!contains(campus, lab.campus ?? "", ...(lab.secondary_campuses ?? []))) return [];
     if (!contains(college, lab.college) || !contains(q, ...fields) ||
       (skill && !(aliases[searchKey(skill)] ?? [skill]).some((term) => contains(term, ...skills, ...lab.research_directions)))) return [];
     const sameCollege = Boolean(major && baseCollege(major.college) === baseCollege(lab.college));

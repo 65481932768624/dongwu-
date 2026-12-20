@@ -17,9 +17,10 @@ COMMERCIAL_SALARY = re.compile(
     r"compensation|remuneration|take[- ]home pay|stipends?|earnings|paid\s+per)\b",
     re.IGNORECASE,
 )
+SALARY_BAND = r"(?<![a-z0-9.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k(?![a-z0-9])"
+EXPLICIT_PAY = re.compile(f"{COMMERCIAL_SALARY.pattern}|{SALARY_BAND}", re.IGNORECASE)
 SALARY_TERMS = re.compile(
-    COMMERCIAL_SALARY.pattern
-    + r"|(?<![\w.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k\b"
+    EXPLICIT_PAY.pattern
     + rf"|\d+(?:\.\d+)?{PAY_MODIFIER}*(?:k|w|千|万|元|人民币){PAY_MODIFIER}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)",
     re.IGNORECASE,
 )
@@ -30,6 +31,17 @@ PHONE = re.compile(
 )
 LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([0-9](?:[ \t\-‐‑–]*[0-9]){7,11})(?![ \t\-‐‑–]*[0-9])")
 STUDENT_ID = re.compile(r"(?<![A-Za-z0-9])[0-9]{8,12}(?![A-Za-z0-9])")
+SEPARATED_STUDENT_ID = re.compile(
+    r"(?<![A-Za-z0-9-])\d{4}(?:(?P<separator>[-\s])\d{2,4}(?:(?P=separator)\d{2,4}){1,3}|[-\s]\d{4,8})(?![A-Za-z0-9-])"
+)
+DATE_OR_YEAR_RANGE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{4}[-\s](?:19|20)\d{2}")
+GENERIC_CLASSMATE = r"各位|所有|全体|本科|大[一二三四]|新生|本校|在校|参军|迷茫|优秀|困难|退役|转专业"
+GENERIC_CLASSMATE_SUFFIX = re.compile(rf"(?:{GENERIC_CLASSMATE})$")
+CLASSMATE_NAME = re.compile(
+    rf"(?:{GENERIC_CLASSMATE})(?=同学)"
+    r"|((?:欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶])"
+    r"(?:(?!同学)[\u3400-\u9fff]){1,3})(?=同学)"
+)
 CONTACT_NAME = re.compile(
     r"(联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|"
     r"(?:^|(?<=[,，。;；\r\n]))[ \t]*本人(?=[\u3400-\u9fff]{2,4}(?![\u3400-\u9fff])))"
@@ -57,19 +69,33 @@ AMOUNT = re.compile(
     r"|[零一二两三四五六七八九十百千万]+\s*[元块万](?!别|不要|不能|不可))",
     re.IGNORECASE,
 )
-PAY_CONTEXT = re.compile(r"按月|每月|实习|转正|试用期|待遇|报酬|岗位|每小时|薪|招聘|offer|开价|给到|月给|校招给", re.I)
+PAY_CONTEXT = re.compile(r"按月|每月|实习|转正|试用期|待遇|报酬|岗位|每小时|薪|工\s*资|总包|年包|招聘|offer|开价|给到|月给|校招给", re.I)
 BARE_AMOUNT = r"\d[\d,.]{2,}(?![\d,.])(?!\s*(?:学分|学时|小时|分钟|个?月|年|周|天|人|项|次|门|名|份|字))"
 BARE_PAY = re.compile(
     rf"(?:{PAY_CONTEXT.pattern})(?:期间|工资|待遇|发放|给到?|开到|可达|是|为|{PAY_MODIFIER})*{BARE_AMOUNT}", re.I
 )
 LEADING_AMOUNT = re.compile(rf"{PAY_MODIFIER}*(?:{AMOUNT.pattern}|{BARE_AMOUNT})", re.IGNORECASE)
 ACADEMIC_AID = re.compile(
-    r"奖学金|助学金|助学贷款|困难补助|学费减免|学费补偿|贷款代偿|资助标准|分档标准|贴息|国家教育资助|勤工助学|退役士兵.*资助"
+    r"退役金|学费补偿|学费代偿|贷款代偿|补偿代偿|国奖|国励|国助|生源地贷款|校园地贷款|助学贷款|"
+    r"家庭优待金|入伍奖励金|奖学金|助学金|困难补助|学费减免|资助标准|国家教育资助|勤工助学"
 )
-COMMERCIAL_CONTEXT = re.compile(r"薪|工\s*资|总包|年包|实习|转正|试用期|岗位|每小时|招聘|offer|开价|给到|月给|校招给", re.I)
+COMMERCIAL_CONTEXT = re.compile(r"薪|工\s*资|总包|年包|实习|转正|试用期|岗位|每小时|招聘|offer|开价|给到|月给|校招给|另外.*[/／每]月", re.I)
+PERIODIC_PAY = re.compile(
+    r"(?:\d[\d,.]*\s*(?:[kw千万元块]|人民币)+|[零一二两三四五六七八九十百千万]+[元块万])"
+    r"\s*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)", re.I
+)
+STATUTORY_CONTINUATION = re.compile(
+    r"\s*(?:全日制在校)?退役士兵(?:学生)?(?:全部享受|享受|同步提高至|统一为)3700元(?:/生)?/年"
+    r"|\s*(?:高校在)?2500[—–-]5000元(?:范围)?内分2[—–-]3档(?:评定)?"
+)
+OFFICIAL_STANDALONE_AMOUNT = re.compile(r"\s*(?:20000|3700|4500)元/年")
 ACADEMIC_FIELDS = {
     "amount_reference", "scholarships", "financial_aid", "amount_or_standard", "loan_limit",
     "scholarships_meta", "national_standard_update_2024_2026", "work_study",
+    "military_service", "policy_decoders", "plain_meaning", "gatekeeper",
+}
+OFFICIAL_AID_FILES = {
+    "financial_aid_suda.json", "scholarships_suda.json", "military_service_suda.json", "policy_decoder_guides.json",
 }
 SALARY_REDACTION = "[相关内容已隐藏]"
 PHONE_REDACTION = "[已脱敏手机号]"
@@ -93,6 +119,15 @@ class Guardrail:
             filtered, student_ids = LABELED_STUDENT_ID.subn(r"\g<1>" + STUDENT_ID_REDACTION, filtered)
         filtered, phones = PHONE.subn(PHONE_REDACTION, filtered)
         if free_text:
+            def redact_separated_id(match):
+                nonlocal student_ids
+                candidate = match[0]
+                if DATE_OR_YEAR_RANGE.fullmatch(candidate) or not 8 <= sum(c.isdecimal() for c in candidate) <= 12:
+                    return candidate
+                student_ids += 1
+                return STUDENT_ID_REDACTION
+
+            filtered = SEPARATED_STUDENT_ID.sub(redact_separated_id, filtered)
             filtered, unlabeled_ids = STUDENT_ID.subn(STUDENT_ID_REDACTION, filtered)
             student_ids += unlabeled_ids
             filtered, names = NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
@@ -109,24 +144,29 @@ class Guardrail:
 
             filtered = INTRO_NAME.sub(redact_intro, filtered)
             names += intro_names
+            def redact_classmate(match):
+                nonlocal names
+                if match.lastindex is None or re.search(r"[的们位名届级]", match[1]) or GENERIC_CLASSMATE_SUFFIX.search(match[1]):
+                    return match[0]
+                names += 1
+                return NAME_REDACTION
+
+            filtered = CLASSMATE_NAME.sub(redact_classmate, filtered)
 
         salaries = 0
         previous_pay_context = False
-        aid_context = preserve_scholarship
 
         def redact_salary(match: re.Match[str]) -> str:
-            nonlocal salaries, previous_pay_context, aid_context
+            nonlocal salaries, previous_pay_context
             part = match[0]
             if part in "。！？!?\r\n":
                 previous_pay_context = False
-                aid_context = preserve_scholarship
                 return part
             detached_pay = previous_pay_context and bool(LEADING_AMOUNT.match(part.lstrip()))
-            if COMMERCIAL_SALARY.search(part) or COMMERCIAL_CONTEXT.search(part) or detached_pay:
-                aid_context = False
-            elif ACADEMIC_AID.search(part):
-                aid_context = True
-            if aid_context:
+            commercial = EXPLICIT_PAY.search(part) or COMMERCIAL_CONTEXT.search(part) or detached_pay
+            # Structured aid fields may open with the canonical amount without repeating the label.
+            official_amount = preserve_scholarship and match.start() == 0 and OFFICIAL_STANDALONE_AMOUNT.fullmatch(part)
+            if not commercial and (ACADEMIC_AID.search(part) or STATUTORY_CONTINUATION.fullmatch(part) or official_amount):
                 previous_pay_context = False
                 return part
             pay_context = bool(PAY_CONTEXT.search(part))
@@ -134,7 +174,7 @@ class Guardrail:
             amount = bool(AMOUNT.search(part))
             bare_pay = bool(BARE_PAY.search(part))
             previous_pay_context = (pay_context or salary_term) and not (amount or bare_pay)
-            if salary_term or (pay_context and amount) or bare_pay or detached_pay:
+            if salary_term or PERIODIC_PAY.search(part) or (pay_context and amount) or bare_pay or detached_pay:
                 salaries += 1
                 return SALARY_REDACTION
             return part

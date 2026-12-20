@@ -1,30 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { BookOpenCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { redactPhone, safeStudentText } from "@/lib/privacy";
 import { httpUrl, safeText, useRemote } from "@/lib/workspace";
 import type { PolicyBundleKey, PolicyTab } from "@/types/api";
-import { BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
+import { AchievementContext, BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
 
-export type PolicySection = "grad_paths" | "public_party" | "awards_academies";
-const policySections: Record<PolicySection, { title: string; tabs: ReadonlyArray<readonly [PolicyTab, string]> }> = {
-  grad_paths: { title: "考研 · 保研 · 海外留学", tabs: [
-    ["domestic_kaoyan", "国内考研全景"], ["postgrad_recommendation", "保研推免全通道"], ["study_abroad", "海外与港澳台留学"],
-  ] },
-  public_party: { title: "考公 · 选调 · 入团入党", tabs: [
-    ["public_exams", "国考与江苏省考"], ["xuandiao", "江苏名校优生与乡镇选调"], ["grassroots", "军队文职与西部计划 / 三支一扶"],
-    ["party_youth_league", "入团与入党五阶段"], ["student_work_and_volunteer_strategy", "学生干部与志愿时长"],
-  ] },
-  awards_academies: { title: "奖助学金 · 双创 · 书院", tabs: [
-    ["financial_aid", "贫困助学金与资助体系"],
-    ["scholarships", "苏大 7 项奖学金"], ["entrepreneurship", "大创、双创学分与孵化"],
-    ["all_advancement", "书院、转专业、辅修与学业预警"],
-  ] },
-};
+import { PolicyDecoder } from "./PolicyDecoder";
+import { policySections, type PolicySection } from "@/lib/policyNavigation";
 
+export type { PolicySection } from "@/lib/policyNavigation";
 const labels: Record<string, string> = {
+  registration_and_schedule: "征兵报名与春秋时间表", academic_and_transfer_benefits: "保留学籍与退役复学转专业",
+  postgrad_and_baoyan_benefits: "考研专项、加分与推免优待", financial_and_tuition_benefits: "学费补偿与退役资助",
+  career_and_civil_service_benefits: "就业与定向招录", student_vs_graduate_routes: "在校生与毕业生入伍路线",
+  female_student_enlistment: "女大学生应征入伍",
   policy_highlights: "政策重点速览", detailed_summary: "政策详细总结", required_materials: "所需材料清单",
   pitfalls_and_tips: "常见误区与避坑提示", system_boundary_note: "官方办理渠道", hardship_recognition: "家庭经济困难认定",
   national_grants: "国家助学金", national_encouragement_link: "国家励志奖学金", student_loans: "国家助学贷款",
@@ -50,7 +42,7 @@ const labels: Record<string, string> = {
 
   academic_subjects: "学硕科目", professional_subjects: "专硕科目", key_diff: "报考差异", subject: "考试科目",
   subjects: "考试科目", academic_threshold: "排名与学业门槛", amount_reference: "奖学金标准参考",
-  basic_eligibility: "基本门槛", eligibility: "参评资格", bonus_requirements: "综测、志愿与成果要求",
+  basic_eligibility: "基本门槛", eligibility: "适用条件", bonus_requirements: "综测、志愿与成果要求",
   stacking_rules: "兼得规则", typical_schedule: "申报时间", category: "类别", name: "名称",
   authority: "主管单位", university: "适用学校", note: "备注", best_for: "适合学生", pros: "主要收益",
   cadre_role_comparison: "学生干部与社团岗位对比", role: "岗位", time_cost: "投入时间",
@@ -288,8 +280,8 @@ export function openPolicySection(sectionId: string) {
   element.scrollIntoView({ block: "start" });
 }
 
-export function PoliciesHubView({ section, initialTab, initialSectionId, onContext }: {
-  section: PolicySection; initialTab?: PolicyTab; initialSectionId?: string; onContext: (title: string) => void;
+export function PoliciesHubView({ section, initialTab, initialSectionId, initialJargon, grade, onContext }: {
+  section: PolicySection; initialTab?: PolicyTab; initialSectionId?: string; initialJargon?: string; grade?: number; onContext: (title: string) => void;
 }) {
   const { tabs, title: sectionTitle } = policySections[section];
   const [tab, setTab] = useState<PolicyTab>(tabs.some(([key]) => key === initialTab) && initialTab ? initialTab : tabs[0][0]);
@@ -297,9 +289,12 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
   const [majorQuery, setMajorQuery] = useState("");
   const result = useRemote("policies", () => api.getPolicies());
   const majors = useRemote("majors-catalog", () => api.getMajorsCatalog(), tab === "domestic_kaoyan" || tab === "all_advancement");
+  const { visitPolicy } = useContext(AchievementContext);
   const title = tabs.find(([key]) => tab === key)?.[1] ?? sectionTitle;
   useEffect(() => onContext(title), [onContext, title]);
   const bundle = result.data;
+  const decoder = bundle?.policy_decoders?.guides?.[tab];
+  useEffect(() => { if (decoder) visitPolicy(tab); }, [decoder, tab, visitPolicy]);
   const focusId = tab === initialTab ? initialSectionId : undefined;
   useEffect(() => {
     if (!bundle || !focusId) return;
@@ -317,8 +312,8 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
   }
 
   if (bundle) {
-    if (tab === "financial_aid") {
-      for (const [id, value] of Object.entries(asRecord(bundle.financial_aid.detailed_summary) ?? {})) {
+    if (tab === "financial_aid" || tab === "military_service") {
+      for (const [id, value] of Object.entries(asRecord(bundle[tab].detailed_summary) ?? {})) {
         add(String(asRecord(value)?.module_title ?? fieldLabel(id)), value, parent, id);
       }
     } else if (tab === "all_advancement" && sections) {
@@ -370,9 +365,12 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
     </nav>
     {result.loading && <Loading label="正在加载苏大政策手册…" />}
     {result.error && <Failure message={result.error} retry={result.retry} />}
-    {bundle && <section className="studio-panel space-y-3 p-4">
-      <h2 className="section-title">政策重点速览</h2>
+    {decoder && <PolicyDecoder key={tab} guide={decoder} grade={grade} initialTerm={tab === initialTab ? initialJargon : undefined} />}
+    {bundle && <section className="studio-panel space-y-3 border-t-2 border-t-lake p-4">
+      <h2 className="section-title">官方政策原始依据与完整细则</h2>
+      <h3 className="text-sm font-semibold text-ink-muted">政策重点速览</h3>
       <PolicyHighlights value={topHighlights} source={parent} />
+      {tab === "military_service" && <p className="studio-callout lake text-sm">{redactPhone(String(bundle.military_service.system_boundary_note ?? ""))}</p>}
       {tab === "financial_aid" && <div className="studio-callout lake">
         <p className="text-sm leading-6">{redactPhone(String(bundle.financial_aid.system_boundary_note ?? ""))}</p>
         <div className="mt-2 flex flex-wrap gap-3"><External url="https://scc.suda.edu.cn">苏大学生资助管理中心</External>

@@ -2,7 +2,7 @@ import re
 from functools import lru_cache
 from unicodedata import normalize
 
-from ..data_loader import DataSnapshot, LAB_SKILL_FIELDS, UNKNOWN, strings
+from ..data_loader import DataSnapshot, LAB_SKILL_FIELDS, UNKNOWN, normalized_college, strings
 from ..schemas import (
     DirectionDetailResponse, DirectionItem, DirectionsCatalogResponse, EmailDraftRequest, EmailDraftResponse,
     LabItem, PathwayRecommendRequest, PathwayRecommendResponse,
@@ -185,10 +185,6 @@ GENERIC_SKILL_STOP = {
 }
 
 
-def base_college(value: str) -> str:
-    return key(re.sub(r"[（(][^）)]*[）)]", "", value or ""))
-
-
 @lru_cache(maxsize=8192)
 def skill_tokens(value: str) -> frozenset[str]:
     text = key(value)
@@ -205,7 +201,7 @@ def is_general_course(module: str) -> bool:
 
 
 def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skills=(), completed_skills=(),
-                   interests=(), college=None, q=None, excluded_keywords=()) -> list[LabItem]:
+                   interests=(), college=None, campus: str = "", q=None, excluded_keywords=()) -> list[LabItem]:
     major = data.majors.get(major_id)
     current = [*known_skills, *completed_skills]
     inferred = bool(major and (mode == "undecided_major_infer" or mode == "all" and not current))
@@ -218,9 +214,10 @@ def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skill
     interest_tokens = frozenset().union(*(skill_tokens(value) for value in interests))
     results = []
     for lab in data.labs:
-        if not contains(college or "", lab.college) or not contains(q or "", *lab_search_fields(lab)):
+        if (not contains(college or "", lab.college) or not contains(q or "", *lab_search_fields(lab))
+                or not contains(campus, lab.campus, *lab.secondary_campuses)):
             continue
-        same_college = bool(major and base_college(lab.college) == base_college(major.college))
+        same_college = bool(major and normalized_college(lab.college) == normalized_college(major.college))
         major_aligned = bool(major_id and major_match(lab.related_majors, major_id, major.major_name if major else major_id))
         if mode == "all" and major_id and not (major_aligned or same_college and not lab.related_majors):
             continue
@@ -258,8 +255,8 @@ def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skill
 
 
 def filter_labs(data: DataSnapshot, college: str = "", major_id: str = "", skill: str = "", q: str = "", *,
-                mode="all", known_skills=(), completed_skills=(), interests=()) -> list[LabItem]:
-    labs = recommend_labs(data, college=college, major_id=major_id, q=q, mode=mode,
+                campus: str = "", mode="all", known_skills=(), completed_skills=(), interests=()) -> list[LabItem]:
+    labs = recommend_labs(data, college=college, campus=campus, major_id=major_id, q=q, mode=mode,
                           known_skills=known_skills, completed_skills=completed_skills, interests=interests)
     if not skill:
         return labs
@@ -302,6 +299,8 @@ def filter_competitions(data: DataSnapshot, tier: str = "", major_id: str = "", 
                             major.major_name if major else major_id)
             and contains(q, competition.name, competition.organizer, *competition.required_skills,
                          *competition.suitable_majors, competition.tier_label, competition.suda_prep_tips,
+                         *competition.aliases, competition.registration_window, competition.school_selection_window,
+                         competition.preliminary_window, competition.final_window, competition.frequency,
                          *COMPETITION_ALIASES.get(competition.comp_id, ()))]
 
 

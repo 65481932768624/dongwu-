@@ -41,17 +41,20 @@ export function understandQuery(message: string, data: AdvisorCatalog, majorId =
       return entry.intent === "exam" ? ["exams"] : [];
     }),
     ...(constraints.some((row) => row.constraint_id === "low_budget") ? ["financial_aid"] as const : []),
+    ...(/二等功/.test(positive) ? ["military_service"] as const : []),
     ...patterns.filter(([, pattern]) => pattern.test(positive)).map(([tab]) => tab),
   ]);
   const competitions = data.competitions.flatMap((row) => {
     const name = searchKey(row.name);
+    const aliases = unique([...(row.aliases ?? []), ...(data.advisor.competition_aliases?.[row.comp_id] ?? [])].map(searchKey));
     const fragments = unique([name, searchKey(row.name.split(/[（(]/)[0].replace(/^[“”]+|[“”]+$/g, "")),
       ...Array.from(row.name.matchAll(/[（(“]([^）)”]+)[）)”]/g), (match) => searchKey(match[1])),
-      ...(data.advisor.competition_aliases?.[row.comp_id] ?? []).map(searchKey)]).filter((term) => term.length >= 3);
-    let score = Math.max(0, ...fragments.filter((term) => includesTerm(term, positive)).map((term) => 20 + Math.min(25, term.length)));
+      ...aliases]);
+    const directTerms = fragments.filter((term) => term.length >= 3 || (term.length === 2 && /[^\x00-\x7f]/.test(term) && aliases.includes(term)));
+    let score = Math.max(0, ...directTerms.filter((term) => includesTerm(term, positive)).map((term) => 20 + Math.min(25, term.length)));
     for (const [trigger, entry] of hits) {
       if (entry.intent !== "competition") continue;
-      if (fragments.some((term) => includesTerm(term, searchKey(entry.canonical)))) score = Math.max(score, 36);
+      if (fragments.some((term) => term.length >= 3 && includesTerm(term, searchKey(entry.canonical)))) score = Math.max(score, 36);
       else if (includesTerm(trigger, name)) score = Math.max(score, 32);
     }
     for (const [alias, terms] of Object.entries(data.advisor.competition_shortcuts ?? {})) {

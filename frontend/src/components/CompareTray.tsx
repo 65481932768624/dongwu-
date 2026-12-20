@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { searchKey, unique } from "@/lib/matching";
 import { safeText } from "@/lib/workspace";
-import type { DirectionItem, OutletItem } from "@/types/api";
+import type { CompetitionItem, DirectionItem, LabItem, OutletItem } from "@/types/api";
 import { BulletList, Modal, Tags } from "./WorkspaceUI";
 
 interface CompareItem {
@@ -29,7 +29,7 @@ export function directionCompare(row: DirectionItem): CompareItem {
     destinations: row.related_comp_keywords };
 }
 
-export function useCompare() {
+export function useComparePool() {
   const [items, setItems] = useState<CompareItem[]>([]);
   function toggle(item: CompareItem) {
     setItems((previous) => previous.some((row) => row.id === item.id)
@@ -38,17 +38,41 @@ export function useCompare() {
   return { items, toggle };
 }
 
-export type CompareState = ReturnType<typeof useCompare>;
+export type CompareState = ReturnType<typeof useComparePool>;
+type CompareKind = "outlets" | "directions" | "labs" | "competitions";
+const emptyPool: CompareState = { items: [], toggle: () => {} };
+export const CompareContext = createContext<Record<CompareKind, CompareState>>({
+  outlets: emptyPool, directions: emptyPool, labs: emptyPool, competitions: emptyPool,
+});
+export function useCompare(kind: CompareKind) {
+  return useContext(CompareContext)[kind];
+}
+export function labCompare(row: LabItem): CompareItem {
+  return { id: row.lab_id, title: row.lab_name,
+    summary: [row.advisor_name, row.college, row.campus].filter(Boolean).join(" · "),
+    skills: unique([...row.required_skills.core_tech, ...(row.required_skills.programming_and_tools ?? [])]),
+    projects: row.research_directions, majors: row.related_majors, destinations: row.achievements };
+}
+export function competitionCompare(row: CompetitionItem): CompareItem {
+  return { id: row.comp_id, title: row.name,
+    summary: `${row.tier_label} · 升学认可度 ${row.postgrad_recognition} · 企业认可度 ${row.enterprise_recognition}`,
+    skills: row.required_skills, projects: row.cross_major_team_blueprint ?? row.cross_major_roles.map((role) => role.role),
+    majors: row.suitable_majors?.length ? row.suitable_majors : row.related_majors,
+    destinations: [
+      `报名 ${row.registration_window || "查当年通知"}`, `校选 ${row.school_selection_window || "查当年通知"}`,
+      `初赛 ${row.preliminary_window || "查当年通知"}`, `决赛 ${row.final_window || "查当年通知"}`, row.frequency ?? "",
+    ].filter(Boolean) };
+}
 
-export function CompareButton({ item, compare }: { item: CompareItem; compare: CompareState }) {
+export function CompareButton({ item, compare, label = "" }: { item: CompareItem; compare: CompareState; label?: string }) {
   const selected = compare.items.some((row) => row.id === item.id);
   return <button type="button" className="studio-button" aria-pressed={selected}
     disabled={!selected && compare.items.length >= 2} onClick={() => compare.toggle(item)}>
-    {selected ? "移出 PK 对比" : "加入 PK 对比"}
+    {selected ? "移出 PK 对比" : label ? `加入${label} PK` : "加入 PK 对比"}
   </button>;
 }
 
-export function CompareTray({ compare, kind }: { compare: CompareState; kind: "outlet" | "direction" }) {
+export function CompareTray({ compare, kind }: { compare: CompareState; kind: "outlet" | "direction" | "lab" | "competition" }) {
   const [open, setOpen] = useState(false);
   const { items, toggle } = compare;
   if (!items.length) return null;
@@ -76,9 +100,9 @@ export function CompareTray({ compare, kind }: { compare: CompareState; kind: "o
               : items.length === 1 ? "选入第二项后查看重合技能" : "暂无重合技能"}</td></tr>
             <tr><th scope="row">{items.length === 1 ? "必备技能" : "各自独有技能"}</th>{items.map((row, i) =>
               <td key={row.id}><Tags items={row.skills.filter((value) => !commonKeys.has(searchKey(value)))} color={i ? "dongwu" : "lake"} /></td>)}</tr>
-            <tr><th scope="row">推荐作品 / 项目</th>{items.map((row) => <td key={row.id}><BulletList items={row.projects} /></td>)}</tr>
+            <tr><th scope="row">{kind === "lab" ? "研究方向" : kind === "competition" ? "跨专业组队" : "推荐作品 / 项目"}</th>{items.map((row) => <td key={row.id}><BulletList items={row.projects} /></td>)}</tr>
             <tr><th scope="row">适配专业</th>{items.map((row) => <td key={row.id}><Tags items={row.majors} /></td>)}</tr>
-            <tr><th scope="row">{kind === "outlet" ? "典型雇主" : "相关竞赛"}</th>{items.map((row) =>
+            <tr><th scope="row">{{ outlet: "典型雇主", direction: "相关竞赛", lab: "课题成果", competition: "赛程与周期" }[kind]}</th>{items.map((row) =>
               <td key={row.id}><Tags items={row.destinations} /></td>)}</tr>
           </tbody>
         </table>

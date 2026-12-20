@@ -1,4 +1,4 @@
-// 1:1 TypeScript contracts mirroring backend/app/schemas.py (v5.0)
+// 1:1 TypeScript contracts mirroring backend/app/schemas.py (v6.0)
 
 export type ConfidenceStatus = "已核实" | "待核实" | "未检索到";
 
@@ -148,6 +148,8 @@ export interface LabRequiredSkills {
 }
 
 export interface LabItem extends Provenance {
+  campus?: string;
+  secondary_campuses?: string[];
   department?: string;
   open_to_cross_majors?: boolean;
   match_score?: number | null;
@@ -176,6 +178,14 @@ export interface CrossMajorRole {
 }
 
 export interface CompetitionItem extends Provenance {
+  aliases?: string[];
+  registration_window?: string;
+  school_selection_window?: string;
+  preliminary_window?: string;
+  final_window?: string;
+  frequency?: string;
+  timeline_months?: Record<string, number[]>;
+  cross_major_team_blueprint?: string[];
   in_cahe_whitelist?: boolean;
   suitable_majors?: string[];
   schedule?: string;
@@ -238,6 +248,8 @@ export interface OutletItem extends Provenance {
 }
 
 export interface PoliciesBundle {
+  military_service: Record<string, unknown>;
+  policy_decoders: PolicyDecoders;
   financial_aid: Record<string, unknown>;
   campus_calendar: Record<string, unknown>;
   scholarships_meta?: Record<string, unknown>;
@@ -252,7 +264,7 @@ export interface PoliciesBundle {
   metadata: Partial<Record<PolicyBundleKey, Provenance>>;
 }
 
-export type PolicyBundleKey = "financial_aid" | "campus_calendar" | "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
+export type PolicyBundleKey = "military_service" | "policy_decoders" | "financial_aid" | "campus_calendar" | "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
 export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy"
   | "domestic_kaoyan" | "public_exams" | "xuandiao" | "grassroots";
 
@@ -447,6 +459,7 @@ export interface PolicyCard {
 }
 
 export interface AdvisorChatResponse {
+  top_three_actions?: string[];
   understood_signals?: string[];
   excluded_notes?: string[];
   skill_gap_summary?: Record<string, unknown>;
@@ -500,11 +513,14 @@ export interface AdvisorInterviewResponse extends AdvisorChatResponse {
 }
 
 export interface CounselorOverviewResponse {
+  selected_college?: string;
+  colleges?: string[];
+  stale_review_items?: ReviewItem[];
   role_scope: "counselor_anonymized";
   generated_at: string;
   anonymization_note: string;
   total_simulated_students: number;
-  major_distribution: Array<{ major: string; count: number; avg_progress_pct: number }>;
+  major_distribution: Array<{ major: string; college?: string; count: number; avg_progress_pct: number }>;
   top_student_concerns: Array<{ topic: string; share_pct: number; trend: string }>;
   workload_alert_stats: {
     healthy_pct: number;
@@ -530,6 +546,7 @@ export interface CounselorOverviewResponse {
 export type LabSkills = LabRequiredSkills;
 export type LabMode = "all" | "skill_match" | "undecided_major_infer";
 export interface LabFilters {
+  campus?: string;
   mode?: LabMode;
   known_skills?: string[];
   completed_skills?: string[];
@@ -538,6 +555,137 @@ export interface LabFilters {
   major_id?: string;
   skill?: string;
   q?: string;
+}
+
+export interface ReviewItem extends Provenance {
+  collection: string;
+  record_id: string;
+  title: string;
+  age_days: number | null;
+  reasons: string[];
+}
+
+export interface PolicyDecoderGuide {
+  tab_id: PolicyTab;
+  headline: string;
+  plain_tldr: { what_is_it: string; who_should_aim: string; three_hard_lines: string[]; latest_start_time: string };
+  by_persona: Array<{ persona_id: string; label: string; verdict: string; top_3_actions: string[]; dont_worry_yet: string }>;
+  journey_steps: Array<{ step_no: number; title: string; timing: string; gatekeeper: string; deliverables: string[]; approver: string }>;
+  top_five_pitfalls: Array<{ myth: string; reality: string; fix_action: string }>;
+  jargon_buster: Array<{ term: string; plain_meaning: string }>;
+}
+
+export interface PolicyDecoders {
+  version: string;
+  title: string;
+  institution: string;
+  collected_at: string;
+  description: string;
+  guides: Partial<Record<PolicyTab, PolicyDecoderGuide>>;
+}
+
+export type LifeStat = "gpa" | "research" | "engineering" | "campus" | "energy";
+export type LifeStats = Record<LifeStat, number>;
+export interface LifeChoice {
+  choice_id: string;
+  label: string;
+  outcome_text: string;
+  deltas: LifeStats;
+  unlocks_flag?: string;
+}
+export interface LifeEvent {
+  event_id: string;
+  semester: number;
+  semester_label: string;
+  tag: string;
+  title: string;
+  story: string;
+  policy_hook: PolicyTab;
+  policy_tip: string;
+  choices: LifeChoice[];
+}
+export interface LifeEnding {
+  ending_id: string;
+  title: string;
+  badge_color: string;
+  subtitle: string;
+  summary: string;
+  conditions: Partial<Record<`min_${LifeStat}` | `max_${LifeStat}`, number>> & { required_flag?: string };
+  real_world_advice: string;
+}
+export type PersonaDimension = "builder" | "thinker" | "storyteller" | "guardian" | "strategist" | "leader";
+export interface PersonaArchetype {
+  archetype_id: string;
+  name: string;
+  tagline: string;
+  traits: string[];
+  primary_dimension: PersonaDimension;
+  secondary_dimension: PersonaDimension;
+  recommended_direction_ids: string[];
+  recommended_comp_ids: string[];
+  recommended_outlet_keywords: string[];
+  recommended_lab_keywords: string[];
+  senior_message: string;
+}
+export interface CrossroadsDebateData {
+  debate_id: string;
+  title: string;
+  option_a: string;
+  option_b: string;
+  pro_a: string[];
+  cost_a_and_pro_b: string[];
+  decision_matrix: Array<{ dimension: string; prefer_a: string; prefer_b: string }>;
+  two_week_experiment: string;
+  related_policy_tabs: PolicyTab[];
+}
+export interface CollegeDirectoryEntry {
+  college: string;
+  primary_campus: string;
+  secondary_campuses: string[];
+  official_site_url: string;
+  faculty_directory_url: string;
+  confidence_status: ConfidenceStatus;
+  undergrad_research_tip: string;
+}
+export interface LabOutreachCoach {
+  title: string;
+  subtitle: string;
+  personas: Array<{ persona_id: string; label: string; target_note: string; tone_tips: string[]; subject_template: string; opening_hook: string; body_framework: string }>;
+  interview_questions: Array<{ domain: string; questions: Array<{ q: string; mentor_intent: string; framework: string }> }>;
+  pre_send_red_flags: Array<{ red_flag_id: string; title: string; why_bad: string; fix: string }>;
+}
+export interface AchievementBadge {
+  badge_id: string;
+  title: string;
+  subtitle: string;
+  condition_key: string;
+  target_view: string;
+  icon: string;
+}
+export interface V6Experiences extends Provenance {
+  version: string;
+  life_simulator: {
+    title: string;
+    subtitle: string;
+    recommended_cards_per_semester: number;
+    play_mode_note: string;
+    initial_stats: LifeStats;
+    stat_meta: Record<LifeStat, { label: string; hint: string }>;
+    energy_penalty_rule: { threshold: number; title: string; description: string; deltas: LifeStats };
+    semester_decks: LifeEvent[];
+    endings: LifeEnding[];
+  };
+  persona_quiz: {
+    title: string;
+    subtitle: string;
+    dimensions: Record<PersonaDimension, string>;
+    questions: Array<{ question_id: string; prompt: string; options: Array<{ option_id: string; label: string; weights: Partial<Record<PersonaDimension, number>> }> }>;
+    archetypes: PersonaArchetype[];
+  };
+  crossroads_debates: CrossroadsDebateData[];
+  college_directory_and_campuses: CollegeDirectoryEntry[];
+  lab_outreach_coach: LabOutreachCoach;
+  achievement_badges: AchievementBadge[];
 }
 
 export interface IntentTaxonomy {

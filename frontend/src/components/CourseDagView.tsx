@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import dagre from "@dagrejs/dagre";
 import { Background, BackgroundVariant, Controls, Handle, Position, ReactFlow, type Edge, type Node, type NodeProps } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -12,7 +12,7 @@ import { grades, safeText, undergraduateYears, useRemote, type Profile } from "@
 import type { ResourceTarget } from "./ConversationalHubView";
 import type { CourseNodeStatus, CourseTreeNode, PoliciesBundle } from "@/types/api";
 import { openPolicySection, RecordFields } from "./PoliciesHubView";
-import { BulletList, DataNote, Empty, Failure, Loading, MajorPicker, MajorSelect, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";
+import { AchievementContext, BulletList, DataNote, Empty, Failure, Loading, MajorPicker, MajorSelect, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";
 
 const nodeWidth = 186;
 const nodeHeight = 79;
@@ -115,6 +115,9 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
   const [target, setTarget] = useState("");
   const [selected, setSelected] = useState("");
   const [tab, setTab] = useState<"credits" | "courses" | "graph">("credits");
+  const { unlockBadge } = useContext(AchievementContext);
+  useEffect(() => { if (completed.length >= 3) unlockBadge("credit_master"); }, [completed.length, unlockBadge]);
+  const [recommended, setRecommended] = useState(false);
   const [courseSemester, setCourseSemester] = useState(0);
   const [module, setModule] = useState("");
   const [type, setType] = useState("");
@@ -173,7 +176,10 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
   const terms = Array.from({ length: lastSemester }, (_, i) => i + 1);
   const courseList = activePlan?.courses ?? [];
   const modules = Array.from(new Set(courseList.map((row) => row.module))).filter(Boolean);
-  const visible = courseList.filter((row) => (!courseSemester || row.recommended_semester === courseSemester)
+  const completedIds = new Set(completed);
+  const visible = courseList.filter((row) => (recommended ? (row.recommended_semester === semester || row.recommended_semester === semester + 1)
+    && !completedIds.has(row.course_id) && row.prerequisites.every((id) => completedIds.has(id))
+    : (!courseSemester || row.recommended_semester === courseSemester))
     && (!module || row.module === module) && (!type || getCourseType(row) === type)
     && [row.name, row.course_id, ...row.skills_gained].some((value) =>
       value.normalize("NFKC").toLowerCase().includes(keyword.normalize("NFKC").trim().toLowerCase())))
@@ -293,7 +299,8 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
       </section>}
       {tab === "courses" && <section className="studio-panel">
         <div className="flex flex-wrap gap-2 border-b border-stone p-4">
-          <select className="studio-input" aria-label="筛选学期" value={courseSemester} onChange={(event) => setCourseSemester(Number(event.target.value))}>
+          <button type="button" className="studio-button" aria-pressed={recommended} onClick={() => setRecommended(!recommended)}>下学期推荐选课清单</button>
+          <select disabled={recommended} className="studio-input" aria-label="筛选学期" value={courseSemester} onChange={(event) => setCourseSemester(Number(event.target.value))}>
             <option value={0}>全部学期</option>{terms.map((term) => <option key={term} value={term}>第 {term} 学期</option>)}
           </select>
           <select className="studio-input" aria-label="筛选模块" value={module} onChange={(event) => setModule(event.target.value)}>
@@ -369,6 +376,8 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
                   <div><dt>考核方式</dt><dd>{safeText(diff.assessment_method)}</dd></div>
                   {detailed && transferSource.data?.has_detailed_dag && <>
                     <div><dt>可置换 · {diff.recognized_credits} 学分</dt><dd><Tags items={diff.recognized_courses} color="pine" /></dd></div>
+                    <div><dt>补修学分负荷预警</dt><dd><span className={`studio-tag studio-tag-${diff.makeup_credits <= 12 ? "pine" : diff.makeup_credits <= 24 ? "ginkgo" : "dongwu"}`}>
+                      {diff.makeup_credits <= 12 ? "≤12 学分 · 轻松衔接" : diff.makeup_credits <= 24 ? "13–24 学分 · 负荷适中，建议大二合理排课" : ">24 学分 · 高负荷预警，建议提前与接收学院确认补修计划"}</span></dd></div>
                     <div><dt>待补核心课 · {diff.makeup_credits} 学分</dt><dd><Tags items={diff.required_makeup_courses} /></dd></div>
                   </>}
                 </dl>

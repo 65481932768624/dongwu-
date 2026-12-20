@@ -12,6 +12,7 @@ import type {
   TaskItem,
   TransferDiffResult,
   WhitelistCatalogMeta,
+  V6Experiences,
 } from "@/types/api";
 
 import { safeStudentText, sanitizeCorrection, sanitizeLabFilters, type CorrectionPayload } from "./privacy";
@@ -26,6 +27,7 @@ interface DemoSnapshot extends AdvisorCatalog {
   whitelist_84: WhitelistCatalogMeta;
   policies: PoliciesBundle;
   counselor: CounselorOverviewResponse;
+  experiences: V6Experiences;
   transfer_candidates: Record<string, Record<string, TransferCandidate[]>>;
 }
 
@@ -42,9 +44,11 @@ function completeSnapshot(data: DemoSnapshot) {
   const hasRows = (rows: unknown, minimum: number) => Array.isArray(rows) && rows.length >= minimum && rows.every(isRecord);
   if (!hasRows(data?.majors_catalog?.majors, 143) || data.majors_catalog.total !== data.majors_catalog.majors.length ||
     !hasRows(data.majors, 143) || !hasRows(data.outlets, 240) || !hasRows(data.directions?.directions, 60) ||
-    !hasRows(data.labs, 200) || !hasRows(data.competitions, 115) || !hasRows(data.whitelist_84?.items, 84) ||
+    !hasRows(data.labs, 210) || !hasRows(data.competitions, 175) || !hasRows(data.whitelist_84?.items, 84) ||
     !Array.isArray(data.directions.domain_groups) || !isRecord(data.direction_matches) ||
     !isRecord(data.major_plans) || !isRecord(data.transfer_candidates) || !isRecord(data.health) || !isRecord(data.counselor)) return false;
+  if (!hasRows(data.experiences?.life_simulator?.semester_decks, 24) || !hasRows(data.experiences?.achievement_badges, 8) ||
+    !isRecord(data.policies?.military_service) || Object.keys(data.policies?.policy_decoders?.guides ?? {}).length !== 13) return false;
   const advisor = data.advisor;
   const interview = advisor?.interview;
   if (!hasRows(advisor?.policies, 1) || !Array.isArray(advisor.word_stop) || !isRecord(advisor.policy_terms) ||
@@ -327,7 +331,8 @@ export const staticDemoApi = {
     return data.competitions.filter((item) => (!params?.tier || searchKey(item.tier) === searchKey(params.tier)) &&
       matchesMajor([...item.related_majors, ...(item.suitable_majors ?? [])], majorId, data.major_plans[majorId]?.major_name) &&
       contains(q, item.name, item.organizer, ...item.required_skills, ...(item.suitable_majors ?? []),
-        item.tier_label, item.suda_prep_tips, ...(data.advisor.competition_aliases?.[item.comp_id] ?? [])));
+        item.tier_label, item.suda_prep_tips, item.registration_window ?? "", item.preliminary_window ?? "",
+        item.final_window ?? "", item.frequency ?? "", ...(item.aliases ?? []), ...(data.advisor.competition_aliases?.[item.comp_id] ?? [])));
   },
 
   async getWhitelist84() {
@@ -548,7 +553,22 @@ export const staticDemoApi = {
     };
   },
 
-  async getCounselorOverview() {
-    return (await loadSnapshot()).counselor;
+  async getExperiences() {
+    return (await loadSnapshot()).experiences;
+  },
+
+  async getCounselorOverview(college = "") {
+    const { counselor, experiences } = await loadSnapshot();
+    const normalize = (value: string) => searchKey(value).replace(/\s+|\([^)]*\)/g, "");
+    const colleges = counselor.colleges ?? experiences.college_directory_and_campuses.map((row) => row.college);
+    const selected = normalize(college);
+    const major_distribution = selected ? counselor.major_distribution.filter((row) => normalize(row.college ?? "") === selected)
+      : counselor.major_distribution;
+    const total_simulated_students = major_distribution.reduce((sum, row) => sum + row.count, 0);
+    return { ...counselor, colleges, selected_college: colleges.find((name) => normalize(name) === selected) ?? "",
+      stale_review_items: counselor.stale_review_items ?? [], major_distribution, total_simulated_students,
+      top_student_concerns: total_simulated_students ? counselor.top_student_concerns : [],
+      workload_alert_stats: total_simulated_students ? counselor.workload_alert_stats
+        : { healthy_pct: 0, watch_pct: 0, overload_pct: 0 } };
   },
 };

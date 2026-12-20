@@ -1,23 +1,25 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import {
   Bookmark, BookOpenCheck, Gauge, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
-  BriefcaseBusiness, Landmark, MessageSquare, ShieldCheck, Sparkles, Trophy, X,
+  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, X,
 } from "lucide-react";
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
 import { sanitizeCorrection } from "@/lib/privacy";
 import {
   bookmarkKey, emptyManualCredits, goalLabels, grades, majorName, presets, requestError, sanitizeBookmark, sanitizeBookmarks, undergraduateYears,
-  useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
+  sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
 } from "@/lib/workspace";
 import type { PolicyTab } from "@/types/api";
 import { ConversationalHubView, type ChatPrompt, type ResourceTarget } from "./ConversationalHubView";
 import { CourseDagView } from "./CourseDagView";
 import { PrintStudyPlan, StudyPlanList } from "./StudyPlanList";
-import { BookmarkContext, CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorPicker, Modal, type CorrectionTarget } from "./WorkspaceUI";
+import { CommandSearchModal } from "./CommandSearchModal";
+import { CompareContext, useComparePool } from "./CompareTray";
+import { AchievementContext, BookmarkContext, CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorPicker, Modal, type CorrectionTarget } from "./WorkspaceUI";
 
 const CounselorDashboardView = dynamic(() => import("./CounselorDashboardView").then((module) => module.CounselorDashboardView), {
   loading: () => <Loading label="正在打开辅导员脱敏看板…" />,
@@ -28,20 +30,22 @@ const CareerAndSkillsHubView = dynamic(() => import("./CareerAndSkillsHubView").
 const CompetitionsView = dynamic(() => import("./CompetitionsView").then((module) => module.CompetitionsView), { loading: loadingView });
 const PoliciesHubView = dynamic(() => import("./PoliciesHubView").then((module) => module.PoliciesHubView), { loading: loadingView });
 const GrowthToolboxView = dynamic(() => import("./GrowthToolboxView").then((module) => module.GrowthToolboxView), { loading: loadingView });
+const InteractivePlayHubView = dynamic(() => import("./InteractivePlayHubView").then((module) => module.InteractivePlayHubView), { loading: loadingView });
 const groups = [
-  { label: "智能引导", items: [
+  { label: "智能引导与沙盘", items: [
     { id: "chat", title: "AI 引导访谈参谋", icon: MessageSquare },
+    { id: "play", title: "东吴人生模拟器与辩论台", icon: Gamepad2 },
     { id: "toolbox", title: "成长驾驶舱与工具箱", icon: Gauge },
   ] },
   { label: "学业与能力探索", items: [
     { id: "courses", title: "培养方案与学分计分表", icon: GitFork },
     { id: "career", title: "岗位与课外自学能力", icon: BriefcaseBusiness },
     { id: "labs", title: "全校 29 学院课题组", icon: FlaskConical },
-    { id: "competitions", title: "竞赛分档与算法名赛", icon: Trophy },
+    { id: "competitions", title: "竞赛分档与甘特作战图", icon: Trophy },
   ] },
   { label: "升学 · 体制 · 奖助政策", items: [
     { id: "grad_paths", title: "考研 · 保研 · 海外留学", icon: GraduationCap },
-    { id: "public_party", title: "考公 · 选调 · 入团入党", icon: Landmark },
+    { id: "public_party", title: "考公 · 选调 · 当兵 · 党团", icon: Landmark },
     { id: "awards_academies", title: "奖助学金 · 双创 · 书院", icon: BookOpenCheck },
   ] },
 ] as const;
@@ -50,11 +54,16 @@ type View = (typeof navigation)[number]["id"];
 const blankTarget: CorrectionTarget = { type: "other", id: "" };
 
 export function WorkspaceShell() {
-  const [profile, setProfile] = useStoredState<Profile>("soopath-profile", presets[0].profile);
+  const [profile, setProfile] = useStoredState<Profile>("soopath-profile", presets[0].profile, sanitizeProfile);
+  const saveProfile = useCallback((next: Profile) => setProfile(sanitizeProfile(next)), [setProfile]);
   const profileSession = useRef(0);
   const [completedMap, setCompletedMap, ready] = useStoredState<Record<string, string[]>>("soopath-completed-courses", {});
   const [bookmarks, setBookmarks, bookmarksReady] = useStoredState<BookmarkItem[]>("soopath-bookmarks", [], sanitizeBookmarks);
   const [manualCredits, setManualCredits, creditsReady] = useManualCredits();
+  const achievements = useAchievements();
+  const compare = { outlets: useComparePool(), directions: useComparePool(), labs: useComparePool(), competitions: useComparePool() };
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [mac, setMac] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   const [navigationVersion, setNavigationVersion] = useState(0);
   const [view, setView] = useState<View>("chat");
@@ -69,7 +78,7 @@ export function WorkspaceShell() {
   const profileMajorName = profileMajor?.major_name ?? majorName(profile.major);
   const policySectionId = target && "sectionId" in target ? target.sectionId : undefined;
   const completed = completedMap[profile.major] ?? [];
-  const majorPlan = useRemote(profile.major, () => api.getMajorPlan(profile.major), !counselor && (view === "labs" || view === "toolbox" || listOpen));
+  const majorPlan = useRemote(profile.major, () => api.getMajorPlan(profile.major), !counselor && (view === "labs" || view === "toolbox" || view === "career" || listOpen));
   const completedCourses = majorPlan.data?.courses.filter((item) => completed.includes(item.course_id)) ?? [];
   const manual = manualCredits[profile.major] ?? emptyManualCredits;
   const totals = majorPlan.data ? accounting(majorPlan.data, completed, manual) : undefined;
@@ -77,13 +86,36 @@ export function WorkspaceShell() {
   const skills = Array.from(new Set(completedCourses.flatMap((item) => item.skills_gained)));
   const profileContext = String(profile.major) + "-" + profile.grade;
   const targetId = target?.view === view || (view === "career" && (target?.view === "directions" || target?.view === "outlets")) ? target?.id : undefined;
+  const courseMajor = view === "courses" && targetId !== "credits" ? catalog.data?.majors.find((row) => row.major_id === targetId) : undefined;
+  const courseProfile = courseMajor ? { ...profile, major: courseMajor.major_id, grade: Math.min(profile.grade, undergraduateYears(courseMajor.duration_years)) } : profile;
   const profileDataReady = ready && Boolean(majorPlan.data);
   const preset = presets.find((item) => item.profile.major === profile.major && item.profile.grade === profile.grade &&
     item.profile.direction === profile.direction && item.profile.competition === profile.competition &&
     item.profile.goals.length === profile.goals.length && item.profile.goals.every((goal) => profile.goals.includes(goal)));
 
+  const { unlockBadge } = achievements;
+  const completeDiagnosis = useCallback(() => unlockBadge("first_diagnosis"), [unlockBadge]);
+  useEffect(() => { if (bookmarks.length >= 3) unlockBadge("plan_exporter"); }, [bookmarks.length, unlockBadge]);
+  useEffect(() => {
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform));
+    function shortcut(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing) return;
+      const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+      if (dialog && dialog.getAttribute("aria-label") !== "全站秒搜") return;
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && (focused.matches("input, textarea") || focused.isContentEditable) &&
+          !dialog?.contains(focused)) return;
+      event.preventDefault();
+      if (dialog) dialog.querySelector<HTMLInputElement>("input")?.focus();
+      else setSearchOpen(true);
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+
   function toggleBookmark(item: BookmarkItem) {
     if (!bookmarksReady) return;
+    if (item.type === "competition" && !bookmarks.some((row) => bookmarkKey(row) === bookmarkKey(item))) unlockBadge("contest_scout");
     setBookmarks((previous) => previous.some((row) => bookmarkKey(row) === bookmarkKey(item))
       ? previous.filter((row) => bookmarkKey(row) !== bookmarkKey(item)) : [...previous, sanitizeBookmark(item)]);
   }
@@ -100,15 +132,16 @@ export function WorkspaceShell() {
   }
 
   function toggleCourse(id: string) {
+    const major = courseProfile.major;
     setCompletedMap((previous) => {
-      const courses = previous[profile.major] ?? [];
-      return { ...previous, [profile.major]: courses.includes(id) ? courses.filter((course) => course !== id) : [...courses, id] };
+      const courses = previous[major] ?? [];
+      return { ...previous, [major]: courses.includes(id) ? courses.filter((course) => course !== id) : [...courses, id] };
     });
   }
 
   function applyProfile(next: Profile) {
     profileSession.current += 1;
-    setProfile({ ...next });
+    saveProfile(next);
   }
 
   function changeMajor(major: string) {
@@ -134,13 +167,27 @@ export function WorkspaceShell() {
     navigate(resource.view === "outlets" || resource.view === "directions" ? "career" : resource.view, resource);
   }
 
+  function syncPersona(text: string) {
+    const context = Array.from(new Set([...(profile.interviewContext?.split("\n") ?? []), text].filter(Boolean))).join("\n");
+    saveProfile({ ...profile, interviewContext: context });
+    ask(text + "。请结合这个画像，给我一个两周内能尝试的方向和行动清单。");
+  }
+
+  function openSearchResult(resource: ResourceTarget) {
+    setSearchOpen(false);
+    setCounselor(false);
+    openResource(resource);
+  }
+
   function askAboutPage() {
-    const title = context || (view === "courses" ? profileMajorName + "培养方案"
+    const title = context || (view === "courses" ? (courseMajor?.major_name ?? profileMajorName) + "培养方案"
       : navigation.find((item) => item.id === view)?.title);
     ask(title ? "关于「" + title + "」，我想了解" : "");
   }
 
-  return <CorrectionContext.Provider value={(target = blankTarget) => setCorrection(target)}>
+  return <AchievementContext.Provider value={achievements}>
+    <CompareContext.Provider value={compare}>
+    <CorrectionContext.Provider value={(target = blankTarget) => setCorrection(target)}>
     <BookmarkContext.Provider value={{ bookmarks, onToggleBookmark: toggleBookmark }}>
     <PrintStudyPlan {...studyPlan} />
     <a className="skip-link" href="#workspace-main">跳到主工作区</a>
@@ -152,6 +199,8 @@ export function WorkspaceShell() {
         </div>
       </div>
       <div className="top-tools">
+        <button type="button" className="studio-button whitespace-nowrap" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
+          onClick={() => setSearchOpen(true)}><Search size={16} className="text-lake" /> 全站秒搜 <kbd className="command-key">{mac ? "⌘K" : "Ctrl+K"}</kbd></button>
         {!counselor && <button type="button" className="studio-button profile-trigger" onClick={() => setEditProfile(true)}
           aria-label="切换学生画像" aria-haspopup="dialog"><GraduationCap size={17} className="shrink-0 text-lake" />
           <span>{grades[profile.grade - 1]} · {profileMajorName}</span><ChevronDown size={14} className="ml-auto shrink-0 text-ink-muted" />
@@ -192,30 +241,37 @@ export function WorkspaceShell() {
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
         <ConversationalHubView key={profileSession.current} profileSession={profileSession}
           profile={profile} active={!counselor && view === "chat"} prompt={prompt}
-          onOpen={openResource} onProfile={setProfile} />
+          onOpen={openResource} onProfile={saveProfile} onPersona={syncPersona}
+          interviewLabel="6 步深度诊断访谈" onDiagnosis={completeDiagnosis} />
+        <InteractivePlayHubView active={!counselor && view === "play"} profile={profile}
+          initialTab={target?.view === "play" ? target.id : undefined} navigationVersion={navigationVersion}
+          onOpen={openResource} onPersona={syncPersona} />
         {counselor ? <CounselorDashboardView /> : <>
-          {view === "career" && <CareerAndSkillsHubView profile={profile} target={targetId ? target : undefined} key={navigationVersion}
+          {view === "career" && <CareerAndSkillsHubView profile={profile} skills={skills} target={targetId ? target : undefined} key={navigationVersion}
             onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} />}
           {view === "toolbox" && <>
             {majorPlan.error && <Failure message={majorPlan.error} retry={majorPlan.retry} />}
-            <GrowthToolboxView {...studyPlan} plan={majorPlan.data} courses={completedCourses} onJump={jumpBookmark} onOpen={openResource} />
+            <GrowthToolboxView {...studyPlan} plan={majorPlan.data} courses={completedCourses} onJump={jumpBookmark} onOpen={openResource} onAdvisor={() => navigate("chat")} />
           </>}
-          {view === "courses" && (ready && creditsReady ? <CourseDagView profile={profile} completed={completed} onToggle={toggleCourse}
-            key={navigationVersion} onOpen={openResource} focusCredits={targetId === "credits"} focusSectionId={policySectionId} onMajor={changeMajor}
-            onSetCompleted={(ids) => setCompletedMap((previous) => ({ ...previous, [profile.major]: ids }))}
-            manual={manual} onManual={(value) => setManualCredits((previous) => ({ ...previous, [profile.major]: value }))} />
+          {view === "courses" && (ready && creditsReady ? <CourseDagView profile={courseProfile} completed={completedMap[courseProfile.major] ?? []} onToggle={toggleCourse}
+            key={navigationVersion} onOpen={openResource} focusCredits={targetId === "credits"} focusSectionId={policySectionId} onMajor={(major) => { changeMajor(major); setTarget(undefined); }}
+            onSetCompleted={(ids) => setCompletedMap((previous) => ({ ...previous, [courseProfile.major]: ids }))}
+            manual={manualCredits[courseProfile.major] ?? emptyManualCredits}
+            onManual={(value) => setManualCredits((previous) => ({ ...previous, [courseProfile.major]: value }))} />
             : <Loading label="正在恢复本地选课进度…" />)}
           {view === "labs" && <ResearchLabsView key={profileContext + navigationVersion} profile={profile} skills={skills}
             courses={completedCourses.map((item) => item.name)} initialId={targetId}
             initialMode={target?.view === "labs" && "mode" in target ? target.mode : undefined} onContext={setContext}
-            profileMajorName={profileMajorName} profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} />}
+            profileMajorName={profileMajorName} profileCollege={profileMajor?.college} profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} />}
           {view === "competitions" && <CompetitionsView profile={profile} key={navigationVersion} initialId={targetId} onContext={setContext} />}
           {(view === "grad_paths" || view === "public_party" || view === "awards_academies") &&
             <PoliciesHubView key={view + navigationVersion} section={view}
-              initialTab={targetId as PolicyTab | undefined} initialSectionId={policySectionId} onContext={setContext} />}
+              initialTab={targetId as PolicyTab | undefined} initialSectionId={policySectionId} grade={profile.grade}
+              initialJargon={target && "jargon" in target ? target.jargon : undefined} onContext={setContext} />}
         </>}
       </main>
     </div>
+    <CommandSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openSearchResult} />
     <footer className="workspace-footer">
       <span className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-pine" />{disclaimer}</span>
       <button type="button" className="text-link inline-flex shrink-0 items-center gap-1" onClick={() => setCorrection(blankTarget)}>
@@ -257,7 +313,9 @@ export function WorkspaceShell() {
     {correction && <CorrectionDialog initial={correction} majorNames={new Set(catalog.data?.majors.map((row) => row.major_name))}
       onClose={() => setCorrection(undefined)} />}
     </BookmarkContext.Provider>
-  </CorrectionContext.Provider>;
+  </CorrectionContext.Provider>
+    </CompareContext.Provider>
+  </AchievementContext.Provider>;
 }
 
 function CorrectionDialog({ initial, onClose, majorNames }: { initial: CorrectionTarget; onClose: () => void; majorNames: ReadonlySet<string> }) {

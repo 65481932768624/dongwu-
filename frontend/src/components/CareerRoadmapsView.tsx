@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote, useStoredState, type Profile } from "@/lib/workspace";
+import { skillTokens } from "@/lib/matching";
+import { ScenarioFilters, matchesScenario } from "./ScenarioFilters";
 import { CompareButton, CompareTray, outletCompare, type CompareState } from "./CompareTray";
 import { BookmarkButton, BulletList, DataNote, Empty, Failure, Loading, MajorPicker, Meter, Source, Tags } from "./WorkspaceUI";
 
@@ -22,14 +24,15 @@ const matrixLabels = {
   must_have: "必备硬技能", tools_and_frameworks: "工具与框架", bonus_skills: "进阶加分", campus_foundations: "校内基础课",
 };
 
-export function CareerRoadmapsView({ profile, initialId, onAsk, onContext, compare }: {
-  profile: Profile; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void; compare: CompareState;
+export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContext, compare }: {
+  profile: Profile; skills: string[]; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void; compare: CompareState;
 }) {
   const [major, setMajor] = useState(initialId === "major" ? profile.major : "");
   const majorMatches = useRemote(profile.major, () => api.listOutlets({ major_id: profile.major }));
   const [selected, setSelected] = useState(initialId ?? "");
   const [sector, setSector] = useState("");
   const [industry, setIndustry] = useState("");
+  const [scenario, setScenario] = useState("");
   const [keyword, setKeyword] = useState("");
   const [skill, setSkill] = useState("");
   const [progress, setProgress] = useStoredState<Record<string, string[]>>("soopath-roadmap-progress", {});
@@ -37,12 +40,18 @@ export function CareerRoadmapsView({ profile, initialId, onAsk, onContext, compa
   const results = useRemote(JSON.stringify(filters), () => api.listOutlets(filters));
   const all = useRemote("outlet-sectors", () => api.listOutlets());
   const pattern = sectors.find(([label]) => label === sector)?.[1];
-  const outlets = (results.data ?? []).filter((row) => !pattern || pattern.test(row.category));
+  const outlets = (results.data ?? []).filter((row) => (!pattern || pattern.test(row.category)) && matchesScenario(scenario, row));
   const industries = Array.from(new Set((all.data ?? []).filter((row) => !pattern || pattern.test(row.category))
     .map((row) => row.industry_sector).filter(Boolean))).sort();
   const categories = Array.from(new Set(outlets.map((item) => item.category)));
   const outlet = outlets.find((item) => item.outlet_id === selected) ??
     outlets.find((item) => profile.direction && item.title.includes(profile.direction)) ?? outlets[0];
+  const title = outlet?.title;
+  useEffect(() => { if (title) onContext(title); }, [onContext, title]);
+  const owned = new Set([...(profile.knownSkills ?? []), ...skills].flatMap((skill) => skillTokens(skill)));
+  const required = outlet?.must_have_skills ?? [];
+  const matched = required.filter((skill) => skillTokens(skill).some((token) => owned.has(token)));
+  const missing = required.filter((skill) => !matched.includes(skill));
   const done = outlet ? progress[outlet.outlet_id] ?? [] : [];
   const topicKey = (stage: string, topic: string) => `${stage}|${topic}`;
   const topics = outlet?.learning_roadmap.flatMap((stage) => stage.topics.map((topic) => topicKey(stage.stage, topic))) ?? [];
@@ -58,6 +67,7 @@ export function CareerRoadmapsView({ profile, initialId, onAsk, onContext, compa
 
   return <>
     <section className="studio-panel space-y-3 p-4" aria-label="岗位筛选">
+      <ScenarioFilters value={scenario} onChange={setScenario} />
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <select className="studio-input min-w-0" aria-label="行业板块" value={sector} onChange={(event) => { setSector(event.target.value); setIndustry(""); }}>
           <option value="">全部行业板块</option>{sectors.map(([label]) => <option key={label}>{label}</option>)}
@@ -110,6 +120,13 @@ export function CareerRoadmapsView({ profile, initialId, onAsk, onContext, compa
           </button></div>
         </header>
         <section className="space-y-3 p-5 lg:p-6">
+          <h3 className="section-title">与我已会技能的匹配进度</h3>
+          <p className="text-sm tabular-nums text-ink-secondary">{matched.length} / {required.length} 项必备技能</p>
+          {required.length ? <>
+            <div className="skill-match-progress" role="progressbar" aria-label="必备技能匹配率" aria-valuemin={0} aria-valuemax={100}
+              aria-valuenow={Math.round(matched.length / required.length * 100)}><span style={{ width: `${matched.length / required.length * 100}%` }} /></div>
+            <div className="flex flex-wrap gap-2"><Tags items={matched} color="pine" /><Tags items={missing} color="ginkgo" /></div>
+          </> : <p className="text-sm text-ink-muted">暂无公开必备技能条目。</p>}
           <h3 className="section-title">高频 JD 核心要求</h3>
           <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-ink-secondary">{outlet.jd_core_requirements.map((line, index) =>
             <li key={index}>{safeText(line.replace(/^\d+[.、]\s*/, ""))}</li>)}</ol>
@@ -126,8 +143,8 @@ export function CareerRoadmapsView({ profile, initialId, onAsk, onContext, compa
             <span className="inline-flex items-center gap-1.5 text-xs text-pine"><ClipboardCheck size={15} /> 已掌握 {checked} / {topics.length} 项</span>
           </div>
           <Meter value={topics.length ? checked / topics.length * 100 : 0} label="路线知识点进度" />
-          <ol className="vertical-timeline">
-            {outlet.learning_roadmap.map((stage) => <li key={stage.stage}>
+          <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {outlet.learning_roadmap.map((stage) => <li key={stage.stage} className="min-w-0 rounded-panel border border-stone border-t-2 border-t-lake p-3">
               <h4 className="font-semibold">{safeText(stage.stage)} <span className="ml-2 text-sm font-normal text-lake">{safeText(stage.focus)}</span></h4>
               <div className="my-3 flex flex-wrap gap-2">{stage.topics.map((topic) => {
                 const key = topicKey(stage.stage, topic);

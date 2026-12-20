@@ -1,0 +1,3 @@
+Fixed all 5 P1 and all 5 P2 findings. Added one regression test per P1 in [test_v6_platform.py](E:/dongwu_xuetu/tests/test_v6_platform.py) and regenerated [demo-snapshot.json](E:/dongwu_xuetu/frontend/public/demo-snapshot.json). The exporter now matches the frontend’s 175-competition minimum.
+
+All seven requested checks passed with zero failures. The validator accepted all 51 JSON files, all 68 tests passed, and the security scan, TypeScript check, production build, and static export build passed.

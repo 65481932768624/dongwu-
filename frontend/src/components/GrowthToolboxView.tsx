@@ -1,14 +1,14 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Award, Plus, Trash2 } from "lucide-react";
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from "recharts";
 import { api } from "@/lib/api";
 import { grades, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { CourseItem, MajorPlan, Provenance } from "@/types/api";
 import type { ResourceTarget } from "./ConversationalHubView";
 import { StudyPlanList, type StudyPlanProps } from "./StudyPlanList";
-import { BookmarkContext, Empty, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
+import { AchievementContext, BookmarkContext, Empty, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
 
 const axes = ["学业与课程基础", "工具与实操技能", "科研与方法素养", "竞赛与项目作品", "综测党团与表达"];
 const benchmarks = {
@@ -20,25 +20,143 @@ const benchmarks = {
 };
 type ReferenceGoal = keyof typeof benchmarks;
 
-export function GrowthToolboxView({ plan, courses, onOpen, ...studyPlan }: StudyPlanProps & {
-  plan?: MajorPlan; courses: CourseItem[]; onOpen: (target: ResourceTarget) => void;
+export function GrowthToolboxView({ plan, courses, onOpen, onAdvisor, ...studyPlan }: StudyPlanProps & {
+  plan?: MajorPlan; courses: CourseItem[]; onOpen: (target: ResourceTarget) => void; onAdvisor: () => void;
 }) {
+  const [tab, setTab] = useState<ToolboxTab>("radar");
   return <>
     <PageHeading title="成长驾驶舱与工具箱" description="盘点能力、试算绩点、跟踪学校日程，整理可带走的学途规划。" />
-    <AbilityRadar profile={studyPlan.profile} courses={courses} plan={plan} onOpen={onOpen} />
-    <section className="studio-panel">
-      <div className="section-bar"><h2 className="section-title">苏大 4.0 GPA 试算与奖助 / 保研自测</h2></div>
-      <div className="grid divide-y divide-stone 2xl:grid-cols-2 2xl:divide-x 2xl:divide-y-0">
-        <GpaCalculator key={studyPlan.profile.major} plan={plan} />
-        <Eligibility key={studyPlan.profile.major} profile={studyPlan.profile} duration={plan?.duration_years} onOpen={onOpen} />
-      </div>
+    <nav className="section-tabs studio-panel" aria-label="成长工具">{toolboxTabs.map(([id, label]) =>
+      <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
+    <div hidden={tab !== "radar"} className="space-y-4">
+      {tab === "radar" && <AbilityRadar profile={studyPlan.profile} courses={courses} plan={plan} onOpen={onOpen} />}
+      <AchievementWall onOpen={onOpen} onAdvisor={onAdvisor} onPlan={() => setTab("plan")} />
+    </div>
+    <section className="studio-panel divide-y divide-stone" hidden={tab !== "gpa"} aria-label="苏大绩点工具">
+      <GpaCalculator key={studyPlan.profile.major} plan={plan} />
+      <GpaTarget />
     </section>
-    <CampusCalendar />
-    <section className="studio-panel">
-      <div className="section-bar"><h2 className="section-title">我的学途清单与规划书导出</h2></div>
+    <section className="studio-panel divide-y divide-stone" hidden={tab !== "eligibility"} aria-label="资格自测">
+      <Eligibility key={studyPlan.profile.major} profile={studyPlan.profile} duration={plan?.duration_years} onOpen={onOpen} />
+      <MilitaryEligibility onOpen={onOpen} />
+    </section>
+    {tab === "calendar" && <CampusCalendar />}
+    {tab === "plan" && <section className="studio-panel">
+      <div className="section-bar"><h2 className="section-title">我的学期作战一页纸</h2></div>
       <StudyPlanList {...studyPlan} />
-    </section>
+    </section>}
   </>;
+}
+
+const toolboxTabs = [
+  ["radar", "能力雷达与勋章"], ["gpa", "苏大 GPA 与目标反推"], ["eligibility", "奖助 · 征兵 · 推免自测"],
+  ["calendar", "12 月校园日历"], ["plan", "我的学期作战一页纸"],
+] as const;
+type ToolboxTab = (typeof toolboxTabs)[number][0];
+
+function AchievementWall({ onOpen, onAdvisor, onPlan }: {
+  onOpen: (target: ResourceTarget) => void; onAdvisor: () => void; onPlan: () => void;
+}) {
+  const experiences = useRemote("experiences", api.getExperiences);
+  const { unlocked, visitedCount } = useContext(AchievementContext);
+  function jump(target: string) {
+    switch (target) {
+      case "advisor": onAdvisor(); break;
+      case "courses": onOpen({ view: "courses", id: "credits" }); break;
+      case "policies": onOpen({ view: "public_party", id: "military_service" }); break;
+      case "competitions": onOpen({ view: "competitions", id: "gantt" }); break;
+      case "labs": onOpen({ view: "labs", id: "" }); break;
+      case "simulator": onOpen({ view: "play", id: "simulator" }); break;
+      case "debates": onOpen({ view: "play", id: "debates" }); break;
+      case "bookmarks": onPlan(); break;
+    }
+  }
+
+  const badges = experiences.data?.achievement_badges ?? [];
+  return <section className="studio-panel space-y-3 p-4">
+    <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="section-title">东吴成就勋章墙</h2>
+      {!!badges.length && <span className="studio-tag studio-tag-lake tabular-nums">已解锁 {badges.filter((badge) => unlocked.includes(badge.badge_id)).length} / {badges.length}</span>}</div>
+    {experiences.loading && <Loading />}
+    {experiences.error && <Failure message={experiences.error} retry={experiences.retry} />}
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{badges.map((badge) => {
+      const earned = unlocked.includes(badge.badge_id);
+      return <article className="flex flex-col gap-2 rounded-panel border border-stone p-3" key={badge.badge_id}>
+        <div className="flex items-center justify-between gap-2">
+          <Award size={19} className={earned ? "text-pine" : "text-ink-muted"} />
+          <span className={`studio-tag studio-tag-${earned ? "pine" : "neutral"}`}>{earned ? "已解锁" : "待解锁"}</span>
+        </div>
+        <h3 className="text-sm font-semibold">{badge.title}</h3><p className="text-xs leading-5 text-ink-secondary">{badge.subtitle}</p>
+        {badge.badge_id === "policy_decoder" && !earned && <p className="text-xs tabular-nums text-ink-muted">已浏览 {Math.min(3, visitedCount)} / 3 个专题</p>}
+        <button className="text-link mt-auto self-start text-sm" type="button" onClick={() => jump(badge.target_view)}>
+          {earned ? "查看入口" : "前往解锁"} →
+        </button>
+      </article>;
+    })}</div>
+  </section>;
+}
+
+function GpaTarget() {
+  const fields = [["done", "当前已修学分", 0, undefined], ["current", "当前 GPA", 0, 4],
+    ["remaining", "预计剩余学分", 0, undefined], ["target", "目标 GPA", 0, 4]] as const;
+  const [input, setInput] = useState({ done: "", current: "", remaining: "", target: "" });
+  const done = Number(input.done);
+  const current = Number(input.current);
+  const remainingCredits = Number(input.remaining);
+  const target = Number(input.target);
+  const valid = fields.every(([key, , min, max]) => input[key].trim() && Number.isFinite(Number(input[key])) &&
+    Number(input[key]) >= min && (max === undefined || Number(input[key]) <= max));
+  const requiredGpa = valid && remainingCredits > 0
+    ? target + (target - current) * (done / remainingCredits) : null;
+  return <section className="space-y-3 p-4">
+    <h3 className="section-title">目标保研 / 奖学金绩点反推器</h3>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{fields.map(([key, label, min, max]) =>
+      <label className="text-sm" key={key}>{label}
+        <input className="studio-input mt-1 w-full tabular-nums" type="number" min={min} max={max} step="any"
+          value={input[key]} onChange={(event) => setInput({ ...input, [key]: event.target.value })} />
+      </label>)}</div>
+    <div aria-live="polite" className={`studio-callout ${requiredGpa !== null && requiredGpa > 4 + 1e-9 ? "amber" : "lake"} text-sm tabular-nums`}>
+      {!valid ? "填写非负学分和 0–4 的 GPA。"
+        : remainingCredits === 0 ? "暂无剩余学分，当前 GPA 即为最终绩点"
+        : requiredGpa === null || !Number.isFinite(requiredGpa) ? "无法计算所需 GPA，请核对学分和目标。"
+        : requiredGpa > 4 + 1e-9 ? `剩余课程需达到 GPA ${requiredGpa.toFixed(2)}，超过 4.0 上限，目标无法仅靠剩余课程达到。`
+        : requiredGpa <= 0 ? "已锁定目标！后续课程只要不挂科即可稳超目标 GPA"
+        : requiredGpa <= 1 ? `剩余课程目标 GPA 为 ${requiredGpa.toFixed(2)}。按每门至少 60 分的通过方案，可以达到此目标。`
+        : `若剩余课程均取得相同百分制成绩，需要每门约 ${(100 - Math.sqrt((4 - Math.min(4, requiredGpa)) * 1600 / 3)).toFixed(1)} 分，对应 GPA ${requiredGpa.toFixed(2)}。`}
+    </div>
+    <p className="text-xs text-ink-muted">按计入绩点的学分估算。成绩不同时，应先逐门换算绩点，再按学分加权。</p>
+  </section>;
+}
+
+function MilitaryEligibility({ onOpen }: { onOpen: (target: ResourceTarget) => void }) {
+  const [study, setStudy] = useState("");
+  const [service, setService] = useState("");
+  const candidate = service === "计划应征";
+  const eligible = study === "普通全日制在校生、毕业生或入学新生";
+  const verifiedRoute = service === "义务兵或招收为军士" || service === "已退役且自愿复学或入学";
+  const result = !study || !service ? "选择学籍及服役阶段，查看应核对的申请条件。"
+    : !eligible ? "当前学籍需请学校人武部和资助中心核对适用范围。"
+    : candidate ? "先核对当年对应学生类别的报名、体检和政治考核条件。学费优待按实际服役或退役复学阶段申报。"
+    : verifiedRoute ? "可进一步核对大学生士兵教育资助，准备学籍、入伍或退役及复学材料。"
+    : "现有信息不足以判断资助资格。携学籍和服役证明向学校核对。";
+  return <section className="space-y-3 p-4">
+    <h3 className="section-title">征兵与退役优待资格自测</h3>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="text-sm">学籍情况
+        <select className="studio-input mt-1 w-full" value={study} onChange={(event) => setStudy(event.target.value)}>
+          <option value="">请选择</option><option>普通全日制在校生、毕业生或入学新生</option><option>其他学籍或暂不确定</option>
+        </select>
+      </label>
+      <label className="text-sm">入伍或复学阶段
+        <select className="studio-input mt-1 w-full" value={service} onChange={(event) => setService(event.target.value)}>
+          <option value="">请选择</option><option>计划应征</option><option>义务兵或招收为军士</option>
+          <option>已退役且自愿复学或入学</option><option>其他情况或暂不确定</option>
+        </select>
+      </label>
+    </div>
+    <p className={`studio-callout ${eligible && verifiedRoute ? "lake" : "amber"} text-sm`} aria-live="polite">{result}</p>
+    <button className="text-link text-sm" type="button" onClick={() => onOpen({ view: "public_party", id: "military_service",
+      sectionId: candidate ? "registration_and_schedule" : "financial_and_tuition_benefits" })}>查看官方条件与办理时间 →</button>
+  </section>;
 }
 
 function AbilityRadar({ profile, plan, courses, onOpen }: {

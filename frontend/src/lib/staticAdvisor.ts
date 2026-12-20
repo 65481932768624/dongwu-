@@ -102,9 +102,22 @@ function wordSet(value: string, stop: string[]) {
   return words;
 }
 
+function directAidMatches(message: string, index: AdvisorIndex) {
+  if (/当兵.*(?:学费|多少钱)|入伍.*学费|退役.*补偿/.test(message)) {
+    return index.policies.filter((row) => row.policy_tab === "military_service" && row.policy_section_id === "financial_and_tuition_benefits");
+  }
+  if (/多少钱|多少元|金额|奖学金标准|国奖.*国励|国励.*国奖/.test(message)) {
+    return index.policies.filter((row) => row.policy_tab === "scholarships" &&
+      ["sch_national", "sch_national_励志"].includes(row.policy_section_id ?? "") &&
+      row.aliases.some((alias) => includesTerm(searchKey(alias), message)));
+  }
+  return [];
+}
+
 function policyMatches(message: string, index: AdvisorIndex, allowedTab?: PolicyTab): IndexedPolicy[] {
   const scopes = Object.fromEntries(Object.entries(index.policy_terms).map(([tab, terms]) =>
     [tab, terms.filter((term) => includesTerm(term, message))])) as Record<PolicyTab, string[]>;
+  if (/二等功/.test(message)) (scopes.military_service ??= []).push("二等功");
   if (!Object.values(scopes).some((terms) => terms.length)) return [];
   const words = wordSet(message, index.word_stop);
   function overlap(value: string) {
@@ -116,10 +129,13 @@ function policyMatches(message: string, index: AdvisorIndex, allowedTab?: Policy
     const search = searchKey(row.search_text);
     const aliases = row.aliases.filter((alias) => includesTerm(searchKey(alias), message));
     const topic = scopes[row.policy_tab] ?? [];
+    if (row.policy_tab === "military_service" && !topic.length) return [];
     const titleHits = topic.filter((term) => includesTerm(term, title));
     const bodyHits = topic.filter((term) => includesTerm(term, search));
     if (!aliases.length && !titleHits.length && !bodyHits.length) return [];
-    const score = (title && includesTerm(title, message) ? 25 : 0) + 5 * Math.min(3, overlap(title))
+    const priority = row.policy_tab === "military_service" && row.policy_section_id === "financial_and_tuition_benefits"
+      && /优待|待遇|补贴|福利|好处|多少钱|补偿|代偿|减免/.test(message) ? 30 : 0;
+    const score = priority + (title && includesTerm(title, message) ? 25 : 0) + 5 * Math.min(3, overlap(title))
       + Math.min(10, overlap(search)) + 12 * aliases.length + 9 * titleHits.length + 2 * bodyHits.length;
     return [{ score, row }];
   }).sort((a, b) => b.score - a.score);
@@ -130,7 +146,12 @@ function policyMatches(message: string, index: AdvisorIndex, allowedTab?: Policy
   for (const { row, score } of ranked) {
     if (score >= 9 && scopes[row.policy_tab]?.length && !firstPerTab.has(row.policy_tab)) firstPerTab.set(row.policy_tab, row);
   }
-  const options = Array.from(firstPerTab.values()).slice(0, 4);
+  let options = Array.from(firstPerTab.values()).slice(0, 4);
+  if (scopes.military_service?.length && /有(?:什么|哪些|啥)(?:优待|福利|好处)/.test(message)) {
+    const ids = ["financial_and_tuition_benefits", "academic_and_transfer_benefits", "postgrad_and_baoyan_benefits"];
+    options = [...ids.flatMap((id) => index.policies.find((row) => row.policy_tab === "military_service" && row.policy_section_id === id) ?? []),
+      ...options.filter((row) => row.policy_tab !== "military_service")];
+  }
   const compareRegions = (scopes.study_abroad?.length ?? 0) >= 3;
   if (compareRegions) {
     for (const { score, row } of ranked) {
@@ -220,10 +241,12 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
   response.understood_signals = signals.signals;
   response.excluded_notes = signals.notes;
   let directions = directionMatches(query, data, signals);
-  let policies = policyMatches(signals.positive, index);
-  for (const tab of signals.tabs) {
+  const directAid = directAidMatches(signals.positive, index);
+  let policies = directAid.length ? directAid : policyMatches(signals.positive, index);
+  for (const tab of directAid.length ? [] : signals.tabs) {
     if (policies.some((row) => row.policy_tab === tab)) continue;
-    const expansion = tab === "financial_aid" ? "国家助学金 家庭经济困难认定" : searchKey([...signals.canonical, ...signals.keywords].join(" "));
+    const expansion = tab === "financial_aid" ? "国家助学金 家庭经济困难认定"
+      : tab === "military_service" ? "征兵报名 应征入伍" : searchKey([...signals.canonical, ...signals.keywords].join(" "));
     policies.push(...policyMatches(expansion, index, tab).slice(0, 1));
   }
   const known = statedSkills(context, message);
@@ -231,7 +254,7 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
   const targeted = signals.competitions.length > 0 || signals.notes.length > 0;
   if (!targeted && !labQuery && new RegExp(index.undecided_pattern).test(query) && (query.includes("看看所有方向") ||
     (!policies.length && !signals.directionIds.length && !directions.some((row) => query.includes(searchKey(row.name)))))) {
-    return { ...response, intent_mode: "undecided_explore_all", show_all_directions_picker: true,
+    return { ...response, top_three_actions: groundedActions(response), intent_mode: "undecided_explore_all", show_all_directions_picker: true,
       recommended_directions: data.directions.domain_groups.flatMap((group) =>
         data.directions.directions.filter((row) => row.domain_group === group).slice(0, 1)),
       reply: "还没想好很正常。可以先挑一件愿意试的小事：写个小工具、做一款游戏、跑一次实验，或者策划一期内容。"
@@ -243,9 +266,9 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
 
   const policyDirections = new Set(["overseas_grad_study", "civil_service_jiangsu_xuandiao", "innovation_entrepreneurship_dachuang"]);
   const explicitDirection = directions.some((row) => query.includes("「" + searchKey(row.name) + "」") || query.includes("“" + searchKey(row.name) + "”"));
-  let policyIntent = !targeted && policies.length > 0 && !explicitDirection && (!directions.length ||
+  let policyIntent = directAid.length > 0 || (!targeted && policies.length > 0 && !explicitDirection && (!directions.length ||
     (!new RegExp(index.direction_cue_pattern).test(query) && (new RegExp(index.policy_cue_pattern).test(query) ||
-      signals.tabs.length > 0 || directions.every((row) => policyDirections.has(row.direction_id)))));
+      signals.tabs.length > 0 || directions.every((row) => policyDirections.has(row.direction_id))))));
   if (!targeted && !policyIntent && new RegExp(index.follow_up_pattern).test(query) && !/换(?:个|成)|改(?:问|成)|另外|转向/.test(query)) {
     const priorMessages = [context, ...history.filter((turn) => turn.role === "user").map((turn) => turn.content)];
     for (const content of priorMessages.reverse()) {
@@ -270,7 +293,7 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
     }
   }
 
-  if (!targeted && !directions.length && policies.length) policyIntent = true;
+  if ((!targeted && !directions.length && policies.length) || (!signals.competitions.length && policies.some((row) => row.policy_tab === "military_service"))) policyIntent = true;
   response.recommended_outlets = rankOutlets(data, majorId, signals.positive, policyIntent ? [] : directions, false, signals.excludedKeywords);
   if (policyIntent) {
     response.intent_mode = "policy_guidance";
@@ -341,14 +364,18 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
   if (signals.competitions.length) {
     response.recommended_competitions = Array.from(new Map([...signals.competitions, ...response.recommended_competitions]
       .map((row) => [row.comp_id, row])).values()).slice(0, 5);
-    response.reply = "相关赛事包括" + signals.competitions.slice(0, 4).map((row) => "「" + row.name + "」").join("、")
-      + "。核对当年赛程、参赛资格和组队要求。\n" + response.reply;
+    const schedule = signals.competitions.slice(0, 4).map((row) =>
+      `「${row.name}」报名：${row.registration_window || "查当年通知"}；决赛：${row.final_window || "查当年通知"}。`).join("\n");
+    response.reply = schedule + "\n" + response.reply;
     response.cited_sources.push(...signals.competitions.slice(0, 4).map((row) => citation(row.name, { ...row, source_url: row.official_url || row.source_url })));
   }
-  if (!policyIntent && directions.length && (signals.notes.length || signals.tabs.includes("financial_aid"))) {
+  if (!policyIntent && directions.length && (signals.notes.length || signals.tabs.some((tab) => tab === "financial_aid" || tab === "military_service"))) {
     response.reply += policies.filter((row) => signals.tabs.includes(row.policy_tab)).map((row) => "\n" + row.title + "：" + row.summary).join("");
   }
 
+  if (policies.some((row) => row.policy_tab === "military_service") && !response.reply.includes(policies.find((row) => row.policy_tab === "military_service")!.summary)) {
+    response.reply += policies.filter((row) => row.policy_tab === "military_service").map((row) => "\n" + row.title + "：" + row.summary).join("");
+  }
   response.policy_cards = policies.map(({ name, aliases, search_text, stale_warning, ...card }) => card);
   response.cited_sources.push(...policies.map((row) => ({
     title: row.title, url: row.source_url, collected_at: row.collected_at,
@@ -357,6 +384,28 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
   })));
   response.cited_sources = response.cited_sources.filter((item) => /^https?:\/\//.test(item.url));
   return sanitizeAdvisorOutput(response, clean);
+}
+
+function groundedActions(response: AdvisorChatResponse) {
+  const [policy] = response.policy_cards;
+  const [contest] = response.recommended_competitions;
+  const [direction] = response.recommended_directions;
+  const [lab] = response.recommended_labs;
+  const [job] = response.recommended_outlets;
+  const watch = policy ? `核对「${policy.title}」的适用条件与截止日。` : "每周检查核心课与通识学分进度。";
+  const actions = (week: string, semester: string, deadline = watch) =>
+    [`本周行动：${week}`, `本学期主攻：${semester}`, `重点盯防：${deadline}`];
+  if (response.policy_cards.some((card) => card.policy_tab === "military_service")) return actions(
+    "向学校人武部核对当年报名窗口和保留学籍材料。", "和辅导员梳理在校入伍及退役复学的学业衔接安排。",
+    "记录学费补偿和退役复学的办理期限，核对当年官方通知。");
+  if (contest) return actions(`核对「${contest.name}」当年报名和校内选拔。`,
+    `用${contest.required_skills.slice(0, 2).join("、") || "答辩与演示"}做一个参赛作品。`, policy ? watch : "标记报名截止日和决赛周。");
+  if (direction) return actions(`从「${direction.name}」选一个入门练习。`,
+    `集中练习${direction.recommended_skills.slice(0, 2).join("、") || direction.name}，整理一份可展示的成果。`);
+  if (policy) return actions(`打开「${policy.title}」的官方通知，列出待核对的问题。`, "按适用条件补齐证明材料，预留提交时间。");
+  if (lab) return actions(`查阅「${lab.lab_name}」的公开项目与进组要求。`, "围绕课题组技能做一次可复现的小练习。", "核对导师公开联络方式和本科生招募安排。");
+  if (job) return actions(`对照「${job.title}」做一份技能差距表。`, "练习一项岗位核心技能并整理成作品。", "提前核对实习和课程考试时间。");
+  return actions("选一个感兴趣的方向，用一小时完成入门练习。", "每两周做一个小项目，用成果比较两个方向。");
 }
 
 function sanitizeAdvisorOutput<T extends AdvisorChatResponse>(response: T, clean: (value: string, preserveAid?: boolean) => string): T {
@@ -377,6 +426,7 @@ function sanitizeAdvisorOutput<T extends AdvisorChatResponse>(response: T, clean
   if (response.skill_gap_summary) response.skill_gap_summary = Object.fromEntries(Object.entries(response.skill_gap_summary)
     .map(([key, value]) => [key, Array.isArray(value) ? value.map((item) => typeof item === "string" ? redact(item) : item)
       : typeof value === "string" ? redact(value) : value]));
+  response.top_three_actions = groundedActions(response).map((value) => redact(value));
   response.suggested_actions = response.suggested_actions.map((value) => redact(value));
   response.follow_up_questions = response.follow_up_questions.map((value) => redact(value));
   response.policy_cards = response.policy_cards.map((row) => {
@@ -445,7 +495,7 @@ function rankOutlets(data: AdvisorCatalog, majorId: string, query: string, direc
 const grades = ["大一", "大二", "大三", "大四", "大五"];
 
 export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInterviewRequest): AdvisorInterviewResponse {
-  const original: AdvisorIntake = payload.intake ?? { step: 1, primary_goals: [], interest_areas: [], skill_level: "", extra_notes: "" };
+  const original: AdvisorIntake = { step: 1, primary_goals: [], interest_areas: [], skill_level: "", extra_notes: "", ...payload.intake };
   const { goals: goalOptions, questions, levels, interests: interestOptions, policy_terms, policy_cards, stage_advice,
     goal_revision_pattern, level_pattern } = data.advisor.interview;
   const majors = data.majors_catalog.majors;
@@ -581,7 +631,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     Number(b.tier === (grade === 1 ? "T3" : "T1")) - Number(a.tier === (grade === 1 ? "T3" : "T1"))).slice(0, 4);
   const topics = new Set(["credits", ...goals, ...Object.keys(policy_terms).filter((topic) =>
     policy_terms[topic].some((term) => includesTerm(searchKey(term), focus)))]);
-  const tabTopics: Partial<Record<PolicyTab, string>> = { financial_aid: "financial_aid", scholarships: "scholarship",
+  const tabTopics: Partial<Record<PolicyTab, string>> = { financial_aid: "financial_aid", military_service: "military_service", scholarships: "scholarship",
     party_youth_league: "party", study_abroad: "study_abroad", postgrad_recommendation: "postgrad_recommend", entrepreneurship: "entrepreneurship" };
   signals.tabs.forEach((tab) => { if (tabTopics[tab]) topics.add(tabTopics[tab]!); });
   for (const goal of ["civil_service", "postgrad_exam"]) {
@@ -598,6 +648,8 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
   }
   if (undecided) summary += "可以从全景方向盘选两项尝试，再根据体验收窄方向。";
   if (pace || hours) summary += "按你选择的学业节奏和每周时间预算，先安排一个可完成的小任务。";
+  const cards = policy_cards.filter(({ topic }) => topics.has(topic)).map(({ topic, ...card }) => card);
+  summary += cards.flatMap((card) => card.official_policy_text ? ["\n" + card.title + "：" + card.official_policy_text] : []).join("");
   const result = sanitizeAdvisorOutput<AdvisorInterviewResponse>({
     ...response, diagnosis_summary: "", reply: summary, show_all_directions_picker: undecided,
     intent_mode: undecided ? "undecided_explore_all" : "targeted_recommendation",
@@ -605,7 +657,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     recommended_directions: undecided ? unique(candidates.map((row) => row.domain_group)).flatMap((group) =>
       [...directions, ...candidates].filter((row) => row.domain_group === group && !signals.excludedIds.includes(row.direction_id)).slice(0, 1)) : directions,
     recommended_outlets: outlets, recommended_labs: labs,
-    recommended_competitions: competitions, policy_cards: policy_cards.filter(({ topic }) => topics.has(topic)).map(({ topic, ...card }) => card),
+    recommended_competitions: competitions, policy_cards: cards,
     follow_up_questions: [...(outlets.length ? ["我想了解「" + outlets[0].title + "」，应该先补哪项技能？"] : []),
       "我的" + major.major_name + "培养方案中，哪些课可以作为下一步的基础？", "怎样把推荐的竞赛或课题组安排到这个学期？"],
   }, clean);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
 import type { GoalType, PlannerResponse } from "@/types/api";
 import { safeStudentText } from "./privacy";
@@ -41,6 +41,20 @@ export interface Profile {
   interviewContext?: string;
   knownSkills?: string[];
   priorAchievements?: string[];
+}
+
+export function sanitizeProfile(profile: Profile): Profile {
+  const cleanText = (value: unknown) => typeof value === "string" ? safeStudentText(value) : undefined;
+  const cleanList = (values?: string[]) => Array.isArray(values)
+    ? values.filter((value) => typeof value === "string").map((value) => safeStudentText(value))
+    : undefined;
+  return {
+    ...profile,
+    direction: cleanText(profile.direction),
+    interviewContext: cleanText(profile.interviewContext),
+    knownSkills: cleanList(profile.knownSkills),
+    priorAchievements: cleanList(profile.priorAchievements),
+  };
 }
 
 export type SavedPlan = { plan: PlannerResponse; changes: string[]; warningCap: number };
@@ -159,6 +173,23 @@ export function useRemote<T>(key: string, load: () => Promise<T>, enabled = true
   return { data: active?.error ? undefined : active?.latest, previous: result?.latest, error: active?.error, loading: enabled && !active, retry };
 }
 
+function storedIds(value: string[]) {
+  return Array.isArray(value) ? Array.from(new Set(value.filter((id) => typeof id === "string" && /^[a-z_]+$/.test(id)))) : [];
+}
+
+export function useAchievements() {
+  const [unlocked, setUnlocked, ready] = useStoredState<string[]>("soopath-achievements", [], storedIds);
+  const [visited, setVisited, visitsReady] = useStoredState<string[]>("soopath-policy-tabs", [], storedIds);
+  const unlockBadge = useCallback((id: string) => {
+    if (ready) setUnlocked((items) => items.includes(id) ? items : [...items, id]);
+  }, [ready, setUnlocked]);
+  const visitPolicy = useCallback((id: string) => {
+    if (visitsReady) setVisited((items) => items.includes(id) ? items : [...items, id]);
+  }, [visitsReady, setVisited]);
+  useEffect(() => { if (visited.length >= 3) unlockBadge("policy_decoder"); }, [visited, unlockBadge]);
+  return { unlocked, unlockBadge, visitPolicy, visitedCount: visited.length };
+}
+
 export interface BookmarkItem {
   type: "outlet" | "direction" | "lab" | "competition" | "policy";
   id: string;
@@ -194,15 +225,17 @@ export function useManualCredits() {
 }
 
 export function buildStudyPlanMarkdown(profile: Profile, majorName: string, bookmarks: BookmarkItem[], completedCount: number, totalCredits: number) {
+  const { direction, knownSkills, priorAchievements, interviewContext } = sanitizeProfile(profile);
   const escape = (value: string) => safeStudentText(value).replace(/[\r\n]+/g, " ").replace(/[<>&]/g, (character) =>
     ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[character] ?? character)).replace(/[\\`*_{}\[\]]/g, "\\$&");
   const lines = ["# 东吴学途规划书", "", `**学籍** ${escape(majorName)} · ${grades[profile.grade - 1] ?? "本科"}`,
     `**目标** ${[...profile.goals.map((goal) => goalLabels[goal]), ...(profile.competition ? ["竞赛"] : [])].join("、") || "探索中"}`,
     `**学分进度** 已勾修 ${completedCount} 门课程 · 已修 ${totalCredits} 学分`, ""];
-  for (const [title, entries] of [["已有技能", profile.knownSkills], ["已有成果", profile.priorAchievements]] as const) {
+  if (direction) lines.push("**方向** " + escape(direction), "");
+  for (const [title, entries] of [["已有技能", knownSkills], ["已有成果", priorAchievements]] as const) {
     if (entries?.length) lines.push("## " + title, "", ...entries.map((value) => "- " + escape(value)), "");
   }
-  const context = safeStudentText(profile.interviewContext ?? "").split(/\r?\n/).map(escape).filter(Boolean);
+  const context = (interviewContext ?? "").split(/\r?\n/).map(escape).filter(Boolean);
   if (context.length) lines.push("## 访谈概况", "", ...context.map((value) => "- " + value), "");
   const safeBookmarks = sanitizeBookmarks(bookmarks);
   lines.push("## 我的学途清单", "");

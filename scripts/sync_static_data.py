@@ -34,6 +34,7 @@ from backend.app.engines.intent_nlu import COMPETITION_SHORTCUTS, POLICY_PATTERN
 from backend.app.engines.recommender import COMPETITION_ALIASES, DIRECTION_ALIASES, LAB_SKILL_ALIASES, match_direction_resources
 from backend.app.main import create_app
 from backend.app.routers.api import get_data
+from scripts.validate_data import complete_experiences
 
 
 def validate_release(data) -> None:
@@ -42,9 +43,9 @@ def validate_release(data) -> None:
         "detailed_dags": (sum(plan.has_detailed_dag for plan in data.majors.values()), 28),
         "outlets": (len(data.outlets), 240), "labs": (len(data.labs), 200),
         "directions": (len(data.directions.directions), 60),
-        "competitions": (len(data.competitions), 115), "whitelist": (len(data.whitelist.items), 84),
+        "competitions": (len(data.competitions), 175), "whitelist": (len(data.whitelist.items), 84),
         "scholarships": (len(data.policies.scholarships), 7),
-        "policies.metadata": (len(data.policies.metadata), 9),
+        "policies.metadata": (len(data.policies.metadata), 11),
     }
     missing = [f"{name} {actual}/{minimum}" for name, (actual, minimum) in sizes.items() if actual < minimum]
     if (set(data.majors) != {row.major_id for row in data.majors_catalog.majors}
@@ -52,8 +53,13 @@ def validate_release(data) -> None:
         missing.append("major plans")
     if (not complete_credit_rules(data.policies.curriculum_credit_rules)
             or not data.policies.financial_aid or not data.policies.campus_calendar
-            or not {"financial_aid", "campus_calendar"} <= data.policies.metadata.keys()):
+            or not data.policies.military_service or not data.policies.policy_decoders.get("guides")
+            or not {"financial_aid", "campus_calendar", "military_service", "policy_decoders"} <= data.policies.metadata.keys()):
         missing.append("policy bundles")
+    if not complete_experiences(data.experiences):
+        missing.append("experiences")
+    if any(not lab.campus for lab in data.labs):
+        missing.append("lab campuses")
     if not data.intent_taxonomy.get("colloquial_synonyms"):
         missing.append("intent taxonomy")
     if missing:
@@ -90,7 +96,7 @@ def main() -> int:
     detailed = [plan for plan in data.majors.values() if plan.has_detailed_dag]
     indexed_policies = policy_index(data.policies)
     snapshot = {
-        "version": "5.0",
+        "version": "6.0",
         "health": {
             "status": "ok",
             "llm_mode": "offline",
@@ -107,6 +113,7 @@ def main() -> int:
         "competitions": competitions,
         "whitelist_84": whitelist_84,
         "policies": policies,
+        "experiences": data.experiences,
         "intent_taxonomy": data.intent_taxonomy,
         "counselor": counselor,
         "directions": directions,

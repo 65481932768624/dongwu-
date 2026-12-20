@@ -1,0 +1,3030 @@
+{
+  "version": "6.0",
+  "collected_at": "2026-12-20",
+  "source_url": "https://www.suda.edu.cn",
+  "confidence_status": "已核实",
+  "life_simulator": {
+    "title": "东吴四年人生模拟器 · SooPath Life Simulator",
+    "subtitle": "从天赐庄钟楼的秋风出发，穿越八学期真实苏大抉择，解锁你的专属毕业图卡。",
+    "recommended_cards_per_semester": 1,
+    "play_mode_note": "每学期从 3 张专属事件卡中随机抽取 1 张（单局共 8 次抉择），重开可体验全新剧情组合并解锁全部 12 种结局。",
+    "initial_stats": {
+      "gpa": 70,
+      "research": 20,
+      "engineering": 20,
+      "campus": 25,
+      "energy": 85
+    },
+    "stat_meta": {
+      "gpa": {
+        "label": "学业绩点",
+        "hint": "0–100 映射为苏大 4.0 制估算，保研与奖学金压舱石"
+      },
+      "research": {
+        "label": "科研素养",
+        "hint": "文献阅读、实验设计、论文与大创积累"
+      },
+      "engineering": {
+        "label": "工程实战",
+        "hint": "代码、竞赛、项目原型与专业硬技能"
+      },
+      "campus": {
+        "label": "校园综合",
+        "hint": "党团历练、志愿服务、组织领导与跨界视野"
+      },
+      "energy": {
+        "label": "身心精力",
+        "hint": "精力跌至 0 会触发熬夜挂科或生病休整惩罚，请劳逸结合！"
+      }
+    },
+    "energy_penalty_rule": {
+      "threshold": 0,
+      "title": "凌晨两点警报：熬夜爆肝触发休整惩罚",
+      "description": "连轴转终于把身体透支到亮红灯！校医院开出了强制休息单，部分课程状态下滑。",
+      "deltas": {
+        "gpa": -6,
+        "research": -2,
+        "engineering": -2,
+        "campus": -3,
+        "energy": 35
+      }
+    },
+    "semester_decks": [
+      {
+        "event_id": "s1_e1",
+        "semester": 1,
+        "semester_label": "大一上 · 初入东吴",
+        "tag": "党团抉择",
+        "title": "红楼旁的入党启蒙宣讲",
+        "story": "天赐庄的银杏刚泛黄，辅导员在班会后发来通知：本学期第一批入党申请书接收窗口即将开启，同时“智慧团建”关系也刚完成转接。室友小声问你：“大一就写申请书，会不会太早了？”",
+        "policy_hook": "party_youth_league",
+        "policy_tip": "苏大发展党员需经历申请、积极分子、发展对象、预备党员、正式党员五阶段，周期通常约 2—3 年；想在大四上赶上江苏名校优生选调等窗口，大一递交申请时间最从容。",
+        "choices": [
+          {
+            "choice_id": "s1_e1_a",
+            "label": "认真撰写申请书，大一上就递交并参加团课",
+            "outcome_text": "你工整写下初心，成功迈出五阶段第一步，早早拿到未来选调生与研支团的时间主动权。",
+            "deltas": {
+              "gpa": 1,
+              "research": 0,
+              "engineering": 0,
+              "campus": 12,
+              "energy": -5
+            },
+            "unlocks_flag": "joined_party_early"
+          },
+          {
+            "choice_id": "s1_e1_b",
+            "label": "先观望一学期，把精力全放在适应大学课程上",
+            "outcome_text": "你稳住了高数与专业导论的起跑线，心态轻松，决定大一下再考虑递交申请。",
+            "deltas": {
+              "gpa": 6,
+              "research": 2,
+              "engineering": 0,
+              "campus": -2,
+              "energy": 4
+            }
+          },
+          {
+            "choice_id": "s1_e1_c",
+            "label": "先报名学院青年志愿者协会，用行动摸清门道",
+            "outcome_text": "你在迎新和社区公益里结识了一群热心学长学姐，综测德育底盘悄然加厚。",
+            "deltas": {
+              "gpa": 0,
+              "research": 0,
+              "engineering": 0,
+              "campus": 9,
+              "energy": -3
+            },
+            "unlocks_flag": "volunteer_36h"
+          }
+        ]
+      },
+      {
+        "event_id": "s1_e2",
+        "semester": 1,
+        "semester_label": "大一上 · 初入东吴",
+        "tag": "学分红线",
+        "title": "教务选课首战与新生研讨课",
+        "story": "晚上七点准时蹲点教务系统，屏幕转圈的瞬间心跳加速。你刷到了热门的「新生研讨课」小班名额，也看到一门需要现场鉴赏的「文化与艺术」通选课还剩最后 2 个空位。",
+        "policy_hook": "all_advancement",
+        "policy_tip": "苏大通识教育选修课一般要求修满 ≥10 学分，其中「文化与艺术」类别须 ≥2 学分（硬性毕业门槛），新生研讨课则是结识本院导师的绝佳小班窗口。",
+        "choices": [
+          {
+            "choice_id": "s1_e2_a",
+            "label": "秒抢文化与艺术 2 学分通选 + 新生研讨课",
+            "outcome_text": "手速封神！你既提前划掉了毕业硬性红线，又在小班课堂里加到了导师联系方式。",
+            "deltas": {
+              "gpa": 3,
+              "research": 6,
+              "engineering": 0,
+              "campus": 4,
+              "energy": -4
+            },
+            "unlocks_flag": "art_credit_done"
+          },
+          {
+            "choice_id": "s1_e2_b",
+            "label": "全部换成最轻松的水课，先保住大一睡眠质量",
+            "outcome_text": "周三周五多出大片自由时间，精力满格，但文化与艺术学分还在待办清单里躺着。",
+            "deltas": {
+              "gpa": 2,
+              "research": -2,
+              "engineering": 0,
+              "campus": -1,
+              "energy": 10
+            }
+          },
+          {
+            "choice_id": "s1_e2_c",
+            "label": "硬选高阶编程/数理导论课，挑战自学上限",
+            "outcome_text": "期中前有点吃力，但硬核课程让你提前摸到了专业工具的门把手。",
+            "deltas": {
+              "gpa": -2,
+              "research": 4,
+              "engineering": 9,
+              "campus": 0,
+              "energy": -8
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s1_e3",
+        "semester": 1,
+        "semester_label": "大一上 · 初入东吴",
+        "tag": "校园初体验",
+        "title": "百团大战与志愿时长账本",
+        "story": "独墅湖畔的草坪热闹得像集市，辩论队、机器人队、书画社、青年志愿者协会纷纷朝你挥手。学姐笑着提醒：“苏大不少奖学金和综测细则，会看你的公益志愿时长哦。”",
+        "policy_hook": "student_work_and_volunteer_strategy",
+        "policy_tip": "苏大志愿服务时长需在官方志愿平台实名登记累计；提前在大一大二攒稳时长，避免大三大四评奖或推免前临时抱佛脚。",
+        "choices": [
+          {
+            "choice_id": "s1_e3_a",
+            "label": "加入科创/算法类技术社团，每周泡工位",
+            "outcome_text": "第一台能跑起来的小车/第一个网页诞生了，动手能力肉眼可见地起飞。",
+            "deltas": {
+              "gpa": -1,
+              "research": 2,
+              "engineering": 10,
+              "campus": 3,
+              "energy": -6
+            }
+          },
+          {
+            "choice_id": "s1_e3_b",
+            "label": "锁定一个公益项目稳攒志愿时长，兼顾自习",
+            "outcome_text": "你稳步完成 36h 志愿打卡，既温暖了姑苏古城，也给综测履历打下漂亮基础。",
+            "deltas": {
+              "gpa": 2,
+              "research": 0,
+              "engineering": 0,
+              "campus": 9,
+              "energy": -2
+            },
+            "unlocks_flag": "volunteer_36h"
+          },
+          {
+            "choice_id": "s1_e3_c",
+            "label": "一口气报 4 个社团体验卡，做最忙的新生",
+            "outcome_text": "朋友圈极其丰富，社交圈扩大一圈，但每周例会撞车让你直呼吃不消。",
+            "deltas": {
+              "gpa": -4,
+              "research": 0,
+              "engineering": 0,
+              "campus": 11,
+              "energy": -12
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s2_e1",
+        "semester": 2,
+        "semester_label": "大一下 · 分岔初现",
+        "tag": "竞赛启蒙",
+        "title": "码蹄杯与“X+ai”路演的深夜邀约",
+        "story": "春雨刚过，学院群里同时弹出两条公告：一条是「码蹄杯」本科院校赛道报名，一条是跨学院的「X+ai」校园创新路演。你的学长拍拍你：“大一重在破冰，挑一个练胆子！”",
+        "policy_hook": "entrepreneurship",
+        "policy_tip": "苏大鼓励从校级新人赛与“X+ai”课程路演起步，积累作品原型后再衔接大创项目、“苏大天宫杯”与高教学会 84 项白名单赛事。",
+        "choices": [
+          {
+            "choice_id": "s2_e1_a",
+            "label": "硬刚码蹄杯算法赛道，每晚刷题到十一点",
+            "outcome_text": "从 WA 到 AC 的快乐让人上瘾，你的代码调试速度与算法直觉显著提升。",
+            "deltas": {
+              "gpa": 1,
+              "research": 3,
+              "engineering": 12,
+              "campus": 1,
+              "energy": -9
+            }
+          },
+          {
+            "choice_id": "s2_e1_b",
+            "label": "拉上不同专业同学组队做“X+ai”跨界 Demo",
+            "outcome_text": "你在路演舞台上第一次讲清了完整方案，工程与表达双双升级。",
+            "deltas": {
+              "gpa": 0,
+              "research": 3,
+              "engineering": 7,
+              "campus": 8,
+              "energy": -6
+            }
+          },
+          {
+            "choice_id": "s2_e1_c",
+            "label": "先不参赛，去炳麟图书馆把专业基础打牢",
+            "outcome_text": "期中期末考得相当稳当，基础学科绩点稳步攀升。",
+            "deltas": {
+              "gpa": 7,
+              "research": 2,
+              "engineering": 0,
+              "campus": -2,
+              "energy": 3
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s2_e2",
+        "semester": 2,
+        "semester_label": "大一下 · 分岔初现",
+        "tag": "学业跃升",
+        "title": "转专业开放与书院二选风向",
+        "story": "校园里开始流传上一届敬文书院与转专业考核的经验贴。你在十梓街的晚风里散步，琢磨着自己到底要不要换赛道，还是留在原专业叠加辅修/跨学科自学。",
+        "policy_hook": "all_advancement",
+        "policy_tip": "苏大转专业通常在学年末开放申请，需参照接收学院考核方案（重点考察核心基础课与绩点）；辅修跨大类一般需 GPA≥1.0，修满约 25 学分可获辅修证书。",
+        "choices": [
+          {
+            "choice_id": "s2_e2_a",
+            "label": "咬牙冲刺转专业先修课与高绩点，全力一搏",
+            "outcome_text": "虽然压力拉满，但你在目标学科基础课上展现出惊人潜力。",
+            "deltas": {
+              "gpa": 8,
+              "research": 3,
+              "engineering": 4,
+              "campus": 0,
+              "energy": -10
+            }
+          },
+          {
+            "choice_id": "s2_e2_b",
+            "label": "留在原专业深耕，并规划好跨专业辅修/技能线",
+            "outcome_text": "避免了转专业适应期波动，你把本专业优势与跨界能力叠出差异化。",
+            "deltas": {
+              "gpa": 4,
+              "research": 4,
+              "engineering": 5,
+              "campus": 3,
+              "energy": -2
+            }
+          },
+          {
+            "choice_id": "s2_e2_c",
+            "label": "暂时佛系随缘，先去旁听三门感兴趣的外院课",
+            "outcome_text": "你发现自己对另一领域的审美和叙事特别有共鸣，眼界豁然开朗。",
+            "deltas": {
+              "gpa": 0,
+              "research": 2,
+              "engineering": 0,
+              "campus": 6,
+              "energy": 5
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s2_e3",
+        "semester": 2,
+        "semester_label": "大一下 · 分岔初现",
+        "tag": "助学自强",
+        "title": "生活账本、勤工助学与资助指南",
+        "story": "看着每个月的生活开销，你想起新生入学手册里写的绿色通道、校内勤工助学和国家励志奖学金。学院学工办老师也贴心发来了资助申请时间提醒。",
+        "policy_hook": "financial_aid",
+        "policy_tip": "苏大构建了困难认定、国家助学金、励志奖学金、助学贷款与校内勤工助学立体资助体系；部分奖助项目可兼得，具体标准以当年资助管理中心通知为准。",
+        "choices": [
+          {
+            "choice_id": "s2_e3_a",
+            "label": "申请图书馆/实验室勤工助学，自食其力涨见识",
+            "outcome_text": "每周值班时顺便近水楼台看遍馆藏与实验台，自强又踏实。",
+            "deltas": {
+              "gpa": 1,
+              "research": 4,
+              "engineering": 2,
+              "campus": 6,
+              "energy": -4
+            }
+          },
+          {
+            "choice_id": "s2_e3_b",
+            "label": "专注冲高绩点，瞄准国家励志/校级人民奖学金",
+            "outcome_text": "学业排名往前跃升了一截，离年底奖学金名单更近了一步。",
+            "deltas": {
+              "gpa": 6,
+              "research": 1,
+              "engineering": 1,
+              "campus": 2,
+              "energy": -5
+            }
+          },
+          {
+            "choice_id": "s2_e3_c",
+            "label": "做好月度记账与合理预算，保持规律作息",
+            "outcome_text": "花钱有章法、心态不焦虑，整个学期的状态稳如磐石。",
+            "deltas": {
+              "gpa": 2,
+              "research": 0,
+              "engineering": 0,
+              "campus": 3,
+              "energy": 8
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s3_e1",
+        "semester": 3,
+        "semester_label": "大二上 · 节奏提速",
+        "tag": "科研敲门",
+        "title": "给心仪导师发出的第一封套磁邮件",
+        "story": "你刷遍学院官网的师资名录，终于锁定了一位研究方向超酷的导师。光标在「发送」按钮上悬停了三分钟——你是先读完两篇近作再发，还是先把课程作品整理好？",
+        "policy_hook": "postgrad_recommendation",
+        "policy_tip": "早进课题组有助于衔接大创、“挑战杯”与推免科研加分；套磁邮件忌群发模板，写清年级专业、已修技能、每周可投入时间及对导师工作的具体思考最加分。",
+        "choices": [
+          {
+            "choice_id": "s3_e1_a",
+            "label": "精读导师近两年 2 篇论文，附带真诚问题发送",
+            "outcome_text": "两天后收到回信：“周五下午来实验室聊聊！”你正式敲开了科研大门。",
+            "deltas": {
+              "gpa": 0,
+              "research": 14,
+              "engineering": 4,
+              "campus": 2,
+              "energy": -8
+            },
+            "unlocks_flag": "lab_joined"
+          },
+          {
+            "choice_id": "s3_e1_b",
+            "label": "先把本学期课程小项目做扎实，带着作品集去敲门",
+            "outcome_text": "导师一眼看中你的动手执行力，邀请你协助搭建实验数据管道。",
+            "deltas": {
+              "gpa": 2,
+              "research": 9,
+              "engineering": 9,
+              "campus": 1,
+              "energy": -7
+            },
+            "unlocks_flag": "lab_joined"
+          },
+          {
+            "choice_id": "s3_e1_c",
+            "label": "觉得自己还不够格，决定大三再联系导师",
+            "outcome_text": "这学期少了组会压力，但大三面对夏令营时会略微赶时间。",
+            "deltas": {
+              "gpa": 5,
+              "research": -2,
+              "engineering": 0,
+              "campus": 0,
+              "energy": 6
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s3_e2",
+        "semester": 3,
+        "semester_label": "大二上 · 节奏提速",
+        "tag": "党团与选调",
+        "title": "班委与院学生会换届竞选",
+        "story": "换届答辩海报贴满了独墅湖和天赐庄的公告栏。学长私下提醒你：“如果未来想冲江苏名校优生选调，职务任职时长是个硬指标，大二这一年非常关键。”",
+        "policy_hook": "xuandiao",
+        "policy_tip": "江苏名校优生选调通常要求：中共党员（含预备党员）、担任班长/团支书/学生会中层副职等满 1 学年、学业成绩前 50% 及获得校级表彰（以当年公告为准）。",
+        "choices": [
+          {
+            "choice_id": "s3_e2_a",
+            "label": "竞选班长/团支书或部门负责人，扛起一学年责任",
+            "outcome_text": "办活动、收材料、对接老师练出一身组织本领，履历直接点亮选调硬门槛。",
+            "deltas": {
+              "gpa": -2,
+              "research": 0,
+              "engineering": 0,
+              "campus": 15,
+              "energy": -9
+            },
+            "unlocks_flag": "cadre_role"
+          },
+          {
+            "choice_id": "s3_e2_b",
+            "label": "竞选学习委员，服务同学同时督促自己抓学业",
+            "outcome_text": "你成了班里口碑最好的学委，班级和个人平均绩点双双起飞。",
+            "deltas": {
+              "gpa": 5,
+              "research": 1,
+              "engineering": 0,
+              "campus": 8,
+              "energy": -4
+            }
+          },
+          {
+            "choice_id": "s3_e2_c",
+            "label": "婉拒学生工作，把整块时间全留给竞赛和实验室",
+            "outcome_text": "没有繁琐消息轰炸，你在技术栈与文献阅读上实现了专注跃迁。",
+            "deltas": {
+              "gpa": 2,
+              "research": 7,
+              "engineering": 7,
+              "campus": -4,
+              "energy": 3
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s3_e3",
+        "semester": 3,
+        "semester_label": "大二上 · 节奏提速",
+        "tag": "外语与通选",
+        "title": "四六级刷分 vs 补修艺术审美课",
+        "story": "六级报名倒计时响起，教务系统里那门口碑超好的昆曲/书法/数字音乐通选课也在招人。你在炳麟图书馆二楼的窗边，列出了本学期的小目标清单。",
+        "policy_hook": "study_abroad",
+        "policy_tip": "苏大全日制本科及辅修学位未将 CET-4/6 设为硬性毕业门槛，但外校保研夏令营、海外交换与央国企简历筛选高度看重英语成绩；美育 2 学分则是实打实的毕业硬指标。",
+        "choices": [
+          {
+            "choice_id": "s3_e3_a",
+            "label": "系统冲刺六级高分，顺便练起英文学术读写",
+            "outcome_text": "成绩出来那一刻你松了口气，后续申研和夏令营的外语关稳了一半！",
+            "deltas": {
+              "gpa": 4,
+              "research": 6,
+              "engineering": 0,
+              "campus": 2,
+              "energy": -6
+            }
+          },
+          {
+            "choice_id": "s3_e3_b",
+            "label": "选修苏州园林/昆曲美育课，顺便彻底划掉 2 学分红线",
+            "outcome_text": "你在江南美学里彻底治愈了内耗，毕业审核清单上的美育绿灯亮起！",
+            "deltas": {
+              "gpa": 2,
+              "research": 0,
+              "engineering": 0,
+              "campus": 6,
+              "energy": 7
+            },
+            "unlocks_flag": "art_credit_done"
+          },
+          {
+            "choice_id": "s3_e3_c",
+            "label": "开启雅思/托福早鸟备考，试探海外申研水深",
+            "outcome_text": "你拿到了第一个语言摸底分，也对海外交换路线心里有了底。",
+            "deltas": {
+              "gpa": 1,
+              "research": 4,
+              "engineering": 0,
+              "campus": 4,
+              "energy": -9
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s4_e1",
+        "semester": 4,
+        "semester_label": "大二下 · 赛场燃脂",
+        "tag": "竞赛冲刺",
+        "title": "数模/蓝桥杯/计设三线撞期期中周",
+        "story": "春天的独墅湖夜风微凉，你的微信置顶全是备赛群。数学建模、蓝桥杯和中国大学生计算机设计大赛的热度扑面而来，但下周就是高难专业课期中测验。",
+        "policy_hook": "entrepreneurship",
+        "policy_tip": "高教学会 84 项白名单赛事是各学院综测与创新学分的重要参考，但切忌盲目堆数量——聚焦 1—2 项与目标路径强匹配的赛事冲省一/国奖，性价比最高。",
+        "choices": [
+          {
+            "choice_id": "s4_e1_a",
+            "label": "锁定核心赛项死磕到底，用实战冲击省国奖",
+            "outcome_text": "连续三个周末通宵联调换来了沉甸甸的获奖证书，工程实力脱胎换骨！",
+            "deltas": {
+              "gpa": -3,
+              "research": 5,
+              "engineering": 15,
+              "campus": 4,
+              "energy": -14
+            },
+            "unlocks_flag": "national_award"
+          },
+          {
+            "choice_id": "s4_e1_b",
+            "label": "策略取舍：只参加 1 项低冲突比赛，稳住期中绩点",
+            "outcome_text": "你学会了做减法，绩点与竞赛体验双双保持在健康区间。",
+            "deltas": {
+              "gpa": 4,
+              "research": 3,
+              "engineering": 8,
+              "campus": 2,
+              "energy": -6
+            }
+          },
+          {
+            "choice_id": "s4_e1_c",
+            "label": "果断退群保期中，转头把精力投入大创结题报告",
+            "outcome_text": "期中成绩名列前茅，大创项目的实验数据也漂亮了不少。",
+            "deltas": {
+              "gpa": 7,
+              "research": 6,
+              "engineering": 0,
+              "campus": 0,
+              "energy": -3
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s4_e2",
+        "semester": 4,
+        "semester_label": "大二下 · 赛场燃脂",
+        "tag": "征兵宣讲",
+        "title": "武装部征兵宣讲会的热血一晚",
+        "story": "退役复学的学长站在台上，讲述在边疆吹过的风与练就的自律。宣讲结束后你坐在阶梯教室最后排，看着手里印着「保留学籍、学费补偿、专项考研」的折页陷入沉思。",
+        "policy_hook": "military_service",
+        "policy_tip": "大学生应征入伍享保留学籍、学费补偿/助学贷款代偿、复学转专业便利及“退役大学生士兵”专项硕士招生计划（注意：专项计划与普通计划初试加 10 分互斥）。",
+        "choices": [
+          {
+            "choice_id": "s4_e2_a",
+            "label": "携笔从戎！报名体检奔赴军营淬炼两年",
+            "outcome_text": "两年的军旅岁月磨炼出钢铁意志与极强执行力，复学后你整个人都在发光。",
+            "deltas": {
+              "gpa": 0,
+              "research": -2,
+              "engineering": 4,
+              "campus": 18,
+              "energy": 10
+            },
+            "unlocks_flag": "did_military"
+          },
+          {
+            "choice_id": "s4_e2_b",
+            "label": "致敬军营，自己选择留在校园继续深耕专业路线",
+            "outcome_text": "你更清晰地确认了现阶段目标，按计划推进专业与升学节奏。",
+            "deltas": {
+              "gpa": 3,
+              "research": 4,
+              "engineering": 4,
+              "campus": 0,
+              "energy": 0
+            }
+          },
+          {
+            "choice_id": "s4_e2_c",
+            "label": "加入校园国防教育志愿团，协助宣传与新生军训",
+            "outcome_text": "既守住了校园学业进度，又在国防科普中收获了一群靠谱伙伴。",
+            "deltas": {
+              "gpa": 1,
+              "research": 0,
+              "engineering": 1,
+              "campus": 8,
+              "energy": -2
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s4_e3",
+        "semester": 4,
+        "semester_label": "大二下 · 赛场燃脂",
+        "tag": "暑期分流",
+        "title": "大二暑假怎么花才不虚度？",
+        "story": "夏蝉爬上图书馆外的梧桐树，寝室群里晒出了五花八门的暑假计划：有人留校跟着导师补数据，有人去园区企业打零工，还有人报名了苏大暑期支教社会实践。",
+        "policy_hook": "student_work_and_volunteer_strategy",
+        "policy_tip": "大二暑假是拉开“科研/工程/社会实践”差异的黄金窗口，也是衔接大三校级与国家级竞赛的集中集训期。",
+        "choices": [
+          {
+            "choice_id": "s4_e3_a",
+            "label": "留校独墅湖/阳澄湖吹空调肝实验与代码",
+            "outcome_text": "整个暑期没有课业打扰，你的科研与工程进度条飙升一大截！",
+            "deltas": {
+              "gpa": 1,
+              "research": 11,
+              "engineering": 10,
+              "campus": -1,
+              "energy": -10
+            },
+            "unlocks_flag": "lab_joined"
+          },
+          {
+            "choice_id": "s4_e3_b",
+            "label": "参加暑期社会实践/支教团队，攒下扎实调研故事",
+            "outcome_text": "在乡土与校园课堂之间，你写出了最有温度的调研报告。",
+            "deltas": {
+              "gpa": 0,
+              "research": 3,
+              "engineering": 0,
+              "campus": 12,
+              "energy": -4
+            },
+            "unlocks_flag": "volunteer_36h"
+          },
+          {
+            "choice_id": "s4_e3_c",
+            "label": "回家彻底充半个月电，再按每天 3 小时温和复盘",
+            "outcome_text": "精力条直接拉回健康高位，大三冲刺前你是最清醒的那个。",
+            "deltas": {
+              "gpa": 3,
+              "research": 2,
+              "engineering": 2,
+              "campus": 0,
+              "energy": 16
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s5_e1",
+        "semester": 5,
+        "semester_label": "大三上 · 关键蓄力",
+        "tag": "硬核决战",
+        "title": "电赛/智能车/“苏大天宫杯”集结号",
+        "story": "实验室的示波器和白板通宵亮着灯，“苏大天宫杯”（挑战杯校赛）与工科硬核国赛双双启动。队长拍拍肩膀：“今年冲一次最高奖，敢不敢跟我熬这波？”",
+        "policy_hook": "entrepreneurship",
+        "policy_tip": "苏大校内品牌赛事“苏大天宫杯”直接对接“挑战杯”大挑与国创赛，提前结合实验室成果申报，更易产出高含金量团队背书。",
+        "choices": [
+          {
+            "choice_id": "s5_e1_a",
+            "label": "全情投入硬核攻关，誓拿国家级/省级大奖",
+            "outcome_text": "从电路板冒烟到演示丝滑成功，团队在领奖台上笑成了最亮的星！",
+            "deltas": {
+              "gpa": -3,
+              "research": 8,
+              "engineering": 16,
+              "campus": 5,
+              "energy": -16
+            },
+            "unlocks_flag": "national_award"
+          },
+          {
+            "choice_id": "s5_e1_b",
+            "label": "专注打磨科研论文/实验图表，冲刺学术赛道",
+            "outcome_text": "你独立完成了核心消融实验与高质量绘图，导师赞不绝口。",
+            "deltas": {
+              "gpa": 2,
+              "research": 14,
+              "engineering": 4,
+              "campus": 2,
+              "energy": -10
+            }
+          },
+          {
+            "choice_id": "s5_e1_c",
+            "label": "担任路演策划与合规统筹，补强跨专业协作短板",
+            "outcome_text": "一份逻辑无懈可击的商业与政策报告让评委连连点头。",
+            "deltas": {
+              "gpa": 1,
+              "research": 3,
+              "engineering": 2,
+              "campus": 12,
+              "energy": -6
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s5_e2",
+        "semester": 5,
+        "semester_label": "大三上 · 关键蓄力",
+        "tag": "奖学金季",
+        "title": "综测排名公示与奖学金冲刺",
+        "story": "十月金桂飘香，学院公告栏贴出了年度奖学金评定通知。你翻出文件夹里的志愿证明、竞赛奖状和成绩单，发现距离更高一档只差临门一脚。",
+        "policy_hook": "scholarships",
+        "policy_tip": "苏大设国家奖学金、国家励志奖学金、人民奖学金及各类社会捐赠专项奖学金，评审同时关注学业成绩、综测表现与志愿时长，具体兼得规则见学校评奖细则。",
+        "choices": [
+          {
+            "choice_id": "s5_e2_a",
+            "label": "精心整理答辩 PPT，站上国奖/特等奖学金答辩台",
+            "outcome_text": "系统复盘了两年半的每一步脚印，你赢得满堂掌声与荣誉加冕。",
+            "deltas": {
+              "gpa": 5,
+              "research": 4,
+              "engineering": 3,
+              "campus": 7,
+              "energy": -6
+            }
+          },
+          {
+            "choice_id": "s5_e2_b",
+            "label": "核对材料无误后回归专业课复习，拒绝排名焦虑",
+            "outcome_text": "情绪极其稳定，大三上专业核心课全部拿下亮眼高分。",
+            "deltas": {
+              "gpa": 8,
+              "research": 1,
+              "engineering": 1,
+              "campus": 1,
+              "energy": 0
+            }
+          },
+          {
+            "choice_id": "s5_e2_c",
+            "label": "顺手帮低年级学弟学妹做一次经验分享会",
+            "outcome_text": "教别人的过程让你把自己的规划也梳理得通透无比。",
+            "deltas": {
+              "gpa": 2,
+              "research": 1,
+              "engineering": 1,
+              "campus": 9,
+              "energy": 2
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s5_e3",
+        "semester": 5,
+        "semester_label": "大三上 · 关键蓄力",
+        "tag": "国际视野",
+        "title": "海外交换与国际合作项目宣讲",
+        "story": "国际合作交流处发布了新一期校际交换与暑期海外研修名单，港新与欧洲的伙伴高校就在其中。你想起自己那张还算不错的成绩单，心动了一秒。",
+        "policy_hook": "study_abroad",
+        "policy_tip": "苏大国际合作交流处提供校际交换与短期研修机会，申请前务必核对学分互认方案与预算资助；若有海外申研打算，大三上需锁定语言考试与文书节奏。",
+        "choices": [
+          {
+            "choice_id": "s5_e3_a",
+            "label": "正式递交校际交换申请，开启国际化视野体验",
+            "outcome_text": "你成功收获了海外名校课程学分与全英文推荐信，打开了全新世界。",
+            "deltas": {
+              "gpa": 2,
+              "research": 7,
+              "engineering": 3,
+              "campus": 9,
+              "energy": -7
+            },
+            "unlocks_flag": "global_exchange"
+          },
+          {
+            "choice_id": "s5_e3_b",
+            "label": "暂不外出，在国内深挖实验室与本地产业实习",
+            "outcome_text": "扎根苏州工业园区与校园科研生态，节奏紧凑而高效。",
+            "deltas": {
+              "gpa": 2,
+              "research": 6,
+              "engineering": 7,
+              "campus": 1,
+              "energy": -4
+            }
+          },
+          {
+            "choice_id": "s5_e3_c",
+            "label": "先考出高分语言成绩并调研港新英美项目清单",
+            "outcome_text": "国内外两手准备，把选择权牢牢攥在自己手里。",
+            "deltas": {
+              "gpa": 3,
+              "research": 4,
+              "engineering": 0,
+              "campus": 4,
+              "energy": -6
+            },
+            "unlocks_flag": "global_exchange"
+          }
+        ]
+      },
+      {
+        "event_id": "s6_e1",
+        "semester": 6,
+        "semester_label": "大三下 · 十字路口",
+        "tag": "夏令营博弈",
+        "title": "夏令营海投 vs 炳麟考研一战",
+        "story": "五月的独墅湖风吹散了最后一点春寒。保研边缘/上游的同学开始疯狂填报夏令营系统，而决定考研的同学已经占好了炳麟图书馆固定自习位。",
+        "policy_hook": "postgrad_recommendation",
+        "policy_tip": "推免夏令营集中在 5—8 月、预推免集中在 7—9 月，建议按冲刺/稳妥/保底三档投递；处于保研边缘时务必同步做好考研复习两手准备。",
+        "choices": [
+          {
+            "choice_id": "s6_e1_a",
+            "label": "精投 12 所夏令营冲刺/稳妥/保底梯队，冲击优营",
+            "outcome_text": "一路过关斩将，你拿到了心仪院校的优秀营员入场券！",
+            "deltas": {
+              "gpa": 2,
+              "research": 10,
+              "engineering": 3,
+              "campus": 5,
+              "energy": -12
+            },
+            "unlocks_flag": "camp_offer"
+          },
+          {
+            "choice_id": "s6_e1_b",
+            "label": "锚定国内考研，锁定 408/专业课与真题刷题计划",
+            "outcome_text": "每天 8 小时稳健打卡，知识体系织得密不透风。",
+            "deltas": {
+              "gpa": 7,
+              "research": 4,
+              "engineering": 2,
+              "campus": -3,
+              "energy": -11
+            }
+          },
+          {
+            "choice_id": "s6_e1_c",
+            "label": "两手准备：轻投几家保底夏令营，主力刷项目与实习",
+            "outcome_text": "无论升学还是就业，你手里都握着能打的底牌。",
+            "deltas": {
+              "gpa": 3,
+              "research": 4,
+              "engineering": 9,
+              "campus": 3,
+              "energy": -8
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s6_e2",
+        "semester": 6,
+        "semester_label": "大三下 · 十字路口",
+        "tag": "职场预演",
+        "title": "暑期实习 offer 与毕业去向试水",
+        "story": "一封暑期实习面试通过邮件躺在邮箱里，工作地点就在苏州工业园区/上海。这是你第一次真正走入职场检验大学三年积累的实战成色。",
+        "policy_hook": "all_advancement",
+        "policy_tip": "大三暑期实习往往衔接秋招转正与简历背书，即使目标读研，一段高质量实习也能帮你看清理论与真实产业需求之间的距离。",
+        "choices": [
+          {
+            "choice_id": "s6_e2_a",
+            "label": "果断入职硬核研发/核心业务实习，直面真实上线",
+            "outcome_text": "Code Review 与真实业务指标让你飞速成熟，工程维度暴涨！",
+            "deltas": {
+              "gpa": -2,
+              "research": 2,
+              "engineering": 16,
+              "campus": 6,
+              "energy": -11
+            },
+            "unlocks_flag": "industry_intern"
+          },
+          {
+            "choice_id": "s6_e2_b",
+            "label": "放弃外出实习，全力留校打磨科研论文与夏令营",
+            "outcome_text": "实验结果终于稳定复现，论文初稿顺利交到了导师邮箱。",
+            "deltas": {
+              "gpa": 3,
+              "research": 13,
+              "engineering": 0,
+              "campus": -2,
+              "energy": -7
+            }
+          },
+          {
+            "choice_id": "s6_e2_c",
+            "label": "选择兼顾成长的本地轻实习，保留周末复盘与运动",
+            "outcome_text": "你平衡了体验、健康与简历，真正摸清了自己的理想工作节奏。",
+            "deltas": {
+              "gpa": 2,
+              "research": 2,
+              "engineering": 8,
+              "campus": 5,
+              "energy": 2
+            },
+            "unlocks_flag": "industry_intern"
+          }
+        ]
+      },
+      {
+        "event_id": "s6_e3",
+        "semester": 6,
+        "semester_label": "大三下 · 十字路口",
+        "tag": "健康警报",
+        "title": "DDL 轰炸周与身体电量保卫战",
+        "story": "期末大作业、实验报告、体测 800/1000 米和暑期安排挤在了同一周。深夜两点，咖啡罐已经摆满桌面，手机弹出一条提示：“你已经连续熬夜 5 天了。”",
+        "policy_hook": "all_advancement",
+        "policy_tip": "苏大前 4 学期体育必修并要求国家体质健康测试达标；大学是一场马拉松而非百米冲刺，保护精力才能走完大四最后的冲线。",
+        "choices": [
+          {
+            "choice_id": "s6_e3_a",
+            "label": "强行合上电脑睡足 8 小时，明天去独墅湖跑 5 公里",
+            "outcome_text": "神清气爽的第二天效率翻倍，你不仅通过体测还轻松收尾了所有作业！",
+            "deltas": {
+              "gpa": 2,
+              "research": 1,
+              "engineering": 1,
+              "campus": 2,
+              "energy": 22
+            }
+          },
+          {
+            "choice_id": "s6_e3_b",
+            "label": "咬牙再通宵两晚，把所有作业雕成艺术品",
+            "outcome_text": "报告确实惊艳了任课老师，但黑眼圈和胃疼提醒你真的该歇歇了。",
+            "deltas": {
+              "gpa": 6,
+              "research": 4,
+              "engineering": 4,
+              "campus": 0,
+              "energy": -22
+            }
+          },
+          {
+            "choice_id": "s6_e3_c",
+            "label": "和队友合理拆解任务，互相 Review 省下大半夜",
+            "outcome_text": "高效协作救了命，你们不仅准点交稿还约了顿热腾腾的火锅。",
+            "deltas": {
+              "gpa": 3,
+              "research": 2,
+              "engineering": 3,
+              "campus": 6,
+              "energy": 5
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s7_e1",
+        "semester": 7,
+        "semester_label": "大四上 · 一锤定音",
+        "tag": "升学定局",
+        "title": "9 月 28 日九推确认 vs 10 月考研网报",
+        "story": "全国推免服务系统准时开放，朋友圈屏息等待着那条绿色的“待录取”通知；另一边，研招网的十月正式报名通道也已开启。",
+        "policy_hook": "domestic_kaoyan",
+        "policy_tip": "九推系统一旦点击确认“待录取”，原则上不可随意解锁退回，操作前务必核对院校、学位类型（学硕/专硕/直博）与导师；考研人则在 10 月锁定考点并全力冲刺 12 月初试。",
+        "choices": [
+          {
+            "choice_id": "s7_e1_a",
+            "label": "冷静核对后锁定推免/直博待录取，稳稳上岸！",
+            "outcome_text": "点击确认的那一刻，窗外的阳光洒在书桌上，四年伏案化作滚烫的星光。",
+            "deltas": {
+              "gpa": 5,
+              "research": 10,
+              "engineering": 3,
+              "campus": 4,
+              "energy": 10
+            }
+          },
+          {
+            "choice_id": "s7_e1_b",
+            "label": "坚定完成考研网报，背水一战冲刺 12 月初试",
+            "outcome_text": "无数个清晨六点半的背书声，终于为你换来考场上从容落笔的底气。",
+            "deltas": {
+              "gpa": 8,
+              "research": 5,
+              "engineering": 1,
+              "campus": -2,
+              "energy": -10
+            }
+          },
+          {
+            "choice_id": "s7_e1_c",
+            "label": "放弃内卷升学，全速投入秋招拿心仪 Offer",
+            "outcome_text": "你把三年攒下的项目与实习化作面试场上的底气，收获满满认可。",
+            "deltas": {
+              "gpa": 0,
+              "research": 0,
+              "engineering": 12,
+              "campus": 8,
+              "energy": -6
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s7_e2",
+        "semester": 7,
+        "semester_label": "大四上 · 一锤定音",
+        "tag": "体制窗口",
+        "title": "江苏名校优生选调与国考公告发布",
+        "story": "十月的校园里，红色的招聘横幅与考公资料摊位随处可见。你逐条对照江苏名校优生选调的公告清单：政治面貌、学生干部经历、成绩排名与表彰记录……",
+        "policy_hook": "xuandiao",
+        "policy_tip": "选调生与国考/省考均高度看重应届生身份与岗位匹配度；若早在大一大二布局好入党与任职，此时选择面会宽阔得多。",
+        "choices": [
+          {
+            "choice_id": "s7_e2_a",
+            "label": "果断报考江苏选调/国考，系统刷透行测申论",
+            "outcome_text": "公共治理思维与公文写作飞速成长，你站上了全新的奔赴赛道。",
+            "deltas": {
+              "gpa": 2,
+              "research": 0,
+              "engineering": 0,
+              "campus": 14,
+              "energy": -8
+            },
+            "unlocks_flag": "xuandiao_ready"
+          },
+          {
+            "choice_id": "s7_e2_b",
+            "label": "主攻企业与研发岗，把体制作为备选了解",
+            "outcome_text": "不被单一剧本框住，你的求职和深造策略格外清醒。",
+            "deltas": {
+              "gpa": 1,
+              "research": 2,
+              "engineering": 8,
+              "campus": 3,
+              "energy": -3
+            }
+          },
+          {
+            "choice_id": "s7_e2_c",
+            "label": "关注西部计划/三支一扶与“惠寒”研支团情怀通道",
+            "outcome_text": "把青春写进祖国需要的地方，也收获了珍贵的基层历练与政策衔接。",
+            "deltas": {
+              "gpa": 0,
+              "research": 2,
+              "engineering": 0,
+              "campus": 12,
+              "energy": 2
+            },
+            "unlocks_flag": "volunteer_36h"
+          }
+        ]
+      },
+      {
+        "event_id": "s7_e3",
+        "semester": 7,
+        "semester_label": "大四上 · 一锤定音",
+        "tag": "毕设开题",
+        "title": "秋招面试撞上毕业设计开题",
+        "story": "周一上午是心仪单位的终面，周二下午是学院的本科毕业设计开题答辩。时间表严丝合缝，连喘口气都得卡着分钟算。",
+        "policy_hook": "all_advancement",
+        "policy_tip": "毕业设计（论文）实行全流程查重与抽检，尽早敲定选题并与导师对齐预期，避免大四下临时重构翻车。",
+        "choices": [
+          {
+            "choice_id": "s7_e3_a",
+            "label": "提前与导师沟通选题边界，把开题与面试项目合二为一",
+            "outcome_text": "一鱼两吃！面试官夸你研究扎实，导师夸你落地清晰。",
+            "deltas": {
+              "gpa": 4,
+              "research": 7,
+              "engineering": 8,
+              "campus": 3,
+              "energy": -6
+            }
+          },
+          {
+            "choice_id": "s7_e3_b",
+            "label": "优先保住终面表现，连夜赶工补开题 PPT",
+            "outcome_text": "面试拿下了满意反馈，但熬夜赶稿让你连着打了三天哈欠。",
+            "deltas": {
+              "gpa": -2,
+              "research": 2,
+              "engineering": 6,
+              "campus": 5,
+              "energy": -13
+            }
+          },
+          {
+            "choice_id": "s7_e3_c",
+            "label": "沉心打磨学术型开题，冲刺校级优秀毕业论文",
+            "outcome_text": "严谨的研究框架赢得了开题组老师的一致好评。",
+            "deltas": {
+              "gpa": 5,
+              "research": 10,
+              "engineering": 2,
+              "campus": 0,
+              "energy": -5
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s8_e1",
+        "semester": 8,
+        "semester_label": "大四下 · 东吴启航",
+        "tag": "学分清查",
+        "title": "毕业学分自检的最后一颗心跳",
+        "story": "教务处发出毕业预审提醒，你打开培养方案模块逐行打勾：通识必修、专业核心、实践双创、劳育……等等，你的「文化与艺术」2 学分勾选了吗？",
+        "policy_hook": "all_advancement",
+        "policy_tip": "毕业前务必对照本专业 6 大模块逐项核对，尤其是通识选修总学分与文化艺术 2 学分硬性门槛；若曾警示挂科需在最后重修窗口彻底清零。",
+        "choices": [
+          {
+            "choice_id": "s8_e1_a",
+            "label": "立刻核查并补修最后一门美育/通选课，稳稳绿灯！",
+            "outcome_text": "惊险逆袭！最后一门艺术鉴赏课拿下优秀，毕业证与学位证双稳。",
+            "deltas": {
+              "gpa": 4,
+              "research": 0,
+              "engineering": 0,
+              "campus": 5,
+              "energy": -4
+            },
+            "unlocks_flag": "art_credit_done"
+          },
+          {
+            "choice_id": "s8_e1_b",
+            "label": "早在大一大二就全清了，淡定帮室友查漏补缺",
+            "outcome_text": "你成了寝室最靠谱的规划参谋，顺便收获了毕业季一顿大餐。",
+            "deltas": {
+              "gpa": 2,
+              "research": 0,
+              "engineering": 0,
+              "campus": 8,
+              "energy": 6
+            },
+            "unlocks_flag": "art_credit_done"
+          },
+          {
+            "choice_id": "s8_e1_c",
+            "label": "顺手清理完所有历史重修学分，轻装迎接毕业答辩",
+            "outcome_text": "放下所有包袱，整个人像刚擦亮的玻璃窗一样通透。",
+            "deltas": {
+              "gpa": 5,
+              "research": 1,
+              "engineering": 1,
+              "campus": 1,
+              "energy": 3
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s8_e2",
+        "semester": 8,
+        "semester_label": "大四下 · 东吴启航",
+        "tag": "毕设答辩",
+        "title": "毕业论文/设计盲审与终极答辩",
+        "story": "五月的春风吹落了校园里的香樟叶，你站在答辩室门口，手里攥着反复校对过 11 遍的纸质论文。学术不端红线警钟长鸣，你的每个图表和引用都经得起检验。",
+        "policy_hook": "all_advancement",
+        "policy_tip": "苏大对学术不端零容忍，学位授予与论文质量严格挂钩；踏实复现实验与规范引用，是对自己四年青春最好的致敬。",
+        "choices": [
+          {
+            "choice_id": "s8_e2_a",
+            "label": "从容答辩，凭扎实原创工作斩获优秀毕业设计",
+            "outcome_text": "评委老师笑着点点头：“这工作量放本科生里非常出色！”",
+            "deltas": {
+              "gpa": 5,
+              "research": 8,
+              "engineering": 6,
+              "campus": 4,
+              "energy": -5
+            }
+          },
+          {
+            "choice_id": "s8_e2_b",
+            "label": "严谨核对格式与开源复现文档，稳健高分通过",
+            "outcome_text": "论文一次过审，你的 GitHub/实验归档整洁得像教科书。",
+            "deltas": {
+              "gpa": 3,
+              "research": 4,
+              "engineering": 7,
+              "campus": 2,
+              "energy": 2
+            }
+          },
+          {
+            "choice_id": "s8_e2_c",
+            "label": "给所有曾帮助过自己的师长同学认真写满致谢",
+            "outcome_text": "念到致谢那一段时声音有点哽咽——这四年，真的值得。",
+            "deltas": {
+              "gpa": 2,
+              "research": 2,
+              "engineering": 1,
+              "campus": 9,
+              "energy": 8
+            }
+          }
+        ]
+      },
+      {
+        "event_id": "s8_e3",
+        "semester": 8,
+        "semester_label": "大四下 · 东吴启航",
+        "tag": "告别东吴",
+        "title": "东吴门合照与写给未来的自己",
+        "story": "学士服被微风吹起，你站在东吴门与天赐庄钟楼前按下了最后一张合影。党团组织关系、毕业档案去向也已核对完毕。如果回到大一那年，你最想留下一句什么话？",
+        "policy_hook": "party_youth_league",
+        "policy_tip": "毕业季记得及时办理智慧团建与党组织关系转接，核对档案投递地址，让四年努力无缝衔接下一站人生。",
+        "choices": [
+          {
+            "choice_id": "s8_e3_a",
+            "label": "“养天地正气，法古今完人——永远保持好奇与善良！”",
+            "outcome_text": "你在苏州大学四年的青春档案正式封存，属于你的新篇章刚刚翻开！",
+            "deltas": {
+              "gpa": 1,
+              "research": 2,
+              "engineering": 2,
+              "campus": 8,
+              "energy": 8
+            }
+          },
+          {
+            "choice_id": "s8_e3_b",
+            "label": "“早点睡，少焦虑，把每一步脚印都踩实！”",
+            "outcome_text": "带着这份通透与松弛，你大步走出校门，迎向广阔天地。",
+            "deltas": {
+              "gpa": 2,
+              "research": 1,
+              "engineering": 1,
+              "campus": 3,
+              "energy": 15
+            }
+          },
+          {
+            "choice_id": "s8_e3_c",
+            "label": "“感谢那个在炳麟和实验室没放弃的自己！”",
+            "outcome_text": "所有深夜灯火都在这一刻汇成星河，照亮你前方的每一公里。",
+            "deltas": {
+              "gpa": 2,
+              "research": 4,
+              "engineering": 4,
+              "campus": 4,
+              "energy": 5
+            }
+          }
+        ]
+      }
+    ],
+    "endings": [
+      {
+        "ending_id": "burnout_warning",
+        "title": "熬夜爆肝红灯警示结局",
+        "badge_color": "ginkgo",
+        "subtitle": "你很努力，但身体真的亮起黄灯啦",
+        "summary": "四年里你拼得太猛，精力条在冲线时刻跌进了危险区。别担心，这只是一个温柔的彩蛋提醒：无论是高数、竞赛还是科研，都比不上健康的睡眠与清醒的大脑！",
+        "conditions": {
+          "max_energy": 20
+        },
+        "real_world_advice": "把运动和 7 小时睡眠写进每周日程表，学会用“减法”挑 1—2 件真正重要的事。"
+      },
+      {
+        "ending_id": "military_honor",
+        "title": "携笔从戎荣耀东吴学子",
+        "badge_color": "pine",
+        "subtitle": "迷彩青春铸就不可替代的人生底色",
+        "summary": "你在本科期间毅然奔赴军营，用两年汗水换来钢铁意志与极强执行力。回归校园后，专项升学与公共服务通道都为你敞开了耀眼大门。",
+        "conditions": {
+          "required_flag": "did_military"
+        },
+        "real_world_advice": "提前向学校武装部了解退役士兵专项计划与复学政策，善用军旅锻炼出的自律优势。"
+      },
+      {
+        "ending_id": "national_grand_slam",
+        "title": "全能国奖大满贯",
+        "badge_color": "dongwu",
+        "subtitle": "学业、科研、工程、担当四维齐飞",
+        "summary": "你几乎把东吴大学的每一张地图都刷出了满分成就：稳健的绩点、顶格的竞赛奖牌、扎实的科研积累与温暖的校园担当，是学弟学妹眼中的六边形传奇！",
+        "conditions": {
+          "min_gpa": 86,
+          "min_research": 55,
+          "min_engineering": 55,
+          "min_campus": 55,
+          "required_flag": "national_award"
+        },
+        "real_world_advice": "你已拥有顶尖的选择权，下一步更值得思考的是：哪一条长期赛道最让你由衷兴奋？"
+      },
+      {
+        "ending_id": "belltower_phd_star",
+        "title": "钟楼直博学术星",
+        "badge_color": "dongwu",
+        "subtitle": "在基础原理与顶会前沿间追逐微光",
+        "summary": "你耐得住寂寞、啃得下硬核文献，天赐庄钟楼与炳麟图书馆见证了你一次次复现与推导。保研直博或顶尖研究型硕士对你来说水到渠成。",
+        "conditions": {
+          "min_gpa": 84,
+          "min_research": 68
+        },
+        "real_world_advice": "主动争取海外暑研或与领域前沿导师建立深度交流，为博士阶段的选题打下坚实基础。"
+      },
+      {
+        "ending_id": "dushuhu_architect",
+        "title": "独墅湖核心研发架构师",
+        "badge_color": "lake",
+        "subtitle": "把一行行代码与设计变成真实运转的系统",
+        "summary": "你偏爱亲手造物与工程闭环，从实验室原型一路打磨到可部署上线。无论是科技大厂、先进制造还是硬核创业团队，都会为你留出核心席位。",
+        "conditions": {
+          "min_engineering": 70
+        },
+        "real_world_advice": "沉淀一份可公开展示的技术作品集/GitHub 仓库，持续关注真实场景里的性能与可靠性。"
+      },
+      {
+        "ending_id": "xuandiao_backbone",
+        "title": "江苏名校优生选调骨干",
+        "badge_color": "pine",
+        "subtitle": "心系家国基层，步履稳健有力",
+        "summary": "你早早完成入党启蒙、深耕校园组织与志愿服务，在真实集体事务中练出了共情与统筹能力。未来走向公共治理一线，你的每一步都掷地有声。",
+        "conditions": {
+          "min_campus": 62,
+          "required_flag": "joined_party_early"
+        },
+        "real_world_advice": "持续关注当年江苏选调与国省考公告变化，保持学业前 50% 与扎实文字功底。"
+      },
+      {
+        "ending_id": "tiangong_entrepreneur",
+        "title": "跨界双创天宫先锋",
+        "badge_color": "ginkgo",
+        "subtitle": "技术与商业双轮驱动的破局者",
+        "summary": "你在“苏大天宫杯”、国创赛等跨学科赛场里把想法揉进现实，擅长把技术、产品、合规与叙事拧成一股绳，天生带着创业者的敏锐嗅觉。",
+        "conditions": {
+          "min_engineering": 52,
+          "min_campus": 58,
+          "required_flag": "national_award"
+        },
+        "real_world_advice": "保持“先做最小可行产品验证需求”的习惯，善用校内创新创业孵化资源与导师网络。"
+      },
+      {
+        "ending_id": "global_explorer",
+        "title": "海外名校深造探索者",
+        "badge_color": "lake",
+        "subtitle": "把东吴学子足迹写进更广阔的坐标系",
+        "summary": "你用扎实的成绩单与早鸟语言/交换准备打开了国际视野，擅长在多元文化与全英文学术环境中自主航行，未来充满无限可能。",
+        "conditions": {
+          "min_gpa": 78,
+          "required_flag": "global_exchange"
+        },
+        "real_world_advice": "提前核实目标项目学制、费用预算与回国认证政策，尽早打磨有辨识度的个人陈述。"
+      },
+      {
+        "ending_id": "gold_medal_hunter",
+        "title": "硬核赛场金牌猎手",
+        "badge_color": "ginkgo",
+        "subtitle": "代码、电路与算法赛场的常胜旅人",
+        "summary": "你享受在 72 小时封闭赛或四天三夜联调中突破极限的快感，那一摞沉甸甸的白名单奖状，就是你四年青春最燃的勋章墙。",
+        "conditions": {
+          "min_engineering": 58,
+          "required_flag": "national_award"
+        },
+        "real_world_advice": "将竞赛经历转化为可复述的工程/研究方法论，同时记得保持基础课程绩点不掉队。"
+      },
+      {
+        "ending_id": "art_credit_comeback",
+        "title": "惊险补齐美育学分逆袭奖",
+        "badge_color": "lake",
+        "subtitle": "差点忘掉那 2 学分，但结局依然漂亮！",
+        "summary": "你在忙碌的专业课与探索之间偶尔险象环生，但凭着机智的自检与江南美育课程的治愈，稳稳摘得毕业证书并开启新程。",
+        "conditions": {
+          "required_flag": "art_credit_done",
+          "min_gpa": 68
+        },
+        "real_world_advice": "真正在大学学会的不仅是专业技能，还有提前看清规则红线并从容安排生活的能力。"
+      },
+      {
+        "ending_id": "steady_pragmatist",
+        "title": "稳健成长务实派",
+        "badge_color": "pine",
+        "subtitle": "不内耗、不断电，按自己的节奏走完四年",
+        "summary": "你没有被外界的焦虑裹挟，稳扎稳打守住了绩点、身心状态与独立判断。这样松弛而坚韧的人生节奏，往往走得最远。",
+        "conditions": {
+          "min_gpa": 72,
+          "min_energy": 50
+        },
+        "real_world_advice": "保持复盘习惯，每半年给自己挑一个小目标迈出半步，时间会给你丰厚回报。"
+      },
+      {
+        "ending_id": "free_explorer",
+        "title": "自由探索跨界新星",
+        "badge_color": "dongwu",
+        "subtitle": "不被单一模板定义的多面东吴人",
+        "summary": "你尝遍了校园里的不同风景，既有技术初体验，也有人文温度与社团记忆。人生不是轨道而是旷野，你的精彩才刚刚开场。",
+        "conditions": {},
+        "real_world_advice": "利用“人生十字路口辩论台”挑一个未来半年的小实验，在真实行动中找到你的主线。"
+      }
+    ]
+  },
+  "persona_quiz": {
+    "title": "30 秒东吴学途人格盲盒测试",
+    "subtitle": "8 道轻松校园情景题，无枯燥黑话，揭晓你的苏大文化学途原型与专属赛道！",
+    "dimensions": {
+      "builder": "造物工程",
+      "thinker": "数理科研",
+      "storyteller": "创意叙事",
+      "guardian": "仁心助人",
+      "strategist": "商业经世",
+      "leader": "组织治理"
+    },
+    "questions": [
+      {
+        "question_id": "q1",
+        "prompt": "周末给你 48 小时、一间空教室和无限咖啡，你最想做什么？",
+        "options": [
+          {
+            "option_id": "q1_a",
+            "label": "搭一个能自动帮我整理课表和笔记的小工具/小机器人",
+            "weights": {
+              "builder": 3,
+              "thinker": 1
+            }
+          },
+          {
+            "option_id": "q1_b",
+            "label": "安安静静推演一个一直没搞懂的底层原理或读完 3 篇硬核论文",
+            "weights": {
+              "thinker": 3,
+              "builder": 1
+            }
+          },
+          {
+            "option_id": "q1_c",
+            "label": "拍一支关于苏大银杏与老建筑的短片，或者画一套校园文创",
+            "weights": {
+              "storyteller": 3,
+              "strategist": 1
+            }
+          },
+          {
+            "option_id": "q1_d",
+            "label": "把社团/班级的年度策划案理顺，顺便拉来几个跨学院搭子",
+            "weights": {
+              "leader": 3,
+              "strategist": 2
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "q2",
+        "prompt": "小组大作业做到一半突然卡壳，进度条一动不动，你第一反应是？",
+        "options": [
+          {
+            "option_id": "q2_a",
+            "label": "打开终端/工作台拆解 Bug，先让最小原型跑起来",
+            "weights": {
+              "builder": 3,
+              "thinker": 1
+            }
+          },
+          {
+            "option_id": "q2_b",
+            "label": "安抚大家别急，先倒杯温水听每个人卡在哪一步",
+            "weights": {
+              "guardian": 3,
+              "leader": 1
+            }
+          },
+          {
+            "option_id": "q2_c",
+            "label": "重新梳理分工与截止节点，砍掉非核心花活保交付",
+            "weights": {
+              "leader": 2,
+              "strategist": 3
+            }
+          },
+          {
+            "option_id": "q2_d",
+            "label": "换个视角重做展示逻辑，用更直观的图表和故事线破局",
+            "weights": {
+              "storyteller": 3,
+              "strategist": 1
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "q3",
+        "prompt": "下面哪一种大学日常最让你“瞬间电量归零”？",
+        "options": [
+          {
+            "option_id": "q3_a",
+            "label": "整天开空泛的会、写客套话，却没有一件东西真正做出来",
+            "weights": {
+              "builder": 3,
+              "thinker": 2
+            }
+          },
+          {
+            "option_id": "q3_b",
+            "label": "独自对着枯燥表格或代码敲一整周，完全不和真实的人打交道",
+            "weights": {
+              "guardian": 3,
+              "leader": 2
+            }
+          },
+          {
+            "option_id": "q3_c",
+            "label": "按部就班照着死板模板填空，一点创意和表达空间都没有",
+            "weights": {
+              "storyteller": 3,
+              "strategist": 1
+            }
+          },
+          {
+            "option_id": "q3_d",
+            "label": "没有明确规则、没有复盘数据，全凭感觉盲目乱撞",
+            "weights": {
+              "thinker": 2,
+              "strategist": 3
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "q4",
+        "prompt": "刷手机时，哪条标题最容易让你忍不住立刻点进去？",
+        "options": [
+          {
+            "option_id": "q4_a",
+            "label": "《开源新突破：大学生用 200 元硬件做出自主导航小车》",
+            "weights": {
+              "builder": 3,
+              "thinker": 1
+            }
+          },
+          {
+            "option_id": "q4_b",
+            "label": "《深度解析：一项新研究如何改写疾病早期筛查与生命科学》",
+            "weights": {
+              "thinker": 2,
+              "guardian": 3
+            }
+          },
+          {
+            "option_id": "q4_c",
+            "label": "《如何从零策划一个刷屏校园的文创 IP 与商业落地故事》",
+            "weights": {
+              "storyteller": 2,
+              "strategist": 3
+            }
+          },
+          {
+            "option_id": "q4_d",
+            "label": "《对话基层年轻干部与高校老师：那些改变普通人的真实瞬间》",
+            "weights": {
+              "guardian": 2,
+              "leader": 3
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "q5",
+        "prompt": "假如你现在要参加一场全校级比赛，你最想认领哪个角色？",
+        "options": [
+          {
+            "option_id": "q5_a",
+            "label": "核心开发/实验手：把最难的技术或实操环节死磕出来",
+            "weights": {
+              "builder": 3,
+              "thinker": 2
+            }
+          },
+          {
+            "option_id": "q5_b",
+            "label": "建模与论证手：推导逻辑、查清数据漏洞、写扎实支撑报告",
+            "weights": {
+              "thinker": 3,
+              "strategist": 1
+            }
+          },
+          {
+            "option_id": "q5_c",
+            "label": "路演与视觉手：操刀 PPT 美学、宣传视频与上台演讲",
+            "weights": {
+              "storyteller": 3,
+              "leader": 1
+            }
+          },
+          {
+            "option_id": "q5_d",
+            "label": "商业合规/总协调：测算方案可行性、统筹进度与答辩控场",
+            "weights": {
+              "strategist": 3,
+              "leader": 2
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "q6",
+        "prompt": "逛苏州博物馆或独墅湖书店时，你会被什么最吸引？",
+        "options": [
+          {
+            "option_id": "q6_a",
+            "label": "建筑采光结构、木构榫卯和巧夺天工的几何细节",
+            "weights": {
+              "builder": 2,
+              "storyteller": 2
+            }
+          },
+          {
+            "option_id": "q6_b",
+            "label": "策展人背后的史料考证逻辑与冷知识注脚",
+            "weights": {
+              "thinker": 3,
+              "storyteller": 1
+            }
+          },
+          {
+            "option_id": "q6_c",
+            "label": "文创区的定价策略、联名巧思和观众排队动线",
+            "weights": {
+              "strategist": 3,
+              "leader": 1
+            }
+          },
+          {
+            "option_id": "q6_d",
+            "label": "志愿者耐心讲解时，小朋友眼中亮起来的那一瞬",
+            "weights": {
+              "guardian": 3,
+              "leader": 1
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "q7",
+        "prompt": "十年后的某一天，哪句评价最能让你嘴角忍不住上扬？",
+        "options": [
+          {
+            "option_id": "q7_a",
+            "label": "“这个系统/产品当初就是 TA 亲手从零搭出来的！”",
+            "weights": {
+              "builder": 3,
+              "strategist": 1
+            }
+          },
+          {
+            "option_id": "q7_b",
+            "label": "“TA 的论文/观点把行业最难的问题真正讲透了。”",
+            "weights": {
+              "thinker": 3,
+              "storyteller": 1
+            }
+          },
+          {
+            "option_id": "q7_c",
+            "label": "“因为 TA 的照顾、引导或推动，很多人的生活变好了。”",
+            "weights": {
+              "guardian": 3,
+              "leader": 2
+            }
+          },
+          {
+            "option_id": "q7_d",
+            "label": "“多亏 TA 当年果断拍板、扛住压力，这件事才成了。”",
+            "weights": {
+              "leader": 3,
+              "strategist": 2
+            }
+          }
+        ]
+      },
+      {
+        "question_id": "q8",
+        "prompt": "你更喜欢哪种“成就感来得方式”？",
+        "options": [
+          {
+            "option_id": "q8_a",
+            "label": "立刻看到跑通的画面、点亮的指示灯或上线的网页",
+            "weights": {
+              "builder": 3,
+              "storyteller": 1
+            }
+          },
+          {
+            "option_id": "q8_b",
+            "label": "历经数周推敲，终于跑出显著实验结果或严密证明",
+            "weights": {
+              "thinker": 3,
+              "guardian": 1
+            }
+          },
+          {
+            "option_id": "q8_c",
+            "label": "作品发布后收获真挚共鸣、赞叹或暖心私信",
+            "weights": {
+              "storyteller": 2,
+              "guardian": 3
+            }
+          },
+          {
+            "option_id": "q8_d",
+            "label": "在复杂博弈里拿到更优解法，带队赢得漂亮一仗",
+            "weights": {
+              "strategist": 2,
+              "leader": 3
+            }
+          }
+        ]
+      }
+    ],
+    "archetypes": [
+      {
+        "archetype_id": "belltower_algo_geek",
+        "name": "钟楼算法极客",
+        "tagline": "在 0 与 1 的宇宙里用严谨数学雕琢极致效率",
+        "traits": [
+          "底层思维",
+          "逻辑洁癖",
+          "问题拆解",
+          "沉得住气"
+        ],
+        "primary_dimension": "builder",
+        "secondary_dimension": "thinker",
+        "recommended_direction_ids": [
+          "cpp_systems_perf",
+          "deep_learning_multimodal",
+          "rust_systems_infra",
+          "cybersecurity_pentest"
+        ],
+        "recommended_comp_ids": [
+          "comp_icpc",
+          "comp_ccpc",
+          "comp_matibei",
+          "comp_ccf_ccsp"
+        ],
+        "recommended_outlet_keywords": [
+          "后端研发",
+          "算法工程师",
+          "基础架构",
+          "直博深造"
+        ],
+        "recommended_lab_keywords": [
+          "操作系统",
+          "机器学习",
+          "高性能计算",
+          "算法"
+        ],
+        "senior_message": "别被一时的 WA 打败，你在天赐庄敲下的每一个边界条件，都会变成未来站稳脚跟的底气。"
+      },
+      {
+        "archetype_id": "tiancizhuang_maker",
+        "name": "天赐庄硬核造物主",
+        "tagline": "能写代码也能焊板子，让想法真正在现实里动起来",
+        "traits": [
+          "动手达人",
+          "工程闭环",
+          "抗压极客",
+          "即时反馈"
+        ],
+        "primary_dimension": "builder",
+        "secondary_dimension": "storyteller",
+        "recommended_direction_ids": [
+          "frontend_ts_fullstack",
+          "mobile_app_dev",
+          "unity_game_dev",
+          "llm_ai_agent_dev"
+        ],
+        "recommended_comp_ids": [
+          "comp_cs_design",
+          "comp_sw_cup",
+          "comp_c4_mobile",
+          "comp_tencent_game"
+        ],
+        "recommended_outlet_keywords": [
+          "全栈开发",
+          "游戏开发",
+          "AI产品工程",
+          "交互原型"
+        ],
+        "recommended_lab_keywords": [
+          "人机交互",
+          "可视化",
+          "智能终端",
+          "软件工程"
+        ],
+        "senior_message": "做一个能打开、能点、能解决真问题的小作品，比背十本手册都管用！"
+      },
+      {
+        "archetype_id": "dushuhu_alchemist",
+        "name": "独墅湖科研炼金师",
+        "tagline": "用理性实验与严谨推导，叩开前沿科学的大门",
+        "traits": [
+          "好奇心满格",
+          "论文精读",
+          "耐得住寂寞",
+          "数据求真"
+        ],
+        "primary_dimension": "thinker",
+        "secondary_dimension": "guardian",
+        "recommended_direction_ids": [
+          "materials_chem_energy",
+          "biomed_lifesci_research",
+          "physics_math_research",
+          "bioinformatics_aidd_sequencing"
+        ],
+        "recommended_comp_ids": [
+          "comp_culsc",
+          "comp_chem_exp",
+          "comp_cupt_exp",
+          "comp_basic_med"
+        ],
+        "recommended_outlet_keywords": [
+          "推免直博",
+          "科研院所",
+          "医药研发",
+          "新材料"
+        ],
+        "recommended_lab_keywords": [
+          "纳米材料",
+          "生物医学",
+          "化学合成",
+          "计算模拟"
+        ],
+        "senior_message": "实验失败十次很正常，真正拉开差距的，是第十一次仍认真写下实验记录的你。"
+      },
+      {
+        "archetype_id": "gusu_story_weaver",
+        "name": "姑苏叙事造梦家",
+        "tagline": "用镜头、文字与审美，把世界讲得动人又有力量",
+        "traits": [
+          "审美敏锐",
+          "共情力强",
+          "灵感丰沛",
+          "表达出彩"
+        ],
+        "primary_dimension": "storyteller",
+        "secondary_dimension": "guardian",
+        "recommended_direction_ids": [
+          "new_media_brand_storytelling",
+          "journalism_doc_short_video_hosting",
+          "chinese_writing_digital_humanities_ip",
+          "visual_brand_aigc_blender_c4d"
+        ],
+        "recommended_comp_ids": [
+          "comp_suda_dajiang",
+          "comp_zhonghua",
+          "comp_news_commentary",
+          "comp_milan_design"
+        ],
+        "recommended_outlet_keywords": [
+          "品牌内容",
+          "纪录片导演",
+          "文化IP",
+          "出版传媒"
+        ],
+        "recommended_lab_keywords": [
+          "数字人文",
+          "传播学",
+          "视觉设计",
+          "新媒体"
+        ],
+        "senior_message": "保持对江南风物与普通人的细微观察，那是任何 AI 都替不了的灵魂底色。"
+      },
+      {
+        "archetype_id": "dongwu_pragmatist_strategist",
+        "name": "东吴经世实干家",
+        "tagline": "穿透复杂数据和商业逻辑，做最清醒的决策拍板人",
+        "traits": [
+          "结构思考",
+          "数据敏感",
+          "结果导向",
+          "商业洞察"
+        ],
+        "primary_dimension": "strategist",
+        "secondary_dimension": "thinker",
+        "recommended_direction_ids": [
+          "data_science_ba",
+          "quant_finance_fe",
+          "ib_equity_research",
+          "accounting_cpa_acca_erp"
+        ],
+        "recommended_comp_ids": [
+          "comp_cumcm",
+          "comp_stat_model",
+          "comp_icbc",
+          "comp_eastmoney"
+        ],
+        "recommended_outlet_keywords": [
+          "商业分析",
+          "金融科技",
+          "行研投行",
+          "审计咨询"
+        ],
+        "recommended_lab_keywords": [
+          "量化金融",
+          "数据挖掘",
+          "经济学",
+          "财务分析"
+        ],
+        "senior_message": "别只盯着指标涨跌，多去理解数据背后真实的人、业务与规则变化。"
+      },
+      {
+        "archetype_id": "xinglin_healer",
+        "name": "杏林仁心守护者",
+        "tagline": "专业与温度并重，在生命的现场稳稳托住他人",
+        "traits": [
+          "同理心深",
+          "细心严谨",
+          "责任感强",
+          "抗压温柔"
+        ],
+        "primary_dimension": "guardian",
+        "secondary_dimension": "thinker",
+        "recommended_direction_ids": [
+          "clinical_ebm_med_imaging_ai",
+          "nursing_rehab_public_health_epi",
+          "applied_psych_counseling_ux_stats",
+          "sports_rehab_sc_event_ops"
+        ],
+        "recommended_comp_ids": [
+          "comp_med_skills",
+          "comp_nursing_skills",
+          "comp_pharmacy_exp",
+          "comp_psy_counseling"
+        ],
+        "recommended_outlet_keywords": [
+          "临床医疗",
+          "公共卫生",
+          "专科护理",
+          "心理咨询"
+        ],
+        "recommended_lab_keywords": [
+          "医学影像",
+          "流行病学",
+          "临床循证",
+          "认知神经"
+        ],
+        "senior_message": "你付出的每一份耐心都会回响，记得照顾别人的同时，也留一盏暖灯给自己。"
+      },
+      {
+        "archetype_id": "yangcheng_craftsman",
+        "name": "阳澄湖智造工匠",
+        "tagline": "用机械、电子与具身智能，锻造中国智造硬脊梁",
+        "traits": [
+          "空间感强",
+          "崇尚精工",
+          "团队主力",
+          "踏实可靠"
+        ],
+        "primary_dimension": "builder",
+        "secondary_dimension": "leader",
+        "recommended_direction_ids": [
+          "mcu_embedded_hardware",
+          "robotics_embodied_ai",
+          "mech_cad_cae_plc",
+          "rail_transit_signal_sim"
+        ],
+        "recommended_comp_ids": [
+          "comp_nuedc",
+          "comp_robomaster",
+          "comp_smartcar",
+          "comp_siemens"
+        ],
+        "recommended_outlet_keywords": [
+          "嵌入式研发",
+          "智能制造",
+          "轨道交通",
+          "机器人控制"
+        ],
+        "recommended_lab_keywords": [
+          "机器人",
+          "嵌入式",
+          "自动化控制",
+          "智能感知"
+        ],
+        "senior_message": "把每一颗螺丝拧紧、把每一次联调记录清楚，硬核工程师的口碑就是这样攒出来的。"
+      },
+      {
+        "archetype_id": "wangjian_jurist",
+        "name": "王健思辨法政人",
+        "tagline": "以法理为尺、以证据为盾，捍卫秩序与公平边界",
+        "traits": [
+          "思辨犀利",
+          "规则意识",
+          "严谨表达",
+          "正义担当"
+        ],
+        "primary_dimension": "leader",
+        "secondary_dimension": "thinker",
+        "recommended_direction_ids": [
+          "law_practice_compliance",
+          "intl_law_ip_moot_bar_exam",
+          "public_policy_spss_nvivo_gov",
+          "civil_service_jiangsu_xuandiao"
+        ],
+        "recommended_comp_ids": [
+          "comp_lilv",
+          "comp_moot_jessup",
+          "comp_cietac",
+          "comp_mpa_case"
+        ],
+        "recommended_outlet_keywords": [
+          "律师法务",
+          "知识产权",
+          "合规风控",
+          "公共治理"
+        ],
+        "recommended_lab_keywords": [
+          "知识产权",
+          "数据安全法",
+          "公共政策",
+          "国际法"
+        ],
+        "senior_message": "百年东吴法脉讲求“明辨慎思”，多上一次模拟法庭，你的表达就会锋利一分。"
+      },
+      {
+        "archetype_id": "binglin_curator",
+        "name": "炳麟跨界策展官",
+        "tagline": "左手科技与产品体验，右手美学与空间叙事",
+        "traits": [
+          "跨界玩家",
+          "体验挑剔",
+          "视觉敏感",
+          "善于翻译"
+        ],
+        "primary_dimension": "storyteller",
+        "secondary_dimension": "builder",
+        "recommended_direction_ids": [
+          "pm_ui_ux_design",
+          "arch_urban_bim_parametric",
+          "industrial_product_spatial_heritage",
+          "textile_clo3d_functional_fabric"
+        ],
+        "recommended_comp_ids": [
+          "comp_ncda",
+          "comp_industrial_design",
+          "comp_huacan",
+          "comp_bim_grad"
+        ],
+        "recommended_outlet_keywords": [
+          "产品经理",
+          "UI/UX设计",
+          "空间设计",
+          "数字文创"
+        ],
+        "recommended_lab_keywords": [
+          "人机交互",
+          "数字媒体",
+          "参数化设计",
+          "用户体验"
+        ],
+        "senior_message": "好产品往往诞生在学科的接缝处，大胆去做那个同时懂技术与审美的人！"
+      },
+      {
+        "archetype_id": "tiangong_breaker",
+        "name": "天宫双创破局者",
+        "tagline": "把实验室灵感、商业模式与路演舞台点燃成现实",
+        "traits": [
+          "敢想敢干",
+          "资源整合",
+          "演讲控场",
+          "拥抱变化"
+        ],
+        "primary_dimension": "strategist",
+        "secondary_dimension": "leader",
+        "recommended_direction_ids": [
+          "innovation_entrepreneurship_dachuang",
+          "cross_border_ecom_supply_chain",
+          "hr_od_management_consulting",
+          "debate_structured_comm_bp_pitch"
+        ],
+        "recommended_comp_ids": [
+          "comp_cisc",
+          "comp_tzb_chuang",
+          "comp_3chuang",
+          "comp_suda_tiangong"
+        ],
+        "recommended_outlet_keywords": [
+          "双创孵化",
+          "管理咨询",
+          "跨境电商",
+          "商业运营"
+        ],
+        "recommended_lab_keywords": [
+          "创新创业",
+          "供应链",
+          "数字经济",
+          "产品孵化"
+        ],
+        "senior_message": "点子不值钱，两周内做出来并问完 20 个真实用户的行动力才值钱！"
+      },
+      {
+        "archetype_id": "chunfeng_educator",
+        "name": "春风化雨杏坛师",
+        "tagline": "用清晰表达与长久耐心，点亮下一代人的好奇与勇气",
+        "traits": [
+          "善于拆解",
+          "温暖坚定",
+          "表达流畅",
+          "成就他人"
+        ],
+        "primary_dimension": "guardian",
+        "secondary_dimension": "storyteller",
+        "recommended_direction_ids": [
+          "k12_teaching_design_smart_edtech",
+          "translation_catti_trados_intl_comm",
+          "applied_psych_counseling_ux_stats",
+          "tourism_mice_hotel_revenue"
+        ],
+        "recommended_comp_ids": [
+          "comp_tianjiabing",
+          "comp_yangtze_teacher",
+          "comp_qiyue",
+          "comp_fltrp"
+        ],
+        "recommended_outlet_keywords": [
+          "中小学名师",
+          "国优计划",
+          "教育科技",
+          "国际传播"
+        ],
+        "recommended_lab_keywords": [
+          "智慧教育",
+          "心理发展",
+          "学科教学",
+          "语言应用"
+        ],
+        "senior_message": "一堂真正好课能影响一个人好多年，别忘了多去微格教室打磨你的板书与笑容。"
+      },
+      {
+        "archetype_id": "dongwu_public_guardian",
+        "name": "携笔从戎护国志",
+        "tagline": "把个人理想写进时代脉搏，做值得托付的青年骨干",
+        "traits": [
+          "纪律严明",
+          "家国情怀",
+          "执行果断",
+          "沉稳担当"
+        ],
+        "primary_dimension": "leader",
+        "secondary_dimension": "guardian",
+        "recommended_direction_ids": [
+          "civil_service_jiangsu_xuandiao",
+          "public_policy_spss_nvivo_gov",
+          "archival_digitization_km",
+          "env_monitoring_esg_carbon"
+        ],
+        "recommended_comp_ids": [
+          "comp_tzb_xue",
+          "comp_mpa_case",
+          "comp_cisc_red",
+          "comp_suda_moot_fresh"
+        ],
+        "recommended_outlet_keywords": [
+          "江苏选调",
+          "军旅建功",
+          "西部计划",
+          "基层治理"
+        ],
+        "recommended_lab_keywords": [
+          "公共治理",
+          "基层调研",
+          "可持续发展",
+          "信息治理"
+        ],
+        "senior_message": "无论是校园里的志愿红、军营里的橄榄绿，还是基层的实干蓝，每一步都算数。"
+      }
+    ]
+  },
+  "crossroads_debates": [
+    {
+      "debate_id": "baoyan_vs_job",
+      "title": "保研读研 vs 本科直接就业",
+      "option_a": "保研读研",
+      "option_b": "本科直接就业",
+      "pro_a": [
+        "学历护城河明显：在科研院所、三甲医疗、核心算法、央国企选调等门槛中具备更长远优势。",
+        "拥有 2—3 年高密度试错与升级窗口，可借助更高平台完成方向切换与深度积累。",
+        "能系统参与高阶实验室项目、导师网络与头部学术/产业实习机会。",
+        "对未来仍不确定或想深耕专业壁垒的同学，读研提供了更稳健的缓冲带。"
+      ],
+      "cost_a_and_pro_b": [
+        "读研需投入 2—3 年时间成本，若导师方向不匹配或缺乏自驱力容易陷入精神内耗。",
+        "本科直接就业能更早积累真实职场经验与业务直觉，避免“晚三年面对同样的问题”。",
+        "工程应用、产品运营、商业拓展、部分传媒与设计岗位更看重实操作品集与交付能力。",
+        "如果家庭或个人希望早日实现经济独立，直接工作带来的心理踏实感无可替代。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "绩点与科研基础",
+          "prefer_a": "稳居学院推免区间、能接受读文献写论文",
+          "prefer_b": "对刷绩点无感、更享受直接做产品与解决实际问题"
+        },
+        {
+          "dimension": "目标行业门槛",
+          "prefer_a": "算法研究/芯片/医药临床/高校院所/定向选调",
+          "prefer_b": "软件工程/设计/新媒体/跨境电商/一线商业实务"
+        },
+        {
+          "dimension": "时间与经济预算",
+          "prefer_a": "可接受延后 2—3 年进入全职阶段",
+          "prefer_b": "期待毕业即独立、边工作边迭代技能"
+        },
+        {
+          "dimension": "导师/Offer 确定性",
+          "prefer_a": "已拿到匹配方向的好导师/优营意向",
+          "prefer_b": "已有心仪行业的高质量暑期实习转正机会"
+        }
+      ],
+      "two_week_experiment": "花 2 周做一场“双盲模拟”：第一周精读 2 篇目标方向近两年论文并写 1 页笔记；第二周完成一份真实岗位 JD 的简历投递或复刻一个工业级小 Demo。看哪一周结束后你反而觉得神清气爽！",
+      "related_policy_tabs": [
+        "postgrad_recommendation",
+        "all_advancement"
+      ]
+    },
+    {
+      "debate_id": "kaoyan_vs_kaogong",
+      "title": "国内考研 vs 考公 / 选调生",
+      "option_a": "国内考研",
+      "option_b": "考公 / 选调生",
+      "pro_a": [
+        "先提升学历起点，未来报考省厅/市直/高层次选调生及高校行政岗位时选择面更宽。",
+        "有更多机会借力“专业硕士”跨界切换赛道，修正本科阶段不够心仪的专业限制。",
+        "避免一毕业就过早定型岗位，保留产学研多路径跃迁的弹性。",
+        "考研专业课的深度训练本身就能构筑扎实的方法论与知识壁垒。"
+      ],
+      "cost_a_and_pro_b": [
+        "考研竞争烈度高且一旦落榜将错过最宝贵的应届秋招黄金期，心理波动大。",
+        "直接考公/选调能锁定珍贵的应届生身份，部分岗位对政治面貌和干部经历匹配度极高。",
+        "若目标本就是稳定服务型或综合管理岗位，本科阶段上岸能更早开启职业资历累计。",
+        "苏大拥有不错的地方认可度，大一提前入党并任职的学生在江苏选调赛道中优势明显。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "党团与任职基础",
+          "prefer_a": "非党员或无学生干部任职经历（选调受限）",
+          "prefer_b": "已是党员/预备党员且具备任职满 1 学年经历"
+        },
+        {
+          "dimension": "复习偏好",
+          "prefer_a": "擅长深度钻研专业课、数学/英语底子较好",
+          "prefer_b": "擅长限时逻辑推理、阅读理解、公文与时政表达"
+        },
+        {
+          "dimension": "抗风险能力",
+          "prefer_a": "能接受一次备考不确定性并规划好调剂/二战底线",
+          "prefer_b": "更看重早日落地稳定性、同时兼容国省考多场次机会"
+        },
+        {
+          "dimension": "长期目标",
+          "prefer_a": "想拿硕士门槛去更大平台或做技术/学术深耕",
+          "prefer_b": "认同公共服务价值，希望扎根江苏或家乡长远发展"
+        }
+      ],
+      "two_week_experiment": "花 2 周交叉限时自测：用 3 个晚上完整做一套目标专业历年考研真题（含英语一/二），再用 3 个晚上严格卡表做一套江苏省考行测+申论小题，对比正确率与做题时的情绪抗拒度。",
+      "related_policy_tabs": [
+        "domestic_kaoyan",
+        "xuandiao",
+        "public_exams"
+      ]
+    },
+    {
+      "debate_id": "transfer_vs_stay",
+      "title": "大一拼转专业 vs 留原专业冲保研 / 跨界自学",
+      "option_a": "大一拼转专业",
+      "option_b": "留原专业冲保研 / 跨界自学",
+      "pro_a": [
+        "如果原专业存在明显排斥（如晕血、极度讨厌某类实验或核心课程），及时止损受益终身。",
+        "在本科阶段获得目标专业的官方培养方案、实验资源与正规学历背景，减少后期跨考阻力。",
+        "进入志同道合的班级与导师圈层，同学间的信息流和组队竞赛氛围更对口。",
+        "大一课程重合度相对较高，趁早转轨的时间损耗在四年里最小。"
+      ],
+      "cost_a_and_pro_b": [
+        "转专业考核竞争激烈，转入后常需补修多门大一专业基础课，绩点与心理适应压力陡增。",
+        "留在原专业若能保持排名前列，保研推免资格的确定性往往远高于强行挤入热门卷王院系。",
+        "如今跨学科能力极受青睐，本专业 + 辅修微专业/开源项目/竞赛组合反而稀缺有辨识度。",
+        "不必承担“既没转成功又耽误原专业排名”的双输风险。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "厌恶程度",
+          "prefer_a": "对原专业核心课生理性排斥，难以坚持四年",
+          "prefer_b": "不反感原专业，只是担心单一出口不够宽"
+        },
+        {
+          "dimension": "基础课把握",
+          "prefer_a": "高数/英语/先修考核科目排名前列、补课能力强",
+          "prefer_b": "当前排位稳定，留原专业有把握冲击保研与奖学金"
+        },
+        {
+          "dimension": "跨界可替代性",
+          "prefer_a": "医学/法学/建筑等强执业壁垒专业",
+          "prefer_b": "可通过 Python/设计/商业分析/辅修叠加的通用方向"
+        },
+        {
+          "dimension": "情绪韧性",
+          "prefer_a": "能接受大二多修学分、重新融寝室与新班级",
+          "prefer_b": "更喜欢稳定社交圈与从容不迫的四年节奏"
+        }
+      ],
+      "two_week_experiment": "去旁听 2 节目标专业大二最硬核的核心课，再借一套他们的期中作业试试手；同时找 1 位已经成功转过去的大二学长/学姐聊 20 分钟，问清“最难熬的地方是什么”。",
+      "related_policy_tabs": [
+        "all_advancement"
+      ]
+    },
+    {
+      "debate_id": "military_vs_grad",
+      "title": "在校当兵入伍 vs 按期毕业求职 / 升学",
+      "option_a": "在校当兵入伍",
+      "option_b": "按期毕业求职 / 升学",
+      "pro_a": [
+        "收获独一无二的集体荣光、强健体魄与高度自律，彻底摆脱校园迷茫与手机内耗。",
+        "享保留学籍、学费补偿/助学贷款代偿、复学转专业便利及国家专项政策支持。",
+        "符合条件者可报考“退役大学生士兵”专项硕士计划（注：与普通计划加 10 分互斥）。",
+        "军旅履历在考公选调、国企央企与部分组织岗位面试中具备极强信任背书。"
+      ],
+      "cost_a_and_pro_b": [
+        "离开专业课与编程/实验环境 2 年，复学后需花 1 学期左右重新捡起高数、英语和专业知识。",
+        "毕业节奏整体延后两年，若已有明确的海外直申或高速迭代技术窗口，需权衡时效。",
+        "按期毕业可与同届伙伴同步迈入升学或职场，无缝衔接刚建立起的科研与人脉连续性。",
+        "服役期间自由度大幅降低，须做好心理建设与吃苦准备。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "身体与心态",
+          "prefer_a": "体检达标、渴望一次彻底的人生淬炼与蜕变",
+          "prefer_b": "已有稳定节奏，或存在体能与健康顾虑"
+        },
+        {
+          "dimension": "学业连贯性",
+          "prefer_a": "大一/大二尚未深绑实验室项目，方便复学衔接",
+          "prefer_b": "已拿稳夏令营/重要项目或正处于技术爆发期"
+        },
+        {
+          "dimension": "未来出口偏好",
+          "prefer_a": "偏向体制选调、考研专项计划或综合管理路径",
+          "prefer_b": "偏向海外申研或快节奏前沿技术研发"
+        },
+        {
+          "dimension": "家庭支持度",
+          "prefer_a": "家人理解并尊重报国情怀与成长选择",
+          "prefer_b": "家庭更希望按期顺利完成毕业节点"
+        }
+      ],
+      "two_week_experiment": "连续 2 周尝试“军营预演作息”：每天 6:30 起床不赖床、跑 3 公里、晚间手机放门外 2 小时专注学习或读书；顺便去苏大武装部网站完整读一遍最新征兵问答。",
+      "related_policy_tabs": [
+        "military_service",
+        "financial_aid",
+        "domestic_kaoyan"
+      ]
+    },
+    {
+      "debate_id": "xueshuo_vs_zhuanshuo",
+      "title": "考研选学硕 vs 选专硕",
+      "option_a": "学术型硕士（学硕）",
+      "option_b": "专业型硕士（专硕）",
+      "pro_a": [
+        "培养更偏理论深度与科研创新，校内硕博连读与申请国内外博士通道更顺畅。",
+        "部分高校学硕仍保持更规范的学术训练周期，适合计划进高校、研究院或基础研发的同学。",
+        "不少学硕学费标准相对较低，在纯学术奖助与课题经费配置上传统积淀深。",
+        "对热爱探索学科本质的同学，3 年完整学术周期能沉下心做出高质量代表作。"
+      ],
+      "cost_a_and_pro_b": [
+        "近年来多所高校缩减学硕统考名额（向推免倾斜），统考上岸难度往往高于同校专硕。",
+        "专硕近年来扩招明显、招生名额更充足，且许多院校专硕学制同样为 2—3 年并强调实践对接。",
+        "面向产业就业时，专硕与学硕的简历区分度在多数行业已高度趋同，最终仍看实习与作品。",
+        "专硕更容易留出时间参与校企合作或头部实习，缩短毕业求职适应期。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "是否打算读博",
+          "prefer_a": "明确有读博/硕博连读或进学术界打算",
+          "prefer_b": "大概率硕士毕业后直接就业（或按需申博）"
+        },
+        {
+          "dimension": "目标校报录结构",
+          "prefer_a": "目标院校学硕统考名额稳定、初试科目把握高",
+          "prefer_b": "学硕统考名额极少，专硕招生体量更健康"
+        },
+        {
+          "dimension": "学习风格",
+          "prefer_a": "享受纯理论推演、长期慢工出细活写论文",
+          "prefer_b": "喜欢贴近应用场景做工程/案例/临床实践"
+        },
+        {
+          "dimension": "初试科目适配",
+          "prefer_a": "英语一/数学一或深度基础理论发挥稳定",
+          "prefer_b": "英语二/专业实务科目更能发挥优势"
+        }
+      ],
+      "two_week_experiment": "去目标院校研究生院官网连续翻 3 年招生专业目录，用表格记下“学硕 vs 专硕”的统考名额、学制、考试科目与往年复试线；再看 2 篇两类毕业生的学位论文摘要感受差异。",
+      "related_policy_tabs": [
+        "domestic_kaoyan",
+        "postgrad_recommendation"
+      ]
+    },
+    {
+      "debate_id": "bigtech_vs_public",
+      "title": "进互联网 / 科技大厂 vs 进体制 / 国企求稳",
+      "option_a": "互联网 / 科技大厂",
+      "option_b": "体制 / 国企求稳",
+      "pro_a": [
+        "技术栈更新快、业务节奏紧凑，前 3—5 年的个人能力复利与视野成长极猛。",
+        "组织相对扁平、靠项目和结果说话，对技术硬核且享受挑战的年轻人极具吸引力。",
+        "跨行业流动性高，打磨出的工程、产品与数据方法论容易向其他头部企业迁移。",
+        "能近距离触摸 AI、云计算、智能制造等最前沿的商业化落地场景。"
+      ],
+      "cost_a_and_pro_b": [
+        "高强度迭代伴随较明显的加班压力、考核波动与长远周期不确定性。",
+        "体制与大型国企拥有更可预期的工作节奏、社会保障稳定性与本地长期安居感。",
+        "在能源、轨交、银行科技、政务数字化等关键领域，国企与体制的平台资源不可替代。",
+        "更利于兼顾家庭、兴趣爱好与长线城市扎根规划，内耗相对较低。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "成长与稳定权重",
+          "prefer_a": "25 岁前最看重技能密度、快节奏冲刺与弹性",
+          "prefer_b": "更看重长期可预期性、工作生活平衡与安稳"
+        },
+        {
+          "dimension": "工作驱动力",
+          "prefer_a": "享受敏捷上线、清晰结果反馈与高强度协作",
+          "prefer_b": "认同公共秩序/国民经济支柱价值、擅长合规流程"
+        },
+        {
+          "dimension": "城市与家庭预期",
+          "prefer_a": "乐意在一线/新一线大都市拼搏并接受换城",
+          "prefer_b": "倾向早早扎根苏州、江苏地市或家乡周边"
+        },
+        {
+          "dimension": "前置门槛匹配",
+          "prefer_a": "拥有扎实实习、开源/竞赛项目与面试算法底子",
+          "prefer_b": "具备党员/任职/应届优势或擅长行测申论考试"
+        }
+      ],
+      "two_week_experiment": "做一次“真实一天采访”：分别找 1 位在科技企业、1 位在国企/体制内工作 1—3 年的苏大学长学姐各聊 25 分钟，只问 3 个问题：今天从早上 9 点到晚上 9 点具体干了啥？最累和最开心的一瞬间是什么？",
+      "related_policy_tabs": [
+        "public_exams",
+        "xuandiao",
+        "all_advancement"
+      ]
+    },
+    {
+      "debate_id": "lab_vs_contest",
+      "title": "进课题组搞论文科研 vs 打工程 / 商业竞赛",
+      "option_a": "进课题组搞论文科研",
+      "option_b": "打工程 / 商业竞赛",
+      "pro_a": [
+        "直接建立与导师的深度信任，容易拿到高含金量推荐信与直博/夏令营入场券。",
+        "训练最核心的“定义未知问题—设计实验—分析归因—规范写作”学术素养。",
+        "一旦产出高水平论文或发明专利，在保研加分与海外申研中的保质期非常长。",
+        "实验室往往自带算力、设备、经费和师兄师姐手把手传帮带。"
+      ],
+      "cost_a_and_pro_b": [
+        "科研周期长、沉没成本高，可能忙大半年依然因为结果不显著而难以成文。",
+        "竞赛拥有明确的 DDL 和可预见的奖状反馈，短期内就能快速拉升简历辨识度。",
+        "团队竞赛能极速锤炼工程交付、跨专业沟通、商业包装和舞台路演硬功夫。",
+        "即使没进固定课题组，也能凭比赛认识全校最爱折腾的优秀同龄人。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "目标路径",
+          "prefer_a": "保研名校/直博/海外研究型硕士",
+          "prefer_b": "就业导向/双创孵化/快速补充综测加分项"
+        },
+        {
+          "dimension": "反馈偏好",
+          "prefer_a": "能耐住数月静默打磨、享受刨根问底",
+          "prefer_b": "需要清晰阶段节点、喜欢比赛冲刺的肾上腺素"
+        },
+        {
+          "dimension": "学院细则权重",
+          "prefer_a": "所在学院更看重第一作者论文与基础科研成果",
+          "prefer_b": "所在学院白名单竞赛折算清晰且易拿高奖"
+        },
+        {
+          "dimension": "时间结构",
+          "prefer_a": "每周有连续 10—15 小时稳定整块时间",
+          "prefer_b": "更适合寒暑假或赛前几周集中爆发冲刺"
+        }
+      ],
+      "two_week_experiment": "试着做一个“科研+竞赛合体”迷你冲刺：选本院某位导师近期一篇开源/公开项目，花 1 周复现其中最核心的图表/原型，第 2 周把它包装成 5 页答辩 PPT 讲给室友听。你看你更享受跑数据还是讲演示！",
+      "related_policy_tabs": [
+        "postgrad_recommendation",
+        "entrepreneurship"
+      ]
+    },
+    {
+      "debate_id": "domestic_vs_abroad",
+      "title": "国内保研 / 考研 vs 港新英美澳海外申研",
+      "option_a": "国内保研 / 考研",
+      "option_b": "港新英美澳海外申研",
+      "pro_a": [
+        "整体培养成本相对可控，奖学金与助研体系成熟，家庭财务压力小。",
+        "对国内就业、江苏选调/考公、附属医院规培及中文学术人脉网络无缝衔接。",
+        "读研周期扎根国内高校生态，便于持续实习与积累本土行业资源。",
+        "若能稳稳保研或一次考研上岸，确定性与性价比都极为突出。"
+      ],
+      "cost_a_and_pro_b": [
+        "国内保研内卷剧烈、考研一战存在一次定胜负风险，且跨专业灵活度受限。",
+        "海外申研采用综合档案评估（GPA+语言+经历+文书），可多校多地区同时申请分散风险。",
+        "英港新授课型硕士多为 1—1.5 年短学制，时间效率高，且跨学科转码/转商友好。",
+        "全英文授课与国际化环境能极大拓展视野、提升跨文化协作能力。"
+      ],
+      "decision_matrix": [
+        {
+          "dimension": "家庭预算",
+          "prefer_a": "希望严格控制教育支出、追求低成本高回报",
+          "prefer_b": "家庭可从容覆盖学费与生活费或瞄准全奖博士"
+        },
+        {
+          "dimension": "时间与风险",
+          "prefer_a": "保研把握大，或能接受国内考研备考节奏",
+          "prefer_b": "希望避开一考定音、看重更短毕业周期"
+        },
+        {
+          "dimension": "职业规划",
+          "prefer_a": "计划考公选调、进体制国企或国内临床体系",
+          "prefer_b": "计划外企、跨国科研、金融科技或继续海外读博"
+        },
+        {
+          "dimension": "语言与准备进度",
+          "prefer_a": "英语应用以读写为主、尚未启动雅思/托福",
+          "prefer_b": "大二大三已备好或有把握冲刺高分语言成绩"
+        }
+      ],
+      "two_week_experiment": "花 2 周做两件事：① 查清 3 个目标海外项目的官网总花费、课程表与往年校友去向（同时核算留学服务中心认证）；② 做一套雅思/托福全真阅读+听力摸底，把现实差距摊在桌面上。",
+      "related_policy_tabs": [
+        "study_abroad",
+        "postgrad_recommendation",
+        "domestic_kaoyan"
+      ]
+    }
+  ],
+  "college_directory_and_campuses": [
+    {
+      "college": "未来科学与工程学院",
+      "primary_campus": "未来校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://future.suda.edu.cn",
+      "faculty_directory_url": "https://future.suda.edu.cn/16919/list.htm",
+      "confidence_status": "已核实",
+      "undergrad_research_tip": "新工科导师大多年轻有冲劲，大一下就能带着 GitHub/Python 小项目去预约面谈，非常欢迎本科生早进具身智能与 AI 团队。"
+    },
+    {
+      "college": "计算机科学与技术学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://scst.suda.edu.cn",
+      "faculty_directory_url": "https://scst.suda.edu.cn/11250/list.htm",
+      "confidence_status": "已核实",
+      "undergrad_research_tip": "按实验室研究方向（NLP/CV/系统/安全）先筛选 3 位导师，套磁邮件附上算法题量或复现仓库链接，通过率会翻倍。"
+    },
+    {
+      "college": "数学科学学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://math.suda.edu.cn",
+      "faculty_directory_url": "https://math.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "可在学院官网「师资队伍」按基础数学/计算数学/概率统计筛选导师，大二学完数分高代后主动申请参与讨论班或数模指导。"
+    },
+    {
+      "college": "物理科学与技术学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://physics.suda.edu.cn",
+      "faculty_directory_url": "https://physics.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "可在官网「师资队伍」查看凝聚态、光学与计算物理课题组；把 CUPT 物理学术竞赛当成接触实验导师的最佳跳板。"
+    },
+    {
+      "college": "材料与化学化工学部",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://chemistry.suda.edu.cn",
+      "faculty_directory_url": "https://chemistry.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "学部院士与课题组体量庞大，进组前务必先通过实验室安全考核，并从导师官网「师资队伍」确认是否招收大二本科助理。"
+    },
+    {
+      "college": "纳米科学技术学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://nano.suda.edu.cn",
+      "faculty_directory_url": "https://nano.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "依托 FUNSOM 高度国际化科研平台，英文文献阅读和邮件沟通能力加分极大；建议先读懂组内近一年封面论文再发邮件。"
+    },
+    {
+      "college": "光电科学与工程学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://oese.suda.edu.cn",
+      "faculty_directory_url": "https://oese.suda.edu.cn/szdw/js_yjgy/list.htm",
+      "confidence_status": "已核实",
+      "undergrad_research_tip": "可重点联动全国大学生光电设计竞赛找指导老师，提前熟悉光学仿真软件（Zemax/COMSOL）或基础电路调试会极受青睐。"
+    },
+    {
+      "college": "电子信息学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://dzxx.suda.edu.cn",
+      "faculty_directory_url": "https://dzxx.suda.edu.cn/szdw/szxx/list.htm",
+      "confidence_status": "已核实",
+      "undergrad_research_tip": "电赛、集创赛与嵌入式芯片赛的氛围极浓，大一提前把 C 语言、STM32 与示波器摸熟，进实验室接手模块特别快。"
+    },
+    {
+      "college": "机电工程学院",
+      "primary_campus": "阳澄湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://jdxy.suda.edu.cn",
+      "faculty_directory_url": "https://jdxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "在官网「师资队伍」按机械/自动化/机器人系精准对接，带着 SolidWorks 模型或 PLC/电控小作品敲门最容易拿下工位。"
+    },
+    {
+      "college": "轨道交通学院",
+      "primary_campus": "阳澄湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://jtxy.suda.edu.cn",
+      "faculty_directory_url": "https://jtxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "结合智慧交通、信号控制与地铁车辆特色方向寻找导师，积极联动工创大赛与西门子杯积累实打实的工程报告。"
+    },
+    {
+      "college": "能源学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://energy.suda.edu.cn",
+      "faculty_directory_url": "https://energy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "聚焦新能源大楼（莫邪路688号）内的电池/储能/双碳方向团队，提前了解表征测试与数据处理方法会更受青睐。"
+    },
+    {
+      "college": "纺织与服装工程学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://textile.suda.edu.cn",
+      "faculty_directory_url": "https://textile.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "依托北区与紫卿书院双育人氛围，可按“智能纺织/功能面料”或“CLO3D 数字化服装设计”两条路线向对应导师展示作品。"
+    },
+    {
+      "college": "沙钢钢铁学院",
+      "primary_campus": "阳澄湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://ssis.suda.edu.cn",
+      "faculty_directory_url": "https://ssis.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "注：学院官网已显示更名为金属材料与先进制造学院；建议结合全国大学生金相技能大赛提前对接阳澄湖校区冶金楼课题组。"
+    },
+    {
+      "college": "苏州医学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [
+        "天赐庄校区"
+      ],
+      "official_site_url": "https://medical.suda.edu.cn",
+      "faculty_directory_url": "https://medical.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "医学院下设基础、公卫、药学、护理等二级单位及附属医院（部分临床教学点位于姑苏区），大二可先从生信分析/文献 Meta 切入。"
+    },
+    {
+      "college": "国际创新药学院",
+      "primary_campus": "未来校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://icpi.suda.edu.cn",
+      "faculty_directory_url": "https://icpi.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "中外合作办学特色鲜明，联系 PI 团队时建议使用清晰简洁的英文邮件，提前注明可投入实验的课余时间与实验基础。"
+    },
+    {
+      "college": "商学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://sxy.suda.edu.cn",
+      "faculty_directory_url": "https://sxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "在东区官网「师资队伍」锁定研究公司金融、会计或供应链的老师，学会 Stata/Python 数据清洗后发邮件自荐做 RA 成功率极高。"
+    },
+    {
+      "college": "王健法学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://law.suda.edu.cn",
+      "faculty_directory_url": "https://law.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "多去学院“教师名录”了解各教研室学者近作，参与模拟法庭与校内法学征文赛是获得导师赏识并写好推荐信的捷径。"
+    },
+    {
+      "college": "文学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://wxy.suda.edu.cn",
+      "faculty_directory_url": "https://wxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "读透导师的一本专著或两篇核心期刊论文再发邮件交流读书心得，文科导师最欣赏言之有物、有独立文本细读能力的学生。"
+    },
+    {
+      "college": "传媒学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://sc.suda.edu.cn",
+      "faculty_directory_url": "https://sc.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "套磁时可附带个人已发表的评论、短片或数据新闻链接，也可以在大挑社科调研中主动邀请本院导师指导问卷与访谈设计。"
+    },
+    {
+      "college": "外国语学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://sfl.suda.edu.cn",
+      "faculty_directory_url": "https://sfl.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "先厘清兴趣是文学批评、翻译实践还是语言学实证，积极参与韩素音翻译赛或外研社赛事更容易在课后结识指导教师。"
+    },
+    {
+      "college": "历史文化学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://lswhxy.suda.edu.cn",
+      "faculty_directory_url": "https://lswhxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "原社会学院相关系科已于 2026 年调整组建历史文化学院；可按史学、档案与文旅管理方向查看官网师资，带上读书报告敲门。"
+    },
+    {
+      "college": "社会学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://shehui.suda.edu.cn",
+      "faculty_directory_url": "https://shehui.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "社会学与社工研究极其看重田野与问卷实证，掌握 SPSS/NVivo 或参与过暑期基层调研，会让你在导师面前瞬间脱颖而出。"
+    },
+    {
+      "college": "政治与公共管理学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://pac.suda.edu.cn",
+      "faculty_directory_url": "https://pac.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "公共管理案例大赛是与导师高频磨合的最佳抓手，先从协助整理政策文本与案例访谈逐字稿切入非常稳妥。"
+    },
+    {
+      "college": "马克思主义学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://marxism.suda.edu.cn",
+      "faculty_directory_url": "https://marxism.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "建议先在课堂讨论与读书会上积极发言留下印象，再附带一份文献综述提纲请教思政理论与基层党建方向导师。"
+    },
+    {
+      "college": "教育学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://jyxy.suda.edu.cn",
+      "faculty_directory_url": "https://jyxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "教育学与心理学方向高度看重实验设计与统计量表能力，提前熟悉 SPSS/R 或 E-Prime 并主动报名实验室被试招募助理。"
+    },
+    {
+      "college": "体育学院",
+      "primary_campus": "天赐庄校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://tyxy.suda.edu.cn",
+      "faculty_directory_url": "https://tyxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "可在东区学院官网区分专项训练与运动人体科学/康复方向，若对体育科研感兴趣，提前学点基础统计与实验记录方法。"
+    },
+    {
+      "college": "艺术学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://ysxy.suda.edu.cn",
+      "faculty_directory_url": "https://ysxy.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "给导师发邮件时附上压缩后的高清作品集 PDF（控制在 15MB 以内或云端预览链接），并简述 1—2 个设计思考最加分。"
+    },
+    {
+      "college": "金螳螂建筑学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://arch.suda.edu.cn",
+      "faculty_directory_url": "https://arch.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "结合设计工作坊与花园建造/园冶杯等实体与图面竞赛结识指导老师，附上清晰排版的小型作品集与 BIM/参数化技能标签。"
+    },
+    {
+      "college": "音乐学院",
+      "primary_campus": "独墅湖校区",
+      "secondary_campuses": [],
+      "official_site_url": "https://music.suda.edu.cn",
+      "faculty_directory_url": "https://music.suda.edu.cn",
+      "confidence_status": "待核实",
+      "undergrad_research_tip": "提前准备 1—2 段音质清晰的演奏/演唱或作曲作品音频链接，联系理论与音乐教育方向导师时可附上一页观演评述或教案。"
+    }
+  ],
+  "lab_outreach_coach": {
+    "title": "导师套磁实战演练舱",
+    "subtitle": "告别模板群发与“已读不回”，手把手教你写出真诚专业的第一封邮件并稳过面谈。",
+    "personas": [
+      {
+        "persona_id": "freshman_eager",
+        "label": "大一零基础热情版",
+        "target_note": "适合尚未做过大项目，但态度踏实、时间充足、愿意从脏活累活学起的新生。",
+        "tone_tips": [
+          "绝对不要假装自己懂高深算法或实验，坦诚零基础反而赢得好感。",
+          "突出“每周能稳定投入的具体小时数”和“学得快、守承诺”的可验证证据。",
+          "第一阶段目标设为“旁听组会 / 帮忙整理数据文献 / 学习基础环境”。"
+        ],
+        "subject_template": "【本科生科研请教】{年级}{专业}{姓名} — 旁听组会与基础学习自荐",
+        "opening_hook": "{姓氏}老师您好！我是{学院}{年级}{专业}的本科生{姓名}，近期通过{新生研讨课/学院官网}了解到您课题组在「{具体研究方向}」上的工作，尤其对{某篇新闻/论文里的一个关键词}很感兴趣。",
+        "body_framework": "1）简述自身基础（如已修高数/C语言/正在自学 Python，成绩排名或亮点）；\n2）坦诚零基础但明确愿意投入（例如每周二四下午与周末固定共 10 小时，可从阅读组内综述、数据清洗或实验助手做起）；\n3）礼貌收尾（询问是否方便旁听近期组会，或抽 10 分钟到办公室向您请教；随信附 1 页简洁简历与成绩单）。"
+      },
+      {
+        "persona_id": "sophomore_project",
+        "label": "大二有课程项目 / 大创意向版",
+        "target_note": "适合已有一点课程作业、小型 Demo 或准备组队申请大创的二年级同学。",
+        "tone_tips": [
+          "用一个具体链接或 3 行量化成果说明“我已经能独立交付一小块东西”。",
+          "将个人技能与导师当前项目需求做一个自然对接，让老师看到培养价值。",
+          "如同步打算申报大创，先问清是否契合导师在研课题，再讨论选题边界。"
+        ],
+        "subject_template": "【大创/进组申请】{专业}{姓名} — 熟悉{核心技能1/技能2}，附项目简介",
+        "opening_hook": "{姓氏}老师您好！我是{专业}{grade}学生{姓名}。最近阅读了您团队发表在{期刊/会议}的《{论文简称}》，对其中的{具体方法/场景}非常着迷，并尝试做了初步笔记。",
+        "body_framework": "1）亮出 1—2 个可验证小成果（课程项目/竞赛/复现记录，写明自己具体负责的模块与工具）；\n2）说明契合度与可用时间（本学期课余每周可稳定投入 X 小时，寒暑假可留校）；\n3）提出明确低成本请求（希望申请加入课题组协助小模块，或请教能否依托该方向培育大创项目）。"
+      },
+      {
+        "persona_id": "junior_research",
+        "label": "科研合作 / 毕设版",
+        "target_note": "适合目标推免夏令营/直博/海外深造，希望在半年至一年内产出实质成果的{grade}同学。",
+        "tone_tips": [
+          "直奔主题但保持谦逊，不要空喊“我想发顶会/SCI 一区”。",
+          "附上一页学术 CV、过往实验图表或论文草稿，重点展示独立解决问题能力。",
+          "坦诚沟通升学申请、科研和毕设的时间安排，建立长期合作共识。"
+        ],
+        "subject_template": "【本科科研合作/毕业设计咨询】{专业}{grade}{姓名} — 排名{百分比}，附学术简历",
+        "opening_hook": "{姓氏}老师您好！我是{专业}{grade}本科生{姓名}（目前专业排名{约前 X%}，六级{分数}）。结合前期{某段科研/竞赛}经历，我希望进一步围绕「{具体子方向}」开展系统研究。",
+        "body_framework": "1）高度凝练前期积累（已掌握工具栈、参与过的课题/论文/国赛及自己独立解决的技术卡点）；\n2）展示阅读深度（简要提出对组内近作的 1 个改进设想或复现疑问）；\n3）表达长期投入与毕设意愿（给出可以持续跟进的时间，若契合亦希望能跟随您完成本科毕业设计）。"
+      }
+    ],
+    "interview_questions": [
+      {
+        "domain": "理工算法硬件",
+        "questions": [
+          {
+            "q": "你代码/电路基础到哪一步了？现场说说你踩过最难的 Bug。",
+            "mentor_intent": "考察是不是“只会调包抄教程”，以及遇到报错时的排查思路。",
+            "framework": "现象描述 → 定位工具（日志/GDB/示波器/消融对比） → 根因发现 → 复盘预防习惯。"
+          },
+          {
+            "q": "这学期课多不多？如果交给你一个任务，每周能稳定拿出多少小时？",
+            "mentor_intent": "最怕学生临时因为期中/社团“人间蒸发”，拖慢课题组进度。",
+            "framework": "坦诚报出空余时段 + 承诺“若遇考试周提前 1 周报备，平时每周固定进度同步”。"
+          },
+          {
+            "q": "读了我们组哪篇论文？你觉得它有什么局限？",
+            "mentor_intent": "验证是否认真做功课，以及有没有基本的批判性思考。",
+            "framework": "1 句精准复述贡献 + 1 个真实实验/场景限制 + 1 个谦虚的猜想（“不知道我理解得对不对”）。"
+          },
+          {
+            "q": "如果做实验两个月结果一直比基线差，你怎么处理？",
+            "mentor_intent": "筛查科研抗挫力与严谨归因能力。",
+            "framework": "先排查数据泄露与超参实现 → 拆解子模块做控制变量实验 → 带着排查记录主动找师兄/老师对齐。"
+          }
+        ]
+      },
+      {
+        "domain": "生化医药实验",
+        "questions": [
+          {
+            "q": "做过哪些基础湿实验操作？是否通过了实验室安全准入？",
+            "mentor_intent": "安全永远是第一红线，其次才是操作规范度。",
+            "framework": "如实列出已掌握操作（移液/PCR/细胞/表征等） + 明确表态“严格遵守危化品与生物安全规范，不懂必问”。"
+          },
+          {
+            "q": "实验室需要盯反应或周末换液，你能接受灵活排班吗？",
+            "mentor_intent": "确认时间弹性和对实验真实节奏的心理预期。",
+            "framework": "结合课表说明哪几天有连续半天整块时间，并表明愿意在师兄师姐带教下合理配合。"
+          },
+          {
+            "q": "你未来打算国内保研、读博还是直接去药企/医院？",
+            "mentor_intent": "匹配培养方式（发论文周期长，需要知道学生愿意扎多久）。",
+            "framework": "真诚说明当前倾向 + 强调现阶段最看重扎扎实实练好科研规范与实验记录习惯。"
+          },
+          {
+            "q": "如果发现自己前一天记录的实验数据可能有误，你会怎么办？",
+            "mentor_intent": "直接测试学术诚信底线！",
+            "framework": "毫不犹豫表态“立刻如实上报并标注异常原因，宁可重做实验，绝不美化或删改原始数据”。"
+          }
+        ]
+      },
+      {
+        "domain": "经管社科数据",
+        "questions": [
+          {
+            "q": "会用哪些数据或质性工具？清洗过“很脏”的真实数据吗？",
+            "mentor_intent": "看能不能直接接手 RA（研究助理）的实证处理工作。",
+            "framework": "报出工具（Stata/R/Python/SPSS/NVivo） + 举一个处理缺失值/异常样本/问卷信效度的具体小例子。"
+          },
+          {
+            "q": "给你一个研究问题，你打算去哪找数据或怎么设计抽样？",
+            "mentor_intent": "考察基本的数据获取素养和常识。",
+            "framework": "区分一手（问卷/半结构访谈/田野）与二手（Wind/年鉴/公开数据库） + 主动提一句偏差控制。"
+          },
+          {
+            "q": "如果文献综述搜出 80 篇中文英文文章，你怎么做筛选？",
+            "mentor_intent": "衡量信息检索效率与归纳能力，怕收到一堆复制粘贴的堆砌。",
+            "framework": "按顶刊/高被引/近 3 年分层 → 用表格梳理“作者-样本-方法-核心结论” → 标出与本课题冲突或空白处。"
+          },
+          {
+            "q": "如果交给你一个阶段性子任务，你会多久汇报一次？",
+            "mentor_intent": "考察沟通自觉性与边界意识。",
+            "framework": "“接到任务当天先复述确认口径，中途遇卡点不死扛超过 2 天，按周交简洁进展总结与问题清单。”"
+          }
+        ]
+      },
+      {
+        "domain": "人文法政艺术",
+        "questions": [
+          {
+            "q": "最近半年你认真读过哪本专业专著或看过哪场印象最深的展/案？",
+            "mentor_intent": "识别真正的学科热情与独立鉴赏力。",
+            "framework": "说清作者/核心观点/案例脉络 + 提出 1 点你自己真实产生的疑问或共鸣。"
+          },
+          {
+            "q": "你怎么理解“学术写作/设计表达”与“平时写公众号/做作业”的区别？",
+            "mentor_intent": "确认是否具备进入专业训练场的心理准备。",
+            "framework": "指出规范性差异（问题意识、文献对话、证据链/用户验证、引用伦理）并表达乐意反复修改打磨。"
+          },
+          {
+            "q": "如果一个选题资料极难找或初稿被批得很严厉，你会怎么调整？",
+            "mentor_intent": "考察韧性与听取建设性意见的胸怀。",
+            "framework": "区分“情绪”与“修改建议”，先把批评拆成可修改条款，并拓宽档案馆/判例库/田野访谈等一手渠道。"
+          },
+          {
+            "q": "有没有带作品或文字片段来？哪一段是你最满意、哪一段觉得还不够好？",
+            "mentor_intent": "衡量自我反思能力（能看到自己短板的人进步最快）。",
+            "framework": "坦然展示亮点，同时主动点出 1 个当前局限与下次改进方向。"
+          }
+        ]
+      }
+    ],
+    "pre_send_red_flags": [
+      {
+        "red_flag_id": "rf_mass_cc",
+        "title": "群发抄送 / 一信多投不删痕迹",
+        "why_bad": "把好几位老师放在收件人或抄送栏里，几乎必然会被全部“已读不回”。",
+        "fix": "哪怕同时联系 2 位老师，也必须逐一单独发送并深度定制开头与方向细节；最好先发最心仪的 1 位，等 3—5 个工作日无回复再联系下一位。"
+      },
+      {
+        "red_flag_id": "rf_wrong_name",
+        "title": "写错老师姓氏、职称或研究方向",
+        "why_bad": "把“陈老师”写成“张老师”，或把导师 10 年前的老方向当成现在主攻领域，会显得极度敷衍。",
+        "fix": "发送前务必对照学院官网最新师资主页核对姓名、职称与近 2—3 年发表文章。"
+      },
+      {
+        "red_flag_id": "rf_nickname_email",
+        "title": "用非正式昵称邮箱且无主题/无署名",
+        "why_bad": "发件人显示火星文昵称，正文没有“你好”也没有落款，老师在手机上根本分不清是谁、想干什么。",
+        "fix": "优先使用苏州大学校园邮箱或简洁实名邮箱，主题注明「年级+专业+姓名+诉求」，文末附学院、专业与简洁落款。"
+      },
+      {
+        "red_flag_id": "rf_missing_profile",
+        "title": "不写年级、专业与基础情况",
+        "why_bad": "老师无法判断你是刚入学的大一新生，还是即将找毕设的大三学长，也无从评估怎么带你。",
+        "fix": "第一段就用 1 句话亮清：学院 + 年级 + 专业 + 姓名 + 核心技能/课程基础，并附 1 页 PDF 简历。"
+      },
+      {
+        "red_flag_id": "rf_empty_boast",
+        "title": "空口喊“想发顶会/SCI”却不提每周投入时间",
+        "why_bad": "导师最怕只想“蹭挂名、要推荐信”，却不愿意脚踏实地干活的功利型申请者。",
+        "fix": "少喊结果口号，多写“每周能稳定投入几小时、能先从什么小任务做起、能坚持多久”。"
+      },
+      {
+        "red_flag_id": "rf_no_reading",
+        "title": "零阅读、零思考，纯复制网上千篇一律模板",
+        "why_bad": "老师每天收几十封相似邮件，“久仰老师大名、深感敬佩”这种万能套话 1 秒就会被划走。",
+        "fix": "哪怕只花 30 分钟读懂导师近两年 1—2 篇论文的摘要与引言，写出 1—2 句你真实的疑问或兴趣点，回复率立刻拉开档次！"
+      }
+    ]
+  },
+  "achievement_badges": [
+    {
+      "badge_id": "first_diagnosis",
+      "title": "东吴初探",
+      "subtitle": "完成首次 AI 访谈或人格盲盒测试",
+      "condition_key": "completed_diagnosis_or_quiz",
+      "target_view": "advisor",
+      "icon": "Sparkles"
+    },
+    {
+      "badge_id": "credit_master",
+      "title": "学分精算师",
+      "subtitle": "核对完本专业计分表并勾选课程",
+      "condition_key": "checked_course_plan",
+      "target_view": "courses",
+      "icon": "CheckCircle2"
+    },
+    {
+      "badge_id": "policy_decoder",
+      "title": "政策通达者",
+      "subtitle": "解锁并阅读 3 个政策白话图解",
+      "condition_key": "viewed_3_policies",
+      "target_view": "policies",
+      "icon": "BookOpenCheck"
+    },
+    {
+      "badge_id": "contest_scout",
+      "title": "赛场侦察兵",
+      "subtitle": "查看竞赛甘特作战图或收藏核心赛事",
+      "condition_key": "explored_competitions",
+      "target_view": "competitions",
+      "icon": "Trophy"
+    },
+    {
+      "badge_id": "lab_coach",
+      "title": "套磁通关手",
+      "subtitle": "完成一次导师套磁邮件或面谈演练",
+      "condition_key": "used_lab_outreach_coach",
+      "target_view": "labs",
+      "icon": "MailCheck"
+    },
+    {
+      "badge_id": "life_sim_grad",
+      "title": "东吴四年毕业生",
+      "subtitle": "完整通关一次东吴四年人生模拟器",
+      "condition_key": "finished_life_simulator",
+      "target_view": "simulator",
+      "icon": "Gamepad2"
+    },
+    {
+      "badge_id": "debate_thinker",
+      "title": "明辨思考者",
+      "subtitle": "使用人生十字路口 AI 辩论台推演抉择",
+      "condition_key": "used_crossroads_debates",
+      "target_view": "debates",
+      "icon": "Scale"
+    },
+    {
+      "badge_id": "plan_exporter",
+      "title": "学途收藏家",
+      "subtitle": "收藏 ≥3 项资源并建立个人学途清单",
+      "condition_key": "bookmarked_3_items",
+      "target_view": "bookmarks",
+      "icon": "BookmarkCheck"
+    }
+  ]
+}

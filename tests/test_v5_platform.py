@@ -477,8 +477,10 @@ assert.equal(selected({ ...postgrad, postgradLanguage: '', cet4: '425' }, 'æ™®é€
 """)
 
     def test_p1_policy_index_matches_rendered_sections_and_expands_ancestors(self):
+        # The v6 military routes are asserted through the backend in test_v6_platform.
         destinations = sorted({(row["policy_view"], row["policy_target_tab"], row["policy_section_id"])
-                               for row in policy_index(self.data.policies) if row["policy_section_id"]})
+                               for row in policy_index(self.data.policies)
+                               if row["policy_section_id"] and row["policy_target_tab"] != "military_service"})
         self.assertIn(("awards_academies", "scholarships", "base_thresholds_and_gpa"), destinations)
         self.assertIn(("awards_academies", "scholarships", "required_materials"), destinations)
         self.run_frontend(r"""
@@ -527,12 +529,12 @@ assert.equal(scrolled, true);
                                             capture_output=True, encoding="utf-8", timeout=60)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             snapshot = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(snapshot["version"], "5.0")
+            self.assertEqual(snapshot["version"], "6.0")
             self.assertEqual(len(snapshot["major_plans"]), 143)
             self.assertEqual(len(snapshot["outlets"]), 260)
             self.assertEqual(len(snapshot["labs"]), 210)
             self.assertEqual(len(snapshot["directions"]["directions"]), 60)
-            self.assertEqual(len(snapshot["competitions"]), 127)
+            self.assertEqual(len(snapshot["competitions"]), 175)
             self.assertEqual(len(snapshot["advisor"]["interview"]["questions"]), 6)
             self.assertEqual(snapshot["intent_taxonomy"], self.get("/nlu/taxonomy"))
 

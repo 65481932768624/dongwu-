@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { ChevronRight, Copy, FlaskConical, Mail, Search } from "lucide-react";
 import { api } from "@/lib/api";
-import { requestError, safeStudentText, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
-import type { EmailDraftResponse, LabItem, LabMode } from "@/types/api";
+import { grades, requestError, safeStudentText, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
+import type { CollegeDirectoryEntry, EmailDraftResponse, LabItem, LabMode, LabOutreachCoach } from "@/types/api";
 import { labSkillFields, searchKey, unique } from "@/lib/matching";
 import { LabMatchInsight } from "./LabMatchInsight";
-import { BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source, Tags } from "./WorkspaceUI";
+import { CompareButton, CompareTray, labCompare, useCompare } from "./CompareTray";
+import { AchievementContext, BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source, Tags } from "./WorkspaceUI";
 
 const labModes = [
   ["all", "全校 29 学院浏览"], ["skill_match", "按我已会技能精准匹配"],
@@ -18,6 +19,7 @@ const quickSkills = ["Python", "深度学习", "C/C++", "单片机", "STM32", "F
 interface LabProfile {
   profile: Profile;
   profileMajorName: string;
+  profileCollege?: string;
   skills: string[];
   courses: string[];
   profileReady: boolean;
@@ -25,7 +27,7 @@ interface LabProfile {
   retryProfile: () => void;
 }
 
-export function ResearchLabsView({ profile, profileMajorName, skills, courses, profileReady, profileError, retryProfile, initialId, initialMode = "all", onContext }:
+export function ResearchLabsView({ profile, profileMajorName, profileCollege, skills, courses, profileReady, profileError, retryProfile, initialId, initialMode = "all", onContext }:
   LabProfile & { initialId?: string; initialMode?: LabMode; onContext: (title: string) => void }) {
   const [mode, setMode] = useState<LabMode>(initialMode);
   const [custom, setCustom] = useState<string[]>([]);
@@ -41,6 +43,9 @@ export function ResearchLabsView({ profile, profileMajorName, skills, courses, p
     setHidden((previous) => previous.filter((value) => !values.some((item) => searchKey(item) === value)));
     setEntry("");
   };
+  const compare = useCompare("labs");
+  const experiences = useRemote("experiences", api.getExperiences);
+  const [campus, setCampus] = useState("");
   const [college, setCollege] = useState("");
   const [ownMajor, setOwnMajor] = useState(false);
   const [skill, setSkill] = useState("");
@@ -48,13 +53,14 @@ export function ResearchLabsView({ profile, profileMajorName, skills, courses, p
   const [selected, setSelected] = useState(initialId);
   const q = useDebounced(query.trim());
   const directory = useRemote("labs-directory", () => api.listLabs());
-  const filters = { mode, college, major_id: mode !== "all" || ownMajor ? profile.major : "", skill, q,
+  const filters = { mode, college, campus, major_id: mode !== "all" || ownMajor ? profile.major : "", skill, q,
     ...(mode === "skill_match" ? { known_skills: knownSkills, completed_skills: completedSkills, interests: profile.direction ? [profile.direction] : [] } : {}) };
-  const filtered = Boolean(mode !== "all" || college || ownMajor || skill || q);
+  const filtered = Boolean(mode !== "all" || college || campus || ownMajor || skill || q);
   const matches = useRemote(JSON.stringify(filters), () => api.listLabs(filters), filtered);
   const results = filtered ? matches : directory;
   const colleges = Array.from(new Set(directory.data?.map((lab) => lab.college) ?? []));
   const lab = results.data?.find((item) => item.lab_id === selected) ?? results.data?.[0];
+  const collegeInfo = experiences.data?.college_directory_and_campuses.find((item) => item.college === lab?.college);
   const context = lab ? `${lab.advisor_name}老师 · ${lab.lab_name}` : "全校科研课题组";
   useEffect(() => onContext(context), [context, onContext]);
   return <>
@@ -84,6 +90,9 @@ export function ResearchLabsView({ profile, profileMajorName, skills, courses, p
           <option value="">全部学院</option>
           {colleges.map((item) => <option key={item}>{safeText(item)}</option>)}
         </select>
+        <select className="studio-input" aria-label="校区筛选" value={campus} onChange={(event) => setCampus(event.target.value)}>
+          <option value="">全部校区</option>{["天赐庄校区", "独墅湖校区", "阳澄湖校区", "未来校区"].map((value) => <option key={value}>{value}</option>)}
+        </select>
         {mode === "all" && <label className="flex items-center gap-2 px-2 text-sm"><input type="checkbox" checked={ownMajor}
           onChange={(event) => setOwnMajor(event.target.checked)} />仅看本专业</label>}
         <label className="search-field"><Search size={16} /><input aria-label="搜索导师或方向" value={query}
@@ -112,6 +121,7 @@ export function ResearchLabsView({ profile, profileMajorName, skills, courses, p
               </span>
               <span className="block text-xs text-ink-secondary">{safeText(item.lab_name)}</span>
               <span className="block text-xs text-ink-muted">{[item.college, item.department].filter(Boolean).join(" · ")}</span>
+              <Tags items={[item.campus || "校区待核实", ...(item.secondary_campuses ?? [])]} color="lake" />
               {mode !== "all" && item.match_score != null && <span className="studio-tag studio-tag-lake tabular-nums">{item.match_score}%</span>}
               <Tags items={item.required_skills.core_tech.slice(0, 3)} />
             </button>
@@ -119,19 +129,45 @@ export function ResearchLabsView({ profile, profileMajorName, skills, courses, p
           </div>)}
         </div>
       </nav>
-      <LabDetails key={lab.lab_id} lab={lab} profile={profile} profileMajorName={profileMajorName} skills={activeSkills} courses={courses}
+      <LabDetails key={lab.lab_id} lab={lab} collegeInfo={collegeInfo} coach={experiences.data?.lab_outreach_coach} profile={profile} profileMajorName={profileMajorName} profileCollege={profileCollege} skills={activeSkills} courses={courses}
         profileReady={profileReady} profileError={profileError} retryProfile={retryProfile} />
     </div>}
+    {experiences.error && <Failure message={experiences.error} retry={experiences.retry} />}
+    <CompareTray compare={compare} kind="lab" />
     {!lab && <DataNote target={{ type: "lab", id: "" }} />}
   </>;
 }
 
-function LabDetails({ lab, profile, profileMajorName, skills, courses, profileReady, profileError, retryProfile }: LabProfile & { lab: LabItem }) {
+function outreachDomain(lab: LabItem) {
+  const affiliation = [lab.college, lab.department, lab.lab_name].join(" ");
+  if (/材料|化学|化工|医学|医学院|药学|生命|纳米|生物|护理|放射|公共卫生/.test(affiliation)) return "生化医药实验";
+  if (/商学院|金融|经管|经济|社会学|社会学院/.test(affiliation)) return "经管社科数据";
+  if (/文学院|外国语|传媒|法学院|公共管理|马克思|艺术|音乐|教育|政治|体育/.test(affiliation)) return "人文法政艺术";
+  return "理工算法硬件";
+}
+
+function LabDetails({ lab, profile, profileMajorName, profileCollege, skills, courses, profileReady, profileError, retryProfile, collegeInfo, coach }:
+  LabProfile & { lab: LabItem; collegeInfo?: CollegeDirectoryEntry; coach?: LabOutreachCoach }) {
+  const compare = useCompare("labs");
+  const { unlockBadge } = useContext(AchievementContext);
+  const [personaId, setPersonaId] = useState<string>();
+  const persona = coach?.personas.find((item) => item.persona_id === personaId) ?? coach?.personas[Math.min(profile.grade - 1, 2)];
+  const domain = outreachDomain(lab);
+  const interview = coach?.interview_questions.find((item) => item.domain === domain);
   const [draft, setDraft] = useState<EmailDraftResponse>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
-  async function generate() {
+  const fill = (template: string) => {
+    const grade = grades[profile.grade - 1] ?? "本科";
+    const fields: Record<string, string> = { grade, 年级: grade, 专业: profileMajorName, 姓名: "[你的姓名]",
+      姓氏: lab.advisor_name || "课题组", 学院: profileCollege ?? "[你的学院]", 具体研究方向: lab.research_directions[0] ?? "[具体研究方向]",
+      "新生研讨课/学院官网": "学院官网" };
+    return template.replace(/\{([^}]+)\}/g, (_, key: string) => fields[key] ?? `[${key}]`);
+  };
+  const subject = persona ? fill(persona.subject_template) : draft?.subject ?? "";
+  const body = draft && persona ? [fill(persona.opening_hook), ...draft.body.split("\n\n").slice(2)].join("\n\n") : draft?.body ?? "";
+  async function generate(selectedPersona = persona) {
     if (busy || !profileReady) return;
     setBusy(true);
     setError("");
@@ -139,8 +175,9 @@ function LabDetails({ lab, profile, profileMajorName, skills, courses, profileRe
     try {
       setDraft(await api.draftLabEmail({
         lab_id: lab.lab_id, student_major: profileMajorName, student_grade: profile.grade,
-        student_skills: skills, completed_courses: courses,
+        student_skills: skills, completed_courses: courses, student_note: selectedPersona && fill(selectedPersona.target_note),
       }));
+      unlockBadge("lab_coach");
     } catch (cause) {
       setError(requestError(cause));
     } finally {
@@ -161,11 +198,20 @@ function LabDetails({ lab, profile, profileMajorName, skills, courses, profileRe
     <header className="space-y-3 p-5 lg:p-6">
       <p className="inline-flex items-center gap-2 text-xs font-medium text-lake"><FlaskConical size={15} /> {safeText([lab.college, lab.department].filter(Boolean).join(" · "))}</p>
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold">{safeText(lab.lab_name)}</h2>
-        <BookmarkButton item={{ type: "lab", id: lab.lab_id, title: lab.lab_name, subtitle: lab.college }} /></div>
+        <div className="flex flex-wrap gap-2"><BookmarkButton item={{ type: "lab", id: lab.lab_id, title: lab.lab_name, subtitle: lab.college }} />
+          <CompareButton item={labCompare(lab)} compare={compare} label="课题组" /></div></div>
+      <Tags items={[lab.campus || "校区待核实", ...(lab.secondary_campuses ?? [])]} color="lake" />
       <p className="text-sm text-ink-secondary">{safeText(lab.advisor_name)} · {safeText(lab.advisor_title)}</p>
       <Source value={lab} />
     </header>
     <section className="space-y-3 p-5 lg:p-6">
+      {collegeInfo && <div className="studio-callout lake space-y-2 text-sm">
+        <h3 className="section-title">本院官网最新全量师资直达</h3>
+        <div className="flex flex-wrap gap-3"><External url={collegeInfo.official_site_url}>学院官网</External>
+          <External url={collegeInfo.faculty_directory_url}>师资名录</External><Source value={collegeInfo} compact /></div>
+        <p>{collegeInfo.undergrad_research_tip}</p>
+        <p className="text-xs text-ink-muted">如需补充本院更多老师或导入校方名录，可点击底栏纠错或待官方名录接入</p>
+      </div>}
       <h3 className="section-title">研究方向与科研成就</h3>
       <Tags items={lab.research_directions} color="lake" />
       <BulletList items={lab.achievements} />
@@ -192,28 +238,54 @@ function LabDetails({ lab, profile, profileMajorName, skills, courses, profileRe
         <p className="text-sm leading-6">{safeText(lab.required_skills.freshman_prep_advice) || "未检索到公开信息"}</p></div>
     </section>
     <section className="space-y-3 p-5 lg:p-6">
-      <h3 className="section-title">公开联系渠道</h3>
+      <h3 className="section-title">导师套磁实战演练舱</h3>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <span>办公邮箱 <span className="ml-1 break-all text-ink-secondary">{safeText(lab.public_email || "未检索到公开信息")}</span></span>
         <External url={lab.homepage_url}>导师或课题组主页</External>
       </div>
-      <button className="studio-primary" type="button" onClick={generate} disabled={busy || !profileReady}><Mail size={16} /> 生成礼貌进组自荐邮件</button>
+      {coach && <div className="space-y-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="选择邮件人设">{coach.personas.map((item) =>
+          <button type="button" key={item.persona_id} className="filter-chip" disabled={busy} aria-pressed={item.persona_id === persona?.persona_id}
+            onClick={() => {
+              if (item.persona_id === persona?.persona_id) return;
+              setPersonaId(item.persona_id);
+              if (draft) void generate(item);
+            }}>{item.label}</button>)}</div>
+        {persona && <p className="text-sm text-ink-secondary">{fill(persona.target_note)}</p>}
+      </div>}
+      <button className="studio-primary" type="button" onClick={() => void generate()} disabled={busy || !profileReady}><Mail size={16} /> 生成礼貌进组自荐邮件</button>
       {profileError ? <Failure message={`培养方案加载失败。${profileError}`} retry={retryProfile} />
         : !profileReady && <p className="text-sm text-ink-muted" role="status">正在加载培养方案与已修课程技能…</p>}
       {busy && <Loading label="正在生成自荐邮件草稿…" />}
-      {error && <Failure message={error} retry={generate} />}
+      {error && <Failure message={error} retry={() => void generate()} />}
       {draft && <div className="space-y-3 border border-lake-border bg-lake-soft p-4 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <strong className="mr-auto">自荐邮件草稿</strong>
-          <button type="button" className="studio-button" onClick={() => copy(draft.subject, "标题")}><Copy size={14} /> 复制标题</button>
-          <button type="button" className="studio-button" onClick={() => copy(draft.body, "正文")}><Copy size={14} /> 复制正文</button>
+          <button type="button" className="studio-button" onClick={() => copy(subject, "标题")}><Copy size={14} /> 复制标题</button>
+          <button type="button" className="studio-button" onClick={() => copy(body, "正文")}><Copy size={14} /> 复制正文</button>
         </div>
         <p role="status" className="text-pine">{copyStatus}</p>
-        <p className="font-medium">{safeText(draft.subject)}</p>
-        <p className="whitespace-pre-wrap leading-6">{safeText(draft.body)}</p>
+        <p className="font-medium">{safeText(subject)}</p>
+        <p className="whitespace-pre-wrap leading-6">{safeText(body)}</p>
+        {persona && <details><summary className="cursor-pointer font-semibold">人设写作指南</summary>
+          <p className="my-2 whitespace-pre-line leading-6">{persona.body_framework}</p><BulletList items={persona.tone_tips} />
+        </details>}
         <h4 className="font-semibold">发送前检查</h4><BulletList items={draft.checklist} />
       </div>}
+      {interview && <details className="rounded-panel border border-stone p-3"
+        onToggle={(event) => { if (event.currentTarget.open) unlockBadge("lab_coach"); }}>
+        <summary className="cursor-pointer text-sm font-semibold">导师面谈最可能问的 4 个灵魂拷问 + 高情商答法 · {interview.domain}</summary>
+        <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm leading-6">{interview.questions.map((item) => <li key={item.q}>
+          <strong>{item.q}</strong><p className="text-ink-muted">{item.mentor_intent}</p><p className="text-pine">{item.framework}</p>
+        </li>)}</ol>
+      </details>}
+      {coach && <details className="rounded-panel border border-stone p-3">
+        <summary className="cursor-pointer text-sm font-semibold">发邮件前 6 条避雷红线</summary>
+        <ol className="mt-3 list-decimal space-y-3 pl-5 text-sm leading-6">{coach.pre_send_red_flags.map((item) => <li key={item.red_flag_id}>
+          <strong className="text-dongwu">{item.title}</strong><p className="text-ink-muted">{item.why_bad}</p><p>{item.fix}</p>
+        </li>)}</ol>
+      </details>}
     </section>
-    <DataNote target={{ type: "lab", id: lab.lab_id }}><Source value={lab} /></DataNote>
+    <DataNote target={{ type: "lab", id: lab.lab_id }}> <Source value={lab} /></DataNote>
   </article>;
 }

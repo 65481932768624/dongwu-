@@ -18,6 +18,7 @@ import type {
   PoliciesBundle,
   TaskItem,
   WhitelistCatalogMeta,
+  V6Experiences,
 } from "@/types/api";
 
 import { staticDemoApi } from "./staticDemo";
@@ -250,6 +251,7 @@ export const api = {
     return { ...result, guardrail_passed: inputPassed && result.guardrail_passed };
   },
 
-  getCounselorOverview: () =>
-    USE_STATIC ? staticDemoApi.getCounselorOverview() : request<CounselorOverviewResponse>("/counselor/overview"),
+  getExperiences: () => USE_STATIC ? staticDemoApi.getExperiences() : request<V6Experiences>("/experiences"),
+  getCounselorOverview: (college = "") => USE_STATIC ? staticDemoApi.getCounselorOverview(college)
+    : request<CounselorOverviewResponse>(`/counselor/overview${college ? "?" + new URLSearchParams({ college }) : ""}`),
 };

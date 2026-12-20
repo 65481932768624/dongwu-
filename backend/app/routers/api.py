@@ -9,7 +9,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from ..config import OFFICIAL_MODELS
-from ..data_loader import DataSnapshot
+from ..data_loader import DataSnapshot, normalized_college
 from ..engines.academic_graph import completion_pct, evaluate_academic
 from ..engines.advisor import conduct_interview
 from ..engines.planner import UnknownPlanTarget, adjust_plan, generate_plan
@@ -93,8 +93,8 @@ def academic_evaluate(payload: AcademicEvaluateRequest, data: Data):
 @router.get("/labs", response_model=list[LabItem])
 def list_labs(data: Data, college: str = "", major_id: str = "", skill: str = "", q: str = "",
               mode: Literal["all", "skill_match", "undecided_major_infer"] = "all",
-              known_skills: str = "", completed_skills: str = "", interests: str = ""):
-    return filter_labs(data, college, major_id, skill, q, mode=mode,
+              known_skills: str = "", completed_skills: str = "", interests: str = "", campus: str = ""):
+    return filter_labs(data, college, major_id, skill, q, campus=campus, mode=mode,
                        known_skills=split_query_list(known_skills), completed_skills=split_query_list(completed_skills),
                        interests=split_query_list(interests))
 
@@ -145,6 +145,11 @@ def whitelist(data: Data):
 @router.get("/policies", response_model=PoliciesBundle)
 def policies(data: Data):
     return data.policies
+
+
+@router.get("/experiences")
+def experiences(data: Data):
+    return data.experiences
 
 
 @router.get("/directions", response_model=DirectionsCatalogResponse)
@@ -215,7 +220,12 @@ def correction(payload: CorrectionRequest, request: Request, data: Data):
 
 
 @router.get("/counselor/overview", response_model=CounselorOverviewResponse)
-def counselor_overview(request: Request, data: Data):
+def counselor_overview(request: Request, data: Data, college: str = ""):
+    colleges = [row["college"] for row in data.experiences.get("college_directory_and_campuses", []) if row.get("college")]
+    colleges = colleges or data.majors_catalog.colleges
+    selected = normalized_college(college)
+    selected_college = next((name for name in colleges if normalized_college(name) == selected), "")
+    catalog_colleges = {row.major_id: row.college for row in data.majors_catalog.majors}
     distribution = []
     concerns: Counter[str] = Counter()
     workload: Counter[str] = Counter()
@@ -225,6 +235,9 @@ def counselor_overview(request: Request, data: Data):
         (4, ["postgrad_exam", "civil_service", "direct_employment"], 18),
     )
     for major in data.majors.values():
+        major_college = catalog_colleges.get(major.major_id, major.college)
+        if selected and normalized_college(major_college) != selected:
+            continue
         progress = []
         for grade, goals, available in profiles:
             credits = sum(course.credits for course in major.courses if course.recommended_semester < grade * 2 - 1)
@@ -235,7 +248,7 @@ def counselor_overview(request: Request, data: Data):
             plan = generate_plan(payload, data)
             workload["overload" if plan.overload_warning else
                      "watch" if plan.weekly_planned_hours >= 0.8 * min(available, 18) else "healthy"] += 1
-        distribution.append({"major": major.major_name, "count": len(progress),
+        distribution.append({"major": major.major_name, "college": major_college, "count": len(progress),
                              "avg_progress_pct": round(sum(progress) / len(progress), 1)})
     students = len(distribution) * len(profiles)
 
@@ -250,4 +263,5 @@ def counselor_overview(request: Request, data: Data):
                               for topic, n in concerns.most_common()],
         workload_alert_stats={f"{level}_pct": pct(workload[level], students) for level in ("healthy", "watch", "overload")},
         data_freshness_summary=data.freshness, guardrail_audit_summary=request.app.state.guardrail.summary(),
+        selected_college=selected_college, colleges=colleges, stale_review_items=data.stale_review_items,
     )

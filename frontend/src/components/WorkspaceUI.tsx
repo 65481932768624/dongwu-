@@ -8,6 +8,10 @@ import { bookmarkKey, goalOptions, httpUrl, majors, safeText, useRemote, type Bo
 import { searchKey } from "@/lib/matching";
 import type { GoalType } from "@/types/api";
 
+export const AchievementContext = createContext({
+  unlocked: [] as string[], unlockBadge: (_id: string) => {}, visitPolicy: (_id: string) => {}, visitedCount: 0,
+});
+
 export const BookmarkContext = createContext<{
   bookmarks: BookmarkItem[];
   onToggleBookmark: (item: BookmarkItem) => void;
@@ -167,7 +171,7 @@ export function External({ url, children }: { url?: string; children: ReactNode 
 
 export function Meter({ value, label, tone = "pine" }: { value: number; label: string; tone?: "pine" | "lake" | "ginkgo" }) {
   const clamped = Math.max(0, Math.min(100, value));
-  return <div className="studio-meter" role="progressbar" aria-label={label} aria-valuenow={Math.round(clamped)}>
+  return <div className="studio-meter" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamped)}>
     <span className={{ pine: "bg-pine", lake: "bg-lake", ginkgo: "bg-ginkgo" }[tone]} style={{ width: `${clamped}%` }} />
   </div>;
 }

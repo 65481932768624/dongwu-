@@ -43,7 +43,7 @@ class ConversationalUpgradeTest(unittest.TestCase):
         self.assertEqual(len({row["lab_id"] for row in labs}), 210)
         self.assertEqual(len({row["college"] for row in labs}), 29)
         competitions = self.get("/competitions")
-        self.assertEqual(len({row["comp_id"] for row in competitions}), 127)
+        self.assertEqual(len({row["comp_id"] for row in competitions}), 175)
         self.assertEqual({row["tier"] for row in competitions}, {"T0", "T1", "T2", "T3"})
         self.assertEqual(len(self.get("/competitions/whitelist-84")["items"]), 84)
         filtered = self.get("/directions", params={"domain_group": "游戏与图形", "q": "ＯｐｅｎＧＬ"})
@@ -108,6 +108,7 @@ class ConversationalUpgradeTest(unittest.TestCase):
         self.assertEqual(set(bundle["metadata"]), {
             "advancement", "all_advancement", "party_youth_league", "study_abroad", "scholarships", "entrepreneurship",
             "curriculum_credit_rules", "financial_aid", "campus_calendar",
+            "military_service", "policy_decoders",
         })
         self.assertEqual(len(bundle["all_advancement"]["sections"]), 6)
         self.assertEqual(len(bundle["party_youth_league"]["party_membership"]["five_stages"]), 5)

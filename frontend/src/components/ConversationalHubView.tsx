@@ -5,15 +5,19 @@ import { ArrowRight, Compass, Send, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { goalLabels, grades, requestError, safeStudentText, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { AdvisorChatResponse, AdvisorIntake, AdvisorInterviewResponse, DirectionItem, GoalType, PolicyCard, PolicyTab } from "@/types/api";
+import { policyTabs } from "@/lib/policyNavigation";
 import { LabMatchInsight } from "./LabMatchInsight";
 import { ProvenanceBadge } from "./ProvenanceBadge";
+import { PersonaQuizLoader } from "./PersonaQuiz";
 import { BookmarkButton, BulletList, Failure, Loading, MajorPicker, PageHeading, Source, Tags } from "./WorkspaceUI";
 
 export type ResourceTarget = { view: "directions" | "outlets" | "labs" | "competitions" | "courses"; id: string; sectionId?: string; mode?: "all" | "skill_match" | "undecided_major_infer" }
-  | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string };
+  | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string; jargon?: string }
+  | { view: "play"; id: "simulator" | "quiz" | "debates" };
 export type ChatPrompt = { text: string; send?: boolean };
 
 const starters = [
+  "大二想了解当兵入伍政策（转专业/考研加分/学费补偿），顺便看看智能车和电赛什么时候报名",
   "家里条件一般，大一能申请哪些贫困助学金、助学贷款和勤工助学？",
   "我数学不好不想写代码，但喜欢内容策划或视觉设计，有哪些出路？",
   "想参加码蹄杯、百度之星和蓝桥杯，大一怎么规划算法与项目？",
@@ -42,17 +46,21 @@ const fieldTitles: Record<string, string> = {
 const levels = ["零基础", "有一些基础", "做过课程项目", "有实习或科研经验"];
 const extraGoalLabels: Record<string, string> = { undecided: "目前迷茫没想好", ...goalLabels };
 
-export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile }: {
+export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile, onPersona, onDiagnosis, interviewLabel = "引导式诊断访谈（推荐）" }: {
   profile: Profile;
   active: boolean;
   prompt?: ChatPrompt;
   onOpen: (target: ResourceTarget) => void;
   onProfile: (next: Profile) => void;
+  onPersona?: (text: string) => void;
+  onDiagnosis?: () => void;
+  interviewLabel?: string;
   profileSession?: RefObject<number>;
 }) {
-  const [mode, setMode] = useState<"interview" | "chat">("interview");
+  const [mode, setMode] = useState<"interview" | "quiz" | "chat">("interview");
   const [intake, setIntake] = useState<AdvisorIntake>(openingIntake);
   const [interview, setInterview] = useState<AdvisorInterviewResponse>();
+  useEffect(() => { if (interview?.completed) onDiagnosis?.(); }, [interview?.completed, onDiagnosis]);
   const [stepReplies, setStepReplies] = useState<Record<number, AdvisorInterviewResponse>>({});
   const [showDirections, setShowDirections] = useState(false);
   const [supplement, setSupplement] = useState("");
@@ -221,12 +229,17 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   return <div hidden={!active} className="hub-layout">
     <PageHeading title="AI 引导访谈参谋" description="从年级、专业和兴趣出发，制定课程、岗位、科研与升学计划。" />
     <dl className="knowledge-strip studio-panel">{[["143", "专业计分表"], ["260", "全专业岗位"], ["60", "全学科方向"],
-      ["210", "课题组"], ["127", "竞赛"], ["8", "大政策库"]].map(([number, label]) =>
+      ["210", "课题组"], ["175", "竞赛"], ["13", "政策专题"]].map(([number, label]) =>
       <div key={label}><dt>{label}</dt><dd className="tabular-nums">{number}</dd></div>)}</dl>
     <nav className="section-tabs studio-panel" aria-label="参谋模式">
-      <button type="button" aria-pressed={mode === "interview"} onClick={() => setMode("interview")}>引导式诊断访谈（推荐）</button>
+      <button type="button" aria-pressed={mode === "interview"} onClick={() => setMode("interview")}>{interviewLabel}</button>
+      <button type="button" aria-pressed={mode === "quiz"} onClick={() => setMode("quiz")}>30 秒人格盲盒破冰</button>
       <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>自由多轮对话</button>
     </nav>
+    {mode === "quiz" && active && <PersonaQuizLoader onOpen={onOpen} onSync={(text) => {
+      if (onPersona) onPersona(text);
+      else { setMode("chat"); setDraft(text); }
+    }} />}
     {mode === "interview" && <section className="studio-panel advisor-interview">
       <header className="section-bar flex-wrap">
         <h2 className="section-title">{interview?.completed ? "全景定制学途诊断报告" : `第 ${intake.step}/6 步 · ${steps[intake.step - 1]}`}</h2>
@@ -313,7 +326,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         {interviewRedacted && <p className="text-xs text-ink-muted" role="status">已在发送前脱敏输入内容。</p>}
       </form>}
     </section>}
-    {(mode === "chat" || interview?.completed) && <div className="studio-panel advisor-workbench">
+    {(mode === "chat" || mode === "interview" && interview?.completed) && <div className="studio-panel advisor-workbench">
       {turns.length === 0 && mode === "chat" ? <section className="advisor-welcome">
         <div className="advisor-symbol"><Compass size={25} strokeWidth={1.5} /></div>
         <h2>你想探索什么？</h2>
@@ -361,6 +374,14 @@ function Reply({ answer, busy, onAsk, onOpen }: {
   const questions = answer.follow_up_questions?.length ? answer.follow_up_questions : answer.suggested_actions;
   const officialLines = new Set(answer.policy_cards.flatMap((card) => card.official_policy_text ? [card.title + "：" + card.official_policy_text] : []));
   return <div className="space-y-5">
+    {!!answer.top_three_actions?.length && <section className="core-actions space-y-2">
+      <h3 className="section-title text-dongwu">三行核心行动置顶</h3>
+      <ol className="space-y-2">{answer.top_three_actions.map((action, index) => <li key={action} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+        <span className="font-semibold tabular-nums text-dongwu">{index + 1}.</span>
+        <span>{safeText(action)}</span>
+        <button type="button" className="text-link text-xs" disabled={busy} onClick={() => onAsk("可以帮我拆解这项行动吗？" + action)}>追问这一项</button>
+      </li>)}</ol>
+    </section>}
     {!!answer.understood_signals?.length && <div className="studio-callout lake"><h3>AI 参谋这样理解你的意思</h3>
       <Tags items={answer.understood_signals} color="lake" /></div>}
     {!!answer.excluded_notes?.length && <div className="studio-callout amber"><h3>已考虑你的排除偏好</h3>
@@ -484,8 +505,8 @@ export function policyTarget({ policy_view: view, policy_target_tab, policy_sect
     else if (/选调|名校优生/.test(title)) tab = "xuandiao";
     else tab = /考公|公务员|国考|省考/.test(title) ? "public_exams" : "domestic_kaoyan";
   }
-  if (["postgrad_recommendation", "domestic_kaoyan", "study_abroad"].includes(tab)) return { view: "grad_paths", id: tab };
-  if (["party_youth_league", "student_work_and_volunteer_strategy", "public_exams", "xuandiao", "grassroots"].includes(tab)) return { view: "public_party", id: tab };
+  const destination = policyTabs.find((item) => item.id === tab);
+  if (destination) return { view: destination.view, id: tab, sectionId: policy_section_id };
   return { view: "awards_academies", id: tab };
 }
 

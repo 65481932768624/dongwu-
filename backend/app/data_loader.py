@@ -7,12 +7,13 @@ from datetime import date
 from pathlib import Path
 from threading import Lock
 from typing import Any
+from unicodedata import normalize
 from urllib.parse import urlsplit
 
 from pydantic import ValidationError
 
 from .engines.academic_graph import module_credit_totals
-from .llm.guardrail import Guardrail
+from .llm.guardrail import OFFICIAL_AID_FILES, Guardrail
 from .schemas import (
     AllMajorsCatalogResponse, CatalogMajorItem, CompetitionItem, CourseItem, CrossMajorRole,
     DirectionItem, DirectionsCatalogResponse, LabItem, MajorPlan, ModuleRequirement,
@@ -23,6 +24,8 @@ from .schemas import (
 logger = logging.getLogger(__name__)
 UNKNOWN = "未检索到公开信息"
 PROVENANCE = ("source_url", "collected_at", "confidence_status", "stale_warning")
+FRESHNESS_DAYS = 90
+REVIEW_LEAD_DAYS = 15
 CATALOG_PATHS = (
     "labs/labs_suda.json", "competitions/core_competitions.json",
     "competitions/whitelist_catalog_84.json", "pathways/outlets.json",
@@ -33,6 +36,8 @@ CATALOG_PATHS = (
     "policies/curriculum_credit_rules_suda.json",
     "policies/financial_aid_suda.json", "policies/campus_calendar_suda.json",
     "nlu/intent_taxonomy.json",
+    "policies/military_service_suda.json", "policies/policy_decoder_guides.json",
+    "interactive/v6_experiences.json",
 )
 MAJOR_CATALOG = "suda_all_majors_catalog.json"
 LEGACY_OUTLET_MINIMUMS = {
@@ -95,6 +100,10 @@ def items(raw, *keys) -> list[dict]:
     return [entry for entry in as_list(raw) if isinstance(entry, dict)]
 
 
+def normalized_college(value: str) -> str:
+    return re.sub(r"\s+|\([^)]*\)", "", normalize("NFKC", value)).casefold()
+
+
 def provenance(raw, today: date, parent=None) -> dict:
     root = parent if isinstance(parent, dict) else {}
     fields = {key: raw.get(key) or root.get(key) for key in PROVENANCE[:3]}
@@ -106,7 +115,7 @@ def provenance(raw, today: date, parent=None) -> dict:
     confidence = fields["confidence_status"]
     fields["confidence_status"] = confidence if confidence in ("已核实", "待核实", "未检索到") else "待核实"
     try:
-        fields["stale_warning"] = (today - date.fromisoformat(fields["collected_at"])).days > 90
+        fields["stale_warning"] = (today - date.fromisoformat(fields["collected_at"])).days > FRESHNESS_DAYS
     except ValueError:
         fields["stale_warning"] = False
     return fields
@@ -228,7 +237,7 @@ def load_lab(fields: dict) -> LabItem | None:
 
 def load_competition(fields: dict) -> CompetitionItem | None:
     fields = with_aliases(fields, comp_id=("id", "competition_id"), name=("title",))
-    for key in ("related_majors", "suitable_grades", "required_skills"):
+    for key in ("related_majors", "suitable_grades", "required_skills", "aliases", "cross_major_team_blueprint"):
         fields[key] = strings(fields.get(key))
     fields["suitable_majors"] = list(dict.fromkeys([*strings(fields.get("suitable_majors")), *fields["related_majors"]]))
     fields.setdefault("in_cahe_whitelist", fields.get("in_84_whitelist", CompetitionItem.model_fields["in_84_whitelist"].default))
@@ -315,6 +324,8 @@ class DataSnapshot:
     directions: DirectionsCatalogResponse
     majors_catalog: AllMajorsCatalogResponse = field(default_factory=AllMajorsCatalogResponse)
     intent_taxonomy: dict[str, Any] = field(default_factory=dict)
+    experiences: dict[str, Any] = field(default_factory=dict)
+    stale_review_items: list[dict[str, Any]] = field(default_factory=list)
 
 
 class DataLoader:
@@ -332,7 +343,7 @@ class DataLoader:
             raise ValueError("Expected a JSON object or array")
         return self._guardrail.clean_data(
             raw, free_text=path.parent.name == "pathways",
-            preserve_scholarship=path.name in {"financial_aid_suda.json", "scholarships_suda.json"},
+            preserve_scholarship=path.name in OFFICIAL_AID_FILES,
         )
 
     def reload(self, *, force: bool = True, strict: bool = False) -> DataSnapshot:
@@ -389,7 +400,7 @@ class DataLoader:
                         majors[plan.major_id] = plan
             (labs_raw, comps_raw, catalog_raw, outlets_raw, advancement, scholarships, entrepreneurship,
              directions_raw, all_advancement, party_youth_league, study_abroad, credit_rules,
-             financial_aid, campus_calendar, taxonomy) = (
+             financial_aid, campus_calendar, taxonomy, military_service, policy_decoders, experiences_raw) = (
                 loaded.get(path) for path in catalog_paths
             )
 
@@ -397,7 +408,14 @@ class DataLoader:
                 return [item for row in items(raw, key)
                         if (item := convert({**row, **provenance(row, today, raw)}))]
 
+            experiences = experiences_raw if isinstance(experiences_raw, dict) else {}
+            directory = items(experiences.get("college_directory_and_campuses"))
+            campuses = {normalized_college(row["college"]): row for row in directory if row.get("college")}
             labs = load_rows(labs_raw, "labs", load_lab)
+            for lab in labs:
+                if entry := campuses.get(normalized_college(lab.college)):
+                    lab.campus = entry.get("primary_campus", "")
+                    lab.secondary_campuses = strings(entry.get("secondary_campuses"))
             competitions = load_rows(comps_raw, "competitions", load_competition)
             outlet_shards = {path: load_rows(loaded[path], "outlets", load_outlet) for path in deep_paths if path in loaded}
             outlet_counts = {path: len({row.outlet_id for row in rows}) for path, rows in outlet_shards.items()}
@@ -464,13 +482,42 @@ class DataLoader:
                 total=len(direction_rows), domain_groups=strings(direction_root.get("domain_groups")), directions=direction_rows,
             )
             freshness = Counter(verified_count=0, pending_count=0, stale_count=0)
+            review_items = []
 
-            def count(fields: dict) -> None:
+            def count(fields: dict, collection: str, record_id: str, title: str) -> None:
                 freshness["verified_count" if fields["confidence_status"] == "已核实" else "pending_count"] += 1
                 freshness["stale_count"] += fields["stale_warning"]
+                try:
+                    age = (today - date.fromisoformat(fields["collected_at"])).days
+                except ValueError:
+                    age = None
+                reasons = []
+                if fields["stale_warning"]:
+                    reasons.append("stale")
+                elif age is not None and age >= FRESHNESS_DAYS - REVIEW_LEAD_DAYS:
+                    reasons.append("due_soon")
+                if fields["confidence_status"] == "待核实":
+                    reasons.append("pending_verification")
+                if reasons:
+                    review_items.append({**fields, "collection": collection, "record_id": record_id,
+                                         "title": title, "age_days": age, "reasons": reasons})
 
-            for entry in (*majors.values(), *labs, *competitions, *outlets, *direction_rows):
-                count(entry.model_dump(include=set(PROVENANCE)))
+            for collection, entries, id_field, title_field in (
+                ("majors", majors.values(), "major_id", "major_name"),
+                ("labs", labs, "lab_id", "lab_name"),
+                ("competitions", competitions, "comp_id", "name"),
+                ("outlets", outlets, "outlet_id", "title"),
+                ("directions", direction_rows, "direction_id", "name"),
+            ):
+                for entry in entries:
+                    count(entry.model_dump(include=set(PROVENANCE)), collection,
+                          getattr(entry, id_field), getattr(entry, title_field))
+            if experiences:
+                count(provenance(experiences, today), "experiences", "v6_experiences", "东吴学途互动体验")
+            for row in directory:
+                name = row.get("college", "")
+                count(provenance({**row, "source_url": row.get("official_site_url")}, today, experiences),
+                      "experiences", name, name)
             catalog = catalog_raw if isinstance(catalog_raw, dict) else {}
             catalog_entries = []
             for index, row in enumerate(items(catalog_raw, "competitions", "catalog"), 1):
@@ -481,7 +528,7 @@ class DataLoader:
                 item = validated(WhitelistSummaryItem, fields)
                 if item:
                     catalog_entries.append(item)
-                    count(provenance(row, today, catalog))
+                    count(provenance(row, today, catalog), "whitelist", str(item.index), item.name)
             catalog_source = dict(catalog)
             sources = {row["source_url"] for row in items(catalog_raw, "competitions", "catalog")
                        if isinstance(row.get("source_url"), str)}
@@ -494,23 +541,26 @@ class DataLoader:
                 total_count=len(catalog_entries), items=catalog_entries,
             )
 
-            def policy_tree(value, parent=None):
+            def policy_tree(value, parent=None, *, path=""):
                 if isinstance(value, list):
-                    return [policy_tree(row, parent) for row in value]
+                    return [policy_tree(row, parent, path=f"{path}[{index}]") for index, row in enumerate(value)]
                 if not isinstance(value, dict):
                     return value
+                children = {key: f"{path}.{key}" for key in value}
                 if value and all(isinstance(child, (dict, list)) for child in value.values()):
-                    return {key: policy_tree(child, parent) for key, child in value.items()}
+                    return {key: policy_tree(child, parent, path=children[key]) for key, child in value.items()}
                 row = with_aliases(value, source_url=("official_url", "url", "platform_url"))
                 fields = provenance(row, today, parent)
-                if any(key in row for key in ("source_url", "confidence_status")):
-                    count(fields)
-                return {**{key: policy_tree(child, fields) for key, child in value.items()}, **fields}
+                if any(key in row for key in PROVENANCE[:3]):
+                    title = next((row[key] for key in ("title", "name", "module_title", "section_title")
+                                  if isinstance(row.get(key), str)), path)
+                    count(fields, "policies", path, title)
+                return {**{key: policy_tree(child, fields, path=children[key]) for key, child in value.items()}, **fields}
 
             def policy_group(raw, key):
                 if isinstance(raw, list):
-                    return {"items": policy_tree(items(raw, key, "policies"))}
-                return policy_tree(raw) if isinstance(raw, dict) else {}
+                    return {"items": policy_tree(items(raw, key, "policies"), path=key)}
+                return policy_tree(raw, path=key) if isinstance(raw, dict) else {}
 
             if isinstance(all_advancement, dict) and "sections" in all_advancement and not isinstance(all_advancement["sections"], dict):
                 logger.warning("Invalid structure in all_advancement_policies_suda.json: sections must be a dict")
@@ -521,21 +571,27 @@ class DataLoader:
             groups = {"advancement": advancement, "entrepreneurship": entrepreneurship, "all_advancement": all_advancement,
                       "party_youth_league": party_youth_league, "study_abroad": study_abroad,
                       "curriculum_credit_rules": credit_rules, "financial_aid": financial_aid,
-                      "campus_calendar": campus_calendar}
+                      "campus_calendar": campus_calendar, "military_service": military_service,
+                      "policy_decoders": policy_decoders}
             scholarships_root = scholarships if isinstance(scholarships, dict) else {}
             policies = PoliciesBundle(
                 **{key: policy_group(raw, key) for key, raw in groups.items()},
-                scholarships=policy_tree(items(scholarships, "scholarships", "policies"), scholarships),
+                scholarships=policy_tree(items(scholarships, "scholarships", "policies"), scholarships, path="scholarships"),
                 scholarships_note=str(scholarships_root.get("note", "")),
                 scholarships_meta=policy_tree({name: scholarships_root[name]
                                                for name in ("policy_highlights", "detailed_summary", "note")
-                                               if name in scholarships_root}, scholarships_root) if scholarships_root else {},
+                                               if name in scholarships_root}, scholarships_root,
+                                              path="scholarships_meta") if scholarships_root else {},
                 metadata={key: provenance(with_aliases(raw, source_url=("official_url", "url")) if isinstance(raw, dict)
                                           else {}, today)
                           for key, raw in {**groups, "scholarships": scholarships}.items() if raw},
             )
             snapshot = DataSnapshot(majors, labs, competitions, outlets, whitelist, policies, dict(freshness), directions,
-                                    majors_catalog, taxonomy if isinstance(taxonomy, dict) else {})
+                                    majors_catalog, taxonomy if isinstance(taxonomy, dict) else {}, experiences,
+                                    sorted(review_items, key=lambda row: (
+                                        "stale" not in row["reasons"], "due_soon" not in row["reasons"],
+                                        -(row["age_days"] or 0), row["collection"], row["record_id"],
+                                    )))
             if self._snapshot is not None and major_catalog_path in self._signature[1]:
                 previous = self._snapshot
                 if (any(path not in loaded for path in {major_catalog_path, *catalog_paths, *deep_paths} & self._signature[1].keys())
@@ -544,7 +600,8 @@ class DataLoader:
                             (competitions, previous.competitions), (direction_rows, previous.directions.directions),
                             (whitelist.items, previous.whitelist.items), (policies.scholarships, previous.policies.scholarships),
                         )) or any(not getattr(policies, field) for field in previous.policies.metadata)
-                        or previous.intent_taxonomy and not snapshot.intent_taxonomy):
+                        or previous.intent_taxonomy and not snapshot.intent_taxonomy
+                        or previous.experiences.keys() - snapshot.experiences.keys()):
                     logger.warning("Incomplete catalog reload; retaining previous snapshot")
                     return previous
             if not failed:

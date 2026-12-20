@@ -7,6 +7,7 @@ import { safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace
 import type { DirectionDetailResponse, DirectionWhatToLearn } from "@/types/api";
 import { directionQuestion, ResourceButton, Tier, type ResourceTarget } from "./ConversationalHubView";
 import { rankDirectionsForMajor } from "@/lib/matching";
+import { ScenarioFilters, matchesScenario } from "./ScenarioFilters";
 import { CompareButton, CompareTray, directionCompare, type CompareState } from "./CompareTray";
 import { BookmarkButton, BulletList, DataNote, Empty, Failure, Loading, PageHeading, Source, Tags } from "./WorkspaceUI";
 
@@ -25,14 +26,16 @@ export function DirectionsCatalogView({ profile, initialId, onContext, onOpen, o
 }) {
   const [prioritize, setPrioritize] = useState(false);
   const majors = useRemote("directions-majors", () => api.getMajorsCatalog(), prioritize);
+  const [scenario, setScenario] = useState("");
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(initialId);
   const q = useDebounced(query.trim());
   const result = useRemote(JSON.stringify([group, q]), () => api.listDirections({ domain_group: group, q }));
   const catalog = result.data;
-  const rows = prioritize ? rankDirectionsForMajor(catalog?.directions ?? [], majors.data?.majors.find((item) => item.major_id === profile.major))
-    : catalog?.directions ?? [];
+  const filtered = (catalog?.directions ?? []).filter((item) => matchesScenario(scenario, item));
+  const rows = prioritize ? rankDirectionsForMajor(filtered, majors.data?.majors.find((item) => item.major_id === profile.major))
+    : filtered;
   const row = rows.find((item) => item.direction_id === selected) ?? rows[0];
   const detail = useRemote(row?.direction_id ?? "", () => api.getDirectionDetail(row!.direction_id), Boolean(row));
   const target = detail.data?.direction.direction_id === row?.direction_id ? detail.data : undefined;
@@ -47,12 +50,13 @@ export function DirectionsCatalogView({ profile, initialId, onContext, onOpen, o
         {["", ...(catalog?.domain_groups ?? [])].map((item) =>
           <button type="button" key={item} aria-pressed={group === item} onClick={() => setGroup(item)}>{item || "全部方向"}</button>)}
       </nav>
+      <div className="border-t border-stone p-3"><ScenarioFilters value={scenario} onChange={setScenario} /></div>
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone p-3">
         <label className="search-field"><Search size={16} /><input value={query} aria-label="搜索方向或技能"
           placeholder="搜索方向、语言、工具或课程" onChange={(event) => setQuery(event.target.value)} /></label>
         <button className="studio-button" type="button" aria-pressed={prioritize} onClick={() => setPrioritize(!prioritize)}>优先显示本专业适配方向</button>
         {majors.error && <Failure message={majors.error} retry={majors.retry} />}
-        {catalog && <span className="text-xs text-ink-muted">{catalog.total} 个方向</span>}
+        {catalog && <span className="text-xs text-ink-muted">{rows.length} 个方向</span>}
       </div>
     </div>
     {result.loading && <Loading label="正在检索学习方向…" />}

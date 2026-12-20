@@ -23,6 +23,7 @@ MATERIALS_MAJORS = {
     "生物制药", "建筑学", "城乡规划", "风景园林", "历史建筑保护工程",
 }
 POLICY_PATTERNS = {
+    "military_service": r"当兵|入伍|参军|应征|征兵|兵役|退役|退伍|士兵专项|家庭优待金|退役金|女兵|直招军官|直招军士|人武部|武装部",
     "financial_aid": r"助学金|助学贷款|贫补|资助体系|经济支持|家庭经济困难|困难认定|困难补助|勤工|绿色通道|学费补偿|贷款代偿",
     "scholarships": r"奖学金|国奖|评奖评优|国励",
     "curriculum_credit_rules": r"通识|美育|选课|退选|补选|新生研讨|劳育",
@@ -36,6 +37,7 @@ POLICY_PATTERNS = {
 COMPETITION_SHORTCUTS = {
     "临床技能": ("临床", "技能"), "蓝桥": ("蓝桥杯",), "电赛": ("电子设计竞赛",),
     "天梯": ("天梯赛",), "码蹄": ("码蹄杯",), "打acm": ("icpc",),
+    "工训": ("工训赛",), "无人机": ("无人机", "创新设计"),
 }
 EXPLORE_PATTERN = re.compile(r"能(?:干|做)(?:啥|什么)|想做点什么|不知道|没想好|迷茫")
 
@@ -65,9 +67,11 @@ def competition_matches(message: str, data: DataSnapshot, hits=()):
         name = key(row.name)
         fragments = {name, key(re.split(r"[（(]", row.name, maxsplit=1)[0].strip("“”"))}
         fragments.update(key(term) for term in re.findall(r'[（(“]([^）)”]+)[）)”]', row.name))
-        fragments.update(key(term) for term in COMPETITION_ALIASES.get(row.comp_id, ()))
+        aliases = {key(term) for term in (*row.aliases, *COMPETITION_ALIASES.get(row.comp_id, ()))}
+        fragments.update(aliases)
         score = max((20 + min(25, len(term)) for term in fragments
-                     if len(term) >= 3 and term_in(term, message)), default=0)
+                     if (len(term) >= 3 or term in aliases and len(term) == 2 and not term.isascii())
+                     and term_in(term, message)), default=0)
         for trigger, intent in hits:
             canonical = key(intent["canonical"])
             if any(term_in(term, canonical) for term in fragments if len(term) >= 3):

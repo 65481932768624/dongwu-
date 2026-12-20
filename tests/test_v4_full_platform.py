@@ -135,7 +135,7 @@ class FullPlatformTest(unittest.TestCase):
 
     def test_credit_rules_and_scholarships(self):
         bundle = self.get("/policies")
-        self.assertEqual(len(bundle["metadata"]), 9)
+        self.assertEqual(len(bundle["metadata"]), 11)
         rules = bundle["curriculum_credit_rules"]
         electives = rules["general_education_electives"]
         self.assertEqual(electives["total_credits_required"], 10)

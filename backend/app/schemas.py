@@ -169,6 +169,8 @@ class LabItem(ProvenanceMixin):
     lab_id: str
     lab_name: str
     college: str
+    campus: str = ""
+    secondary_campuses: list[str] = Field(default_factory=list)
     department: str = ""
     open_to_cross_majors: bool = True
     match_score: int | None = None
@@ -201,6 +203,14 @@ class CrossMajorRole(BaseModel):
 class CompetitionItem(ProvenanceMixin):
     comp_id: str
     name: str
+    aliases: list[str] = Field(default_factory=list)
+    registration_window: str = ""
+    school_selection_window: str = ""
+    preliminary_window: str = ""
+    final_window: str = ""
+    frequency: str = ""
+    timeline_months: dict[str, list[int]] = Field(default_factory=dict)
+    cross_major_team_blueprint: list[str] = Field(default_factory=list)
     tier: CompetitionTier = "T1"
     tier_label: str = "国家级高含金量"
     in_84_whitelist: bool = True
@@ -334,6 +344,8 @@ class PoliciesBundle(BaseModel):
     curriculum_credit_rules: Dict[str, Any] = Field(default_factory=dict)
     scholarships_note: str = ""
     financial_aid: dict[str, Any] = Field(default_factory=dict)
+    military_service: dict[str, Any] = Field(default_factory=dict)
+    policy_decoders: dict[str, Any] = Field(default_factory=dict)
     campus_calendar: dict[str, Any] = Field(default_factory=dict)
     scholarships_meta: dict[str, Any] = Field(default_factory=dict)
     metadata: Dict[str, ProvenanceMixin] = Field(default_factory=dict)
@@ -537,6 +549,7 @@ class AdvisorChatResponse(BaseModel):
     reply: str
     cited_sources: List[CitedSource] = Field(default_factory=list)
     suggested_actions: List[str] = Field(default_factory=list)
+    top_three_actions: list[str] = Field(default_factory=list)
     model_used: str = "offline-deterministic-v2"
     guardrail_passed: bool = True
     intent_mode: Literal["targeted_recommendation", "undecided_explore_all", "policy_guidance", "general_guidance"] = "general_guidance"
@@ -585,6 +598,7 @@ class LabMatchRequest(BaseModel):
     mode: Literal["all", "skill_match", "undecided_major_infer"] = "all"
     major_id: LabMatchText = ""
     college: LabMatchText = ""
+    campus: LabMatchText = ""
     skill: LabMatchText = ""
     q: str = Field(default="", max_length=1200)
     known_skills: list[LabMatchText] = Field(default_factory=list, max_length=256)
@@ -637,3 +651,6 @@ class CounselorOverviewResponse(BaseModel):
     workload_alert_stats: Dict[str, Any]
     data_freshness_summary: Dict[str, Any]
     guardrail_audit_summary: Dict[str, Any]
+    selected_college: str = ""
+    colleges: list[str] = Field(default_factory=list)
+    stale_review_items: list[dict[str, Any]] = Field(default_factory=list)

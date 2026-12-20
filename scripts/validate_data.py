@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-v5.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
+v6.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
 Validates:
 - Valid JSON syntax across data/{majors,labs,competitions,pathways,policies}
 - Mandatory provenance fields (source_url, collected_at, confidence_status)
 - Valid course prerequisite IDs inside majors/*.json
 - Zero personal mobile phone numbers (1[3-9]xxxxxxxxx)
-- Zero salary terms or salary figures across all data files
+- Zero commercial salary terms or figures across all data files
+- Complete competition timelines, policy decoder tabs, and interactive modules
 """
 
 from __future__ import annotations
@@ -23,10 +24,18 @@ DATA_DIR = ROOT / "data"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend.app.llm.guardrail import Guardrail, PHONE, SALARY_REDACTION
+from backend.app.llm.guardrail import OFFICIAL_AID_FILES, Guardrail, PHONE, SALARY_REDACTION
 
 VALID_CONFIDENCE = {"已核实", "待核实", "未检索到"}
-POLICY_AMOUNTS = {"financial_aid_suda.json", "scholarships_suda.json"}
+POLICY_DECODER_TABS = {
+    "domestic_kaoyan", "postgrad_recommendation", "study_abroad", "public_exams", "xuandiao", "grassroots",
+    "military_service", "party_youth_league", "student_work_and_volunteer_strategy", "financial_aid",
+    "scholarships", "entrepreneurship", "all_advancement",
+}
+EXPERIENCE_MODULES = {
+    "life_simulator": dict, "persona_quiz": dict, "crossroads_debates": list,
+    "college_directory_and_campuses": list, "lab_outreach_coach": dict, "achievement_badges": list,
+}
 CATALOG_MODULES = {
     "通识教育必修", "通识教育选修（含文化与艺术≥2学分）", "新生研讨课与导论",
     "学科基础与专业核心", "专业方向选修", "集中实践与双创（含劳育与毕业论文/设计）",
@@ -36,6 +45,7 @@ CATALOG_MODULES = {
 def scan_text_compliance(path: Path, data: Any, errors: List[str]) -> None:
     rel = path.relative_to(ROOT)
     guardrail = Guardrail()
+    official_aid = path.parent == DATA_DIR / "policies" and path.name in OFFICIAL_AID_FILES
 
     def scan(value, location):
         if isinstance(value, dict):
@@ -51,7 +61,7 @@ def scan_text_compliance(path: Path, data: Any, errors: List[str]) -> None:
             if PHONE.search(normalize("NFKC", text)):
                 errors.append(f"[PRIVACY] {rel}.{location}: 发现疑似个人手机号")
             clean, _ = guardrail.filter_text(text, audit=False, free_text=False,
-                                              preserve_scholarship=path.name in POLICY_AMOUNTS)
+                                              preserve_scholarship=official_aid)
             if clean != text and SALARY_REDACTION in clean:
                 errors.append(f"[SALARY] {rel}.{location}: 发现禁用薪资表述")
 
@@ -127,6 +137,45 @@ def validate_list_or_wrapped(
     return len(items)
 
 
+def validate_competition_timeline(data: Any, errors: List[str]) -> None:
+    rows = data.get("competitions") if isinstance(data, dict) else None
+    if not isinstance(rows, list) or len(rows) != 175:
+        errors.append("[COMPETITIONS] 竞赛库必须包含 175 条赛事")
+        return
+    for index, row in enumerate(rows):
+        label = f"core_competitions.json[{index}]"
+        if not isinstance(row, dict):
+            errors.append(f"[COMPETITIONS] {label}: 无效赛事条目")
+            continue
+        for window in ("registration_window", "school_selection_window", "preliminary_window", "final_window", "frequency"):
+            if not isinstance(row.get(window), str) or not row[window].strip():
+                errors.append(f"[COMPETITIONS] {label}: 缺少 {window}")
+        timeline = row.get("timeline_months")
+        if (not isinstance(timeline, dict) or not {"reg", "prep", "prelim", "final"} <= timeline.keys()
+                or any(not isinstance(months, list) or not months
+                       or any(type(month) is not int or not 1 <= month <= 12 for month in months)
+                       for months in timeline.values())):
+            errors.append(f"[COMPETITIONS] {label}: timeline_months 必须为各阶段列出 1–12 的月份")
+
+
+def complete_experiences(data: Any) -> bool:
+    return isinstance(data, dict) and all(isinstance(data.get(key), kind) and data[key]
+                                         for key, kind in EXPERIENCE_MODULES.items())
+
+
+def validate_policy_decoders(data: Any, errors: List[str]) -> None:
+    guides = data.get("guides") if isinstance(data, dict) else None
+    if not isinstance(guides, dict) or guides.keys() != POLICY_DECODER_TABS:
+        errors.append("[POLICIES] policy_decoder_guides.json 必须包含全部 13 个政策标签")
+        return
+    for tab, guide in guides.items():
+        if (not isinstance(guide, dict) or guide.get("tab_id") != tab or not guide.get("headline")
+                or not isinstance(guide.get("plain_tldr"), dict) or not guide["plain_tldr"]
+                or any(not isinstance(guide.get(field), list) or not guide[field]
+                       for field in ("by_persona", "journey_steps", "top_five_pitfalls", "jargon_buster"))):
+            errors.append(f"[POLICIES] {tab}: 缺少政策解读层")
+
+
 def main() -> int:
     errors: List[str] = []
     stats: List[Tuple[str, int]] = []
@@ -137,6 +186,10 @@ def main() -> int:
     if not json_files:
         print("[FAIL] E:\\dongwu_xuetu\\data 下未找到任何 JSON 文件。")
         return 1
+    for name in ("competitions/core_competitions.json", "policies/military_service_suda.json",
+                 "policies/policy_decoder_guides.json", "interactive/v6_experiences.json"):
+        if DATA_DIR / name not in json_files:
+            errors.append(f"[SCHEMA] 缺少 v6.0 数据文件 {name}")
 
     for jf in json_files:
         rel = jf.relative_to(DATA_DIR)
@@ -184,19 +237,29 @@ def main() -> int:
             count = validate_list_or_wrapped(jf, parsed, "labs", errors)
         elif top == "competitions":
             count = validate_list_or_wrapped(jf, parsed, "competitions", errors)
+            if jf.name == "core_competitions.json":
+                validate_competition_timeline(parsed, errors)
         elif top == "pathways":
             count = validate_list_or_wrapped(jf, parsed, "outlets", errors)
         elif top == "directions":
             count = validate_list_or_wrapped(jf, parsed, "directions", errors)
         elif top == "policies":
             count = validate_list_or_wrapped(jf, parsed, "scholarships", errors)
+            if jf.name == "policy_decoder_guides.json":
+                validate_policy_decoders(parsed, errors)
+        elif top == "interactive" and jf.name == "v6_experiences.json":
+            count = len(EXPERIENCE_MODULES) if complete_experiences(parsed) else 0
+            if not count:
+                errors.append("[EXPERIENCES] v6_experiences.json 必须包含全部 6 个互动模块")
+            if isinstance(parsed, dict):
+                check_provenance(parsed, jf.name, errors)
         else:
             count = 1
         stats.append((str(rel), count))
 
     if len(detail_dags - {None}) != 28 or detail_dags != catalog_dags:
         errors.append("[DAG] 目录标记必须与 28 个详细培养方案逐一对应")
-    print("=== 东吴学途参谋 v5.0 数据合规与结构校验报告 ===")
+    print("=== 东吴学途参谋 v6.0 数据合规与结构校验报告 ===")
     for name, count in stats:
         print(f"  - {name}: {count} 条")
 
@@ -208,7 +271,7 @@ def main() -> int:
             print(f"  ... 另有 {len(errors) - 50} 个问题")
         return 1
 
-    print(f"\n[PASS] 共校验 {len(json_files)} 个 JSON 文件，全部通过结构、溯源、零手机号与零薪资门禁！")
+    print(f"\n[PASS] 共校验 {len(json_files)} 个 JSON 文件，0 个错误。")
     return 0
 
 
