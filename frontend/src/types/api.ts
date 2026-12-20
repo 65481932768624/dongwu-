@@ -1,4 +1,4 @@
-// 1:1 TypeScript contracts mirroring backend/app/schemas.py (v2.0)
+// 1:1 TypeScript contracts mirroring backend/app/schemas.py (v5.0)
 
 export type ConfidenceStatus = "已核实" | "待核实" | "未检索到";
 
@@ -27,10 +27,12 @@ export interface ModuleRequirement {
   module_id: string;
   module_name: string;
   required_credits: number;
+  listed_credits?: number;
   description: string;
 }
 
 export interface CourseItem {
+  course_type?: string;
   course_id: string;
   name: string;
   credits: number;
@@ -59,9 +61,12 @@ export interface TransferRules {
 }
 
 export interface MajorPlan extends Provenance {
+  semester_course_plan?: Array<Record<string, unknown>>;
+  major_core_skills?: string[];
+  curriculum_highlights?: string[];
+  credits_note?: string;
   duration_years: number;
   has_detailed_dag: boolean;
-  credits_note: string;
   curriculum_requirements: Record<string, unknown> | null;
   core_courses_by_stage: Record<string, string[]>;
   postgrad_exam_focus: string;
@@ -89,6 +94,10 @@ export interface MajorSummary extends Provenance {
 }
 
 export interface CatalogMajorItem extends Provenance {
+  semester_course_plan?: Array<Record<string, unknown>>;
+  major_core_skills?: string[];
+  curriculum_highlights?: string[];
+  credits_note?: string;
   major_id: string;
   major_name: string;
   major_code: string;
@@ -130,12 +139,22 @@ export interface PaperItem {
 }
 
 export interface LabRequiredSkills {
+  programming_and_tools?: string[];
+  math_and_theory?: string[];
+  research_and_soft_skills?: string[];
   core_tech: string[];
   nice_to_have: string[];
   freshman_prep_advice: string;
 }
 
 export interface LabItem extends Provenance {
+  department?: string;
+  open_to_cross_majors?: boolean;
+  match_score?: number | null;
+  matched_skills?: string[];
+  missing_skills?: string[];
+  match_reason?: string;
+  match_mode?: string;
   lab_id: string;
   lab_name: string;
   college: string;
@@ -157,6 +176,12 @@ export interface CrossMajorRole {
 }
 
 export interface CompetitionItem extends Provenance {
+  in_cahe_whitelist?: boolean;
+  suitable_majors?: string[];
+  schedule?: string;
+  prep_strategy?: string;
+  suda_bonus_reference?: string;
+  official_url?: string;
   comp_id: string;
   name: string;
   tier: CompetitionTier;
@@ -213,6 +238,9 @@ export interface OutletItem extends Provenance {
 }
 
 export interface PoliciesBundle {
+  financial_aid: Record<string, unknown>;
+  campus_calendar: Record<string, unknown>;
+  scholarships_meta?: Record<string, unknown>;
   curriculum_credit_rules: Record<string, unknown>;
   advancement: Record<string, unknown>;
   scholarships: Array<Record<string, unknown>>;
@@ -224,17 +252,21 @@ export interface PoliciesBundle {
   metadata: Partial<Record<PolicyBundleKey, Provenance>>;
 }
 
-export type PolicyBundleKey = "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
+export type PolicyBundleKey = "financial_aid" | "campus_calendar" | "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
 export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy"
   | "domestic_kaoyan" | "public_exams" | "xuandiao" | "grassroots";
 
 export interface DirectionWhatToLearn {
+  extracurricular_skills?: string[];
+  recommended_resources?: string[];
   extracurricular_core: string[];
   campus_foundations: string[];
   advanced_topics: string[];
 }
 
 export interface DirectionItem extends Provenance {
+  suitable_majors?: string[];
+  suitable_disciplines?: string[];
   direction_id: string;
   name: string;
   domain_group: string;
@@ -248,6 +280,7 @@ export interface DirectionItem extends Provenance {
   recommended_skills: string[];
   related_comp_keywords: string[];
   related_lab_keywords: string[];
+  related_outlet_keywords?: string[];
 }
 
 export interface DirectionsCatalogResponse {
@@ -266,6 +299,7 @@ export interface DirectionDetailResponse {
 }
 
 export interface CourseTreeNode {
+  course_type?: string;
   course_id: string;
   name: string;
   credits: number;
@@ -299,6 +333,9 @@ export interface TransferDiffResult {
 }
 
 export interface AcademicEvaluateResponse {
+  has_credit_table?: boolean;
+  major_core_skills?: string[];
+  curriculum_highlights?: string[];
   has_detailed_dag: boolean;
   major_id: string;
   major_name: string;
@@ -399,6 +436,7 @@ export interface AdvisorChatRequest {
 export interface PolicyCard {
   title: string;
   summary: string;
+  official_policy_text?: string;
   policy_tab: PolicyTab;
   policy_view?: "courses" | "grad_paths" | "public_party" | "awards_academies";
   policy_target_tab?: PolicyTab;
@@ -409,6 +447,9 @@ export interface PolicyCard {
 }
 
 export interface AdvisorChatResponse {
+  understood_signals?: string[];
+  excluded_notes?: string[];
+  skill_gap_summary?: Record<string, unknown>;
   reply: string;
   cited_sources: Array<{ title: string; url: string; status: string; collected_at: string }>;
   suggested_actions: string[];
@@ -425,6 +466,13 @@ export interface AdvisorChatResponse {
 }
 
 export interface AdvisorIntake {
+  known_skills?: string[];
+  prior_achievements?: string[];
+  work_styles?: string[];
+  excluded_preferences?: string[];
+  academic_pace?: string;
+  weekly_hours?: string;
+  special_concerns?: string[];
   step: number;
   grade?: number | null;
   major_id?: string | null;
@@ -437,6 +485,7 @@ export interface AdvisorIntake {
 }
 
 export interface AdvisorInterviewRequest {
+  protocol_version?: 4 | 5;
   intake?: AdvisorIntake;
   user_input?: string;
   generate_now?: boolean;
@@ -476,4 +525,38 @@ export interface CounselorOverviewResponse {
     hallucination_flagged: number;
     status: string;
   };
+}
+
+export type LabSkills = LabRequiredSkills;
+export type LabMode = "all" | "skill_match" | "undecided_major_infer";
+export interface LabFilters {
+  mode?: LabMode;
+  known_skills?: string[];
+  completed_skills?: string[];
+  interests?: string[];
+  college?: string;
+  major_id?: string;
+  skill?: string;
+  q?: string;
+}
+
+export interface IntentTaxonomy {
+  version: string;
+  collected_at: string;
+  description: string;
+  stats: Record<string, number>;
+  colloquial_synonyms: Record<string, { intent: string; canonical: string; keywords?: string[]; direction_ids?: string[] }>;
+  negative_constraints: Array<{
+    constraint_id: string;
+    label: string;
+    trigger_phrases: string[];
+    downweight_direction_ids: string[];
+    downweight_keywords: string[];
+    recommended_alternative_tags: string[];
+    recommended_direction_ids: string[];
+    gentle_note: string;
+  }>;
+  known_skills_by_discipline: { groups: Record<string, string[]>; common_foundations_and_achievements: string[] };
+  work_style_preferences: Array<{ pref_id: string; label: string; description: string; direction_ids: string[]; outlet_categories: string[] }>;
+  interview_scenarios: Array<{ scenario_id: string; label: string; prompt: string; tags: string[] }>;
 }

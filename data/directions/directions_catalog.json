@@ -1,7 +1,7 @@
 {
-  "version": "3.0",
-  "collected_at": "2026-12-19",
-  "total": 30,
+  "version": "5.0",
+  "collected_at": "2026-12-20",
+  "total": 60,
   "domain_groups": [
     "编程与软件",
     "AI与数据",
@@ -10,7 +10,16 @@
     "理工科研",
     "经管与法政",
     "人文传媒与设计",
-    "升学体制与留学"
+    "升学体制与留学",
+    "机械·轨道·建筑与制造工程",
+    "化工·材料·能源与环境工程",
+    "医学·药学与生命科学实务",
+    "经管·财会·供应链与商业实务",
+    "法政·社科与公共治理",
+    "文学·外语·历史与传播实务",
+    "艺术·设计·音乐与体育康复",
+    "师范·教育与心理应用",
+    "全校通用硬核加分能力"
   ],
   "directions": [
     {
@@ -21,7 +30,15 @@
       "not_limited_to_major": true,
       "suitable_for": "喜欢刨根问底理解计算机底层原理、追求极致性能与稳定性的同学",
       "summary": "聚焦 C/C++ 现代标准（C++17/20）、Linux 系统编程、内存管理、多线程并发与高性能网络服务开发，广泛用于基础设施、数据库、音视频、量化核心引擎及自动驾驶中间件。",
-      "languages_and_tools": ["C++17/20", "C", "CMake", "Linux", "GDB/LLDB", "Perf/Valgrind", "Git"],
+      "languages_and_tools": [
+        "C++17/20",
+        "C",
+        "CMake",
+        "Linux",
+        "GDB/LLDB",
+        "Perf/Valgrind",
+        "Git"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "现代 C++ 特性（RAII、智能指针、移动语义、模板与 STL 容器源码）",
@@ -29,17 +46,48 @@
           "Linux 系统编程（进程/线程/epoll/mmap/Socket 高并发网络模型）",
           "CMake 构建体系、单元测试（GoogleTest）与性能剖析（perf/火焰图）"
         ],
-        "campus_foundations": ["C语言程序设计", "数据结构与算法", "计算机组成原理", "操作系统", "计算机网络"],
-        "advanced_topics": ["无锁编程与内存序（atomic）", "Reactor 网络库设计与手写 RPC/KV 存储", "编译器基础与 SIMD 向量化优化"]
+        "campus_foundations": [
+          "C语言程序设计",
+          "数据结构与算法",
+          "计算机组成原理",
+          "操作系统",
+          "计算机网络"
+        ],
+        "advanced_topics": [
+          "无锁编程与内存序（atomic）",
+          "Reactor 网络库设计与手写 RPC/KV 存储",
+          "编译器基础与 SIMD 向量化优化"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：完成 CS:APP 前半部分实验与现代 C++ 基础训练，在 Linux 下熟练使用 GCC/CMake/GDB。",
         "进阶实战（3-6个月）：实现多线程线程池、HTTP 高并发服务器或基于 Raft/LSM-Tree 的迷你 KV 数据库。",
         "作品集与参赛（6-12个月）：参加算法竞赛（ICPC/蓝桥杯/睿抗）、开源社区提交 PR，沉淀带压测基准的 GitHub 项目。"
       ],
-      "recommended_skills": ["C++", "Linux", "操作系统", "数据结构", "多线程", "计算机网络"],
-      "related_comp_keywords": ["程序设计", "蓝桥杯", "ACM", "ICPC", "软件", "系统能力"],
-      "related_lab_keywords": ["操作系统", "分布式", "高性能计算", "嵌入式", "网络", "存储"],
+      "recommended_skills": [
+        "C++",
+        "Linux",
+        "操作系统",
+        "数据结构",
+        "多线程",
+        "计算机网络"
+      ],
+      "related_comp_keywords": [
+        "程序设计",
+        "蓝桥杯",
+        "ACM",
+        "ICPC",
+        "软件",
+        "系统能力"
+      ],
+      "related_lab_keywords": [
+        "操作系统",
+        "分布式",
+        "高性能计算",
+        "嵌入式",
+        "网络",
+        "存储"
+      ],
       "source_url": "https://en.cppreference.com/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -52,7 +100,15 @@
       "not_limited_to_major": true,
       "suitable_for": "零基础想快速上手编程、想做效率工具或跨学科用代码赋能本专业的各专业同学",
       "summary": "超越“写几行脚本”的初级阶段，系统掌握 Python 工程化开发（类型标注、包管理、异步编程、FastAPI/Django Web 后端、自动化测试与部署），是最友好的跨专业编程入口之一。",
-      "languages_and_tools": ["Python 3.11+", "FastAPI / Django", "uv / Poetry", "SQLAlchemy", "Docker", "pytest", "Git"],
+      "languages_and_tools": [
+        "Python 3.11+",
+        "FastAPI / Django",
+        "uv / Poetry",
+        "SQLAlchemy",
+        "Docker",
+        "pytest",
+        "Git"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "Python 官方文档教程与流畅的 Python 进阶特性（生成器、装饰器、asyncio）",
@@ -60,17 +116,45 @@
           "Playwright / httpx 数据采集与办公自动化脚本规范",
           "类型注解（mypy）、虚拟环境（uv）、pytest 单元测试与 Docker 容器部署"
         ],
-        "campus_foundations": ["程序设计基础", "数据库原理", "计算机网络", "软件工程"],
-        "advanced_topics": ["Celery 异步任务队列与 Redis 缓存", "Python 与 C/Rust 扩展（PyO3/Cython）", "LLM API 工程化集成"]
+        "campus_foundations": [
+          "程序设计基础",
+          "数据库原理",
+          "计算机网络",
+          "软件工程"
+        ],
+        "advanced_topics": [
+          "Celery 异步任务队列与 Redis 缓存",
+          "Python 与 C/Rust 扩展（PyO3/Cython）",
+          "LLM API 工程化集成"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：完成自动化小工具（文件批处理、课程提醒、文献整理脚本），养成 Git 提交习惯。",
         "进阶实战（3-6个月）：独立开发并部署一个带数据库、鉴权和前端界面的 FastAPI 全栈 Web 应用。",
         "作品集与参赛（6-12个月）：结合本专业痛点开发学科效率平台，申报大创或参加中国大学生计算机设计大赛。"
       ],
-      "recommended_skills": ["Python", "FastAPI", "SQL", "Docker", "Git", "自动化"],
-      "related_comp_keywords": ["计算机设计", "服务外包", "软件", "大创", "互联网+"],
-      "related_lab_keywords": ["软件工程", "数据挖掘", "人工智能", "信息管理", "智慧"],
+      "recommended_skills": [
+        "Python",
+        "FastAPI",
+        "SQL",
+        "Docker",
+        "Git",
+        "自动化"
+      ],
+      "related_comp_keywords": [
+        "计算机设计",
+        "服务外包",
+        "软件",
+        "大创",
+        "互联网+"
+      ],
+      "related_lab_keywords": [
+        "软件工程",
+        "数据挖掘",
+        "人工智能",
+        "信息管理",
+        "智慧"
+      ],
       "source_url": "https://docs.python.org/3/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -83,7 +167,15 @@
       "not_limited_to_major": true,
       "suitable_for": "逻辑严谨、偏好工程规范与大型业务系统建模的同学",
       "summary": "围绕 Java 生态（Spring Boot 3 / Spring Cloud）、关系型数据库（MySQL）、缓存（Redis）与消息队列（Kafka/RabbitMQ），培养构建高可用企业级后端服务的核心能力。",
-      "languages_and_tools": ["Java 17/21", "Spring Boot 3", "MySQL", "Redis", "Maven/Gradle", "Kafka/RabbitMQ", "Docker"],
+      "languages_and_tools": [
+        "Java 17/21",
+        "Spring Boot 3",
+        "MySQL",
+        "Redis",
+        "Maven/Gradle",
+        "Kafka/RabbitMQ",
+        "Docker"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "Java 集合框架源码、并发包（JUC）与 JVM 内存模型/垃圾回收基础",
@@ -91,17 +183,46 @@
           "MySQL 索引（B+树）、事务隔离级别、锁机制与慢查询优化",
           "Redis 常见数据结构、持久化、分布式锁与消息队列削峰填谷"
         ],
-        "campus_foundations": ["面向对象程序设计", "数据结构与算法", "数据库系统概论", "操作系统", "计算机网络", "软件工程"],
-        "advanced_topics": ["微服务治理（注册发现/限流熔断）", "分库分表与分布式事务", "容器化部署与可观测性（Prometheus/Grafana）"]
+        "campus_foundations": [
+          "面向对象程序设计",
+          "数据结构与算法",
+          "数据库系统概论",
+          "操作系统",
+          "计算机网络",
+          "软件工程"
+        ],
+        "advanced_topics": [
+          "微服务治理（注册发现/限流熔断）",
+          "分库分表与分布式事务",
+          "容器化部署与可观测性（Prometheus/Grafana）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：夯实 Java 基础、SQL 编写与算法刷题，跑通第一个 Spring Boot + MySQL CRUD 项目。",
         "进阶实战（3-6个月）：实现完整业务闭环系统（如校园预约/秒杀/社区），加入 Redis 缓存与异步消息。",
         "作品集与参赛（6-12个月）：进行 JMeter 压测与性能调优，形成架构文档并参加软件服务外包或计算机设计大赛。"
       ],
-      "recommended_skills": ["Java", "Spring Boot", "MySQL", "Redis", "分布式", "JVM"],
-      "related_comp_keywords": ["服务外包", "软件", "计算机设计", "蓝桥杯"],
-      "related_lab_keywords": ["软件工程", "云计算", "大数据", "信息系统", "分布式"],
+      "recommended_skills": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "Redis",
+        "分布式",
+        "JVM"
+      ],
+      "related_comp_keywords": [
+        "服务外包",
+        "软件",
+        "计算机设计",
+        "蓝桥杯"
+      ],
+      "related_lab_keywords": [
+        "软件工程",
+        "云计算",
+        "大数据",
+        "信息系统",
+        "分布式"
+      ],
       "source_url": "https://spring.io/guides",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -114,7 +235,15 @@
       "not_limited_to_major": true,
       "suitable_for": "喜欢工程简洁性、关注分布式系统、Docker/Kubernetes 与微服务生态的同学",
       "summary": "Go 语言是云原生生态（Docker、Kubernetes、etcd、Prometheus）的核心语言。学习重点在于 Goroutine/Channel 并发模型、gRPC 微服务、容器编排与分布式一致性。",
-      "languages_and_tools": ["Go", "Gin / Hertz", "gRPC / Protobuf", "Docker", "Kubernetes", "etcd", "Prometheus"],
+      "languages_and_tools": [
+        "Go",
+        "Gin / Hertz",
+        "gRPC / Protobuf",
+        "Docker",
+        "Kubernetes",
+        "etcd",
+        "Prometheus"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "A Tour of Go 官方交互教程与 Effective Go 编码规范",
@@ -122,17 +251,45 @@
           "gRPC/Protobuf 微服务通信与 Gin/Echo Web 框架",
           "Docker 镜像分层构建与 Kubernetes 核心资源（Pod/Deployment/Service）"
         ],
-        "campus_foundations": ["数据结构与算法", "操作系统", "计算机网络", "分布式系统选修"],
-        "advanced_topics": ["MIT 6.5840（原 6.824）分布式系统实验（Raft 共识）", "K8s Operator 二次开发", "Service Mesh 与 eBPF 可观测性"]
+        "campus_foundations": [
+          "数据结构与算法",
+          "操作系统",
+          "计算机网络",
+          "分布式系统选修"
+        ],
+        "advanced_topics": [
+          "MIT 6.5840（原 6.824）分布式系统实验（Raft 共识）",
+          "K8s Operator 二次开发",
+          "Service Mesh 与 eBPF 可观测性"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：完成 Tour of Go 与并发爬虫/CLI 工具练习，熟悉 Docker 基本使用。",
         "进阶实战（3-6个月）：基于 Go + gRPC + Redis + PostgreSQL 构建多服务后端，并使用 Docker Compose 编排。",
         "作品集与参赛（6-12个月）：挑战 MIT 6.5840 分布式实验或参与 CNCF 开源项目贡献代码。"
       ],
-      "recommended_skills": ["Go", "Docker", "Kubernetes", "gRPC", "并发编程", "分布式"],
-      "related_comp_keywords": ["云计算", "开源", "系统能力", "软件", "服务外包"],
-      "related_lab_keywords": ["云计算", "分布式", "网络", "系统软件", "边缘计算"],
+      "recommended_skills": [
+        "Go",
+        "Docker",
+        "Kubernetes",
+        "gRPC",
+        "并发编程",
+        "分布式"
+      ],
+      "related_comp_keywords": [
+        "云计算",
+        "开源",
+        "系统能力",
+        "软件",
+        "服务外包"
+      ],
+      "related_lab_keywords": [
+        "云计算",
+        "分布式",
+        "网络",
+        "系统软件",
+        "边缘计算"
+      ],
       "source_url": "https://go.dev/learn/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -145,7 +302,15 @@
       "not_limited_to_major": true,
       "suitable_for": "对类型系统与内存安全着迷、喜欢探索前沿开源基础软件的同学",
       "summary": "Rust 在不引入垃圾回收的前提下保证内存与线程安全，正快速渗透进操作系统内核组件、数据库引擎、编译器工具链、AI 推理运行时与 WebAssembly 生态。",
-      "languages_and_tools": ["Rust", "Cargo", "Tokio", "Serde", "Axum", "WebAssembly", "Git"],
+      "languages_and_tools": [
+        "Rust",
+        "Cargo",
+        "Tokio",
+        "Serde",
+        "Axum",
+        "WebAssembly",
+        "Git"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "官方教材《The Rust Programming Language》与 Rustlings 交互练习",
@@ -153,17 +318,44 @@
           "Tokio 异步运行时、Axum Web 服务与 Serde 序列化",
           "FFI 跨语言调用（如用 PyO3 为 Python 编写高性能扩展）"
         ],
-        "campus_foundations": ["数据结构与算法", "操作系统", "编译原理", "计算机组成原理"],
-        "advanced_topics": ["unsafe Rust 与底层内存布局", "基于 Rust 的操作系统教学项目（如 rCore）", "Wasm 浏览器/边缘端计算"]
+        "campus_foundations": [
+          "数据结构与算法",
+          "操作系统",
+          "编译原理",
+          "计算机组成原理"
+        ],
+        "advanced_topics": [
+          "unsafe Rust 与底层内存布局",
+          "基于 Rust 的操作系统教学项目（如 rCore）",
+          "Wasm 浏览器/边缘端计算"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：刷完 Rustlings 与官方 Book 前 15 章，用 Rust 重写命令行小工具。",
         "进阶实战（3-6个月）：实现异步代理服务、简易数据库引擎或 Python/JS 高性能加速插件。",
         "作品集与参赛（6-12个月）：参与开源 Rust 生态或系统能力/操作系统开源训练营项目。"
       ],
-      "recommended_skills": ["Rust", "内存安全", "操作系统", "异步编程", "WebAssembly"],
-      "related_comp_keywords": ["操作系统", "开源", "系统能力", "编译器", "软件"],
-      "related_lab_keywords": ["系统软件", "编程语言", "操作系统", "安全", "编译器"],
+      "recommended_skills": [
+        "Rust",
+        "内存安全",
+        "操作系统",
+        "异步编程",
+        "WebAssembly"
+      ],
+      "related_comp_keywords": [
+        "操作系统",
+        "开源",
+        "系统能力",
+        "编译器",
+        "软件"
+      ],
+      "related_lab_keywords": [
+        "系统软件",
+        "编程语言",
+        "操作系统",
+        "安全",
+        "编译器"
+      ],
       "source_url": "https://www.rust-lang.org/learn",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -176,7 +368,15 @@
       "not_limited_to_major": true,
       "suitable_for": "审美在线、喜欢即时视觉反馈、想快速做出可上线网页产品的各专业同学",
       "summary": "从 HTML/CSS/JavaScript 基础出发，掌握 TypeScript、React/Vue 现代组件架构、工程化构建（Vite）、全栈框架（Next.js/Nuxt）与数据可视化，能够独立将想法变为在线产品。",
-      "languages_and_tools": ["TypeScript", "React / Vue 3", "Tailwind CSS", "Next.js", "Vite", "Node.js", "Playwright"],
+      "languages_and_tools": [
+        "TypeScript",
+        "React / Vue 3",
+        "Tailwind CSS",
+        "Next.js",
+        "Vite",
+        "Node.js",
+        "Playwright"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "MDN Web Docs 基础（语义化 HTML、Flex/Grid 布局、浏览器事件循环与网络请求）",
@@ -184,17 +384,45 @@
           "Tailwind CSS 响应式设计与无障碍访问（A11y）基础",
           "Next.js/Node.js 全栈 API 开发、ORM（Prisma/Drizzle）与前端性能优化"
         ],
-        "campus_foundations": ["计算机网络", "人机交互", "数据库原理", "软件工程"],
-        "advanced_topics": ["Three.js / WebGL 网页三维交互", "Canvas/ECharts 复杂数据可视化", "微前端与端到端自动化测试"]
+        "campus_foundations": [
+          "计算机网络",
+          "人机交互",
+          "数据库原理",
+          "软件工程"
+        ],
+        "advanced_topics": [
+          "Three.js / WebGL 网页三维交互",
+          "Canvas/ECharts 复杂数据可视化",
+          "微前端与端到端自动化测试"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：完成个人主页或校园信息看板静态站点，上线到托管平台。",
         "进阶实战（3-6个月）：使用 React/Vue + TypeScript + 后端 API 构建完整全栈项目（如协作白板/学习规划工具）。",
         "作品集与参赛（6-12个月）：打磨 Lighthouse 性能与交互细节，组队参加计算机设计大赛、大创或互联网+。"
       ],
-      "recommended_skills": ["TypeScript", "React", "Vue", "CSS", "Node.js", "UI交互"],
-      "related_comp_keywords": ["计算机设计", "服务外包", "数字媒体", "互联网+", "软件"],
-      "related_lab_keywords": ["人机交互", "可视化", "软件工程", "数字媒体", "Web"],
+      "recommended_skills": [
+        "TypeScript",
+        "React",
+        "Vue",
+        "CSS",
+        "Node.js",
+        "UI交互"
+      ],
+      "related_comp_keywords": [
+        "计算机设计",
+        "服务外包",
+        "数字媒体",
+        "互联网+",
+        "软件"
+      ],
+      "related_lab_keywords": [
+        "人机交互",
+        "可视化",
+        "软件工程",
+        "数字媒体",
+        "Web"
+      ],
       "source_url": "https://developer.mozilla.org/zh-CN/docs/Learn_web_development",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -207,7 +435,14 @@
       "not_limited_to_major": true,
       "suitable_for": "喜欢贴近日常场景做口袋里的实用 App、关注动效与端侧体验的同学",
       "summary": "涵盖 Android（Kotlin + Jetpack Compose）、iOS（Swift + SwiftUI）原生开发及 Flutter/React Native/HarmonyOS 跨端技术，重点关注生命周期、本地存储、端侧性能与平台设计规范。",
-      "languages_and_tools": ["Kotlin / Swift", "Jetpack Compose / SwiftUI", "Flutter / Dart", "React Native", "SQLite", "Git"],
+      "languages_and_tools": [
+        "Kotlin / Swift",
+        "Jetpack Compose / SwiftUI",
+        "Flutter / Dart",
+        "React Native",
+        "SQLite",
+        "Git"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "Android Developers（Kotlin/Compose）或 Apple SwiftUI 官方教程",
@@ -215,17 +450,44 @@
           "移动端网络层封装、离线缓存、权限申请与前后台生命周期",
           "Material Design 3 / Human Interface Guidelines 交互规范"
         ],
-        "campus_foundations": ["面向对象程序设计", "数据结构与算法", "操作系统", "人机交互"],
-        "advanced_topics": ["端侧 AI 推理（CoreML/TensorFlow Lite/ONNX Runtime）", "帧率卡顿与内存泄漏排查", "原生与跨端混编及插件开发"]
+        "campus_foundations": [
+          "面向对象程序设计",
+          "数据结构与算法",
+          "操作系统",
+          "人机交互"
+        ],
+        "advanced_topics": [
+          "端侧 AI 推理（CoreML/TensorFlow Lite/ONNX Runtime）",
+          "帧率卡顿与内存泄漏排查",
+          "原生与跨端混编及插件开发"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：选定一条主线（Android/iOS/Flutter），完成记账本或日程清单 App。",
         "进阶实战（3-6个月）：接入云端 API、本地数据库与推送/地图等原生能力，完成真实可用作品。",
         "作品集与参赛（6-12个月）：打磨动效与多机型适配，参加移动应用创新赛（Apple/Android/鸿蒙生态赛）。"
       ],
-      "recommended_skills": ["Kotlin", "Swift", "Flutter", "UI设计", "移动端架构"],
-      "related_comp_keywords": ["移动应用", "小程序", "软件", "计算机设计", "鸿蒙"],
-      "related_lab_keywords": ["移动计算", "物联网", "人机交互", "智能终端", "软件工程"],
+      "recommended_skills": [
+        "Kotlin",
+        "Swift",
+        "Flutter",
+        "UI设计",
+        "移动端架构"
+      ],
+      "related_comp_keywords": [
+        "移动应用",
+        "小程序",
+        "软件",
+        "计算机设计",
+        "鸿蒙"
+      ],
+      "related_lab_keywords": [
+        "移动计算",
+        "物联网",
+        "人机交互",
+        "智能终端",
+        "软件工程"
+      ],
       "source_url": "https://developer.android.com/courses",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -238,7 +500,15 @@
       "not_limited_to_major": true,
       "suitable_for": "好奇心极强、享受逆向推理与解谜、严守法律与伦理底线的同学",
       "summary": "覆盖 Web 安全、二进制逆向与 Pwn、密码学应用、内网安全与应急响应等分支。特别强调合法授权原则，通过 CTF 竞赛与靶场演练积累真实攻防能力。",
-      "languages_and_tools": ["Python", "C", "Linux", "Burp Suite", "Wireshark", "Ghidra/IDA", "Docker"],
+      "languages_and_tools": [
+        "Python",
+        "C",
+        "Linux",
+        "Burp Suite",
+        "Wireshark",
+        "Ghidra/IDA",
+        "Docker"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "OWASP Top 10 漏洞原理与修复（SQL 注入、XSS、SSRF、越权、反序列化）",
@@ -246,17 +516,46 @@
           "汇编语言（x86-64/ARM）、ELF/PE 文件结构与逆向分析工具使用",
           "网络安全法与授权测试合规规范（严禁对未授权目标进行测试）"
         ],
-        "campus_foundations": ["计算机网络", "操作系统", "密码学基础", "数据库原理", "汇编语言"],
-        "advanced_topics": ["堆/栈漏洞利用（Pwn）与 Fuzzing 模糊测试", "云安全与容器逃逸防护", "AI 安全与大模型提示词防护"]
+        "campus_foundations": [
+          "计算机网络",
+          "操作系统",
+          "密码学基础",
+          "数据库原理",
+          "汇编语言"
+        ],
+        "advanced_topics": [
+          "堆/栈漏洞利用（Pwn）与 Fuzzing 模糊测试",
+          "云安全与容器逃逸防护",
+          "AI 安全与大模型提示词防护"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：完成 Linux 基础与 PortSwigger 入门模块，熟悉 HTTP 协议抓包分析。",
         "进阶实战（3-6个月）：参与高校 CTF 新生赛，系统刷题（Web/Reverse/Crypto/Misc）并输出 WriteUp。",
         "作品集与参赛（6-12个月）：组队备战全国大学生信息安全竞赛、强网杯、护网或提交合法漏洞报告（SRC/CVE）。"
       ],
-      "recommended_skills": ["网络安全", "Linux", "Python", "密码学", "逆向分析", "CTF"],
-      "related_comp_keywords": ["信息安全", "网络安全", "CTF", "密码", "CISCN"],
-      "related_lab_keywords": ["网络安全", "密码学", "隐私保护", "信息安全", "区块链"],
+      "recommended_skills": [
+        "网络安全",
+        "Linux",
+        "Python",
+        "密码学",
+        "逆向分析",
+        "CTF"
+      ],
+      "related_comp_keywords": [
+        "信息安全",
+        "网络安全",
+        "CTF",
+        "密码",
+        "CISCN"
+      ],
+      "related_lab_keywords": [
+        "网络安全",
+        "密码学",
+        "隐私保护",
+        "信息安全",
+        "区块链"
+      ],
       "source_url": "https://portswigger.net/web-security",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -269,7 +568,14 @@
       "not_limited_to_major": true,
       "suitable_for": "细心严谨、擅长发现边界条件和系统缺陷、重视工程流程与质量闭环的同学",
       "summary": "现代测开（SDET）远非手工点页面，而是综合运用编码、接口自动化、UI 自动化、性能压测、混沌工程与 CI/CD 流水线来提升整个研发团队的交付质量与效率。",
-      "languages_and_tools": ["Python / Java", "pytest / JUnit", "Playwright / Selenium", "JMeter / Locust", "GitHub Actions", "Docker"],
+      "languages_and_tools": [
+        "Python / Java",
+        "pytest / JUnit",
+        "Playwright / Selenium",
+        "JMeter / Locust",
+        "GitHub Actions",
+        "Docker"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "软件测试方法论（等价类、边界值、场景法与缺陷生命周期）",
@@ -277,17 +583,43 @@
           "Web/App 端到端自动化（Playwright / Appium）",
           "CI/CD 持续集成（GitHub Actions/GitLab CI）与基础性能压测"
         ],
-        "campus_foundations": ["软件工程", "程序设计基础", "数据库原理", "计算机网络"],
-        "advanced_topics": ["流量回放与精准测试", "AI 模型评测基准与幻觉自动化检测", "混沌工程与稳定性保障"]
+        "campus_foundations": [
+          "软件工程",
+          "程序设计基础",
+          "数据库原理",
+          "计算机网络"
+        ],
+        "advanced_topics": [
+          "流量回放与精准测试",
+          "AI 模型评测基准与幻觉自动化检测",
+          "混沌工程与稳定性保障"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：为一个开源 Web 项目编写完整的测试计划、测试用例与 Bug 报告。",
         "进阶实战（3-6个月）：搭建覆盖接口 + UI 自动化的测试框架并接入 GitHub Actions 自动运行。",
         "作品集与参赛（6-12个月）：参加全国大学生软件测试大赛，探索开发提效插件或 LLM 评测脚本。"
       ],
-      "recommended_skills": ["自动化测试", "Python", "Playwright", "JMeter", "CI/CD", "软件工程"],
-      "related_comp_keywords": ["软件测试", "软件", "服务外包", "质量"],
-      "related_lab_keywords": ["软件工程", "可靠性", "形式化验证", "质量保障"],
+      "recommended_skills": [
+        "自动化测试",
+        "Python",
+        "Playwright",
+        "JMeter",
+        "CI/CD",
+        "软件工程"
+      ],
+      "related_comp_keywords": [
+        "软件测试",
+        "软件",
+        "服务外包",
+        "质量"
+      ],
+      "related_lab_keywords": [
+        "软件工程",
+        "可靠性",
+        "形式化验证",
+        "质量保障"
+      ],
       "source_url": "https://playwright.dev/docs/intro",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -300,7 +632,15 @@
       "not_limited_to_major": true,
       "suitable_for": "数学基础扎实、喜欢读顶会论文、对 AI 前沿研究或保研读博有强烈意愿的同学",
       "summary": "面向计算机视觉（CV）、自然语言处理（NLP）、多模态大模型（VLM）、扩散生成模型与强化学习等学术前沿，强调数学直觉、实验复现、论文写作与科研规范。",
-      "languages_and_tools": ["Python", "PyTorch", "Transformers", "Linux", "Weights & Biases", "LaTeX", "Git"],
+      "languages_and_tools": [
+        "Python",
+        "PyTorch",
+        "Transformers",
+        "Linux",
+        "Weights & Biases",
+        "LaTeX",
+        "Git"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "Stanford CS231n / CS224n 或李沐《动手学深度学习（d2l.ai）》",
@@ -308,17 +648,50 @@
           "经典与前沿论文精读（Transformer、ResNet、ViT、CLIP、Diffusion、LoRA）",
           "实验消融设计、统计显著性对比与 LaTeX 学术写作"
         ],
-        "campus_foundations": ["高等数学", "线性代数", "概率论与数理统计", "最优化方法", "机器学习", "数据结构与算法"],
-        "advanced_topics": ["大模型后训练（SFT/DPO/RLHF）", "多模态对齐与推理加速", "可解释性与 AI 科学计算（AI4Science）"]
+        "campus_foundations": [
+          "高等数学",
+          "线性代数",
+          "概率论与数理统计",
+          "最优化方法",
+          "机器学习",
+          "数据结构与算法"
+        ],
+        "advanced_topics": [
+          "大模型后训练（SFT/DPO/RLHF）",
+          "多模态对齐与推理加速",
+          "可解释性与 AI 科学计算（AI4Science）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：学完 PyTorch 与《动手学深度学习》基础章节，手写分类/回归与微型 GPT。",
         "进阶实战（3-6个月）：精读 10-15 篇目标子方向论文，复现 1-2 个开源基线仓库并做改进实验。",
         "作品集与参赛（6-12个月）：主动邮件联系校内 AI 课题组进组科研，参加 Kaggle/天池或撰写投稿论文。"
       ],
-      "recommended_skills": ["PyTorch", "深度学习", "线性代数", "概率论", "论文阅读", "LaTeX"],
-      "related_comp_keywords": ["人工智能", "机器学习", "挑战杯", "计算机视觉", "算法", "建模"],
-      "related_lab_keywords": ["机器学习", "计算机视觉", "自然语言处理", "多模态", "深度学习", "人工智能", "模式识别"],
+      "recommended_skills": [
+        "PyTorch",
+        "深度学习",
+        "线性代数",
+        "概率论",
+        "论文阅读",
+        "LaTeX"
+      ],
+      "related_comp_keywords": [
+        "人工智能",
+        "机器学习",
+        "挑战杯",
+        "计算机视觉",
+        "算法",
+        "建模"
+      ],
+      "related_lab_keywords": [
+        "机器学习",
+        "计算机视觉",
+        "自然语言处理",
+        "多模态",
+        "深度学习",
+        "人工智能",
+        "模式识别"
+      ],
       "source_url": "https://zh.d2l.ai/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -331,7 +704,15 @@
       "not_limited_to_major": true,
       "suitable_for": "想快速把前沿大模型做成实用产品、擅长系统集成与工程落地的各专业同学",
       "summary": "聚焦提示工程、RAG（检索增强生成）、向量数据库、Function Calling/MCP 工具调用、多智能体编排与自动化评测，是目前跨专业切入 AI 落地的黄金赛道。",
-      "languages_and_tools": ["Python / TypeScript", "FastAPI", "RAG / Embedding", "LangGraph / OpenAI SDK", "MCP", "PostgreSQL/pgvector", "Docker"],
+      "languages_and_tools": [
+        "Python / TypeScript",
+        "FastAPI",
+        "RAG / Embedding",
+        "LangGraph / OpenAI SDK",
+        "MCP",
+        "PostgreSQL/pgvector",
+        "Docker"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "Prompt Engineering 与结构化输出（JSON Schema/Pydantic）规范",
@@ -339,17 +720,48 @@
           "Agent 架构（ReAct、规划-执行-反思、工具调用、记忆管理、MCP 协议）",
           "应用级评测（构建 Golden Dataset、忠实度/召回率/延迟与成本权衡）"
         ],
-        "campus_foundations": ["Python程序设计", "数据结构与算法", "信息检索选修", "数据库原理", "软件工程"],
-        "advanced_topics": ["端侧/本地部署推理引擎（vLLM/SGLang/Ollama）", "垂直领域轻量微调（LoRA）", "安全护栏与防提示注入"]
+        "campus_foundations": [
+          "Python程序设计",
+          "数据结构与算法",
+          "信息检索选修",
+          "数据库原理",
+          "软件工程"
+        ],
+        "advanced_topics": [
+          "端侧/本地部署推理引擎（vLLM/SGLang/Ollama）",
+          "垂直领域轻量微调（LoRA）",
+          "安全护栏与防提示注入"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：学会调用大模型 API 并实现带流式输出与结构化解析的命令行/网页助手。",
         "进阶实战（3-6个月）：围绕真实场景（如校园政策问答、文献助手）搭建可溯源 RAG + Agent 系统。",
         "作品集与参赛（6-12个月）：设计离线评测集与错误分析报告，参加 AI 黑客松、国创赛或开源 Agent 工具。"
       ],
-      "recommended_skills": ["Python", "RAG", "Agent", "向量检索", "Prompt工程", "评测"],
-      "related_comp_keywords": ["人工智能", "大模型", "国创赛", "挑战杯", "计算机设计", "服务外包"],
-      "related_lab_keywords": ["自然语言处理", "知识图谱", "信息检索", "智能体", "人工智能", "大模型"],
+      "recommended_skills": [
+        "Python",
+        "RAG",
+        "Agent",
+        "向量检索",
+        "Prompt工程",
+        "评测"
+      ],
+      "related_comp_keywords": [
+        "人工智能",
+        "大模型",
+        "国创赛",
+        "挑战杯",
+        "计算机设计",
+        "服务外包"
+      ],
+      "related_lab_keywords": [
+        "自然语言处理",
+        "知识图谱",
+        "信息检索",
+        "智能体",
+        "人工智能",
+        "大模型"
+      ],
       "source_url": "https://platform.openai.com/docs/guides/agents",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -362,7 +774,14 @@
       "not_limited_to_major": true,
       "suitable_for": "经管/理工/社科跨学科同学，喜欢用证据和图表讲清楚业务问题",
       "summary": "打通数据提取（SQL）、清洗建模（Python/pandas/scikit-learn）、因果推断与 A/B 实验、商业指标体系及可视化叙事，连接技术团队与业务决策。",
-      "languages_and_tools": ["SQL", "Python (pandas/polars)", "scikit-learn", "Excel 进阶", "Tableau / Power BI / ECharts", "Jupyter"],
+      "languages_and_tools": [
+        "SQL",
+        "Python (pandas/polars)",
+        "scikit-learn",
+        "Excel 进阶",
+        "Tableau / Power BI / ECharts",
+        "Jupyter"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "SQL 窗口函数、CTE 与复杂多表聚合分析实战",
@@ -370,17 +789,47 @@
           "假设检验、A/B 测试设计与基础因果推断（DID/PSM）",
           "可视化叙事与商业指标拆解（漏斗、留存、队列分析）"
         ],
-        "campus_foundations": ["概率论与数理统计", "线性代数", "计量经济学/多元统计", "数据库原理"],
-        "advanced_topics": ["时间序列预测与推荐系统基础", "大数据处理（Spark/DuckDB）", "决策优化与运筹结合"]
+        "campus_foundations": [
+          "概率论与数理统计",
+          "线性代数",
+          "计量经济学/多元统计",
+          "数据库原理"
+        ],
+        "advanced_topics": [
+          "时间序列预测与推荐系统基础",
+          "大数据处理（Spark/DuckDB）",
+          "决策优化与运筹结合"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：熟练 SQL 刷题与 pandas 数据清洗，复现 2 个 Kaggle 经典 EDA Notebook。",
         "进阶实战（3-6个月）：获取真实公开数据集（城市交通/消费/医疗/环保）完成从问题定义到看板报告的全流程。",
         "作品集与参赛（6-12个月）：参加全国大学生市场调查与分析大赛、统计建模大赛或数据挖掘竞赛。"
       ],
-      "recommended_skills": ["SQL", "Python", "统计学", "数据可视化", "A/B测试", "商业思维"],
-      "related_comp_keywords": ["市场调查", "统计建模", "大数据", "数据挖掘", "数学建模", "商科"],
-      "related_lab_keywords": ["大数据", "商业分析", "统计", "数据挖掘", "运筹", "信息管理"],
+      "recommended_skills": [
+        "SQL",
+        "Python",
+        "统计学",
+        "数据可视化",
+        "A/B测试",
+        "商业思维"
+      ],
+      "related_comp_keywords": [
+        "市场调查",
+        "统计建模",
+        "大数据",
+        "数据挖掘",
+        "数学建模",
+        "商科"
+      ],
+      "related_lab_keywords": [
+        "大数据",
+        "商业分析",
+        "统计",
+        "数据挖掘",
+        "运筹",
+        "信息管理"
+      ],
       "source_url": "https://www.kaggle.com/learn",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -393,7 +842,14 @@
       "not_limited_to_major": true,
       "suitable_for": "热爱游戏机制、喜欢可视化即时反馈、想做独立游戏或交互体验的各专业同学",
       "summary": "Unity 是独立游戏、手游、VR/AR 交互及数字孪生最普及的实时引擎之一。学习路径覆盖 C# 脚本编程、游戏玩法架构、物理与动画系统、Shader 着色器及跨平台优化。",
-      "languages_and_tools": ["C#", "Unity 6 / LTS", "Git (LFS)", "ShaderGraph / HLSL", "Blender 基础", "FMOD/Wwise 基础"],
+      "languages_and_tools": [
+        "C#",
+        "Unity 6 / LTS",
+        "Git (LFS)",
+        "ShaderGraph / HLSL",
+        "Blender 基础",
+        "FMOD/Wwise 基础"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "Unity Learn 官方路径（Essentials / Junior Programmer / Creative Core）",
@@ -401,17 +857,47 @@
           "2D/3D 物理碰撞、输入系统、Animator 动画状态机与 UI（uGUI/UI Toolkit）",
           "ShaderGraph 视觉着色器基础与性能分析（Profiler/DrawCall 优化）"
         ],
-        "campus_foundations": ["线性代数（向量与矩阵变换）", "数据结构与算法", "面向对象程序设计", "计算机图形学"],
-        "advanced_topics": ["HLSL 自定义渲染管线（URP Renderer Feature）", "多人联机网络同步（状态同步/帧同步）", "程序化内容生成（PCG）"]
+        "campus_foundations": [
+          "线性代数（向量与矩阵变换）",
+          "数据结构与算法",
+          "面向对象程序设计",
+          "计算机图形学"
+        ],
+        "advanced_topics": [
+          "HLSL 自定义渲染管线（URP Renderer Feature）",
+          "多人联机网络同步（状态同步/帧同步）",
+          "程序化内容生成（PCG）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：完成 Unity 官方入门项目，在 2 周内独立做出一款可玩的 2D 小游戏原型（如平台跳跃/消除）。",
         "进阶实战（3-6个月）：学习游戏手感打磨与状态机架构，参加 48 小时 GameJam（如 GGJ/CiGA）团队开发。",
         "作品集与参赛（6-12个月）：制作可试玩的 WebGL/PC Demo 与视频集锦，参赛计算机设计大赛数媒赛道或独立游戏展。"
       ],
-      "recommended_skills": ["C#", "Unity", "线性代数", "面向对象", "Shader", "游戏策划"],
-      "related_comp_keywords": ["游戏", "数字媒体", "计算机设计", "虚拟现实", "VR", "国创赛"],
-      "related_lab_keywords": ["图形学", "虚拟现实", "游戏", "交互", "数字媒体", "视觉"],
+      "recommended_skills": [
+        "C#",
+        "Unity",
+        "线性代数",
+        "面向对象",
+        "Shader",
+        "游戏策划"
+      ],
+      "related_comp_keywords": [
+        "游戏",
+        "数字媒体",
+        "计算机设计",
+        "虚拟现实",
+        "VR",
+        "国创赛"
+      ],
+      "related_lab_keywords": [
+        "图形学",
+        "虚拟现实",
+        "游戏",
+        "交互",
+        "数字媒体",
+        "视觉"
+      ],
       "source_url": "https://learn.unity.com/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -424,7 +910,15 @@
       "not_limited_to_major": true,
       "suitable_for": "向往大型 3A 游戏、影视虚拟制片、数字孪生仿真或建筑可视化的同学",
       "summary": "Unreal Engine 5（UE5）以 Nanite、Lumen、Niagara 特效与 MetaHuman 著称，是高品质 3D 游戏、汽车座舱、工业数字孪生与影视实时渲染的核心工具。",
-      "languages_and_tools": ["Unreal Engine 5", "C++", "Blueprint（蓝图）", "Niagara", "HLSL", "Blender", "Perforce / Git LFS"],
+      "languages_and_tools": [
+        "Unreal Engine 5",
+        "C++",
+        "Blueprint（蓝图）",
+        "Niagara",
+        "HLSL",
+        "Blender",
+        "Perforce / Git LFS"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "Epic Developer Community 官方 UE5 入门课程与关卡搭建",
@@ -432,17 +926,46 @@
           "材质编辑器、Lumen 全局光照、Nanite 几何体与 Niagara 粒子特效基础",
           "角色控制、动画蓝图、行为树 AI 与基础 Sequencer 过场动画"
         ],
-        "campus_foundations": ["C++程序设计", "线性代数与解析几何", "数据结构与算法", "计算机图形学"],
-        "advanced_topics": ["GAS（Gameplay Ability System）技能系统", "UE 多人复制（Replication）与网络优化", "渲染管线定制与 Shader 开发"]
+        "campus_foundations": [
+          "C++程序设计",
+          "线性代数与解析几何",
+          "数据结构与算法",
+          "计算机图形学"
+        ],
+        "advanced_topics": [
+          "GAS（Gameplay Ability System）技能系统",
+          "UE 多人复制（Replication）与网络优化",
+          "渲染管线定制与 Shader 开发"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：掌握 UE5 编辑器操作，用蓝图搭建一个包含光影氛围与基本交互的 3D 场景。",
         "进阶实战（3-6个月）：切换到 C++ 与蓝图结合，实现第三人称角色战斗/解谜 Demo。",
         "作品集与参赛（6-12个月）：录制 1-2 分钟实机演示与技术剖析视频，参加数字媒体、仿真或 VR 类竞赛。"
       ],
-      "recommended_skills": ["Unreal Engine", "C++", "蓝图", "3D数学", "材质渲染", "关卡设计"],
-      "related_comp_keywords": ["游戏", "数字媒体", "虚拟现实", "仿真", "计算机设计"],
-      "related_lab_keywords": ["虚拟现实", "图形学", "数字孪生", "仿真", "三维重建", "数字媒体"],
+      "recommended_skills": [
+        "Unreal Engine",
+        "C++",
+        "蓝图",
+        "3D数学",
+        "材质渲染",
+        "关卡设计"
+      ],
+      "related_comp_keywords": [
+        "游戏",
+        "数字媒体",
+        "虚拟现实",
+        "仿真",
+        "计算机设计"
+      ],
+      "related_lab_keywords": [
+        "虚拟现实",
+        "图形学",
+        "数字孪生",
+        "仿真",
+        "三维重建",
+        "数字媒体"
+      ],
       "source_url": "https://dev.epicgames.com/community/unreal-engine/learning",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -455,7 +978,15 @@
       "not_limited_to_major": true,
       "suitable_for": "兼具数学美感与硬核编程热情、想走 TA（技术美术）或渲染研发/科研路线的同学",
       "summary": "计算机图形学研究如何在计算机中表达、变换、光照与合成三维世界，是游戏引擎、CAD/工业软件、影视特效、三维重建（3DGS/NeRF）与具身仿真的共同基石。",
-      "languages_and_tools": ["C++", "OpenGL / Vulkan / WebGPU", "GLSL / HLSL", "CMake", "RenderDoc", "GLM", "Python"],
+      "languages_and_tools": [
+        "C++",
+        "OpenGL / Vulkan / WebGPU",
+        "GLSL / HLSL",
+        "CMake",
+        "RenderDoc",
+        "GLM",
+        "Python"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "闫令琪 GAMES101 现代计算机图形学入门（含全套 C++ 作业）",
@@ -463,17 +994,48 @@
           "LearnOpenGL 完整实践光栅化管线、阴影、法线贴图与 PBR 材质",
           "RenderDoc 抓帧调试与实时全局光照（SSAO/IBL/SDF）基础"
         ],
-        "campus_foundations": ["线性代数", "微积分", "大学物理（光学）", "数据结构与算法", "C/C++程序设计", "计算机图形学"],
-        "advanced_topics": ["Vulkan 现代图形 API 底层驱动开发", "物理仿真（布料/流体/刚体）", "神经渲染（NeRF / 3D Gaussian Splatting）"]
+        "campus_foundations": [
+          "线性代数",
+          "微积分",
+          "大学物理（光学）",
+          "数据结构与算法",
+          "C/C++程序设计",
+          "计算机图形学"
+        ],
+        "advanced_topics": [
+          "Vulkan 现代图形 API 底层驱动开发",
+          "物理仿真（布料/流体/刚体）",
+          "神经渲染（NeRF / 3D Gaussian Splatting）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：完成 GAMES101 作业并实现一个软光栅器，打牢 MVP 矩阵变换直觉。",
         "进阶实战（3-6个月）：实现基于路径追踪的离线渲染器或基于 OpenGL/WebGPU 的 PBR 实时渲染 Demo。",
         "作品集与参赛（6-12个月）：联系校内视觉/图形学实验室参与三维重建科研，沉淀渲染截图与技术博客。"
       ],
-      "recommended_skills": ["C++", "OpenGL", "Vulkan", "GLSL", "线性代数", "PBR"],
-      "related_comp_keywords": ["图形学", "游戏", "虚拟现实", "人工智能", "挑战杯"],
-      "related_lab_keywords": ["图形学", "计算机视觉", "三维重建", "虚拟现实", "渲染", "可视化"],
+      "recommended_skills": [
+        "C++",
+        "OpenGL",
+        "Vulkan",
+        "GLSL",
+        "线性代数",
+        "PBR"
+      ],
+      "related_comp_keywords": [
+        "图形学",
+        "游戏",
+        "虚拟现实",
+        "人工智能",
+        "挑战杯"
+      ],
+      "related_lab_keywords": [
+        "图形学",
+        "计算机视觉",
+        "三维重建",
+        "虚拟现实",
+        "渲染",
+        "可视化"
+      ],
       "source_url": "https://learnopengl.com/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -486,7 +1048,15 @@
       "not_limited_to_major": true,
       "suitable_for": "喜欢动手焊板子、调试示波器、看到代码驱动真实物理器件的同学",
       "summary": "覆盖 51/STM32/ESP32 单片机外设驱动（GPIO/UART/SPI/I2C/PWM/ADC）、RTOS 实时操作系统（FreeRTOS/RT-Thread）、PCB 原理图与布线设计（立创 EDA/KiCad）以及嵌入式 Linux 进阶。",
-      "languages_and_tools": ["C", "STM32 / ESP32", "FreeRTOS / RT-Thread", "KiCad / 立创 EDA", "PlatformIO / Keil", "逻辑分析仪/示波器", "Git"],
+      "languages_and_tools": [
+        "C",
+        "STM32 / ESP32",
+        "FreeRTOS / RT-Thread",
+        "KiCad / 立创 EDA",
+        "PlatformIO / Keil",
+        "逻辑分析仪/示波器",
+        "Git"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "C 语言指针、位运算、结构体与 volatile/中断安全编程",
@@ -494,17 +1064,50 @@
           "立创 EDA 或 KiCad 独立绘制 2 层/4 层 PCB 并完成焊接调试",
           "FreeRTOS 任务调度、队列、信号量与低功耗管理"
         ],
-        "campus_foundations": ["电路分析", "模拟电子技术", "数字电子技术", "C语言程序设计", "微机原理与接口技术", "信号与系统"],
-        "advanced_topics": ["嵌入式 Linux（U-Boot/设备树/字符设备驱动）", "电机 FOC 控制与 PID 调参", "EMC 电磁兼容与低功耗物联网设计"]
+        "campus_foundations": [
+          "电路分析",
+          "模拟电子技术",
+          "数字电子技术",
+          "C语言程序设计",
+          "微机原理与接口技术",
+          "信号与系统"
+        ],
+        "advanced_topics": [
+          "嵌入式 Linux（U-Boot/设备树/字符设备驱动）",
+          "电机 FOC 控制与 PID 调参",
+          "EMC 电磁兼容与低功耗物联网设计"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：用 STM32 或 ESP32 点灯并接入 OLED、温湿度传感器与蓝牙/Wi-Fi 通信。",
         "进阶实战（3-6个月）：从零画一块 PCB 主控板打样焊接，运行 FreeRTOS 实现闭环控制小车或智能家居节点。",
         "作品集与参赛（6-12个月）：全力备战全国大学生电子设计竞赛（电赛）、智能车竞赛或物联网设计竞赛。"
       ],
-      "recommended_skills": ["C语言", "STM32", "ESP32", "FreeRTOS", "PCB设计", "硬件调试"],
-      "related_comp_keywords": ["电子设计", "智能车", "物联网", "嵌入式", "电赛", "机器人"],
-      "related_lab_keywords": ["嵌入式", "物联网", "电子", "控制", "传感器", "自动化", "通信"],
+      "recommended_skills": [
+        "C语言",
+        "STM32",
+        "ESP32",
+        "FreeRTOS",
+        "PCB设计",
+        "硬件调试"
+      ],
+      "related_comp_keywords": [
+        "电子设计",
+        "智能车",
+        "物联网",
+        "嵌入式",
+        "电赛",
+        "机器人"
+      ],
+      "related_lab_keywords": [
+        "嵌入式",
+        "物联网",
+        "电子",
+        "控制",
+        "传感器",
+        "自动化",
+        "通信"
+      ],
       "source_url": "https://www.freertos.org/Documentation/00-Overview",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -517,7 +1120,14 @@
       "not_limited_to_major": true,
       "suitable_for": "电子、微电子、光电、通信及物理背景，耐心严谨、热爱底层数字逻辑的同学",
       "summary": "围绕 Verilog/SystemVerilog、数字电路与时序分析、FPGA 原型验证、RISC-V 处理器设计及 IC 前端验证（UVM），衔接我国集成电路产业急需的芯片设计与验证能力。",
-      "languages_and_tools": ["Verilog / SystemVerilog", "Vivado / Quartus", "Verilator / GTKWave", "Tcl / Python", "Git", "RISC-V"],
+      "languages_and_tools": [
+        "Verilog / SystemVerilog",
+        "Vivado / Quartus",
+        "Verilator / GTKWave",
+        "Tcl / Python",
+        "Git",
+        "RISC-V"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "HDLBits 在线刷题夯实组合逻辑、时序逻辑与有限状态机（FSM）",
@@ -525,17 +1135,50 @@
           "一生一芯（ysyx）公开课程或从零设计五级流水线 RISC-V CPU",
           "Testbench 仿真验证与 SystemVerilog 基础语法"
         ],
-        "campus_foundations": ["数字电子技术", "模拟电子技术", "计算机组成原理", "信号与系统", "半导体物理", "VLSI设计基础"],
-        "advanced_topics": ["UVM 验证方法学与覆盖率驱动验证", "AXI 总线与 SoC 集成", "EDA 工具流与逻辑综合/布局布线基础"]
+        "campus_foundations": [
+          "数字电子技术",
+          "模拟电子技术",
+          "计算机组成原理",
+          "信号与系统",
+          "半导体物理",
+          "VLSI设计基础"
+        ],
+        "advanced_topics": [
+          "UVM 验证方法学与覆盖率驱动验证",
+          "AXI 总线与 SoC 集成",
+          "EDA 工具流与逻辑综合/布局布线基础"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：刷完 HDLBits 核心题库，在开发板或仿真器上跑通流水灯、UART 收发与 VGA 显示。",
         "进阶实战（3-6个月）：完成单周期/流水线 RISC-V 核设计，或用 FPGA 实现图像滤波/AI 矩阵加速模块。",
         "作品集与参赛（6-12个月）：参加全国大学生集成电路创新创业大赛（集创赛）或 FPGA 创新设计竞赛。"
       ],
-      "recommended_skills": ["Verilog", "FPGA", "数字电路", "RISC-V", "时序分析", "IC验证"],
-      "related_comp_keywords": ["集成电路", "集创赛", "FPGA", "电子设计", "芯", "创芯"],
-      "related_lab_keywords": ["集成电路", "微电子", "芯片", "FPGA", "光电", "通信", "处理器"],
+      "recommended_skills": [
+        "Verilog",
+        "FPGA",
+        "数字电路",
+        "RISC-V",
+        "时序分析",
+        "IC验证"
+      ],
+      "related_comp_keywords": [
+        "集成电路",
+        "集创赛",
+        "FPGA",
+        "电子设计",
+        "芯",
+        "创芯"
+      ],
+      "related_lab_keywords": [
+        "集成电路",
+        "微电子",
+        "芯片",
+        "FPGA",
+        "光电",
+        "通信",
+        "处理器"
+      ],
       "source_url": "https://hdlbits.01xz.net/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -548,7 +1191,15 @@
       "not_limited_to_major": true,
       "suitable_for": "机械、自动化、电子、计算机及物理跨学科协作，喜欢综合硬核工程的同学",
       "summary": "涵盖 ROS2 机器人操作系统、激光/视觉 SLAM 建图定位、运动规划、机械臂控制（MoveIt/MuJoCo）及前沿具身智能（VLA 视觉语言动作模型与 Sim2Real 仿真迁移）。",
-      "languages_and_tools": ["C++", "Python", "ROS2", "Linux", "Gazebo / MuJoCo / Isaac", "OpenCV", "SolidWorks 基础"],
+      "languages_and_tools": [
+        "C++",
+        "Python",
+        "ROS2",
+        "Linux",
+        "Gazebo / MuJoCo / Isaac",
+        "OpenCV",
+        "SolidWorks 基础"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "ROS2 官方教程（Node/Topic/Service/Action/TF2 坐标变换与 URDF 建模）",
@@ -556,17 +1207,51 @@
           "经典控制（PID、LQR、MPC）与路径规划（A*、Dijkstra、RRT*）",
           "物理仿真平台（Gazebo/MuJoCo）与仿真到现实（Sim2Real）调试"
         ],
-        "campus_foundations": ["线性代数", "微积分", "自动控制原理", "理论力学", "数据结构与算法", "概率论"],
-        "advanced_topics": ["四足/人形机器人强化学习运动控制", "视觉语言动作模型（VLA）", "多传感器融合（IMU+相机+雷达）"]
+        "campus_foundations": [
+          "线性代数",
+          "微积分",
+          "自动控制原理",
+          "理论力学",
+          "数据结构与算法",
+          "概率论"
+        ],
+        "advanced_topics": [
+          "四足/人形机器人强化学习运动控制",
+          "视觉语言动作模型（VLA）",
+          "多传感器融合（IMU+相机+雷达）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：在 Linux 上搭建 ROS2 环境，在仿真器中让小车完成键盘遥控与雷达建图。",
         "进阶实战（3-6个月）：结合实车/机械臂，打通识别→定位→路径规划→抓取/导航闭环。",
         "作品集与参赛（6-12个月）：组队参加 RoboMaster、RoboCup、全国大学生机器人大赛或睿抗机器人竞赛。"
       ],
-      "recommended_skills": ["ROS2", "C++", "SLAM", "控制理论", "仿真", "传感器融合"],
-      "related_comp_keywords": ["机器人", "RoboMaster", "RoboCup", "睿抗", "智能车", "机甲"],
-      "related_lab_keywords": ["机器人", "控制", "自动化", "机电", "导航", "无人机", "具身智能", "SLAM"],
+      "recommended_skills": [
+        "ROS2",
+        "C++",
+        "SLAM",
+        "控制理论",
+        "仿真",
+        "传感器融合"
+      ],
+      "related_comp_keywords": [
+        "机器人",
+        "RoboMaster",
+        "RoboCup",
+        "睿抗",
+        "智能车",
+        "机甲"
+      ],
+      "related_lab_keywords": [
+        "机器人",
+        "控制",
+        "自动化",
+        "机电",
+        "导航",
+        "无人机",
+        "具身智能",
+        "SLAM"
+      ],
       "source_url": "https://docs.ros.org/en/humble/index.html",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -579,7 +1264,14 @@
       "not_limited_to_major": true,
       "suitable_for": "数学、统计、计算机、管理科学与工程等擅长抽象建模与论文表达的同学",
       "summary": "覆盖线性/整数/非线性规划、启发式算法（遗传/退火/禁忌搜索）、图论网络流、评价决策与微分方程仿真，广泛应用于物流调度、能源分配、金融优化及竞赛获奖。",
-      "languages_and_tools": ["Python (SciPy/PuLP/OR-Tools)", "MATLAB", "LaTeX", "Gurobi（学术免费）", "SPSS/R", "Git"],
+      "languages_and_tools": [
+        "Python (SciPy/PuLP/OR-Tools)",
+        "MATLAB",
+        "LaTeX",
+        "Gurobi（学术免费）",
+        "SPSS/R",
+        "Git"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "常见建模模型体系（优化、预测、评价、图论、机理微分方程）",
@@ -587,17 +1279,49 @@
           "高颜值科研绘图（matplotlib/seaborn）与 LaTeX 论文排版规范",
           "团队三人分工协作（建模、编程、写作）与赛题复盘"
         ],
-        "campus_foundations": ["高等数学", "线性代数", "概率论与数理统计", "运筹学", "常微分方程", "数值分析"],
-        "advanced_topics": ["凸优化理论（Boyd 课程）", "随机优化与鲁棒优化", "组合优化与机器学习结合（ML4CO）"]
+        "campus_foundations": [
+          "高等数学",
+          "线性代数",
+          "概率论与数理统计",
+          "运筹学",
+          "常微分方程",
+          "数值分析"
+        ],
+        "advanced_topics": [
+          "凸优化理论（Boyd 课程）",
+          "随机优化与鲁棒优化",
+          "组合优化与机器学习结合（ML4CO）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：熟练 Python/MATLAB 与 LaTeX，完整精读 3 篇历年国赛/美赛特等奖论文。",
         "进阶实战（3-6个月）：组建稳定三人小队，模拟限时 72 小时完成 2 次真题演练并互相审校。",
         "作品集与参赛（6-12个月）：出征全国大学生数学建模竞赛（高教社杯）、美国大学生数学建模竞赛（MCM/ICM）。"
       ],
-      "recommended_skills": ["数学建模", "运筹优化", "Python", "MATLAB", "LaTeX", "写作"],
-      "related_comp_keywords": ["数学建模", "美赛", "国赛", "MCM", "运筹", "统计"],
-      "related_lab_keywords": ["运筹", "优化", "数学", "统计", "管理科学", "复杂网络"],
+      "recommended_skills": [
+        "数学建模",
+        "运筹优化",
+        "Python",
+        "MATLAB",
+        "LaTeX",
+        "写作"
+      ],
+      "related_comp_keywords": [
+        "数学建模",
+        "美赛",
+        "国赛",
+        "MCM",
+        "运筹",
+        "统计"
+      ],
+      "related_lab_keywords": [
+        "运筹",
+        "优化",
+        "数学",
+        "统计",
+        "管理科学",
+        "复杂网络"
+      ],
       "source_url": "https://developers.google.com/optimization",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -610,7 +1334,14 @@
       "not_limited_to_major": true,
       "suitable_for": "对纯粹真理与数理结构着迷、计划保研读博走学术道路的同学",
       "summary": "涵盖代数/分析/几何基础数学、凝聚态/量子/光学/统计物理理论与计算模拟（DFT/分子动力学/蒙特卡洛）。注重从经典教材推导到前沿文献调研、数值模拟与英文论文发表。",
-      "languages_and_tools": ["LaTeX", "Python (NumPy/SciPy/SymPy)", "Mathematica", "C++/Julia", "Zotero", "arXiv"],
+      "languages_and_tools": [
+        "LaTeX",
+        "Python (NumPy/SciPy/SymPy)",
+        "Mathematica",
+        "C++/Julia",
+        "Zotero",
+        "arXiv"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "英文经典教材精读与自主推导习惯（如 MIT OCW 物理/数学开放课程）",
@@ -618,17 +1349,49 @@
           "arXiv 文献追踪、Zotero 文献管理与 Overleaf/LaTeX 学术写作",
           "基础学术报告（Beamer PPT）与组会英文口头汇报"
         ],
-        "campus_foundations": ["数学分析/高等代数", "理论力学", "电动力学", "量子力学", "热力学与统计物理", "数理方法"],
-        "advanced_topics": ["第一性原理计算或蒙特卡洛模拟", "量子信息与量子计算基础", "AI4Science 物理信息神经网络（PINN）"]
+        "campus_foundations": [
+          "数学分析/高等代数",
+          "理论力学",
+          "电动力学",
+          "量子力学",
+          "热力学与统计物理",
+          "数理方法"
+        ],
+        "advanced_topics": [
+          "第一性原理计算或蒙特卡洛模拟",
+          "量子信息与量子计算基础",
+          "AI4Science 物理信息神经网络（PINN）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：保持高 GPA，建立严谨的定理推导笔记与 LaTeX 电子化习惯。",
         "进阶实战（3-6个月）：阅读目标院系课题组近 2 年论文，写一封真诚具体的套磁邮件申请旁听组会或本科进组。",
         "作品集与参赛（6-12个月）：参加中国大学生物理学术竞赛（CUPT）、全国大学生数学竞赛、大创科研训练。"
       ],
-      "recommended_skills": ["数学推导", "物理建模", "Python", "LaTeX", "文献调研", "英文写作"],
-      "related_comp_keywords": ["物理学术", "CUPT", "数学竞赛", "物理实验", "挑战杯"],
-      "related_lab_keywords": ["物理", "光电", "量子", "凝聚态", "数学", "统计", "计算物理"],
+      "recommended_skills": [
+        "数学推导",
+        "物理建模",
+        "Python",
+        "LaTeX",
+        "文献调研",
+        "英文写作"
+      ],
+      "related_comp_keywords": [
+        "物理学术",
+        "CUPT",
+        "数学竞赛",
+        "物理实验",
+        "挑战杯"
+      ],
+      "related_lab_keywords": [
+        "物理",
+        "光电",
+        "量子",
+        "凝聚态",
+        "数学",
+        "统计",
+        "计算物理"
+      ],
       "source_url": "https://ocw.mit.edu/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -641,7 +1404,14 @@
       "not_limited_to_major": true,
       "suitable_for": "材化、纳米、纺织、光电与能源相关专业，享受实验设计与表征分析的同学",
       "summary": "苏州大学材料、化学、纳米等学科实力雄厚。本方向帮助本科生系统掌握实验室安全、文献检索、材料合成表征（XRD/SEM/TEM/XPS/电化学测试）与论文作图规范。",
-      "languages_and_tools": ["Origin / Python 绘图", "ChemDraw", "EndNote / Zotero", "ImageJ", "Jade（XRD）", "CasaXPS 基础"],
+      "languages_and_tools": [
+        "Origin / Python 绘图",
+        "ChemDraw",
+        "EndNote / Zotero",
+        "ImageJ",
+        "Jade（XRD）",
+        "CasaXPS 基础"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "实验室安全规范（危化品、高温高压设备、废气废液分类与个人防护）",
@@ -649,17 +1419,52 @@
           "常用表征原理与数据分析（XRD、SEM、TEM、拉曼、红外、循环伏安 CV/EIS）",
           "高质量机理示意图与实验数据作图规范（Origin/ChemDraw/BioRender）"
         ],
-        "campus_foundations": ["无机化学", "有机化学", "物理化学", "分析化学", "材料科学基础", "大学物理实验"],
-        "advanced_topics": ["锂/钠离子电池与固态电解质前沿", "电催化/光催化与碳中和", "有机发光/柔性电子与计算化学辅助设计"]
+        "campus_foundations": [
+          "无机化学",
+          "有机化学",
+          "物理化学",
+          "分析化学",
+          "材料科学基础",
+          "大学物理实验"
+        ],
+        "advanced_topics": [
+          "锂/钠离子电池与固态电解质前沿",
+          "电催化/光催化与碳中和",
+          "有机发光/柔性电子与计算化学辅助设计"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：考过实验室安全准入，整理 10 篇课题组近三年代表性综述建立方向地图。",
         "进阶实战（3-6个月）：大一暑假或大二进入课题组跟师兄师姐学基本合成与表征操作，学会规范记录实验本。",
         "作品集与参赛（6-12个月）：独立负责一个小体系课题，申报大学生创新创业训练计划（大创）或挑战杯/国创赛。"
       ],
-      "recommended_skills": ["实验设计", "材料表征", "文献检索", "Origin", "实验室安全", "科研写作"],
-      "related_comp_keywords": ["挑战杯", "国创赛", "化学实验", "材料", "节能减排", "互联网+"],
-      "related_lab_keywords": ["材料", "化学", "纳米", "能源", "催化", "电池", "高分子", "光电", "纺织"],
+      "recommended_skills": [
+        "实验设计",
+        "材料表征",
+        "文献检索",
+        "Origin",
+        "实验室安全",
+        "科研写作"
+      ],
+      "related_comp_keywords": [
+        "挑战杯",
+        "国创赛",
+        "化学实验",
+        "材料",
+        "节能减排",
+        "互联网+"
+      ],
+      "related_lab_keywords": [
+        "材料",
+        "化学",
+        "纳米",
+        "能源",
+        "催化",
+        "电池",
+        "高分子",
+        "光电",
+        "纺织"
+      ],
       "source_url": "https://pubs.acs.org/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -672,7 +1477,14 @@
       "not_limited_to_major": true,
       "suitable_for": "医学、药学、生物、化学及计算机交叉背景，重视严谨求证与生命关怀的同学",
       "summary": "涵盖湿实验（PCR、Western Blot、细胞培养、流式细胞术）与干实验（生物信息学、Python/R 转录组分析、分子对接与 AI 蛋白结构预测），是极适合本科阶段交叉突破的科研方向。",
-      "languages_and_tools": ["R / Python", "Bioconductor", "GraphPad Prism", "ImageJ", "Zotero", "AlphaFold / PyMOL"],
+      "languages_and_tools": [
+        "R / Python",
+        "Bioconductor",
+        "GraphPad Prism",
+        "ImageJ",
+        "Zotero",
+        "AlphaFold / PyMOL"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "PubMed 精准检索、阅读顶刊（Nature/Cell/Science/NEJM）图表逻辑",
@@ -680,17 +1492,52 @@
           "生信入门（Linux 基础、RNA-seq 差异表达与通路富集分析）",
           "动物伦理、生物安全与科研诚信红线（原始数据完整留存）"
         ],
-        "campus_foundations": ["生物化学", "分子生物学", "细胞生物学", "医学统计学", "生理学", "药理学"],
-        "advanced_topics": ["单细胞测序与空间转录组分析", "AI 辅助药物设计（AIDD）", "临床研究设计与循证医学"]
+        "campus_foundations": [
+          "生物化学",
+          "分子生物学",
+          "细胞生物学",
+          "医学统计学",
+          "生理学",
+          "药理学"
+        ],
+        "advanced_topics": [
+          "单细胞测序与空间转录组分析",
+          "AI 辅助药物设计（AIDD）",
+          "临床研究设计与循证医学"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：掌握 PubMed 与 Zotero，学完 GraphPad/R 基础可视化并了解实验室安全规范。",
         "进阶实战（3-6个月）：申请进入校内医学院/生科院/药学院课题组，干湿结合切入一个清晰小课题。",
         "作品集与参赛（6-12个月）：参加全国大学生生命科学竞赛、iGEM、基础医学创新研究暨实验设计论坛。"
       ],
-      "recommended_skills": ["文献检索", "生物信息学", "R语言", "分子生物", "统计学", "实验记录"],
-      "related_comp_keywords": ["生命科学", "iGEM", "基础医学", "药学", "挑战杯", "国创赛"],
-      "related_lab_keywords": ["生命科学", "生物", "医药", "药学", "免疫", "基因", "脑科学", "医学", "生信"],
+      "recommended_skills": [
+        "文献检索",
+        "生物信息学",
+        "R语言",
+        "分子生物",
+        "统计学",
+        "实验记录"
+      ],
+      "related_comp_keywords": [
+        "生命科学",
+        "iGEM",
+        "基础医学",
+        "药学",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_lab_keywords": [
+        "生命科学",
+        "生物",
+        "医药",
+        "药学",
+        "免疫",
+        "基因",
+        "脑科学",
+        "医学",
+        "生信"
+      ],
       "source_url": "https://pubmed.ncbi.nlm.nih.gov/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -703,7 +1550,14 @@
       "not_limited_to_major": true,
       "suitable_for": "数学、统计、计算机、物理或数理基础强的金融/经济同学",
       "summary": "将数理金融（随机微积分、期权定价、组合优化）、统计机器学习与回测工程相结合，覆盖量化因子研究、统计套利、衍生品定价与风险管理。",
-      "languages_and_tools": ["Python (NumPy/pandas/statsmodels)", "C++（低延迟方向）", "SQL", "Jupyter", "Git", "MATLAB/R"],
+      "languages_and_tools": [
+        "Python (NumPy/pandas/statsmodels)",
+        "C++（低延迟方向）",
+        "SQL",
+        "Jupyter",
+        "Git",
+        "MATLAB/R"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "多因子模型框架、回测陷阱识别（未来函数、幸存者偏差、过拟合与交易成本）",
@@ -711,17 +1565,48 @@
           "金融数据清洗、向量化回测框架编写与风险指标（夏普比率、最大回撤）",
           "开源课程与读物（《Options, Futures, and Other Derivatives》、MIT 金融数学开放课）"
         ],
-        "campus_foundations": ["概率论与数理统计", "线性代数", "微积分", "计量经济学", "公司金融", "数据结构与算法"],
-        "advanced_topics": ["高频订单簿建模与微观结构", "随机微积分与衍生品希腊字母对冲", "机器学习与另类数据因子挖掘"]
+        "campus_foundations": [
+          "概率论与数理统计",
+          "线性代数",
+          "微积分",
+          "计量经济学",
+          "公司金融",
+          "数据结构与算法"
+        ],
+        "advanced_topics": [
+          "高频订单簿建模与微观结构",
+          "随机微积分与衍生品希腊字母对冲",
+          "机器学习与另类数据因子挖掘"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：学扎实概率统计与 pandas，用公开历史行情数据写出第一个不含未来函数的回测脚本。",
         "进阶实战（3-6个月）：系统复现经典动量/均值回归/多因子策略并撰写回测归因报告。",
         "作品集与参赛（6-12个月）：参加金融数学建模/量化挑战赛，准备交叉学科（数理+CS+金融）读研或实习作品集。"
       ],
-      "recommended_skills": ["Python", "概率统计", "时间序列", "金融工程", "回测框架", "机器学习"],
-      "related_comp_keywords": ["金融", "数学建模", "量化", "统计建模", "商科"],
-      "related_lab_keywords": ["金融", "计量", "经济", "统计", "运筹", "数据"],
+      "recommended_skills": [
+        "Python",
+        "概率统计",
+        "时间序列",
+        "金融工程",
+        "回测框架",
+        "机器学习"
+      ],
+      "related_comp_keywords": [
+        "金融",
+        "数学建模",
+        "量化",
+        "统计建模",
+        "商科"
+      ],
+      "related_lab_keywords": [
+        "金融",
+        "计量",
+        "经济",
+        "统计",
+        "运筹",
+        "数据"
+      ],
       "source_url": "https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -734,7 +1619,13 @@
       "not_limited_to_major": true,
       "suitable_for": "商科/经济/法学/理工复合背景，对商业逻辑、行业变化与沟通表达充满热情的同学",
       "summary": "面向证券行业研究（行研）、投资银行（IBD）、PE/VC 与企业战投，核心训练在于财务报表分析、三张表建模与估值（DCF/可比公司）、产业研究写作与商业访谈。",
-      "languages_and_tools": ["Excel（财务建模）", "PowerPoint", "Wind / Choice（校园图书馆可用资源）", "Python/SQL 基础", "Word 研报排版"],
+      "languages_and_tools": [
+        "Excel（财务建模）",
+        "PowerPoint",
+        "Wind / Choice（校园图书馆可用资源）",
+        "Python/SQL 基础",
+        "Word 研报排版"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "三张财务报表勾稽关系、财务粉饰识别与现金流质量分析",
@@ -742,17 +1633,49 @@
           "行业研究框架（产业链拆解、竞争壁垒、供需测算与政策跟踪）",
           "CFA/CPA 核心知识体系按需选读（以理解实务而非盲目囤证为原则）"
         ],
-        "campus_foundations": ["会计学原理", "财务管理", "宏观/微观经济学", "公司金融", "计量经济学", "经济法"],
-        "advanced_topics": ["并购重组与 IPO 监管规则", "科技/新能源/医药垂直赛道深度研究", "自动化财报信息抽取工具"]
+        "campus_foundations": [
+          "会计学原理",
+          "财务管理",
+          "宏观/微观经济学",
+          "公司金融",
+          "计量经济学",
+          "经济法"
+        ],
+        "advanced_topics": [
+          "并购重组与 IPO 监管规则",
+          "科技/新能源/医药垂直赛道深度研究",
+          "自动化财报信息抽取工具"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：精读 5 份优质券商深度行研报告，拆解其目录结构、核心假设与图表表达。",
         "进阶实战（3-6个月）：选定 1 家上市公司独立完成 15-20 页深度覆盖报告与可运行 Excel 估值模型。",
         "作品集与参赛（6-12个月）：参加 CFA Research Challenge、商业案例分析大赛或争取寒暑期研究实习。"
       ],
-      "recommended_skills": ["财务分析", "Excel建模", "行业研究", "估值", "商业写作", "PPT表达"],
-      "related_comp_keywords": ["商科", "金融", "案例", "CFA", "挑战杯", "国创赛"],
-      "related_lab_keywords": ["金融", "会计", "产业经济", "数字经济", "商学院", "管理"],
+      "recommended_skills": [
+        "财务分析",
+        "Excel建模",
+        "行业研究",
+        "估值",
+        "商业写作",
+        "PPT表达"
+      ],
+      "related_comp_keywords": [
+        "商科",
+        "金融",
+        "案例",
+        "CFA",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_lab_keywords": [
+        "金融",
+        "会计",
+        "产业经济",
+        "数字经济",
+        "商学院",
+        "管理"
+      ],
       "source_url": "https://www.cfainstitute.org/en/programs/cfa",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -765,7 +1688,13 @@
       "not_limited_to_major": true,
       "suitable_for": "法学专业或想辅修法学、关注数据合规/AI版权/专利与商业规则的复合背景同学",
       "summary": "涵盖国家统一法律职业资格考试（法考）准备、民商事诉讼与仲裁、公司法务/资本市场非诉、数据合规与个人信息保护、知识产权与涉外法治等多元发展路径。",
-      "languages_and_tools": ["北大法宝 / 威科先行（校园数据库）", "裁判文书网", "Word 长文档规范", "法律检索框架", "思维导图"],
+      "languages_and_tools": [
+        "北大法宝 / 威科先行（校园数据库）",
+        "裁判文书网",
+        "Word 长文档规范",
+        "法律检索框架",
+        "思维导图"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "法律检索方法论（法条→司法解释→指导性案例→权威评注）",
@@ -773,17 +1702,49 @@
           "法考核心部门法框架（民法、刑法、民诉、刑诉、行政法、商经知、三国法）",
           "新兴领域规则追踪（数据安全法、个人信息保护法、生成式 AI 合规）"
         ],
-        "campus_foundations": ["法理学", "宪法学", "民法学", "刑法学", "诉讼法", "商法与知识产权法"],
-        "advanced_topics": ["涉外商事仲裁与国际法模拟法庭", "专利撰写与科创企业 IP 布局", "法科技交叉（法律大模型检索与核查）"]
+        "campus_foundations": [
+          "法理学",
+          "宪法学",
+          "民法学",
+          "刑法学",
+          "诉讼法",
+          "商法与知识产权法"
+        ],
+        "advanced_topics": [
+          "涉外商事仲裁与国际法模拟法庭",
+          "专利撰写与科创企业 IP 布局",
+          "法科技交叉（法律大模型检索与核查）"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：熟练校内图书馆法学数据库检索，练习把一则案例整理为清晰 IRAC 备忘录。",
         "进阶实战（3-6个月）：参加模拟法庭（理律杯/Jessup/贸仲杯等）或校内法律援助志愿活动。",
         "作品集与参赛（6-12个月）：规划大三下/大四上法考备考节奏，积累律所、法院或企业法务实习经历。"
       ],
-      "recommended_skills": ["法律检索", "文书写作", "法理思辨", "合规", "知识产权", "模拟法庭"],
-      "related_comp_keywords": ["模拟法庭", "法学", "合规", "辩论", "案例", "挑战杯"],
-      "related_lab_keywords": ["法学", "法治", "知识产权", "数据治理", "合规", "司法"],
+      "recommended_skills": [
+        "法律检索",
+        "文书写作",
+        "法理思辨",
+        "合规",
+        "知识产权",
+        "模拟法庭"
+      ],
+      "related_comp_keywords": [
+        "模拟法庭",
+        "法学",
+        "合规",
+        "辩论",
+        "案例",
+        "挑战杯"
+      ],
+      "related_lab_keywords": [
+        "法学",
+        "法治",
+        "知识产权",
+        "数据治理",
+        "合规",
+        "司法"
+      ],
       "source_url": "https://www.court.gov.cn/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -796,7 +1757,12 @@
       "not_limited_to_major": true,
       "suitable_for": "有公共服务情怀、期望进入党政机关或基层治理体系长远发展的各专业同学",
       "summary": "苏州大学属于江苏省名校优生选调重点推荐高校。该路径绝不是大四临时刷题，而是需要从大一开始同步规划中共党员身份、学生干部满一年任职、校级表彰奖励、成绩排名前列与行测申论素养。",
-      "languages_and_tools": ["公文写作规范", "时政阅读（人民日报/学习强国）", "行测模块复盘本", "江苏先锋网 / 国家公务员局"],
+      "languages_and_tools": [
+        "公文写作规范",
+        "时政阅读（人民日报/学习强国）",
+        "行测模块复盘本",
+        "江苏先锋网 / 国家公务员局"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "对照江苏名校优生选调条件自查：中共党员（含预备）、干部满1学年、校级表彰、本科班级前50%",
@@ -804,17 +1770,47 @@
           "申论与机关公文写作（归纳概括、综合分析、应用文与大作文）",
           "结构化面试逻辑与基层社会治理案例积累"
         ],
-        "campus_foundations": ["思想政治理论课", "大学语文/应用文写作", "宏观经济与公共管理通识", "法学通识"],
-        "advanced_topics": ["江苏高质量发展与长三角一体化政策精读", "基层志愿服务（西部计划/乡村振兴/三支一扶）衔接", "专业对口法检公/定向岗准备"]
+        "campus_foundations": [
+          "思想政治理论课",
+          "大学语文/应用文写作",
+          "宏观经济与公共管理通识",
+          "法学通识"
+        ],
+        "advanced_topics": [
+          "江苏高质量发展与长三角一体化政策精读",
+          "基层志愿服务（西部计划/乡村振兴/三支一扶）衔接",
+          "专业对口法检公/定向岗准备"
+        ]
       },
       "what_to_do": [
         "起步阶段（大一-大二）：尽早递交入党申请书，竞选班委/团支书/院学生会骨干并保持绩点班级前50%以上。",
         "进阶实战（大二-大三）：争取校级三好/优干/优团/奖学金荣誉，参加暑期政务实习或三下乡社会实践。",
         "冲刺阶段（大四上）：10月关注江苏选调公告与学校推荐审核，同步备战国考、江苏省考与选调笔面试。"
       ],
-      "recommended_skills": ["公文写作", "政策分析", "逻辑推理", "组织协调", "沟通表达", "基层实践"],
-      "related_comp_keywords": ["挑战杯", "社会实践", "三下乡", "志愿", "调研", "辩论"],
-      "related_lab_keywords": ["公共管理", "政治学", "社会治理", "法学", "地方发展", "政策"],
+      "recommended_skills": [
+        "公文写作",
+        "政策分析",
+        "逻辑推理",
+        "组织协调",
+        "沟通表达",
+        "基层实践"
+      ],
+      "related_comp_keywords": [
+        "挑战杯",
+        "社会实践",
+        "三下乡",
+        "志愿",
+        "调研",
+        "辩论"
+      ],
+      "related_lab_keywords": [
+        "公共管理",
+        "政治学",
+        "社会治理",
+        "法学",
+        "地方发展",
+        "政策"
+      ],
       "source_url": "https://www.jszzb.gov.cn/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -827,7 +1823,13 @@
       "not_limited_to_major": true,
       "suitable_for": "人文、传媒、外语及一切爱观察生活、喜欢讲故事与做视觉表达的同学",
       "summary": "超越“只会发推文剪 vlog”，系统构建选题策划、深度非虚构/商业文案写作、摄影摄像与剪辑调色、社媒平台增长运营、数据复盘与 AI 创意工作流协同能力。",
-      "languages_and_tools": ["Premiere Pro / 达芬奇 / 剪映专业版", "Photoshop / Figma", "秀米/公众号排版", "AI 图像与脚本辅助工具", "数据分析表格"],
+      "languages_and_tools": [
+        "Premiere Pro / 达芬奇 / 剪映专业版",
+        "Photoshop / Figma",
+        "秀米/公众号排版",
+        "AI 图像与脚本辅助工具",
+        "数据分析表格"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "内容结构设计（黄金前3秒钩子、情绪价值与信息密度平衡、故事弧光）",
@@ -835,17 +1837,50 @@
           "跨平台内容形态差异（B站深度中视频、小红书图文、公众号长文、抖音短视频）",
           "运营复盘指标（完播率、点击率 CTR、互动率、涨粉转化与选题 A/B 测试）"
         ],
-        "campus_foundations": ["传播学概论", "新闻采写", "视觉传播", "市场营销", "心理学基础"],
-        "advanced_topics": ["品牌公关与危机传播案例分析", "数据新闻与交互可视化叙事", "垂直账号商业化与个人 IP 长期主义"]
+        "campus_foundations": [
+          "传播学概论",
+          "新闻采写",
+          "视觉传播",
+          "市场营销",
+          "心理学基础"
+        ],
+        "advanced_topics": [
+          "品牌公关与危机传播案例分析",
+          "数据新闻与交互可视化叙事",
+          "垂直账号商业化与个人 IP 长期主义"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：选定一个细分兴趣领域，完成 10 条连续发布并记录每条真实播放与互动反馈。",
         "进阶实战（3-6个月）：参与校园官方媒体、学院宣传团队或公益品牌项目，积累完整活动传播案。",
         "作品集与参赛（6-12个月）：参加全国大学生广告艺术大赛（大广赛）、中国大学生计算机设计大赛或新媒体赛事。"
       ],
-      "recommended_skills": ["内容策划", "视频剪辑", "文案写作", "视觉排版", "数据运营", "品牌传播"],
-      "related_comp_keywords": ["广告", "大广赛", "传媒", "数字媒体", "短视频", "文创", "微电影"],
-      "related_lab_keywords": ["传媒", "新闻", "文化", "数字人文", "传播", "品牌", "设计"],
+      "recommended_skills": [
+        "内容策划",
+        "视频剪辑",
+        "文案写作",
+        "视觉排版",
+        "数据运营",
+        "品牌传播"
+      ],
+      "related_comp_keywords": [
+        "广告",
+        "大广赛",
+        "传媒",
+        "数字媒体",
+        "短视频",
+        "文创",
+        "微电影"
+      ],
+      "related_lab_keywords": [
+        "传媒",
+        "新闻",
+        "文化",
+        "数字人文",
+        "传播",
+        "品牌",
+        "设计"
+      ],
       "source_url": "https://www.sun-ada.net/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -858,7 +1893,14 @@
       "not_limited_to_major": true,
       "suitable_for": "共情能力强、逻辑清晰、既关心用户体验又愿意理解技术边界的各专业同学",
       "summary": "涵盖用户研究与访谈、需求分析与优先级排序（PRD）、信息架构、Figma 原型与设计系统、可用性测试及数据驱动迭代，特别强调在 AI 时代亲手做出可交互原型。",
-      "languages_and_tools": ["Figma", "Axure / 墨刀", "Notion / 飞书文档", "SQL 基础", "HTML/CSS/Tailwind 了解", "Miro/白板"],
+      "languages_and_tools": [
+        "Figma",
+        "Axure / 墨刀",
+        "Notion / 飞书文档",
+        "SQL 基础",
+        "HTML/CSS/Tailwind 了解",
+        "Miro/白板"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "用户研究（访谈提问避坑、用户画像、旅程地图与可用性测试）",
@@ -866,17 +1908,48 @@
           "产品文档与指标（撰写清晰 PRD、流程图、状态机、北极星指标与漏斗分析）",
           "AI 时代原型验证：用前端/AI 辅助工具将静态线框图变成真实可点击 Demo"
         ],
-        "campus_foundations": ["人机交互", "设计心理学", "软件工程", "市场营销", "统计学"],
-        "advanced_topics": ["B 端复杂工作流产品设计", "AI 原生交互范式（对话+GUI 混合界面）", "无障碍设计与国际化适配"]
+        "campus_foundations": [
+          "人机交互",
+          "设计心理学",
+          "软件工程",
+          "市场营销",
+          "统计学"
+        ],
+        "advanced_topics": [
+          "B 端复杂工作流产品设计",
+          "AI 原生交互范式（对话+GUI 混合界面）",
+          "无障碍设计与国际化适配"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：深度拆解 2 款你每天重度使用的 App，写出体验问题与可验证改版原型。",
         "进阶实战（3-6个月）：联合开发同学在黑客松或大创中从 0 到 1 交付一款真实上线、有真实用户反馈的产品。",
         "作品集与参赛（6-12个月）：打磨 2-3 个完整 Case Study（含背景、调研、方案演进与结果复盘）。"
       ],
-      "recommended_skills": ["Figma", "产品设计", "用户研究", "PRD写作", "原型设计", "数据分析"],
-      "related_comp_keywords": ["交互设计", "互联网+", "国创赛", "计算机设计", "服务外包", "设计"],
-      "related_lab_keywords": ["人机交互", "工业设计", "交互", "用户体验", "设计", "数字媒体"],
+      "recommended_skills": [
+        "Figma",
+        "产品设计",
+        "用户研究",
+        "PRD写作",
+        "原型设计",
+        "数据分析"
+      ],
+      "related_comp_keywords": [
+        "交互设计",
+        "互联网+",
+        "国创赛",
+        "计算机设计",
+        "服务外包",
+        "设计"
+      ],
+      "related_lab_keywords": [
+        "人机交互",
+        "工业设计",
+        "交互",
+        "用户体验",
+        "设计",
+        "数字媒体"
+      ],
       "source_url": "https://help.figma.com/hc/en-us",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -889,7 +1962,14 @@
       "not_limited_to_major": true,
       "suitable_for": "视野开阔、希望体验多元学术体系或冲刺世界名校硕博的各专业同学",
       "summary": "覆盖中国香港/新加坡、英国/澳大利亚、美国及欧洲欧陆等主流地区申请策略，统筹校际交换/寒暑期访学、CSC 资助、绩点管理、雅思/托福/GRE/GMAT 与科研套磁节奏。",
-      "languages_and_tools": ["IELTS / TOEFL", "GRE / GMAT", "GPA 与成绩单规划", "英文学术简历 CV", "SOP/PS 文书", "国际交流申请系统"],
+      "languages_and_tools": [
+        "IELTS / TOEFL",
+        "GRE / GMAT",
+        "GPA 与成绩单规划",
+        "英文学术简历 CV",
+        "SOP/PS 文书",
+        "国际交流申请系统"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "目标地区申请逻辑差异（滚动录取 vs 截止制、授课型硕士 vs 研究型硕博）",
@@ -897,17 +1977,44 @@
           "科研论文产出、海外暑研套磁邮件撰写与强推荐信关系维护",
           "关注苏州大学国际合作交流处校际交换、双学位与经费资助政策"
         ],
-        "campus_foundations": ["全英文/双语核心专业课", "学科基础高 GPA", "本科科研训练与毕业论文"],
-        "advanced_topics": ["直博申请研究计划（Research Proposal）", "CSC 国家公派留学专项申报", "跨专业申请先修课学分补齐"]
+        "campus_foundations": [
+          "全英文/双语核心专业课",
+          "学科基础高 GPA",
+          "本科科研训练与毕业论文"
+        ],
+        "advanced_topics": [
+          "直博申请研究计划（Research Proposal）",
+          "CSC 国家公派留学专项申报",
+          "跨专业申请先修课学分补齐"
+        ]
       },
       "what_to_do": [
         "起步阶段（大一）：稳住专业 GPA，启动英语积累，浏览苏大国际合作交流处了解交换与双学位项目。",
         "进阶实战（大二-大三上）：申请学期校际交换或暑期海外科研，首考雅思/托福并积累 2 段科研或优质实习。",
         "申请阶段（大三下-大四上）：确定选校名单（冲/稳/保），联系推荐人、打磨文书并按轮次尽早提交网申。"
       ],
-      "recommended_skills": ["GPA管理", "英语学术写作", "雅思托福", "科研套磁", "跨文化沟通"],
-      "related_comp_keywords": ["数学建模", "美赛", "iGEM", "英语", "挑战杯", "科研"],
-      "related_lab_keywords": ["国际合作", "联合培养", "前沿", "交叉", "科研"],
+      "recommended_skills": [
+        "GPA管理",
+        "英语学术写作",
+        "雅思托福",
+        "科研套磁",
+        "跨文化沟通"
+      ],
+      "related_comp_keywords": [
+        "数学建模",
+        "美赛",
+        "iGEM",
+        "英语",
+        "挑战杯",
+        "科研"
+      ],
+      "related_lab_keywords": [
+        "国际合作",
+        "联合培养",
+        "前沿",
+        "交叉",
+        "科研"
+      ],
       "source_url": "https://international.suda.edu.cn/",
       "collected_at": "2026-12-19",
       "confidence_status": "已核实"
@@ -920,7 +2027,13 @@
       "not_limited_to_major": true,
       "suitable_for": "执行力强、喜欢跨学科组队与统筹全局、有想法敢落地的各专业同学",
       "summary": "围绕大学生创新创业训练计划（大创：创新训练/创业训练/创业实践）、中国国际大学生创新大赛（原互联网+）与“挑战杯”，系统培养痛点验证、MVP 打造、商业模式设计、财务测算与路演答辩能力。",
-      "languages_and_tools": ["商业计划书（BP）框架", "路演 PPT 设计", "Figma / 原型工具", "Excel 财务测算", "专利/软著申报文档"],
+      "languages_and_tools": [
+        "商业计划书（BP）框架",
+        "路演 PPT 设计",
+        "Figma / 原型工具",
+        "Excel 财务测算",
+        "专利/软著申报文档"
+      ],
       "what_to_learn": {
         "extracurricular_core": [
           "精益创业方法论（最小可行性产品 MVP、客户访谈与真实付费/使用验证）",
@@ -928,19 +2041,3458 @@
           "知识产权保护基础（发明/实用新型专利、软件著作权申请节奏）",
           "路演表达、评委 Q&A 压力应答与跨学科分工（技术+商业+设计+财务）"
         ],
-        "campus_foundations": ["创新创业导论", "市场营销", "财务管理基础", "知识产权通识"],
-        "advanced_topics": ["高校科技成果转化路径", "苏州本地产业园区与孵化器对接", "大创结题转高质量论文/国赛项目"]
+        "campus_foundations": [
+          "创新创业导论",
+          "市场营销",
+          "财务管理基础",
+          "知识产权通识"
+        ],
+        "advanced_topics": [
+          "高校科技成果转化路径",
+          "苏州本地产业园区与孵化器对接",
+          "大创结题转高质量论文/国赛项目"
+        ]
       },
       "what_to_do": [
         "起步阶段（1-2个月）：组建互补团队（至少含技术研发与商业运营），寻找真实产业/科研导师指导。",
         "进阶实战（3-6个月）：申报校级/省级/国家级大创项目，产出实物/软件 Demo 并完成首批种子用户验证。",
         "作品集与参赛（6-12个月）：打磨 BP 与路演视频，冲刺中国国际大学生创新大赛、挑战杯或苏州市创新创业赛事。"
       ],
-      "recommended_skills": ["项目管理", "商业计划书", "路演答辩", "痛点调研", "跨学科协作", "MVP验证"],
-      "related_comp_keywords": ["国创赛", "互联网+", "挑战杯", "大创", "创新创业", "创青春"],
-      "related_lab_keywords": ["孵化", "转化", "创新", "工程", "应用", "交叉"],
+      "recommended_skills": [
+        "项目管理",
+        "商业计划书",
+        "路演答辩",
+        "痛点调研",
+        "跨学科协作",
+        "MVP验证"
+      ],
+      "related_comp_keywords": [
+        "国创赛",
+        "互联网+",
+        "挑战杯",
+        "大创",
+        "创新创业",
+        "创青春"
+      ],
+      "related_lab_keywords": [
+        "孵化",
+        "转化",
+        "创新",
+        "工程",
+        "应用",
+        "交叉"
+      ],
       "source_url": "https://cy.ncss.cn/",
       "collected_at": "2026-12-19",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "mech_cad_cae_plc",
+      "name": "机械 CAD/CAE/SolidWorks 与 PLC 自动化",
+      "domain_group": "机械·轨道·建筑与制造工程",
+      "tagline": "打通三维结构建模、有限元力学仿真与产线电气控制的制造核心链路",
+      "not_limited_to_major": true,
+      "suitable_for": "机械、智造、机电、自动化、测控及车辆工程等喜欢把图纸变成实体装备的同学",
+      "suitable_majors": [
+        "机械工程",
+        "智能制造工程",
+        "机械电子工程",
+        "电气工程及其自动化",
+        "测控技术与仪器",
+        "智能测控工程",
+        "车辆工程",
+        "能源与动力工程",
+        "电子信息工程"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ],
+      "summary": "面向高端装备、新能源汽车与智能产线研发，系统掌握 SolidWorks/UG 参数化建模、工程图公差标注（GD&T）、ANSYS Workbench 结构与流体仿真，以及西门子 S7-1200/1500 PLC 梯形图与工业组态控制。",
+      "languages_and_tools": [
+        "SolidWorks / UG NX",
+        "AutoCAD",
+        "ANSYS Workbench",
+        "TIA Portal（博途）",
+        "西门子 S7 PLC",
+        "LabVIEW",
+        "3D 打印切片软件"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "工程制图与CAD",
+          "理论力学与材料力学",
+          "机械原理与机械设计",
+          "公差配合与技术测量",
+          "电工电子技术",
+          "液压与气动传动"
+        ],
+        "extracurricular_skills": [
+          "SolidWorks 复杂曲面/装配体建模、运动算例仿真与规范二维工程图标注（GD&T）",
+          "ANSYS Workbench 静力学/模态/热力学仿真与网格划分收敛性检验",
+          "西门子 S7-1200/博途 TIA Portal 梯形图（LAD）编程、PID 温控/电机控制与 HMI 触摸屏组态",
+          "数控加工基础（CAM 刀路规划）与 3D 打印/激光切割快速打样"
+        ],
+        "recommended_resources": [
+          "SolidWorks 官方认证（CSWA/CSWP）免费练习手册与 MySolidWorks",
+          "西门子工业支持中心 TIA Portal 与 S7-1200 入门手册",
+          "ANSYS Innovation Courses 免费官方仿真公开课",
+          "《几何公差设计（GD&T）》国标与工程图案例集"
+        ],
+        "extracurricular_core": [
+          "SolidWorks 复杂曲面/装配体建模、运动算例仿真与规范二维工程图标注（GD&T）",
+          "ANSYS Workbench 静力学/模态/热力学仿真与网格划分收敛性检验",
+          "西门子 S7-1200/博途 TIA Portal 梯形图（LAD）编程、PID 温控/电机控制与 HMI 触摸屏组态",
+          "数控加工基础（CAM 刀路规划）与 3D 打印/激光切割快速打样"
+        ],
+        "advanced_topics": [
+          "数字孪生与工业互联网（OPC UA/MQTT）",
+          "多体动力学（ADAMS）与轻量化拓扑优化",
+          "机器视觉引导工业机械臂联合调试"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：熟练 SolidWorks 建模与装配，完成 10 个经典零件/小型减速器三维模型及规范工程图，考取 CSWA 认证。",
+        "进阶实战（3-6个月）：用 ANSYS 对自建机构做受力/模态分析并改进结构壁厚，同时在 PLC 仿真器中实现红绿灯或输送带分拣控制。",
+        "实物制造（6-9个月）：依托院内金工实习/创客空间完成 3D 打印或机加工样机组装调试，沉淀完整 BOM 清单与计算说明书。",
+        "赛事冲刺（9-12个月）：组队参加全国大学生机械创新设计大赛、成图大赛、工程训练综合能力竞赛或西门子杯智能制造挑战赛。"
+      ],
+      "recommended_skills": [
+        "SolidWorks",
+        "AutoCAD",
+        "ANSYS仿真",
+        "PLC编程",
+        "机械设计",
+        "GD&T公差",
+        "智能制造",
+        "电气控制"
+      ],
+      "related_lab_keywords": [
+        "机械",
+        "智能制造",
+        "机电",
+        "自动化",
+        "工业控制",
+        "精密仪器",
+        "测控",
+        "流体",
+        "机器人"
+      ],
+      "related_comp_keywords": [
+        "机械创新",
+        "成图",
+        "工程训练",
+        "西门子杯",
+        "智能制造",
+        "RoboMaster",
+        "节能减排"
+      ],
+      "related_outlet_keywords": [
+        "机械设计",
+        "结构工程师",
+        "CAE仿真",
+        "PLC自动化",
+        "电气工程师",
+        "非标自动化",
+        "工艺工程师",
+        "车辆"
+      ],
+      "source_url": "https://www.ansys.com/academic/students",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "rail_transit_signal_sim",
+      "name": "轨道交通信号控制与智慧交通仿真",
+      "domain_group": "机械·轨道·建筑与制造工程",
+      "tagline": "围绕列控联锁、车流调度与智能网联路网，建模仿真城市与干线大动脉",
+      "not_limited_to_major": true,
+      "suitable_for": "轨道交通、交通工程、智慧交通、电气与车辆方向，关注公共出行效率与系统安全冗余的同学",
+      "suitable_majors": [
+        "交通运输",
+        "智慧交通",
+        "轨道交通信号与控制",
+        "电气工程与智能控制",
+        "车辆工程",
+        "建筑环境与能源应用工程"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ],
+      "summary": "立足苏州及长三角密集轨交与智慧交通产业，系统学习轨道交通信号与联锁（CBTC/CTCS）原理、微观交通流仿真（SUMO/Vissim）、路网需求预测与车路协同基础。",
+      "languages_and_tools": [
+        "SUMO / PTV Vissim",
+        "Python (TraCI/NetworkX)",
+        "MATLAB/Simulink",
+        "GIS（QGIS）",
+        "AnyLogic",
+        "AutoCAD"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "轨道交通概论",
+          "交通工程学",
+          "运筹学",
+          "自动控制原理",
+          "信号与系统",
+          "电力牵引与供电"
+        ],
+        "extracurricular_skills": [
+          "微观交通仿真软件 SUMO 或 Vissim 路网建模、信号配时优化与拥堵指标输出",
+          "Python + TraCI 接口实时控制仿真车辆与交叉口信号灯",
+          "轨道交通列车运行图编制、CBTC/CTCS 信号系统故障-安全原则与联锁逻辑表阅读",
+          "基于 QGIS 的轨交站点客流热力图、换乘可达性分析与出行 OD 矩阵可视化"
+        ],
+        "recommended_resources": [
+          "Eclipse SUMO 官方文档与新手教程（含 TraCI Python 控制案例）",
+          "QGIS 官方中文培训手册（空间网络分析模块）",
+          "《城市轨道交通信号与通信系统》行业标准与技术白皮书",
+          "MATLAB/Simulink 控制系统建模与铁路牵引仿真示例"
+        ],
+        "extracurricular_core": [
+          "微观交通仿真软件 SUMO 或 Vissim 路网建模、信号配时优化与拥堵指标输出",
+          "Python + TraCI 接口实时控制仿真车辆与交叉口信号灯",
+          "轨道交通列车运行图编制、CBTC/CTCS 信号系统故障-安全原则与联锁逻辑表阅读",
+          "基于 QGIS 的轨交站点客流热力图、换乘可达性分析与出行 OD 矩阵可视化"
+        ],
+        "advanced_topics": [
+          "强化学习动态交通信号配时（RL+SUMO）",
+          "车路协同（V2X）与自动驾驶边缘测试场景构建",
+          "轨交大客流疏散仿真与应急调度优化"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：安装 SUMO 与 QGIS，复现一个典型城市十字路口交通流仿真并绘制延误与排队长度曲线。",
+        "进阶实战（3-6个月）：选取苏州地铁真实换乘站或校区周边干道，采集早晚高峰客流/车流数据，完成配时或客流组织优化方案。",
+        "系统建模（6-9个月）：用 MATLAB/Simulink 搭建列车制动曲线或区间闭塞仿真模型，撰写规范的安全冗余分析报告。",
+        "竞赛与实践（9-12个月）：参加全国大学生交通科技大赛、交通运输科技竞赛或数学建模大赛，申报校级大创。"
+      ],
+      "recommended_skills": [
+        "SUMO仿真",
+        "Vissim",
+        "轨道信号",
+        "交通规划",
+        "Python",
+        "QGIS",
+        "MATLAB",
+        "调度优化"
+      ],
+      "related_lab_keywords": [
+        "轨道交通",
+        "智慧交通",
+        "交通工程",
+        "智能网联",
+        "控制",
+        "信号",
+        "车辆",
+        "供电"
+      ],
+      "related_comp_keywords": [
+        "交通科技",
+        "交通运输",
+        "数学建模",
+        "节能减排",
+        "智能车",
+        "智慧城市"
+      ],
+      "related_outlet_keywords": [
+        "轨道交通",
+        "智慧交通",
+        "信号工程师",
+        "交通规划",
+        "车路协同",
+        "调度",
+        "车辆研发",
+        "地铁运营"
+      ],
+      "source_url": "https://eclipse.dev/sumo/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "arch_urban_bim_parametric",
+      "name": "建筑/城乡/园林 BIM 与 Rhino/Grasshopper 参数化设计",
+      "domain_group": "机械·轨道·建筑与制造工程",
+      "tagline": "用建筑信息模型与算法参数化思维重构空间、规划、古建保护与景观营造",
+      "not_limited_to_major": true,
+      "suitable_for": "建筑学、城乡规划、风景园林、历史建筑保护及环境设计，重视空间叙事与数字营造的同学",
+      "suitable_majors": [
+        "建筑学",
+        "城乡规划",
+        "风景园林",
+        "历史建筑保护工程",
+        "环境设计",
+        "建筑环境与能源应用工程"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "艺术学"
+      ],
+      "summary": "衔接金螳螂建筑学院的建筑、城乡规划、风景园林与历史建筑保护优势，覆盖 Rhino/Grasshopper 参数化造型与性能分析、Revit BIM 协同、QGIS 城乡空间分析、Lumion/D5 实时渲染及古建三维激光扫描。",
+      "languages_and_tools": [
+        "Rhino / Grasshopper",
+        "Revit (BIM)",
+        "AutoCAD",
+        "SketchUp",
+        "D5 渲染器 / Lumion",
+        "QGIS / ArcGIS",
+        "Adobe InDesign/PS"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "建筑设计基础",
+          "建筑构造与结构",
+          "中外建筑史",
+          "城乡规划原理",
+          "风景园林设计",
+          "画法几何与阴影透视"
+        ],
+        "extracurricular_skills": [
+          "Rhino 精准 NURBS 建模与 Grasshopper 数据树、表皮参数化及日照/采光（Ladybug）分析",
+          "Revit 全专业 BIM 建模基础、族（Family）参数化制作与碰撞检查/工程量统计",
+          "QGIS/ArcGIS 城市用地评估、空间句法（Space Syntax）与绿地服务半径分析",
+          "D5/Lumion 实时渲染与 InDesign 竞赛展板/作品集视觉排版规范"
+        ],
+        "recommended_resources": [
+          "Rhino & Grasshopper 官方学习门户（Grasshopper Primer）",
+          "Autodesk Revit 官方帮助文档与 BIM 认证样题",
+          "Ladybug Tools 环境性能模拟官方文档与开源案例",
+          "《建筑空间组合论》与经典普利兹克奖作品图纸分析集"
+        ],
+        "extracurricular_core": [
+          "Rhino 精准 NURBS 建模与 Grasshopper 数据树、表皮参数化及日照/采光（Ladybug）分析",
+          "Revit 全专业 BIM 建模基础、族（Family）参数化制作与碰撞检查/工程量统计",
+          "QGIS/ArcGIS 城市用地评估、空间句法（Space Syntax）与绿地服务半径分析",
+          "D5/Lumion 实时渲染与 InDesign 竞赛展板/作品集视觉排版规范"
+        ],
+        "advanced_topics": [
+          "点云激光扫描与苏州古典园林/历史建筑数字化修缮",
+          "建筑节能与暖通（HVAC）能耗模拟（EnergyPlus）",
+          "AIGC 辅助方案概念草图与 D5 工作流整合"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：掌握 Rhino 建模与基础 D5 渲染，临摹一套苏式园林或现代小体量建筑图纸并完成轴测分析图。",
+        "进阶实战（3-6个月）：学习 Grasshopper 与 Ladybug，为一个真实场地完成日照/风环境分析及参数化遮阳表皮或景观铺装方案。",
+        "BIM 协同（6-9个月）：使用 Revit 重建一个小型社区服务站或建筑节点，输出平立剖图纸与材料明细表。",
+        "展板与参赛（9-12个月）：打磨 1 套高完成度 A1 竞赛展板与个人作品集，参加全国高校数字建筑/BIM 大赛或谷雨杯/园冶杯。"
+      ],
+      "recommended_skills": [
+        "Rhino",
+        "Grasshopper",
+        "Revit BIM",
+        "AutoCAD",
+        "D5渲染",
+        "QGIS空间分析",
+        "InDesign排版",
+        "古建测绘"
+      ],
+      "related_lab_keywords": [
+        "建筑",
+        "城乡规划",
+        "风景园林",
+        "历史建筑",
+        "绿色建筑",
+        "空间设计",
+        "古建保护",
+        "暖通"
+      ],
+      "related_comp_keywords": [
+        "BIM",
+        "园冶杯",
+        "建筑设计",
+        "规划",
+        "数字建筑",
+        "历史建筑",
+        "节能减排",
+        "环艺"
+      ],
+      "related_outlet_keywords": [
+        "建筑师",
+        "城乡规划师",
+        "BIM工程师",
+        "景观设计",
+        "古建保护",
+        "室内空间",
+        "绿色建筑",
+        "地产设计"
+      ],
+      "source_url": "https://www.rhino3d.com/learn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "textile_clo3d_functional_fabric",
+      "name": "纺织服装 CLO3D 数字化制版与功能面料研发",
+      "domain_group": "机械·轨道·建筑与制造工程",
+      "tagline": "将传统丝绸织造与现代三维虚拟试衣、智能穿戴及高性能非织造材料融合",
+      "not_limited_to_major": true,
+      "suitable_for": "纺织、服装工程、服装与服饰设计、非织造及轻化工程，希望连接设计美学与材料制造的同学",
+      "suitable_majors": [
+        "纺织工程",
+        "服装设计与工程",
+        "服装与服饰设计",
+        "非织造材料与工程",
+        "轻化工程",
+        "高分子材料与工程"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "艺术学"
+      ],
+      "summary": "依托苏州深厚的丝绸纺织产业与苏大纺织服装学科优势，覆盖 CLO3D 虚拟样衣与数字打版、面料物理属性模拟、功能性纺织品（抗菌/防水透湿/阻燃/柔性传感）测试及绿色印染环保评价。",
+      "languages_and_tools": [
+        "CLO3D / Style3D",
+        "ET/富怡 CAD 服装制版",
+        "Adobe Illustrator / Photoshop",
+        "Blender（面料渲染）",
+        "Origin（测试作图）",
+        "ColorMatching 测色配色"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "纺织材料学",
+          "纺纱学与织造学",
+          "服装结构设计与工艺",
+          "染整工艺原理",
+          "非织造学",
+          "纤维化学与物理"
+        ],
+        "extracurricular_skills": [
+          "CLO3D 3D 虚拟打版、缝纫模拟、面料克重/悬垂度物理参数调节与动态走秀渲染",
+          "二维工业服装 CAD 推码、排料与 BOM 工艺单规范编写",
+          "功能性面料标准检测解读（透气性、透湿量、耐水压、耐磨起毛起球、色牢度）",
+          "可持续时尚与 LCA（生命周期评价）碳足迹/节水染整工艺分析"
+        ],
+        "recommended_resources": [
+          "CLO3D 官方 YouTube/Bilibili 帮助中心与认证学习路径",
+          "GB/T 国家纺织品检测标准查询平台与行业白皮书",
+          "Style3D 数字时尚资产库与虚拟走秀教程",
+          "国际可持续服装联盟（Higg Index）理念公开资料"
+        ],
+        "extracurricular_core": [
+          "CLO3D 3D 虚拟打版、缝纫模拟、面料克重/悬垂度物理参数调节与动态走秀渲染",
+          "二维工业服装 CAD 推码、排料与 BOM 工艺单规范编写",
+          "功能性面料标准检测解读（透气性、透湿量、耐水压、耐磨起毛起球、色牢度）",
+          "可持续时尚与 LCA（生命周期评价）碳足迹/节水染整工艺分析"
+        ],
+        "advanced_topics": [
+          "柔性电子织物与智能可穿戴传感纤维研发",
+          "生物基/再生环保纤维与无水印染工艺",
+          "数字人虚拟穿搭与电商 3D 详情页落地"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：掌握 CLO3D 基础操作，完成基础衬衫/外套从 2D 版片到 3D 试衣与细节纹理渲染。",
+        "进阶实战（3-6个月）：结合面料课程完成一组功能性户外/医护/丝绸新中式成衣的工艺单与虚拟样衣系列。",
+        "实验科研（6-9个月）：联系纺织/轻化课题组，参与防泼水、保暖气凝胶或柔性导电纱线测试，用 Origin 绘制性能对比图。",
+        "作品集与参赛（9-12个月）：沉淀个人数字时尚作品集或材料专利，参加全国大学生纺织类创新创意大赛、新人奖或中国国际大学生时装周。"
+      ],
+      "recommended_skills": [
+        "CLO3D",
+        "服装CAD",
+        "功能面料",
+        "纺织测试",
+        "虚拟试衣",
+        "非织造",
+        "可持续时尚",
+        "工艺单"
+      ],
+      "related_lab_keywords": [
+        "纺织",
+        "服装",
+        "丝绸",
+        "非织造",
+        "染整",
+        "智能穿戴",
+        "纤维",
+        "柔性电子"
+      ],
+      "related_comp_keywords": [
+        "纺织",
+        "服装设计",
+        "织造",
+        "文创",
+        "国创赛",
+        "挑战杯",
+        "新材料"
+      ],
+      "related_outlet_keywords": [
+        "服装制版",
+        "面辅料研发",
+        "纺织工程师",
+        "数字时尚",
+        "商品企划",
+        "染整工艺",
+        "质检标准",
+        "设计师"
+      ],
+      "source_url": "https://support.clo3d.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "chem_aspen_battery_materials",
+      "name": "化工流程模拟 Aspen Plus 与电池/新材料表征",
+      "domain_group": "化工·材料·能源与环境工程",
+      "tagline": "以数字流程仿真与微观结构表征支撑化工、冶金、新能源电池与先进材料制造",
+      "not_limited_to_major": true,
+      "suitable_for": "化工、材料、冶金、金属材料、新能源与纳米相关专业，志在高端制造与工艺研发的同学",
+      "suitable_majors": [
+        "化学工程与工艺",
+        "应用化学",
+        "材料科学与工程",
+        "高分子材料与工程",
+        "冶金工程",
+        "金属材料工程",
+        "纳米材料与技术",
+        "功能材料",
+        "新能源材料与器件",
+        "新能源材料与器件（中外合作办学）",
+        "能源与动力工程",
+        "光电信息科学与工程"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ],
+      "summary": "结合苏大材化、纳米、能源与沙钢钢铁学院强项，覆盖 Aspen Plus 化工热力学与精馏/反应器流程模拟、冶金/金属金相与力学表征，以及锂/钠离子电池电化学测试、EIS 阻抗拟合与材料失效分析。",
+      "languages_and_tools": [
+        "Aspen Plus / HYSYS",
+        "ZView（EIS 拟合）",
+        "Jade（XRD 物相分析）",
+        "CasaXPS",
+        "ImageJ（晶粒/SEM 统计）",
+        "Origin",
+        "Thermo-Calc / JMatPro 基础"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "化工原理",
+          "物理化学",
+          "化学反应工程",
+          "材料科学基础",
+          "电化学原理",
+          "冶金传输原理",
+          "分析化学与仪器分析"
+        ],
+        "extracurricular_skills": [
+          "Aspen Plus 流程搭建、物性方法选取（NRTL/PR/RK）、精馏塔/换热器敏感性分析与能量集成",
+          "电池与电化学核心测试数据分析（充放电曲线、倍率、循环、CV、EIS 等效电路 ZView 拟合）",
+          "材料四大微观表征软件实操（Jade XRD 检索、CasaXPS 分峰拟合、ImageJ 粒径统计）",
+          "化工/实验安全与 HAZOP 危险与可操作性分析基础"
+        ],
+        "recommended_resources": [
+          "AspenTech 官方学术学习中心教程与化工设计大赛优秀案例",
+          "Materials Project 免费晶体数据库与入门指南",
+          "Electrochemistry Basics 与蓝电/新威/辰华测试软件数据分析手册",
+          "全国大学生化工设计竞赛官方技术规范与历年赛题"
+        ],
+        "extracurricular_core": [
+          "Aspen Plus 流程搭建、物性方法选取（NRTL/PR/RK）、精馏塔/换热器敏感性分析与能量集成",
+          "电池与电化学核心测试数据分析（充放电曲线、倍率、循环、CV、EIS 等效电路 ZView 拟合）",
+          "材料四大微观表征软件实操（Jade XRD 检索、CasaXPS 分峰拟合、ImageJ 粒径统计）",
+          "化工/实验安全与 HAZOP 危险与可操作性分析基础"
+        ],
+        "advanced_topics": [
+          "冶金/合金相图热力学计算（Thermo-Calc/CALPHAD）",
+          "固态电池电解质与钙钛矿光伏器件工艺",
+          "高通量计算筛选与机器学习辅助新材料设计"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：通过实验室安全考核，学会用 Jade/Origin 规范处理一套 XRD 与电化学充放电测试数据并作出版级图表。",
+        "进阶实战（3-6个月）：使用 Aspen Plus 完成一个甲醇/乙醇精馏或合成氨单元仿真与热量衡算，或参与扣式电池组装测试。",
+        "综合设计（6-9个月）：按工业标准绘制 PFD/PID 工艺流程图，完成设备选型、安全评价与技术经济估算。",
+        "竞赛冲刺（9-12个月）：组队出征全国大学生化工设计竞赛、金相技能大赛、材料综合技能大赛或新能源科技创新大赛。"
+      ],
+      "recommended_skills": [
+        "Aspen Plus",
+        "XRD/XPS分析",
+        "EIS拟合",
+        "电池测试",
+        "Origin绘图",
+        "PID工艺图",
+        "材料表征",
+        "化工安全"
+      ],
+      "related_lab_keywords": [
+        "化工",
+        "电池",
+        "储能",
+        "纳米",
+        "冶金",
+        "金属材料",
+        "高分子",
+        "新能源",
+        "催化",
+        "光电"
+      ],
+      "related_comp_keywords": [
+        "化工设计",
+        "金相",
+        "节能减排",
+        "材料",
+        "化学实验",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_outlet_keywords": [
+        "工艺工程师",
+        "电池研发",
+        "材料研发",
+        "冶金工程师",
+        "新能源",
+        "半导体材料",
+        "化工设计",
+        "表征测试"
+      ],
+      "source_url": "https://www.aspentech.com/en/academic-program",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "env_monitoring_esg_carbon",
+      "name": "环境监测与双碳 ESG 评估实务",
+      "domain_group": "化工·材料·能源与环境工程",
+      "tagline": "用监测分析、生命周期碳核算与 ESG 披露标准赋能绿色转型与可持续发展",
+      "not_limited_to_major": true,
+      "suitable_for": "环境工程、化工、化学、能源、财政与经济管理等关注可持续发展与绿色产业的同学",
+      "suitable_majors": [
+        "环境工程",
+        "化学工程与工艺",
+        "化学",
+        "能源与动力工程",
+        "建筑环境与能源应用工程",
+        "财政学",
+        "经济学",
+        "公共事业管理"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学",
+        "经济学",
+        "管理学"
+      ],
+      "summary": "顺应“双碳”目标与欧盟 CBAM/企业 ESG 披露趋势，系统掌握水质/大气/土壤监测国标与数据质控、产品碳足迹 LCA（SimaPro/OpenLCA）、ISO 14064 组织碳盘查及 GRI/ISSB ESG 报告撰写。",
+      "languages_and_tools": [
+        "OpenLCA / SimaPro",
+        "Excel（碳核算模型）",
+        "QGIS（环境空间分布）",
+        "Origin / Python",
+        "环境监测仪与 GC/HPLC 原理",
+        "GRI/TCFD/ISSB 框架"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "环境化学",
+          "水污染控制工程",
+          "大气污染控制工程",
+          "固体废物处理与处置",
+          "环境监测",
+          "环境评价与规划"
+        ],
+        "extracurricular_skills": [
+          "ISO 14064 范围一/二/三温室气体盘查清单编制与排放因子库匹配",
+          "OpenLCA 产品生命周期评价（LCA）建模与环境影响指标（GWP）解读",
+          "环境影响评价（环评）导则阅读、污染源强核算与三废处理工艺基础",
+          "企业 ESG 报告指标体系拆解（GRI/SASB/ISSB/Wind ESG 评级逻辑）"
+        ],
+        "recommended_resources": [
+          "OpenLCA 免费开源软件与官方教程文档",
+          "GHG Protocol《企业核算与报告标准》公开中文版",
+          "生态环境部国家排放因子库与环境标准公开查询",
+          "IFRS/ISSB 可持续披露准则（S1/S2）与国内三大交易所指引"
+        ],
+        "extracurricular_core": [
+          "ISO 14064 范围一/二/三温室气体盘查清单编制与排放因子库匹配",
+          "OpenLCA 产品生命周期评价（LCA）建模与环境影响指标（GWP）解读",
+          "环境影响评价（环评）导则阅读、污染源强核算与三废处理工艺基础",
+          "企业 ESG 报告指标体系拆解（GRI/SASB/ISSB/Wind ESG 评级逻辑）"
+        ],
+        "advanced_topics": [
+          "碳交易市场配额与 CCER 项目开发流程",
+          "绿色金融/ESG 投研评级模型构建",
+          "工业废水近零排放与 VOCs 治理工艺设计"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：精读 3 份上市制造/科技企业年度 ESG 报告与 GHG Protocol 指南，整理碳盘查模板。",
+        "进阶实战（3-6个月）：安装 OpenLCA，以一件日常商品（如纸杯/纺织品/动力电池）完成简化版产品碳足迹核算。",
+        "实地调研（6-9个月）：结合学院环境监测实验或社会实践，采集水样/空气指标并绘制校区或社区绿色低碳评估报告。",
+        "赛事与认证（9-12个月）：参加全国大学生节能减排社会实践与科技竞赛、市政环境类竞赛，关注碳排放管理员/环评基础。"
+      ],
+      "recommended_skills": [
+        "碳盘查",
+        "LCA核算",
+        "OpenLCA",
+        "ESG报告",
+        "环境监测",
+        "环评基础",
+        "绿色金融",
+        "Excel建模"
+      ],
+      "related_lab_keywords": [
+        "环境",
+        "双碳",
+        "储能",
+        "水处理",
+        "大气",
+        "固废",
+        "可持续发展",
+        "绿色"
+      ],
+      "related_comp_keywords": [
+        "节能减排",
+        "环保",
+        "环境",
+        "市场调查",
+        "挑战杯",
+        "国创赛",
+        "ESG"
+      ],
+      "related_outlet_keywords": [
+        "ESG咨询",
+        "碳资产管理",
+        "环评工程师",
+        "环保工艺",
+        "EHS工程师",
+        "绿色金融",
+        "环境监测",
+        "可持续发展"
+      ],
+      "source_url": "https://www.openlca.org/learning/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "clinical_ebm_med_imaging_ai",
+      "name": "临床技能与循证医学 Meta 分析/医学影像 AI",
+      "domain_group": "医学·药学与生命科学实务",
+      "tagline": "兼顾规范临床思维、高质量循证证据合成与 AI 辅助医学影像诊断前沿",
+      "not_limited_to_major": true,
+      "suitable_for": "临床、儿科、口腔、麻醉、影像、放射、法医及医学检验等希望兼顾临床规培与科研突破的同学",
+      "suitable_majors": [
+        "临床医学",
+        "临床医学（“5+3”一体化）",
+        "儿科学",
+        "口腔医学",
+        "麻醉学",
+        "医学影像学",
+        "放射医学",
+        "医学检验技术",
+        "法医学",
+        "基础医学"
+      ],
+      "suitable_disciplines": [
+        "医学"
+      ],
+      "summary": "立足苏州医学院及附属医院临床资源，覆盖执业医师与 OSCE 临床技能规范、循证医学 Meta 分析（RevMan/R meta）、临床预测模型（列线图 Nomogram/SPSS/R）以及基于 MONAI/3D Slicer 的医学影像分割与放射组学。",
+      "languages_and_tools": [
+        "3D Slicer / ITK-SNAP",
+        "RevMan / R (metafor)",
+        "SPSS / R (rms)",
+        "Python (MONAI/PyTorch)",
+        "Zotero / EndNote",
+        "PubMed / Embase / Cochrane"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "系统解剖学与局部解剖学",
+          "生理学与病理生理学",
+          "诊断学",
+          "内科学/外科学",
+          "医学影像学",
+          "医学统计学与流行病学"
+        ],
+        "extracurricular_skills": [
+          "规范化病史采集、体格检查与 OSCE 临床思维（SOAP 病历与鉴别诊断框架）",
+          "循证医学系统评价与 Meta 分析全流程（PICO 提问、检索式构建、PRISMA 流程、偏倚风险评估与森林图）",
+          "医学影像手工勾画 ROI（3D Slicer/ITK-SNAP）与放射组学（PyRadiomics）特征提取",
+          "临床研究设计与回归模型（Logistic/Cox 生存分析、Nomogram 列线图、ROC/DCA 曲线）"
+        ],
+        "recommended_resources": [
+          "Cochrane Handbook for Systematic Reviews of Interventions（官方免费指南）",
+          "3D Slicer 与 MONAI（医学影像开源框架）官方文档",
+          "EQUATOR Network 医学研究报告规范（CONSORT/STROBE/PRISMA）",
+          "PubMed Advanced Search 检索式构建官方教程"
+        ],
+        "extracurricular_core": [
+          "规范化病史采集、体格检查与 OSCE 临床思维（SOAP 病历与鉴别诊断框架）",
+          "循证医学系统评价与 Meta 分析全流程（PICO 提问、检索式构建、PRISMA 流程、偏倚风险评估与森林图）",
+          "医学影像手工勾画 ROI（3D Slicer/ITK-SNAP）与放射组学（PyRadiomics）特征提取",
+          "临床研究设计与回归模型（Logistic/Cox 生存分析、Nomogram 列线图、ROC/DCA 曲线）"
+        ],
+        "advanced_topics": [
+          "深度学习辅助 CT/MRI 病灶自动分割与多模态诊断",
+          "真实世界临床数据（NHANES/SEER/MIMIC）合规挖掘",
+          "国家执业医师考试与住培/专硕规划衔接"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：熟练 PubMed 主题词检索与 Zotero，掌握基础医学统计假设检验与 SPSS/R 生存分析。",
+        "进阶实战（3-6个月）：在导师指导下选题完成 1 篇规范的系统评价/Meta 分析初稿，或复现一个公开数据集（如 NHANES）预测模型。",
+        "影像交叉（6-9个月）：使用 3D Slicer 学习器官/病灶标注，结合 Python 体验 PyRadiomics 放射组学或 MONAI 分割流程。",
+        "竞赛与实践（9-12个月）：参加全国大学生医学创新大赛/基础医学实验设计论坛、临床技能竞赛或申报大学生创新项目。"
+      ],
+      "recommended_skills": [
+        "Meta分析",
+        "循证医学",
+        "医学统计",
+        "3D Slicer",
+        "临床技能",
+        "放射组学",
+        "SPSS/R",
+        "PubMed检索"
+      ],
+      "related_lab_keywords": [
+        "临床",
+        "医学影像",
+        "放射",
+        "口腔",
+        "肿瘤",
+        "心血管",
+        "血液",
+        "检验",
+        "法医",
+        "AI医疗"
+      ],
+      "related_comp_keywords": [
+        "医学创新",
+        "基础医学",
+        "临床技能",
+        "生命科学",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_outlet_keywords": [
+        "临床医生",
+        "医学影像",
+        "检验师",
+        "口腔医生",
+        "医工交叉",
+        "医学研究员",
+        "MSL",
+        "临床研究"
+      ],
+      "source_url": "https://training.cochrane.org/handbook",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "bioinformatics_aidd_sequencing",
+      "name": "生物信息学 R/Python 测序分析与 AI 辅助制药",
+      "domain_group": "医学·药学与生命科学实务",
+      "tagline": "连接高通量组学测序、分子对接与生成式 AI，加速靶点发现与新药创制",
+      "not_limited_to_major": true,
+      "suitable_for": "生信、生科、生技、药学、临床药学、中药学及生物制药等希望干湿结合切入医药前沿的同学",
+      "suitable_majors": [
+        "生物信息学",
+        "生物科学",
+        "生物技术",
+        "生物制药",
+        "生物制药（中外合作办学）",
+        "药学",
+        "药学（中外合作办学）",
+        "临床药学",
+        "中药学",
+        "基础医学"
+      ],
+      "suitable_disciplines": [
+        "理学",
+        "医学",
+        "工学"
+      ],
+      "summary": "依托苏州生物医药产业园（BioBAY）与苏大药学/国际创新药/生科资源，系统掌握 Linux 生信环境、RNA-seq 与单细胞测序（Seurat/Scanpy）、分子模拟对接（AutoDock/PyMOL）、化学信息学（RDKit）及临床药物注册常识。",
+      "languages_and_tools": [
+        "Linux / Conda / Snakemake",
+        "R (DESeq2/Seurat)",
+        "Python (Scanpy/RDKit)",
+        "PyMOL / ChimeraX",
+        "AutoDock Vina",
+        "AlphaFold / ColabFold",
+        "GraphPad Prism"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "生物化学与分子生物学",
+          "细胞生物学",
+          "遗传学",
+          "药理学与药物化学",
+          "药物分析",
+          "生物统计学"
+        ],
+        "extracurricular_skills": [
+          "Linux 命令行、Conda 环境隔离与高通量测序质控流程（FastQC/HISAT2/STAR/DESeq2）",
+          "单细胞转录组（scRNA-seq）聚类注释与细胞通讯分析（Seurat / Scanpy）",
+          "药物结构可视化、分子对接（PyMOL/AutoDock Vina）与蛋白结构预测（AlphaFold/ColabFold）",
+          "化学信息学 RDKit 分子指纹计算、药效团筛选与 QSAR 基础建模"
+        ],
+        "recommended_resources": [
+          "Bioconductor 与 Seurat（Satija Lab）官方中文/英文分析教程",
+          "RDKit 官方 Cookbook 与 DeepChem 开源药物发现教程",
+          "RCSB PDB 蛋白结构数据库与 AlphaFold Protein Structure Database",
+          "NMPA 药品审评中心（CDE）药物临床与注册技术指导原则"
+        ],
+        "extracurricular_core": [
+          "Linux 命令行、Conda 环境隔离与高通量测序质控流程（FastQC/HISAT2/STAR/DESeq2）",
+          "单细胞转录组（scRNA-seq）聚类注释与细胞通讯分析（Seurat / Scanpy）",
+          "药物结构可视化、分子对接（PyMOL/AutoDock Vina）与蛋白结构预测（AlphaFold/ColabFold）",
+          "化学信息学 RDKit 分子指纹计算、药效团筛选与 QSAR 基础建模"
+        ],
+        "advanced_topics": [
+          "空间转录组与多组学整合分析",
+          "中药活性成分网络药理学与靶点验证（干湿结合）",
+          "生成式 AI 小分子/抗体从头设计（AIDD）"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：搭建 Linux/WSL + Conda + RStudio 环境，完成 GEO 公共数据集的差异表达与 GO/KEGG 富集分析复现。",
+        "进阶实战（3-6个月）：学习 Seurat 单细胞流程或用 AutoDock Vina 对一个经典药物靶点完成分子对接与 PyMOL 渲染。",
+        "交叉研发（6-9个月）：联系药学院/生科院课题组，将干实验生信筛选与湿实验 PCR/细胞/药理验证相结合。",
+        "赛事与转化（9-12个月）：参加 iGEM 国际基因工程机器大赛、全国大学生生命科学竞赛、药学技能/实验竞赛。"
+      ],
+      "recommended_skills": [
+        "生物信息学",
+        "R/Seurat",
+        "Python/Scanpy",
+        "RNA-seq",
+        "分子对接",
+        "RDKit",
+        "PyMOL",
+        "AIDD"
+      ],
+      "related_lab_keywords": [
+        "生物信息",
+        "药学",
+        "新药研发",
+        "中药",
+        "免疫",
+        "基因",
+        "脑科学",
+        "蛋白",
+        "单细胞"
+      ],
+      "related_comp_keywords": [
+        "生命科学",
+        "iGEM",
+        "药学",
+        "生物",
+        "基础医学",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_outlet_keywords": [
+        "生信工程师",
+        "药物研发",
+        "AIDD算法",
+        "CRA临床监查",
+        "药学注册",
+        "中药研发",
+        "生物制药",
+        "科研助理"
+      ],
+      "source_url": "https://satijalab.org/seurat/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "nursing_rehab_public_health_epi",
+      "name": "专科护理/康复评估技术与公共卫生流行病学统计",
+      "domain_group": "医学·药学与生命科学实务",
+      "tagline": "以循证照护、功能康复评估与群体流调统计守护全生命周期健康",
+      "not_limited_to_major": true,
+      "suitable_for": "护理学、预防医学、运动康复、社会工作及应用心理等致力于大健康与公共卫生服务的同学",
+      "suitable_majors": [
+        "护理学",
+        "预防医学",
+        "运动康复",
+        "社会工作",
+        "劳动与社会保障",
+        "临床药学"
+      ],
+      "suitable_disciplines": [
+        "医学",
+        "理学",
+        "法学",
+        "管理学"
+      ],
+      "summary": "涵盖专科护理临床思维与健康宣教、老年与慢病管理、运动与神经康复量表评估（ICF 框架），以及预防医学核心的流行病学调查设计、SPSS/R/Stata 统计分析、传染病动力学模型与卫生政策评价。",
+      "languages_and_tools": [
+        "SPSS / R / Stata",
+        "EpiData（流调问卷库）",
+        "QGIS（疾控空间流行病）",
+        "GraphPad Prism",
+        "Excel 数据透视",
+        "健康宣教海报/视频工具"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "基础护理学",
+          "内外科护理学",
+          "流行病学",
+          "卫生统计学",
+          "社区卫生与预防保健",
+          "康复医学导论"
+        ],
+        "extracurricular_skills": [
+          "流行病学调查方案设计、EpiData 双录入质控与 SPSS/R 卡方/回归/生存分析",
+          "专科护理循证实践（PICOT 护理问题、跌倒/压疮/VTE 风险量表评估与标准化操作）",
+          "基于 ICF 框架的肌骨/神经/老年康复功能评定与运动处方制定",
+          "健康科普短视频/图文制作与社区慢病干预方案策划"
+        ],
+        "recommended_resources": [
+          "WHO 世界卫生组织开放课程（OpenWHO）公共卫生与传染病模块",
+          "CDC Epi Info / EpiData 免费流调数据管理工具与教程",
+          "《中国居民膳食指南》与国家基本公共卫生服务规范",
+          "卫生统计与 R 语言流行病学开源手册（EpiR Handbook）"
+        ],
+        "extracurricular_core": [
+          "流行病学调查方案设计、EpiData 双录入质控与 SPSS/R 卡方/回归/生存分析",
+          "专科护理循证实践（PICOT 护理问题、跌倒/压疮/VTE 风险量表评估与标准化操作）",
+          "基于 ICF 框架的肌骨/神经/老年康复功能评定与运动处方制定",
+          "健康科普短视频/图文制作与社区慢病干预方案策划"
+        ],
+        "advanced_topics": [
+          "R 语言时空流行病学与卫生经济学（QALY/CEA）评价",
+          "智慧康养物联网照护产品用户体验研究",
+          "三甲医院护师/公卫执业医师与疾控定向考编衔接"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：熟练设计一份信效度规范的健康调研问卷，并用 EpiData + SPSS 完成描述性统计与差异检验。",
+        "进阶实战（3-6个月）：深入社区/医院开展老年慢病、睡眠或健康素养公益宣教与问卷调研，产出高质量调研报告。",
+        "科研循证（6-9个月）：结合护理/公卫导师课题，完成 1 篇护理循证综述或传染病/慢病影响因素统计分析。",
+        "竞赛冲刺（9-12个月）：参加全国大学生护理技能/科普竞赛、公共卫生技能大赛、全国市场调查与分析大赛或“三下乡”重点项目。"
+      ],
+      "recommended_skills": [
+        "流行病学",
+        "卫生统计",
+        "SPSS/Stata",
+        "专科护理",
+        "EpiData",
+        "慢病管理",
+        "康复评定",
+        "健康科普"
+      ],
+      "related_lab_keywords": [
+        "护理",
+        "公共卫生",
+        "预防医学",
+        "流行病",
+        "康复",
+        "慢病",
+        "老龄化",
+        "卫生政策"
+      ],
+      "related_comp_keywords": [
+        "护理",
+        "预防医学",
+        "公共卫生",
+        "科普",
+        "市场调查",
+        "三下乡",
+        "挑战杯"
+      ],
+      "related_outlet_keywords": [
+        "临床护理",
+        "疾控公卫",
+        "康复治疗师",
+        "健康管理",
+        "卫健委选调",
+        "CRC/CRA",
+        "医疗器械临床",
+        "养老管理"
+      ],
+      "source_url": "https://epirhandbook.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "smart_horticulture_agri_biotech",
+      "name": "现代智慧园艺与农业生物技术",
+      "domain_group": "医学·药学与生命科学实务",
+      "tagline": "融合植物生理组培、物联网设施温室与生态景观打造都市智慧农业",
+      "not_limited_to_major": true,
+      "suitable_for": "园林、园艺、风景园林及生物科学方向，热爱植物生命、都市农业与生态营造的同学",
+      "suitable_majors": [
+        "园艺",
+        "园林",
+        "风景园林",
+        "生物科学",
+        "生物技术"
+      ],
+      "suitable_disciplines": [
+        "农学",
+        "工学",
+        "理学"
+      ],
+      "summary": "面向苏大农学门类（园林、园艺）及生物交叉同学，覆盖植物组织培养与快繁技术、无土栽培/水培配方调控、设施农业环境物联网监测（温光水气肥）、病虫害图像识别及园林植物配置与生态修复。",
+      "languages_and_tools": [
+        "AutoCAD / SketchUp（植物配置）",
+        "ESP32 / Arduino（环境传感）",
+        "ImageJ（叶面积/病斑测量）",
+        "Python（植物表型/病害识别基础）",
+        "Origin / R（实验方差分析）",
+        "Plant Photo / 中国植物图像库"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "植物学与植物生理学",
+          "遗传育种学",
+          "土壤肥料学",
+          "植物病理学与昆虫学",
+          "设施园艺学",
+          "园林植物栽培与配置"
+        ],
+        "extracurricular_skills": [
+          "植物无菌组织培养、营养液 EC/pH 调控与设施温室栽培日志规范",
+          "开源物联网节点（温湿度/光照/土壤含水率传感器）自动灌溉小系统搭建",
+          "实验设计与田间/盆栽随机区组方差分析（ANOVA/SPSS/R）及表型数据量化（ImageJ）",
+          "江南园林植物配置季相设计、海绵城市雨水花园与乡土植物生态修复"
+        ],
+        "recommended_resources": [
+          "中国植物图像库（PPBC）与 Flora of China 植物分类检索",
+          "FAO 联合国粮农组织智慧农业与设施园艺开源出版物",
+          "iNaturalist / 花伴侣等公民科学植物观测记录平台",
+          "R 语言农学实验统计分析（agricolae 包）官方文档"
+        ],
+        "extracurricular_core": [
+          "植物无菌组织培养、营养液 EC/pH 调控与设施温室栽培日志规范",
+          "开源物联网节点（温湿度/光照/土壤含水率传感器）自动灌溉小系统搭建",
+          "实验设计与田间/盆栽随机区组方差分析（ANOVA/SPSS/R）及表型数据量化（ImageJ）",
+          "江南园林植物配置季相设计、海绵城市雨水花园与乡土植物生态修复"
+        ],
+        "advanced_topics": [
+          "CRISPR/分子标记辅助园艺新品种育种",
+          "植物工厂 LED 光配方与立体垂直农业商业化",
+          "AI 无人机/摄像头病虫害早筛与智慧果园"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：系统辨识苏州本地 100 种常见园林与园艺植物，建立图鉴笔记并掌握 ImageJ 叶面积/株高测量。",
+        "进阶实战（3-6个月）：在宿舍/学院温室或基地完成一组水培配方或不同光质对比实验，用 R/SPSS 完成显著性分析。",
+        "智慧交叉（6-9个月）：联合电子/计算机同学搭建自动浇水与环境预警微型智能花盆/种植箱原型。",
+        "竞赛与实践（9-12个月）：参加全国大学生园艺/农林创意大赛、互联网+“青年红色筑梦之旅”乡村振兴赛道或生命科学竞赛。"
+      ],
+      "recommended_skills": [
+        "设施园艺",
+        "组织培养",
+        "植物配置",
+        "ANOVA统计",
+        "物联网传感",
+        "生态修复",
+        "表型测量",
+        "乡村振兴"
+      ],
+      "related_lab_keywords": [
+        "园艺",
+        "园林",
+        "植物",
+        "生态",
+        "智慧农业",
+        "土壤",
+        "育种",
+        "花卉"
+      ],
+      "related_comp_keywords": [
+        "园艺",
+        "农林",
+        "红旅",
+        "乡村振兴",
+        "生命科学",
+        "节能减排",
+        "园冶杯"
+      ],
+      "related_outlet_keywords": [
+        "园艺技术",
+        "植物研发",
+        "景观植物",
+        "智慧农业",
+        "生态修复",
+        "农技推广",
+        "花艺园艺",
+        "选调生"
+      ],
+      "source_url": "https://www.fao.org/publications/en/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "accounting_cpa_acca_erp",
+      "name": "财务分析/CPA&ACCA 审计实务与数智 ERP",
+      "domain_group": "经管·财会·供应链与商业实务",
+      "tagline": "在严谨会计准则与税务合规基础上，驾驭数智财务工具与业财融合分析",
+      "not_limited_to_major": true,
+      "suitable_for": "会计、财管、财政、金融与工商管理等追求专业壁垒与财务数字化能力的同学",
+      "suitable_majors": [
+        "会计学",
+        "财务管理",
+        "财政学",
+        "金融学",
+        "金融学（中外合作办学）",
+        "工商管理"
+      ],
+      "suitable_disciplines": [
+        "管理学",
+        "经济学"
+      ],
+      "summary": "围绕会计、财务管理、财政学同学核心成长路径，系统打通 CPA/ACCA 知识体系与真题逻辑、上市公司财报质量与舞弊识别、审计底稿与内控流程、税务筹划，以及用友/金蝶 ERP、Excel Power Query/Python 自动化对账。",
+      "languages_and_tools": [
+        "Excel (Power Query/VBA)",
+        "用友 / 金蝶 ERP",
+        "Python（财报清洗基础）",
+        "Power BI",
+        "Wind / 巨潮资讯网",
+        "SQL"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "基础会计与中级财务会计",
+          "财务管理",
+          "审计学",
+          "成本与管理会计",
+          "税法与经济法",
+          "管理信息系统"
+        ],
+        "extracurricular_skills": [
+          "CPA（会计/审计/财管/税法/经济法/战略）或 ACCA 知识框架分阶段科学规划",
+          "Excel Power Query 自动化清洗多期凭证、科目余额表与动态合并报表看板",
+          "审计实质性程序、函证抽样、底稿交叉索引与舞弊红旗指标（应收/存货/关联方）识别",
+          "业财融合管理会计（本量利分析、全面预算编制、现金流滚动预测）与金税四期税务合规"
+        ],
+        "recommended_resources": [
+          "巨潮资讯网（官方披露上市公司年报与问询函）",
+          "财政部会计司《企业会计准则》及最新解读",
+          "中国注册会计师协会（CICPA）考试大纲与样题",
+          "Microsoft Excel Power Query 官方文档与财务建模案例"
+        ],
+        "extracurricular_core": [
+          "CPA（会计/审计/财管/税法/经济法/战略）或 ACCA 知识框架分阶段科学规划",
+          "Excel Power Query 自动化清洗多期凭证、科目余额表与动态合并报表看板",
+          "审计实质性程序、函证抽样、底稿交叉索引与舞弊红旗指标（应收/存货/关联方）识别",
+          "业财融合管理会计（本量利分析、全面预算编制、现金流滚动预测）与金税四期税务合规"
+        ],
+        "advanced_topics": [
+          "RPA 财务机器人（UiPath/影刀）自动开票与银企对账",
+          "IPO 财务核查与并购重组涉税实务",
+          "ESG 非财务信息鉴证与碳会计前沿"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：熟练巨潮资讯网查年报，用 Excel 复原 1 家制造业上市公司的三表勾稽与杜邦财务分析模型。",
+        "进阶实战（3-6个月）：学习 Power Query 与 SQL，将多张模拟凭证与总账自动聚合为可视化经营分析看板。",
+        "案例与实训（6-9个月）：完成 1 份上市公司财报排雷或交易所问询函回复解析报告，熟悉审计底稿规范。",
+        "赛事与实习（9-12个月）：参加全国大学生会计/财税技能大赛、ACCA 全国就业力大比拼，争取寒暑期四大/内资所审计或企业财务实习。"
+      ],
+      "recommended_skills": [
+        "财报分析",
+        "CPA/ACCA",
+        "审计实务",
+        "税务合规",
+        "Excel建模",
+        "Power Query",
+        "ERP系统",
+        "业财融合"
+      ],
+      "related_lab_keywords": [
+        "会计",
+        "审计",
+        "财务",
+        "税务",
+        "财政",
+        "公司治理",
+        "内控",
+        "数智财务"
+      ],
+      "related_comp_keywords": [
+        "会计",
+        "财税",
+        "ACCA",
+        "商科",
+        "案例分析",
+        "ERP",
+        "挑战杯"
+      ],
+      "related_outlet_keywords": [
+        "审计师",
+        "企业财务",
+        "税务顾问",
+        "BP财务分析",
+        "内审风控",
+        "银行",
+        "投行承做",
+        "财经选调"
+      ],
+      "source_url": "https://www.cicpa.org.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "cross_border_ecom_supply_chain",
+      "name": "跨境电商运营/供应链管理与数字经济商业增长",
+      "domain_group": "经管·财会·供应链与商业实务",
+      "tagline": "立足长三角制造业与出海浪潮，精通流量转化、供应链优化与增长实验",
+      "not_limited_to_major": true,
+      "suitable_for": "国贸、电商、物流、营销、数字经济与外语背景，喜欢直接贴近真实交易和商业增长的同学",
+      "suitable_majors": [
+        "电子商务",
+        "国际经济与贸易",
+        "市场营销",
+        "物流管理",
+        "数字经济",
+        "工商管理",
+        "金融学",
+        "英语",
+        "日语",
+        "西班牙语"
+      ],
+      "suitable_disciplines": [
+        "管理学",
+        "经济学",
+        "文学"
+      ],
+      "summary": "衔接苏大电商、国贸、市场营销、物流管理与数字经济优势，覆盖亚马逊/TikTok/独立站（Shopify）选品与出海逻辑、库存安全缓冲与牛鞭效应建模、报关退税合规、SEO/SEM 投放与用户增长漏斗复盘。",
+      "languages_and_tools": [
+        "Shopify / 社媒出海分析",
+        "Excel / Power BI",
+        "SQL",
+        "Google Analytics 4",
+        "Python（选品/评价情感分析）",
+        "Incoterms / 报关单证"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "国际贸易实务",
+          "供应链与物流管理",
+          "市场营销学",
+          "电子商务概论",
+          "数字经济学",
+          "消费行为学"
+        ],
+        "extracurricular_skills": [
+          "跨境电商选品与利润测算（FOB/CIF 术语、头程海运/空运、平台佣金、退货率与 ACOS 平衡）",
+          "供应链核心模型（EOQ 经济订货批量、安全库存、ABC 分类、供应商评估与 S&OP 协同）",
+          "增长黑客漏斗（流量来源-点击率-加购-转化-复购）与 Google Analytics 4 归因分析",
+          "海外社媒红人营销（KOL/KOC）、本地化文案与基础合规（GDPR/知识产权/税务 VAT）"
+        ],
+        "recommended_resources": [
+          "Google Digital Garage 与 GA4 Skillshop 免费官方课程与认证",
+          "Shopify Academy 独立站建站与转化优化免费教程",
+          "海关总署与商务部跨境电商综合试验区政策解读",
+          "MITx MicroMasters 供应链管理公开核心讲义（edX）"
+        ],
+        "extracurricular_core": [
+          "跨境电商选品与利润测算（FOB/CIF 术语、头程海运/空运、平台佣金、退货率与 ACOS 平衡）",
+          "供应链核心模型（EOQ 经济订货批量、安全库存、ABC 分类、供应商评估与 S&OP 协同）",
+          "增长黑客漏斗（流量来源-点击率-加购-转化-复购）与 Google Analytics 4 归因分析",
+          "海外社媒红人营销（KOL/KOC）、本地化文案与基础合规（GDPR/知识产权/税务 VAT）"
+        ],
+        "advanced_topics": [
+          "AI 驱动多语言商品 Listing 优化与评论痛点挖掘",
+          "区域全面经济伙伴关系协定（RCEP）原产地关税筹划",
+          "敏捷柔性供应链与跨境海外仓动态布局"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：完成 GA4 基础认证，拆解 2 个中国出海消费品牌（如新能源/家居/服饰）的官网与社媒流量结构。",
+        "进阶实战（3-6个月）：用 Excel 搭建跨境单品全链路成本定价模型与安全库存补货测算表，并模拟一场社媒投放计划。",
+        "实战操盘（6-9个月）：依托校园创新创业项目或本地苏州外贸企业实习，跟进真实选品、详情页优化或供应链单证。",
+        "赛事冲刺（9-12个月）：参加全国大学生电子商务“创新、创意及创业”挑战赛（三创赛）、全国大学生物流设计大赛或国贸大赛。"
+      ],
+      "recommended_skills": [
+        "跨境电商",
+        "供应链管理",
+        "国际贸易",
+        "增长漏斗",
+        "GA4",
+        "库存优化",
+        "品牌出海",
+        "Excel测算"
+      ],
+      "related_lab_keywords": [
+        "电商",
+        "供应链",
+        "物流",
+        "国际贸易",
+        "数字经济",
+        "营销",
+        "出海",
+        "商业模式"
+      ],
+      "related_comp_keywords": [
+        "三创赛",
+        "电商",
+        "物流设计",
+        "国际贸易",
+        "互联网+",
+        "国创赛",
+        "市场调查"
+      ],
+      "related_outlet_keywords": [
+        "跨境运营",
+        "供应链专员",
+        "采购计划",
+        "物流工程师",
+        "增长运营",
+        "出海品牌",
+        "外贸业务",
+        "电商产品"
+      ],
+      "source_url": "https://skillshop.withgoogle.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "hr_od_management_consulting",
+      "name": "人力资源三支柱/组织发展与商业咨询 Case 分析",
+      "domain_group": "经管·财会·供应链与商业实务",
+      "tagline": "洞察组织效能、人才激活与商业战略拆解，用结构化思维解决复杂管理难题",
+      "not_limited_to_major": true,
+      "suitable_for": "工商管理、人力资源、公管、劳动与社会保障、心理学及有意进入咨询/企业核心职能的同学",
+      "suitable_majors": [
+        "人力资源管理",
+        "工商管理",
+        "公共事业管理",
+        "劳动与社会保障",
+        "行政管理",
+        "管理科学",
+        "应用心理学",
+        "市场营销",
+        "经济学"
+      ],
+      "suitable_disciplines": [
+        "管理学",
+        "经济学",
+        "法学",
+        "理学"
+      ],
+      "summary": "打通人力资源管理（COE/HRBP/SSC 三支柱、绩效激励、招聘测评与劳动法风险防控）、组织发展（OD）与管理咨询 Case Interview（MECE、市场测算、盈利树、并购与增长框架），培养高阶商业判断与向上汇报能力。",
+      "languages_and_tools": [
+        "PowerPoint（金字塔汇报）",
+        "Excel（人效/组织数据）",
+        "SPSS / R（问卷/绩效统计）",
+        "Miro / 飞书思维导图",
+        "北森/人才测评框架",
+        "劳动合同法实务库"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "人力资源管理",
+          "组织行为学",
+          "战略管理",
+          "管理学原理",
+          "劳动法与社会保障法",
+          "统计学"
+        ],
+        "extracurricular_skills": [
+          "咨询 Case 结构化拆解（Issue Tree、MECE 原则、Market Sizing 费米估算、盈利能力与进入新市场框架）",
+          "HR 三支柱实务：岗位说明书编写、结构化行为面试（STAR 法则）、KPI/OKR 绩效设计",
+          "组织效能与 People Analytics（离职率分析、人效指标、员工敬业度调研信效度验证）",
+          "企业用工合规（入转调离全流程风控、竞业限制、劳动争议举证与预防）"
+        ],
+        "recommended_resources": [
+          "《金字塔原理》（芭芭拉·明托）结构化写作与汇报思维",
+          "Case in Point / 顶尖咨询公开行业报告（McKinsey/BCG/Bain 官网洞察）",
+          "人力资源和社会保障部劳动法律法规权威发布",
+          "SHRM 人力资源管理知识体系公开文章"
+        ],
+        "extracurricular_core": [
+          "咨询 Case 结构化拆解（Issue Tree、MECE 原则、Market Sizing 费米估算、盈利能力与进入新市场框架）",
+          "HR 三支柱实务：岗位说明书编写、结构化行为面试（STAR 法则）、KPI/OKR 绩效设计",
+          "组织效能与 People Analytics（离职率分析、人效指标、员工敬业度调研信效度验证）",
+          "企业用工合规（入转调离全流程风控、竞业限制、劳动争议举证与预防）"
+        ],
+        "advanced_topics": [
+          "AI 赋能招聘初筛与员工学习地图搭建",
+          "企业数字化转型变革管理（Change Management）",
+          "ESG 视角的组织多元化与员工福祉披露"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：精读 5 份咨询公司行业洞察报告，掌握金字塔原理并练习用一页 Slide 讲清楚一个商业结论。",
+        "进阶实战（3-6个月）：组建 3 人 Case 模面小组，每周练习 2 道市场测算/商业诊断 Case 并做录音复盘。",
+        "实务模拟（6-9个月）：为校园社团或创业团队设计一套完整招募 STAR 面试题库、新成员 Onboarding 手册与 OKR 复盘表。",
+        "赛事与实习（9-12个月）：参加全国大学生人力资源管理知识技能竞赛、商业精英挑战赛，争取企业 HRBP/咨询 PTA 实习。"
+      ],
+      "recommended_skills": [
+        "Case分析",
+        "MECE框架",
+        "HR三支柱",
+        "OKR/KPI",
+        "STAR面试",
+        "劳动法合规",
+        "PPT汇报",
+        "People Analytics"
+      ],
+      "related_lab_keywords": [
+        "人力资源",
+        "组织行为",
+        "战略管理",
+        "企业治理",
+        "劳动关系",
+        "商业模式",
+        "管理咨询"
+      ],
+      "related_comp_keywords": [
+        "人力资源",
+        "商业案例",
+        "管理案例",
+        "市场调查",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_outlet_keywords": [
+        "HRBP",
+        "管理咨询",
+        "战略运营",
+        "培训发展OD",
+        "管培生",
+        "人才招聘",
+        "绩效激励",
+        "劳动关系"
+      ],
+      "source_url": "https://www.mckinsey.com/featured-insights",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "intl_law_ip_moot_bar_exam",
+      "name": "涉外法律/知识产权实务/模拟法庭与法考体系",
+      "domain_group": "法政·社科与公共治理",
+      "tagline": "衔接王健法学院优势，锻造跨国商事仲裁、科创专利保护与高水平法庭辩论实力",
+      "not_limited_to_major": true,
+      "suitable_for": "法学、知识产权、外语复合背景，或有意报考法律硕士/从事涉外律所与硬科技企业知产岗位的同学",
+      "suitable_majors": [
+        "法学",
+        "知识产权",
+        "英语",
+        "翻译",
+        "法语",
+        "德语",
+        "日语",
+        "政治学与行政学"
+      ],
+      "suitable_disciplines": [
+        "法学",
+        "文学"
+      ],
+      "summary": "在通用法学基础上进一步聚焦涉外法治（CISG、国际商事仲裁、英文法律检索与契约起草）、知识产权与技术转移（专利检索分析、软著/商标/商业秘密保护），并通过国际/国内权威模拟法庭（Jessup/Vis/理律杯/贸仲杯）实现实战跃升。",
+      "languages_and_tools": [
+        "Westlaw / HeinOnline / 北大法宝",
+        "智慧芽/国家知识产权局专利检索",
+        "Bluebook / 法律引注规范",
+        "英文合同模板与修订（Track Changes）",
+        "法律备忘录（IRAC）"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "国际公法与国际私法",
+          "国际经济法",
+          "知识产权法",
+          "民商法学",
+          "民事诉讼法",
+          "法律英语与写作"
+        ],
+        "extracurricular_skills": [
+          "英文法律检索（Westlaw/Lexis/HeinOnline）与全英文法律意见书/书状（Memorial）写作",
+          "专利检索分析（FTO 自由实施调查、专利地图、权利要求书结构阅读）",
+          "权威模拟法庭全流程（案例事实拆解、争议焦点提炼、辩论陈述与法官追问应对）",
+          "涉外商事合同审阅（违约责任、不可抗力、管辖法律与仲裁条款）"
+        ],
+        "recommended_resources": [
+          "国家知识产权局专利检索及分析公共服务平台",
+          "Jessup（菲利普·杰赛普）与 Vis Moot 国际商事仲裁官网历年优秀书状",
+          "联合国国际贸易法委员会（UNCITRAL）与 CISG 公约数据库",
+          "司法部国家统一法律职业资格考试官方平台及大纲"
+        ],
+        "extracurricular_core": [
+          "英文法律检索（Westlaw/Lexis/HeinOnline）与全英文法律意见书/书状（Memorial）写作",
+          "专利检索分析（FTO 自由实施调查、专利地图、权利要求书结构阅读）",
+          "权威模拟法庭全流程（案例事实拆解、争议焦点提炼、辩论陈述与法官追问应对）",
+          "涉外商事合同审阅（违约责任、不可抗力、管辖法律与仲裁条款）"
+        ],
+        "advanced_topics": [
+          "跨境数据流动合规（GDPR/PIPL/数据安全法）",
+          "AI 生成内容版权争议与开源协议（MIT/GPL/Apache）合规",
+          "国际投资仲裁与涉外反倾销/出口管制应对"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：熟练利用专利局数据库检索一项苏大优势技术领域专利，并掌握英文判例 Brief 读法。",
+        "进阶实战（3-6个月）：参与院内模拟法庭社团或新生辩论赛，独立完成 1 份英文或双语 IRAC 法律分析备忘录。",
+        "高强度训练（6-9个月）：备战理律杯、贸仲杯、红十字国际人道法或 Jessup 模拟法庭，打磨书状与口头陈词。",
+        "实习与法考（9-12个月）：统筹大三下/大四上法考节奏，争取涉外律所、知识产权代理机构或科创企业法务部实习。"
+      ],
+      "recommended_skills": [
+        "涉外法律",
+        "知识产权",
+        "专利检索",
+        "模拟法庭",
+        "法律英语",
+        "合同审查",
+        "法考规划",
+        "数据合规"
+      ],
+      "related_lab_keywords": [
+        "涉外法治",
+        "知识产权",
+        "国际法",
+        "仲裁",
+        "数据合规",
+        "AI版权",
+        "民商法"
+      ],
+      "related_comp_keywords": [
+        "模拟法庭",
+        "Jessup",
+        "贸仲杯",
+        "理律杯",
+        "知识产权",
+        "辩论",
+        "挑战杯"
+      ],
+      "related_outlet_keywords": [
+        "涉外律师",
+        "知识产权律师",
+        "专利代理师",
+        "企业法务",
+        "合规专员",
+        "国际仲裁",
+        "法检公",
+        "开源合规"
+      ],
+      "source_url": "https://pss-system.cponline.cnipa.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "public_policy_spss_nvivo_gov",
+      "name": "公共政策分析/社会调查 SPSS&NVivo 与基层治理",
+      "domain_group": "法政·社科与公共治理",
+      "tagline": "用定量问卷统计与定性深度访谈读懂中国基层社会，产出可落地的政策建议",
+      "not_limited_to_major": true,
+      "suitable_for": "社会学、社会工作、政治学、行政/城市/公共事业管理、思政与哲学等关心公共议题的同学",
+      "suitable_majors": [
+        "社会学",
+        "社会工作",
+        "政治学与行政学",
+        "行政管理",
+        "公共事业管理",
+        "城市管理",
+        "劳动与社会保障",
+        "哲学",
+        "思想政治教育（师范）",
+        "财政学"
+      ],
+      "suitable_disciplines": [
+        "法学",
+        "管理学",
+        "哲学",
+        "经济学"
+      ],
+      "summary": "涵盖社会调查研究全流程设计（抽样、量表信效度、SPSS/Stata 回归）、质性研究编码（NVivo 扎根理论与深度访谈）、政策评估工具（DID/断点回归/文本分析）及基层政府/社区治理案例撰写与决策咨询报告输出。",
+      "languages_and_tools": [
+        "SPSS / Stata",
+        "NVivo / MAXQDA",
+        "Gephi（社会网络）",
+        "Excel / R",
+        "Zotero",
+        "问卷星/Credamo 样本收集"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "社会研究方法",
+          "社会统计学",
+          "公共政策学",
+          "行政管理学",
+          "社会学概论",
+          "公共经济学",
+          "马克思主义基本原理"
+        ],
+        "extracurricular_skills": [
+          "规范社会调查设计（分层抽样、问卷设计避坑、Cronbach α 信度与 KMO 效度检验）",
+          "NVivo 质性研究软件实操（半结构访谈转录、三级编码与扎根理论概念模型）",
+          "公共政策文本分析与政府咨询报告/资政建言写作规范（问题-机理-对策-成本）",
+          "实务田野调查与参与式观察伦理规范（知情同意与隐私脱敏）"
+        ],
+        "recommended_resources": [
+          "《社会研究方法》（艾尔·巴比 / 风笑天）核心框架",
+          "CGSS（中国综合社会调查）与 CFPS（中国家庭追踪调查）公开学术数据申请门户",
+          "NVivo 官方帮助文档与质性编码示范项目",
+          "国务院政策文件库及各地数字政府公开案例"
+        ],
+        "extracurricular_core": [
+          "规范社会调查设计（分层抽样、问卷设计避坑、Cronbach α 信度与 KMO 效度检验）",
+          "NVivo 质性研究软件实操（半结构访谈转录、三级编码与扎根理论概念模型）",
+          "公共政策文本分析与政府咨询报告/资政建言写作规范（问题-机理-对策-成本）",
+          "实务田野调查与参与式观察伦理规范（知情同意与隐私脱敏）"
+        ],
+        "advanced_topics": [
+          "基于 Python 的政府留言板/政务热线 NLP 情感与议题聚类",
+          "准自然实验政策评估（双重差分 DID/倾向得分匹配 PSM）",
+          "城市更新、养老互助与智慧社区基层治理模式对比"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：学会从 CGSS/CFPS 申请或下载公开社科数据，用 SPSS/Stata 复现一篇核心期刊的回归表格。",
+        "进阶实战（3-6个月）：围绕校园或苏州社区治理议题完成 5-8 位对象半结构访谈，使用 NVivo 完成开放式/主轴编码。",
+        "田野调研（6-9个月）：带队开展暑期“三下乡”社会实践或专项调研，产出万字调研报告与 2000 字精炼资政建议。",
+        "赛事冲刺（9-12个月）：重点冲刺“挑战杯”哲学社会科学类赛道、全国大学生市场调查与分析大赛或公共管理案例大赛。"
+      ],
+      "recommended_skills": [
+        "社会调查",
+        "SPSS/Stata",
+        "NVivo质性研究",
+        "政策分析",
+        "田野调查",
+        "资政写作",
+        "基层治理",
+        "伦理合规"
+      ],
+      "related_lab_keywords": [
+        "社会治理",
+        "公共政策",
+        "基层治理",
+        "社会工作",
+        "养老",
+        "城市管理",
+        "哲学",
+        "思政"
+      ],
+      "related_comp_keywords": [
+        "挑战杯",
+        "市场调查",
+        "三下乡",
+        "公共管理",
+        "社会实践",
+        "统计建模",
+        "调研"
+      ],
+      "related_outlet_keywords": [
+        "公务员选调",
+        "政策研究",
+        "社会工作者",
+        "智库研究员",
+        "政务咨询",
+        "NGO项目",
+        "社区治理",
+        "党务宣传"
+      ],
+      "source_url": "https://cgss.ruc.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "archival_digitization_km",
+      "name": "档案数字化/信息资源治理与企业知识库",
+      "domain_group": "法政·社科与公共治理",
+      "tagline": "从古旧纸卷到 AI 向量知识库，构建组织可追溯、可检索的数据资产底座",
+      "not_limited_to_major": true,
+      "suitable_for": "档案学、信息资源管理、历史学、秘书学及对信息架构、知识管理和 AI 知识库感兴趣的同学",
+      "suitable_majors": [
+        "档案学",
+        "信息资源管理",
+        "历史学（师范）",
+        "秘书学",
+        "数字出版",
+        "汉语言文学"
+      ],
+      "suitable_disciplines": [
+        "管理学",
+        "历史学",
+        "文学"
+      ],
+      "summary": "对接苏大历史文化学院档案学与信息资源管理优势，超越传统“整理文件夹”，系统覆盖档案数字化与元数据标准（EAD/DC/XML）、OCR 版面识别与古今文献整理、企业级知识库（Notion/飞书/Wiki/RAG）架构设计及数据要素合规治理。",
+      "languages_and_tools": [
+        "Notion / 飞书知识库 / Obsidian",
+        "Dify / RAGFlow（知识库演示）",
+        "SQL / Python 基础",
+        "XML / JSON / Metadata 标准",
+        "OCR 工具（PaddleOCR）",
+        "档案管理规范（DA/T）"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "档案学概论",
+          "信息资源管理",
+          "数据库与信息检索",
+          "电子文件管理",
+          "知识管理",
+          "档案保护与数字化"
+        ],
+        "extracurricular_skills": [
+          "档案与文档数字化全流程规范（扫描分辨率、DPI、元数据标引、OCR 校对与长期保存 OAIS 模型）",
+          "组织知识分类法（Taxonomy）、标签体系设计与企业知识库权限治理",
+          "基于 SQL/JSON 与现代工具（飞书多维表/Obsidian/Dify）搭建可检索问答的知识库原型",
+          "信息安全、电子文件真实性/完整性/可用性四性检测与数据合规意识"
+        ],
+        "recommended_resources": [
+          "国家档案局公开行业标准（DA/T 系列电子文件与数字化规范）",
+          "Dublin Core（都柏林核心元数据）官方文档",
+          "Dify / RAGFlow 开源知识库构建入门文档",
+          "W3C 语义网与 JSON-LD 基础指南"
+        ],
+        "extracurricular_core": [
+          "档案与文档数字化全流程规范（扫描分辨率、DPI、元数据标引、OCR 校对与长期保存 OAIS 模型）",
+          "组织知识分类法（Taxonomy）、标签体系设计与企业知识库权限治理",
+          "基于 SQL/JSON 与现代工具（飞书多维表/Obsidian/Dify）搭建可检索问答的知识库原型",
+          "信息安全、电子文件真实性/完整性/可用性四性检测与数据合规意识"
+        ],
+        "advanced_topics": [
+          "企业数据资产入表与数据要素治理基础",
+          "数字档案馆三维展陈与红色/地方记忆口述档案建设",
+          "大模型时代高质量语料清洗与知识图谱构建"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：掌握常见元数据规范与 OCR 批处理，用 Obsidian 或飞书知识库搭建个人结构化学业/文献库。",
+        "进阶实战（3-6个月）：选取一批公开地方文献或校史资料，完成元数据著录、分类编码与数字化编研小册子。",
+        "数智升级（6-9个月）：尝试将整理好的文档导入 Dify/RAGFlow 等零代码平台，构建带引文溯源的专题智能问答助手。",
+        "赛事与实践（9-12个月）：参加全国大学生档案学/信息资源管理竞赛、计算机设计大赛或争取档案馆、博物馆、科技企业知识管理实习。"
+      ],
+      "recommended_skills": [
+        "档案数字化",
+        "元数据标准",
+        "知识库架构",
+        "信息检索",
+        "RAG应用",
+        "OCR处理",
+        "数据治理",
+        "电子文件"
+      ],
+      "related_lab_keywords": [
+        "档案",
+        "信息资源",
+        "知识管理",
+        "数字人文",
+        "数据治理",
+        "图书馆",
+        "古籍",
+        "记忆"
+      ],
+      "related_comp_keywords": [
+        "信息资源",
+        "档案",
+        "计算机设计",
+        "数字人文",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_outlet_keywords": [
+        "档案管理员",
+        "知识管理专员",
+        "数据治理",
+        "信息架构",
+        "图书情报",
+        "秘书办公",
+        "博物展陈",
+        "政务数字"
+      ],
+      "source_url": "https://www.saac.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "translation_catti_trados_intl_comm",
+      "name": "外语高阶口笔译 CATTI/Trados 与涉外传播",
+      "domain_group": "文学·外语·历史与传播实务",
+      "tagline": "以术语库、CAT 翻译技术与跨文化叙事打通全球内容本地化与国际沟通",
+      "not_limited_to_major": true,
+      "suitable_for": "英语、翻译及各小语种同学，以及想提升国际学术沟通与跨文化职场竞争力的同学",
+      "suitable_majors": [
+        "英语",
+        "英语（师范）",
+        "翻译",
+        "日语",
+        "俄语",
+        "法语",
+        "德语",
+        "朝鲜语",
+        "西班牙语",
+        "汉语国际教育"
+      ],
+      "suitable_disciplines": [
+        "文学"
+      ],
+      "summary": "覆盖苏大外国语学院全语种（英、日、俄、法、德、朝、西）高阶进阶需求，系统掌握 CATTI/MTI 备考与双语转换方法、Trados/MemoQ 计算机辅助翻译与术语库管理、游戏/软件本地化（LQA）、交替传译笔记法以及多语种海外传播。",
+      "languages_and_tools": [
+        "SDL Trados / MemoQ",
+        "YiCAT / 术语在线（Termonline）",
+        "Zotero / 语料库检索（AntConc）",
+        "字幕工具（Aegisub/剪映）",
+        "AI 辅助译后编辑（MTPE）",
+        "口译笔记符体系"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "综合外语精读",
+          "高级笔译与口译",
+          "跨文化交际",
+          "语言学导论",
+          "对象国概况与文学",
+          "翻译理论与实践"
+        ],
+        "extracurricular_skills": [
+          "CATTI 二/三级笔译口译核心训练（政经科技语料精译、交传听辨与笔记速记、视译流利度）",
+          "计算机辅助翻译工具（Trados/MemoQ/YiCAT）翻译记忆库（TM）、术语库（TB）构建与 QA 质检",
+          "AI 翻译时代的核心壁垒：机器翻译译后编辑（MTPE）、语境语气本地化与幻觉核查",
+          "语料库工具（AntConc）搭配检索、多语种字幕翻译规范（CPS/断行）与国际传播文案改写"
+        ],
+        "recommended_resources": [
+          "全国翻译专业资格考试（CATTI）官方平台与历年真题库",
+          "国家术语标准平台“术语在线（termonline.cn）”",
+          "中国日报/新华社国际传播双语语料与联合国文件库（UNTERM）",
+          "AntConc 免费语料库分析软件官方教程"
+        ],
+        "extracurricular_core": [
+          "CATTI 二/三级笔译口译核心训练（政经科技语料精译、交传听辨与笔记速记、视译流利度）",
+          "计算机辅助翻译工具（Trados/MemoQ/YiCAT）翻译记忆库（TM）、术语库（TB）构建与 QA 质检",
+          "AI 翻译时代的核心壁垒：机器翻译译后编辑（MTPE）、语境语气本地化与幻觉核查",
+          "语料库工具（AntConc）搭配检索、多语种字幕翻译规范（CPS/断行）与国际传播文案改写"
+        ],
+        "advanced_topics": [
+          "游戏、影视与科技产品全球化本地化（L10N/i18n）项目管理",
+          "国际组织（UN/UNESCO）实习申报与多语种公关",
+          "小语种+跨境电商/涉外法务/海外工程项目复合发展"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：建立个人双语平行语料与术语表，每天坚持 30 分钟影子跟读与新闻汉译外/外译汉精改。",
+        "进阶实战（3-6个月）：学习 Trados/YiCAT 与 Aegisub，完成 1 部开源纪录片/公开课双语字幕译制或 1 万字技术文档本地化。",
+        "考证与模拟（6-9个月）：系统备考 CATTI 三级/二级（或小语种 JLPT N1/DELE/DALF/DELF/TOPIK 6），参与模拟联合国或国际会议志愿口译。",
+        "赛事与作品集（9-12个月）：参加全国口译大赛、韩素音国际翻译大赛、“外研社·国才杯”理解当代中国大赛，沉淀双语译作集。"
+      ],
+      "recommended_skills": [
+        "CATTI口笔译",
+        "Trados/CAT",
+        "术语管理",
+        "MTPE校对",
+        "本地化L10N",
+        "交传笔记",
+        "跨文化传播",
+        "字幕译制"
+      ],
+      "related_lab_keywords": [
+        "翻译",
+        "跨文化",
+        "国际传播",
+        "语料库",
+        "外语教学",
+        "海外",
+        "语言学",
+        "区域国别"
+      ],
+      "related_comp_keywords": [
+        "外研社",
+        "韩素音",
+        "口译大赛",
+        "翻译",
+        "模拟联合国",
+        "英语竞赛",
+        "跨文化"
+      ],
+      "related_outlet_keywords": [
+        "专业译员",
+        "本地化PM",
+        "国际传播",
+        "外交外事",
+        "海外运营",
+        "外语教师",
+        "国际组织",
+        "跨境商务"
+      ],
+      "source_url": "https://www.catticenter.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "chinese_writing_digital_humanities_ip",
+      "name": "汉语言深度写作/古籍数字人文与文化 IP 策划",
+      "domain_group": "文学·外语·历史与传播实务",
+      "tagline": "让经典文史底蕴在非虚构写作、数字古籍数据库与江南文化 IP 中焕发新生",
+      "not_limited_to_major": true,
+      "suitable_for": "汉语言文学、汉语国际教育、秘书学、历史学及数字出版等热爱文字、历史与文化创造的同学",
+      "suitable_majors": [
+        "汉语言文学",
+        "汉语言文学（师范）",
+        "汉语国际教育",
+        "秘书学",
+        "历史学（师范）",
+        "数字出版",
+        "档案学",
+        "美术学"
+      ],
+      "suitable_disciplines": [
+        "文学",
+        "历史学",
+        "艺术学"
+      ],
+      "summary": "依托苏州深厚吴文化底蕴与苏大文学院/历史文化学院实力，融合深度长文与创意文案写作、古籍标点整理与数字人文（GIS 历史地图/知识图谱/OCR 校对）、新书策划出版流程及博物馆/城市文化 IP 策划运营。",
+      "languages_and_tools": [
+        "Notion / Scrivener（长文管理）",
+        "QGIS / CBDB（中国历代人物传记数据库）",
+        "Gephi（人物关系网络）",
+        "识典古籍/OCR 校对",
+        "Markdown / LaTeX / InDesign",
+        "AI 辅助文献检索与提纲工具"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "古代汉语与现代汉语",
+          "中国古代/现当代文学史",
+          "中国通史与史料学",
+          "文学概论",
+          "写作学",
+          "编辑出版学概论"
+        ],
+        "extracurricular_skills": [
+          "多文体深度写作训练（非虚构人物特稿、书评影评、品牌故事、政务公文与创意脚本）",
+          "数字人文实操：CBDB/CHGIS 历史地理信息可视化、Gephi 文学人物社交网络图谱",
+          "古籍文献检索与电子整理（《四库全书》、爱如生/中华经典古籍库、标点校勘与版本学基础）",
+          "出版与文化 IP 策划案撰写（选题论证、读者画像、全渠道宣发与文创衍生品联动）"
+        ],
+        "recommended_resources": [
+          "哈佛大学中国历代人物传记资料库（CBDB）与开放下载指南",
+          "复旦/哈佛中国历史地理信息系统（CHGIS）公开数据集",
+          "“识典古籍”免费公益古籍数字化阅读与整理平台",
+          "《文心雕龙》《风格的要素》及优秀非虚构特稿精选"
+        ],
+        "extracurricular_core": [
+          "多文体深度写作训练（非虚构人物特稿、书评影评、品牌故事、政务公文与创意脚本）",
+          "数字人文实操：CBDB/CHGIS 历史地理信息可视化、Gephi 文学人物社交网络图谱",
+          "古籍文献检索与电子整理（《四库全书》、爱如生/中华经典古籍库、标点校勘与版本学基础）",
+          "出版与文化 IP 策划案撰写（选题论证、读者画像、全渠道宣发与文创衍生品联动）"
+        ],
+        "advanced_topics": [
+          "文化大模型微调语料策展与中华优秀传统文化出海",
+          "城市更新中的苏州园林/昆曲/评弹非遗数字IP开发",
+          "出版融媒体与知识付费内容产品经理"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：养成每周 1 篇高质量非虚构观察/读书笔记写作习惯，同时体验识典古籍与 CBDB 基础查询。",
+        "进阶实战（3-6个月）：选定 1 位作家/历史人物或一段苏州地方史，用 Gephi 或 QGIS 做出一张人物关系网/行迹地图配深度长文。",
+        "策划落地（6-9个月）：独立完成 1 份文化 IP 或数字出版物企划案（含样章、装帧建议、衍生文创与传播节奏）。",
+        "赛事与发表（9-12个月）：向校园报刊、优质公众号/杂志投稿，参加全国大学生文学创作、数字人文比赛、中华经典诵写讲或挑战杯。"
+      ],
+      "recommended_skills": [
+        "深度写作",
+        "数字人文",
+        "古籍整理",
+        "Gephi图谱",
+        "CHGIS地图",
+        "文化IP策划",
+        "编辑出版",
+        "公文写作"
+      ],
+      "related_lab_keywords": [
+        "文学",
+        "历史",
+        "古籍",
+        "数字人文",
+        "吴文化",
+        "非遗",
+        "出版",
+        "传播"
+      ],
+      "related_comp_keywords": [
+        "数字人文",
+        "诵写讲",
+        "写作",
+        "文学",
+        "挑战杯",
+        "国创赛",
+        "文创"
+      ],
+      "related_outlet_keywords": [
+        "内容策划",
+        "编辑出版",
+        "文案主笔",
+        "文博策展",
+        "公关宣传",
+        "秘书公文",
+        "汉语言教学",
+        "数字人文"
+      ],
+      "source_url": "https://projects.iq.harvard.edu/cbdb",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "journalism_doc_short_video_hosting",
+      "name": "全媒体新闻调查/纪录片与短视频导演剪辑/播音出镜",
+      "domain_group": "文学·外语·历史与传播实务",
+      "tagline": "掌控镜头语言、声音表现与事实核查，用视听作品讲述真实而有力量的时代故事",
+      "not_limited_to_major": true,
+      "suitable_for": "新闻、广电、广告、网新、播音、数字媒体艺术等热爱影像创作、现场报道与声音表达的同学",
+      "suitable_majors": [
+        "新闻学",
+        "广播电视学",
+        "网络与新媒体",
+        "广告学",
+        "播音与主持艺术",
+        "数字媒体艺术",
+        "数字出版"
+      ],
+      "suitable_disciplines": [
+        "文学",
+        "艺术学"
+      ],
+      "summary": "面向传媒学院全专业及校园影音爱好者，系统训练新闻调查与数据可视化核查、微纪录片/短视频导演与分镜脚本、摄影布光收音、达芬奇调色与 PR/AE 包装剪辑，以及播音发声、出镜表达与直播访谈控场。",
+      "languages_and_tools": [
+        "Premiere Pro / DaVinci Resolve",
+        "After Effects（动态字幕包装）",
+        "Audition（音频降噪混音）",
+        "专业微单/稳定器/收音麦",
+        "分镜脚本文档",
+        "Flourish / ECharts（数据新闻）"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "新闻采访与写作",
+          "视听语言",
+          "电视摄像与编辑",
+          "纪录片创作",
+          "播音发声学",
+          "融合新闻学"
+        ],
+        "extracurricular_skills": [
+          "前期筹备与视听语言：选题策划、采访提纲、三幕式叙事脚本、景别运镜与三点布光/干净收音",
+          "后期全链路：PR/达芬奇高效剪辑、J/L-Cut 声画节奏、一级/二级调色、Audition 人声修复与动效包装",
+          "数据新闻与事实核查（OSINT 开源信息交叉验证、地图/图表动态可视化解释新闻）",
+          "出镜与有声表达（气息控制、即兴评述、访谈追问与镜头亲和力）"
+        ],
+        "recommended_resources": [
+          "Blackmagic Design 官方免费 DaVinci Resolve 达芬奇剪辑调色认证教程",
+          "Reuters Digital Journalism 免费新闻核查与数字报道课程",
+          "Flourish 免费交互式数据新闻图表制作平台",
+          "《故事》《镜头在说话》与国内外获奖纪录片拉片分析"
+        ],
+        "extracurricular_core": [
+          "前期筹备与视听语言：选题策划、采访提纲、三幕式叙事脚本、景别运镜与三点布光/干净收音",
+          "后期全链路：PR/达芬奇高效剪辑、J/L-Cut 声画节奏、一级/二级调色、Audition 人声修复与动效包装",
+          "数据新闻与事实核查（OSINT 开源信息交叉验证、地图/图表动态可视化解释新闻）",
+          "出镜与有声表达（气息控制、即兴评述、访谈追问与镜头亲和力）"
+        ],
+        "advanced_topics": [
+          "AIGC 辅助分镜概念、AI 配音克隆合规边界与智能剪辑工作流",
+          "B站/YouTube 深度中视频账号冷启动与商业变现模型",
+          "大型晚会/赛事导播切换与多机位现场直播执行"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：完成 1 次达芬奇官方基础认证练习，并独立拍摄剪辑 1 条 90 秒主题快闪/人物特写短片。",
+        "进阶实战（3-6个月）：拉片 3 部优秀纪录片，组队完成 1 部 5-10 分钟微纪录片或 1 篇融合数据新闻报道。",
+        "出镜与运营（6-9个月）：尝试个人出镜口播/播客节目 5 期，用完播率与互动反馈迭代开场钩子与声音状态。",
+        "赛事与作品集（9-12个月）：打磨个人 Showreel 导演/剪辑/出镜作品集，参赛中国大学生电视节、大学生微电影展、大广赛、齐越节。"
+      ],
+      "recommended_skills": [
+        "导演分镜",
+        "达芬奇调色",
+        "PR/AE剪辑",
+        "新闻调查",
+        "数据新闻",
+        "收音布光",
+        "播音出镜",
+        "事实核查"
+      ],
+      "related_lab_keywords": [
+        "新闻",
+        "传播",
+        "纪录片",
+        "影视",
+        "视听",
+        "新媒体",
+        "播音",
+        "数据新闻"
+      ],
+      "related_comp_keywords": [
+        "大广赛",
+        "微电影",
+        "电视节",
+        "齐越节",
+        "计算机设计",
+        "数字媒体",
+        "新闻"
+      ],
+      "related_outlet_keywords": [
+        "视频导演",
+        "后期剪辑",
+        "记者编辑",
+        "主持人/播音",
+        "数据新闻",
+        "品牌公关",
+        "短视频编导",
+        "融媒体"
+      ],
+      "source_url": "https://www.blackmagicdesign.com/products/davinciresolve/training",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "tourism_mice_hotel_revenue",
+      "name": "文旅策划/会展活动与酒店收益管理",
+      "domain_group": "文学·外语·历史与传播实务",
+      "tagline": "以江南文旅资源与会展消费体验为核心，兼备创意场景策划与精细化收益运营",
+      "not_limited_to_major": true,
+      "suitable_for": "旅游管理、市场营销、电子商务、艺术设计、外语及历史文化等热爱体验经济与活动统筹的同学",
+      "suitable_majors": [
+        "旅游管理",
+        "市场营销",
+        "电子商务",
+        "工商管理",
+        "历史学（师范）",
+        "风景园林",
+        "英语",
+        "广告学",
+        "网络与新媒体"
+      ],
+      "suitable_disciplines": [
+        "管理学",
+        "经济学",
+        "历史学",
+        "文学"
+      ],
+      "summary": "立足苏州世界级园林文旅与长三角活跃会展经济，覆盖沉浸式文旅线路与节事策划、大型会议展览（MICE）全周期执行、酒店收益管理（RevPAR/ADR/OCC 动态定价模型）及目的地品牌营销与游客体验优化。",
+      "languages_and_tools": [
+        "Excel（收益定价与排期）",
+        "Figma / Canva（方案视觉）",
+        "甘特图/项目风险表",
+        "小红书/大众点评口碑分析",
+        "QGIS（文旅动线地图）",
+        "PPT 投标提案"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "旅游学概论",
+          "旅游规划与开发",
+          "酒店管理与运营",
+          "会展管理",
+          "服务营销",
+          "消费者行为学"
+        ],
+        "extracurricular_skills": [
+          "文旅产品与研学线路设计（客群洞察、动线规划、故事主线、成本报价与应急预案）",
+          "会展活动（MICE）全流程执行（议程编排、招商赞助包、场地流线、嘉宾接待与现场控场）",
+          "酒店收益管理核心指标计算（OCC 入住率、ADR 平均房价、RevPAR、需求预测与 OTA 渠道管控）",
+          "目的地数字化营销（本地生活矩阵、KOL 探店种草与用户差评 NLP/聚类改进体验）"
+        ],
+        "recommended_resources": [
+          "UNWTO（世界旅游组织）全球可持续旅游与数字文旅公开报告",
+          "苏州文旅官方公开活动案例与非遗活化项目资料",
+          "康奈尔大学酒店管理学院（CHR）收益管理开源白皮书",
+          "大型会议活动执行 SOP 清单模板与风险矩阵指南"
+        ],
+        "extracurricular_core": [
+          "文旅产品与研学线路设计（客群洞察、动线规划、故事主线、成本报价与应急预案）",
+          "会展活动（MICE）全流程执行（议程编排、招商赞助包、场地流线、嘉宾接待与现场控场）",
+          "酒店收益管理核心指标计算（OCC 入住率、ADR 平均房价、RevPAR、需求预测与 OTA 渠道管控）",
+          "目的地数字化营销（本地生活矩阵、KOL 探店种草与用户差评 NLP/聚类改进体验）"
+        ],
+        "advanced_topics": [
+          "文旅演艺、夜间经济与博物馆沉浸式剧本游创新",
+          "AI 行程规划助手与多语言入境游客服务优化",
+          "乡村振兴农文旅融合与生态康养民宿盈利模型"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：以苏州一条经典街区/园林为对象，调研游客痛点并完成一份包含地图动线与预算表的半日研学线路案。",
+        "进阶实战（3-6个月）：深度参与校园大型晚会、学术会议或校友节统筹，沉淀完整的执行甘特图、物料清单与复盘文档。",
+        "商业建模（6-9个月）：用 Excel 模拟一家精品酒店淡旺季动态定价与 OTA 佣金测算，输出 RevPAR 提升方案。",
+        "赛事冲刺（9-12个月）：参加全国大学生红色旅游创意策划大赛、文旅创意设计大赛或挑战杯/市场调查大赛。"
+      ],
+      "recommended_skills": [
+        "文旅策划",
+        "会展执行",
+        "收益管理",
+        "研学线路",
+        "项目管理",
+        "OTA运营",
+        "品牌营销",
+        "成本测算"
+      ],
+      "related_lab_keywords": [
+        "旅游",
+        "会展",
+        "酒店",
+        "文旅",
+        "文创",
+        "服务管理",
+        "消费",
+        "非遗"
+      ],
+      "related_comp_keywords": [
+        "红色旅游",
+        "旅游创意",
+        "市场调查",
+        "三创赛",
+        "挑战杯",
+        "国创赛"
+      ],
+      "related_outlet_keywords": [
+        "文旅策划",
+        "活动运营",
+        "酒店管培",
+        "会展项目",
+        "品牌营销",
+        "OTA运营",
+        "研学导师",
+        "目的地运营"
+      ],
+      "source_url": "https://www.unwto.org/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "visual_brand_aigc_blender_c4d",
+      "name": "视觉传达/品牌包装/AIGC 商业设计与 Blender/C4D 三维动效",
+      "domain_group": "艺术·设计·音乐与体育康复",
+      "tagline": "把品牌策略、平面构成与实时 3D 动效及 AIGC 工作流融合为商业级视觉表达",
+      "not_limited_to_major": true,
+      "suitable_for": "视传、数媒、广告、产品、艺术设计学及对品牌审美、三维视觉和 AI 设计充满热情的同学",
+      "suitable_majors": [
+        "视觉传达设计",
+        "数字媒体艺术",
+        "艺术设计学",
+        "美术学",
+        "广告学",
+        "服装与服饰设计",
+        "网络与新媒体"
+      ],
+      "suitable_disciplines": [
+        "艺术学",
+        "文学"
+      ],
+      "summary": "面向艺术学院视觉传达、数媒艺术及跨专业审美爱好者，系统掌握品牌识别系统（VI/包装结构/印前规范）、字体与网格排版、Blender/Cinema 4D 材质灯光与产品动效渲染，以及可控的 AIGC（ComfyUI/Midjourney/ControlNet）商业视觉流水线。",
+      "languages_and_tools": [
+        "Blender / Cinema 4D",
+        "Adobe Illustrator / Photoshop / InDesign",
+        "After Effects",
+        "Figma",
+        "ComfyUI / ControlNet",
+        "刀版印前软件"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "设计构成与色彩",
+          "字体设计与版式设计",
+          "品牌形象设计（VI）",
+          "包装设计",
+          "摄影基础",
+          "中外设计史"
+        ],
+        "extracurricular_skills": [
+          "品牌全案视觉逻辑（调研定位-核心符号-字体网格-色彩系统-延展规范与 Mockup 样机）",
+          "Blender（免费开源）或 C4D 建模、PBR 节点材质、影棚三点布光与动态产品短片渲染",
+          "包装刀版结构、特种纸工艺（烫金/击凸/UV）与 CMYK 印前出血规范",
+          "可控 AIGC 商业工作流（ComfyUI 节点编排、ControlNet 线稿控图、局部重绘与商用版权合规）"
+        ],
+        "recommended_resources": [
+          "Blender 官方免费学习门户（Blender Studio / Fundamentals）",
+          "Adobe HelpX 官方教程与字体排版指南",
+          "ComfyUI 官方节点文档与开源工作流社区",
+          "Pentagram / 站酷 / Behance 顶尖商业品牌全案拆解"
+        ],
+        "extracurricular_core": [
+          "品牌全案视觉逻辑（调研定位-核心符号-字体网格-色彩系统-延展规范与 Mockup 样机）",
+          "Blender（免费开源）或 C4D 建模、PBR 节点材质、影棚三点布光与动态产品短片渲染",
+          "包装刀版结构、特种纸工艺（烫金/击凸/UV）与 CMYK 印前出血规范",
+          "可控 AIGC 商业工作流（ComfyUI 节点编排、ControlNet 线稿控图、局部重绘与商用版权合规）"
+        ],
+        "advanced_topics": [
+          "动态品牌识别（Motion Branding）与可变字体设计",
+          "AIGC 视频广告（Sora/可灵类流程+实拍合成）",
+          "交互展陈与投影 Mapping 视觉艺术"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：用 Blender 独立完成一套“甜甜圈/咖啡杯/数码小件”材质布光静帧，并复习经典瑞士国际主义网格排版。",
+        "进阶实战（3-6个月）：虚构或改造一个真实苏州老字号/茶饮品牌，产出包含 Logo、配色、字体、包装刀版与 3D 渲染的品牌手册。",
+        "AI 工作流（6-9个月）：搭建一套从手绘草图→ComfyUI 材质生成→PS 精修→AE 动效合成的完整商单级工作流。",
+        "赛事与作品集（9-12个月）：打磨 3-4 个完整 Behance 级项目排版，参赛大广赛、未来设计师 NCDA、中国好创意、红点/iF 学生组。"
+      ],
+      "recommended_skills": [
+        "Blender/C4D",
+        "品牌VI",
+        "包装工艺",
+        "字体排版",
+        "ComfyUI",
+        "AE动效",
+        "Figma",
+        "商业视觉"
+      ],
+      "related_lab_keywords": [
+        "视觉设计",
+        "品牌",
+        "三维",
+        "AIGC",
+        "数字媒体",
+        "美术",
+        "交互",
+        "包装"
+      ],
+      "related_comp_keywords": [
+        "大广赛",
+        "未来设计师",
+        "NCDA",
+        "好创意",
+        "设计",
+        "红点",
+        "数字媒体"
+      ],
+      "related_outlet_keywords": [
+        "品牌设计师",
+        "视觉设计",
+        "包装设计",
+        "3D动效师",
+        "AIGC设计师",
+        "电商设计",
+        "美术指导",
+        "创意总监"
+      ],
+      "source_url": "https://www.blender.org/support/tutorials/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "industrial_product_spatial_heritage",
+      "name": "工业产品设计/空间环艺渲染与非遗文创商业化",
+      "domain_group": "艺术·设计·音乐与体育康复",
+      "tagline": "从人机工学到苏作非遗匠心，打造可量产的产品原型与有温度的商业空间",
+      "not_limited_to_major": true,
+      "suitable_for": "产品设计、环境设计、服装与服饰、美术学及建筑背景，希望作品能真正被使用与购买的同学",
+      "suitable_majors": [
+        "产品设计",
+        "环境设计",
+        "服装与服饰设计",
+        "美术学",
+        "艺术设计学",
+        "建筑学",
+        "风景园林"
+      ],
+      "suitable_disciplines": [
+        "艺术学",
+        "工学"
+      ],
+      "summary": "围绕工业产品设计、环境设计与苏州丰富非遗（苏绣/桃花坞年画/核雕/竹编/宋锦/紫砂）资源，涵盖 Rhino+KeyShot 工业渲染、CMF 材质工艺调研、商业展陈空间施工图与动线、模型打样及非遗文创众筹/供应链落地。",
+      "languages_and_tools": [
+        "Rhino / KeyShot",
+        "AutoCAD（施工图基础）",
+        "SketchUp / D5 渲染器",
+        "Adobe PS/AI",
+        "3D 打印 / 激光切割打样",
+        "CMF 材质库"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "工业设计概论",
+          "人机工程学",
+          "产品材料与工艺",
+          "环境空间设计",
+          "模型制作",
+          "设计心理学"
+        ],
+        "extracurricular_skills": [
+          "用户痛点调研（场景观察、人机尺寸校核、竞品拆解）与工业设计草图表达",
+          "Rhino 曲面造型 + KeyShot 真实材质（拉丝金属/磨砂塑胶/织物）渲染与爆炸分解图",
+          "环境空间平面动线、照明色温搭配与基础 AutoCAD 装饰施工节点图规范",
+          "非遗文创商业化链路（文化纹样转译→打样控成本→包装→线上众筹/博物馆店入驻）"
+        ],
+        "recommended_resources": [
+          "KeyShot 官方学习教程与 CMF 材质库文档",
+          "iF / Red Dot 红点设计大奖官网学生获奖作品分析",
+          "中国非物质文化遗产网（工艺与传承图谱）",
+          "《设计心理学》（唐·诺曼）核心人因原则"
+        ],
+        "extracurricular_core": [
+          "用户痛点调研（场景观察、人机尺寸校核、竞品拆解）与工业设计草图表达",
+          "Rhino 曲面造型 + KeyShot 真实材质（拉丝金属/磨砂塑胶/织物）渲染与爆炸分解图",
+          "环境空间平面动线、照明色温搭配与基础 AutoCAD 装饰施工节点图规范",
+          "非遗文创商业化链路（文化纹样转译→打样控成本→包装→线上众筹/博物馆店入驻）"
+        ],
+        "advanced_topics": [
+          "医疗康养/适老化智能硬件工业设计",
+          "快闪店、博物馆特展与沉浸式空间叙事设计",
+          "可持续再生材料在消费品与家具中的创新应用"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：每日坚持产品手绘草图与结构拆解，完成 1 件日常小家电或桌面器物的 Rhino+KeyShot 渲染练习。",
+        "进阶实战（3-6个月）：深入苏州博物馆或手工艺街区调研非遗技艺，设计 1 套兼顾美学与低成本量产的文创产品系列。",
+        "打样验证（6-9个月）：用 3D 打印或手工模型做真实尺寸抓握测试，或输出一份完整的空间平面/立面/D5 漫游方案。",
+        "赛事与落地（9-12个月）：冲刺全国大学生工业设计大赛、米兰设计周中国高校展、iF/红点新锐奖或对接电商/文创市集试卖。"
+      ],
+      "recommended_skills": [
+        "Rhino建模",
+        "KeyShot渲染",
+        "人机工学",
+        "CMF工艺",
+        "空间设计",
+        "施工图基础",
+        "非遗文创",
+        "实物打样"
+      ],
+      "related_lab_keywords": [
+        "工业设计",
+        "产品",
+        "环境设计",
+        "非遗",
+        "文创",
+        "CMF",
+        "适老化",
+        "展陈"
+      ],
+      "related_comp_keywords": [
+        "工业设计",
+        "米兰设计",
+        "未来设计师",
+        "NCDA",
+        "好创意",
+        "文创",
+        "国创赛"
+      ],
+      "related_outlet_keywords": [
+        "工业设计师",
+        "产品经理",
+        "空间设计",
+        "展陈设计",
+        "文创开发",
+        "CMF设计",
+        "家具设计",
+        "非遗品牌"
+      ],
+      "source_url": "https://www.keyshot.com/resources/learning/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "music_daw_production_stage_curation",
+      "name": "音乐编曲制作 DAW/声乐器乐舞台与策展",
+      "domain_group": "艺术·设计·音乐与体育康复",
+      "tagline": "结合学院派演奏演唱功底与现代数字音频制作，走向影视游戏配乐与演艺策展",
+      "not_limited_to_major": true,
+      "suitable_for": "音乐表演、音乐学（师范）及对编曲制作、播客声音设计、舞台演出和艺术策展感兴趣的同学",
+      "suitable_majors": [
+        "音乐表演",
+        "音乐学（师范）",
+        "播音与主持艺术",
+        "数字媒体艺术",
+        "美术学"
+      ],
+      "suitable_disciplines": [
+        "艺术学"
+      ],
+      "summary": "立足苏州大学音乐学院专业资源，打通数字音频工作站（DAW：Logic Pro/Cubase/FL Studio/Ableton）、MIDI 编曲与四大件配器、混音母带基础、游戏/影视交互式配乐（FMOD/Wwise 入门），以及音乐会/艺术节策划执行与音乐师范教学。",
+      "languages_and_tools": [
+        "Logic Pro / Cubase / Ableton Live",
+        "Sibelius / MuseScore（打谱）",
+        "iZotope / FabFilter 插件生态",
+        "FMOD / Wwise（游戏音频入门）",
+        "音频接口与电容麦录音",
+        "演艺活动统筹表"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "乐理与视唱练耳",
+          "和声学与曲式分析",
+          "复调与配器基础",
+          "声乐/器乐主科",
+          "中外音乐史",
+          "合唱指挥"
+        ],
+        "extracurricular_skills": [
+          "DAW 数字音频全流程（MIDI 编曲、录音摆位与降噪、EQ/压缩/混响基础混音与响度标准）",
+          "现代流行/国风/影视配乐和弦进行与织体编写，以及 Sibelius/MuseScore 规范打谱",
+          "游戏/短视频情绪配乐与音效（Foley）设计，初步认识 FMOD/Wwise 互动音频中间件",
+          "音乐会/艺术沙龙策展与舞台监督（节目单编排、音响灯光 Cue 表、票务宣发与版权意识）"
+        ],
+        "recommended_resources": [
+          "MuseScore 开源免费打谱软件与官方学习社区",
+          "Ableton Learning Music（零门槛交互式乐理与编曲网站）",
+          "Audiokinetic Wwise 官方免费认证课程（Wwise-101）",
+          "Apple Logic Pro / Steinberg Cubase 官方技术手册"
+        ],
+        "extracurricular_core": [
+          "DAW 数字音频全流程（MIDI 编曲、录音摆位与降噪、EQ/压缩/混响基础混音与响度标准）",
+          "现代流行/国风/影视配乐和弦进行与织体编写，以及 Sibelius/MuseScore 规范打谱",
+          "游戏/短视频情绪配乐与音效（Foley）设计，初步认识 FMOD/Wwise 互动音频中间件",
+          "音乐会/艺术沙龙策展与舞台监督（节目单编排、音响灯光 Cue 表、票务宣发与版权意识）"
+        ],
+        "advanced_topics": [
+          "杜比全景声（Dolby Atmos）空间音频混音初探",
+          "AI 音乐辅助工具（Suno/Udio）创意采样与版权红线",
+          "非遗江南丝竹/昆曲元素与现代电子音乐跨界融合"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：熟练一款 DAW 与 MuseScore，扒谱并复刻 1 首经典流行或影视配乐的 1 分钟片段。",
+        "进阶实战（3-6个月）：联合传媒/数媒/游戏同学，为 1 部微电影、短动画或 GameJam 小游戏原创配乐与音效。",
+        "舞台策展（6-9个月）：独立策划一场校园室内乐/原创音乐专场或音乐科普沙龙，沉淀完整舞台 Cue 表与多机位高清录像。",
+        "作品集与赛事（9-12个月）：整理个人音频作品集（云端试听页/视频），参加大学生艺术展演（大艺展）、金钟奖高校选拔或影视音频比赛。"
+      ],
+      "recommended_skills": [
+        "DAW编曲",
+        "混音母带",
+        "录音技术",
+        "游戏配乐",
+        "打谱",
+        "舞台策划",
+        "音乐教学",
+        "声音设计"
+      ],
+      "related_lab_keywords": [
+        "音乐",
+        "音频",
+        "配乐",
+        "声音",
+        "艺术",
+        "舞台",
+        "策展",
+        "非遗"
+      ],
+      "related_comp_keywords": [
+        "大艺展",
+        "音乐",
+        "艺术展演",
+        "游戏",
+        "微电影",
+        "计算机设计",
+        "数字媒体"
+      ],
+      "related_outlet_keywords": [
+        "编曲制作人",
+        "游戏音频",
+        "影视配乐",
+        "演艺策划",
+        "音乐教师",
+        "录音混音",
+        "舞台监督",
+        "文化馆"
+      ],
+      "source_url": "https://learningmusic.ableton.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "sports_rehab_sc_event_ops",
+      "name": "运动康复评估/体能科学训练与体育赛事运营",
+      "domain_group": "艺术·设计·音乐与体育康复",
+      "tagline": "以运动生物力学与循证康复处方护航竞技健康，用专业运营点燃大型体育赛事",
+      "not_limited_to_major": true,
+      "suitable_for": "运动康复、体育教育、运动训练、武术与民族传统体育及关注大健康体育产业的同学",
+      "suitable_majors": [
+        "运动康复",
+        "体育教育（师范）",
+        "运动训练",
+        "武术与民族传统体育",
+        "护理学",
+        "旅游管理"
+      ],
+      "suitable_disciplines": [
+        "理学",
+        "教育学",
+        "医学",
+        "管理学"
+      ],
+      "summary": "面向体育学院四大专业及健康运动爱好者，融合 FMS 功能性动作筛查与肌骨评估、运动贴扎与急性损伤应急处置、科学力量与体能训练周期化设计（CSCS 体系），以及马拉松/校园联赛/电竞赛事商务招商与现场运营。",
+      "languages_and_tools": [
+        "FMS / 肌骨评估量表",
+        "Dartfish / Kinovea（免费动作视频分析）",
+        "Excel（周期化训练负荷）",
+        "肌内效贴与物理因子设备",
+        "赛事规程与执行手册",
+        "心肺复苏/急救 AED 认证"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "运动解剖学与生理学",
+          "运动生物力学",
+          "运动医学与伤病急救",
+          "体能训练理论",
+          "体育竞赛组织管理",
+          "体育教育学"
+        ],
+        "extracurricular_skills": [
+          "动作评估与视频生物力学分析（Kinovea 追踪关节角度、步态分析、FMS 7 项筛查）",
+          "循证运动处方与周期化体能计划（渐进超负荷、RPE 疲劳监控、退阶/进阶动作库）",
+          "运动急性损伤现场处置（POLICE/PEACE&LOVE 原则、肌内效贴扎、CPR/AED 急救认证）",
+          "体育赛事全流程运营（竞赛规程编排、裁判分工、医疗安全保障、赞助权益与融媒传播）"
+        ],
+        "recommended_resources": [
+          "Kinovea 免费开源运动生物力学视频分析软件与指南",
+          "NSCA-CSCS / ACSM 体能与运动医学公开核心知识框架",
+          "中国红十字会应急救护（CPR+AED）官方认证与培训平台",
+          "国家体育总局科学健身与青少年体质健康标准"
+        ],
+        "extracurricular_core": [
+          "动作评估与视频生物力学分析（Kinovea 追踪关节角度、步态分析、FMS 7 项筛查）",
+          "循证运动处方与周期化体能计划（渐进超负荷、RPE 疲劳监控、退阶/进阶动作库）",
+          "运动急性损伤现场处置（POLICE/PEACE&LOVE 原则、肌内效贴扎、CPR/AED 急救认证）",
+          "体育赛事全流程运营（竞赛规程编排、裁判分工、医疗安全保障、赞助权益与融媒传播）"
+        ],
+        "advanced_topics": [
+          "穿戴设备（HRV/IMU/测力台）运动负荷数据分析",
+          "办公室久坐/跑者/老龄肌少症运动健康IP科普",
+          "体教融合背景下校园体育俱乐部商业化运营"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：考取红十字急救/AED 证，掌握 Kinovea 对深蹲、跑步或挥拍动作做基础关节角度视频分析。",
+        "进阶实战（3-6个月）：跟随校队或健身社团做 1 位受试者 8 周体能/姿态干预跟踪，记录前后测数据并撰写案例报告。",
+        "赛事实践（6-9个月）：深度参与校运会、苏州马拉松/金鸡湖半马志愿者或地方体育赛事裁判与执行工作。",
+        "考证与参赛（9-12个月）：规划康复治疗师/NSCA/国职健身教练/体育教资路径，参赛体育科技、运动康复技能或三创赛。"
+      ],
+      "recommended_skills": [
+        "FMS评估",
+        "体能训练",
+        "运动康复",
+        "动作分析",
+        "急救CPR",
+        "赛事运营",
+        "肌内效贴",
+        "体育教资"
+      ],
+      "related_lab_keywords": [
+        "体育",
+        "康复",
+        "体能",
+        "运动医学",
+        "生物力学",
+        "武术",
+        "健康",
+        "赛事"
+      ],
+      "related_comp_keywords": [
+        "体育",
+        "运动康复",
+        "武术",
+        "体能",
+        "健康",
+        "三创赛",
+        "挑战杯"
+      ],
+      "related_outlet_keywords": [
+        "康复治疗师",
+        "体能教练",
+        "体育教师",
+        "赛事运营",
+        "体育品牌",
+        "队医助理",
+        "运动健康",
+        "武术传承"
+      ],
+      "source_url": "https://www.kinovea.org/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "k12_teaching_design_smart_edtech",
+      "name": "中小学学科教学设计/教资试讲说课与智慧课堂教育技术",
+      "domain_group": "师范·教育与心理应用",
+      "tagline": "以新课标核心素养与数字化教学工具锻造“能讲、会研、懂技术”的卓越未来教师",
+      "not_limited_to_major": true,
+      "suitable_for": "所有师范类专业（语文/数学/英语/物理/化学/历史/美术/音乐/体育/思政/教育/学前）及立志从教的同学",
+      "suitable_majors": [
+        "汉语言文学（师范）",
+        "英语（师范）",
+        "数学与应用数学",
+        "物理学（师范）",
+        "化学（师范）",
+        "历史学（师范）",
+        "思想政治教育（师范）",
+        "美术学（师范）",
+        "音乐学（师范）",
+        "体育教育（师范）",
+        "教育学（师范）",
+        "教育技术学",
+        "学前教育"
+      ],
+      "suitable_disciplines": [
+        "教育学",
+        "文学",
+        "理学",
+        "历史学",
+        "法学",
+        "艺术学"
+      ],
+      "summary": "全面覆盖苏大 9 大师范专业及所有计划考取教师资格证、进编制学校的同学，系统训练大单元教学设计与教案撰写、10 分钟无生试讲与说课打磨、班主任工作案例，以及智慧课堂技术（希沃白板/GeoGebra/交互课件/AI 助教出题与学情分析）。",
+      "languages_and_tools": [
+        "希沃白板 5",
+        "GeoGebra / 仿真实验工具",
+        "PPT / Keynote 教学动画",
+        "OBS / 剪映（微课录制）",
+        "板书规范与教学评价表",
+        "AI 备课与分层练习设计"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "教育学原理",
+          "教育心理学",
+          "课程与教学论",
+          "学科课程标准与教材分析",
+          "现代教育技术",
+          "班级管理与德育"
+        ],
+        "extracurricular_skills": [
+          "新课标大单元教学设计（学习目标拆解、核心素养导向、评价任务与教学评一致性）",
+          "10 分钟高质量无生试讲与说课（导入钩子、问题链推进、板书结构美观、模拟互动与教姿教态）",
+          "国家中小学教师资格证（笔试科一/科二/科三+面试结构化问答）系统备考与江苏教师编制考情梳理",
+          "教育技术赋能：希沃白板交互活动、GeoGebra 数学/物理动态可视化、微课剪辑与 AI 个性化习题反馈"
+        ],
+        "recommended_resources": [
+          "国家中小学智慧教育平台（basic.smartedu.cn，海量名师公开课与电子教材）",
+          "教育部义务教育与普通高中各学科课程标准（2022/新版）",
+          "中国教育考试网（中小学教师资格考试 NTCE 官方大纲）",
+          "GeoGebra 免费动态数学/科学交互教学社区"
+        ],
+        "extracurricular_core": [
+          "新课标大单元教学设计（学习目标拆解、核心素养导向、评价任务与教学评一致性）",
+          "10 分钟高质量无生试讲与说课（导入钩子、问题链推进、板书结构美观、模拟互动与教姿教态）",
+          "国家中小学教师资格证（笔试科一/科二/科三+面试结构化问答）系统备考与江苏教师编制考情梳理",
+          "教育技术赋能：希沃白板交互活动、GeoGebra 数学/物理动态可视化、微课剪辑与 AI 个性化习题反馈"
+        ],
+        "advanced_topics": [
+          "教育实证研究与课堂观察量表开发",
+          "K12 项目式学习（PBL）与人工智能通识课程设计",
+          "学前/特殊教育观察记录与家园共育沟通技巧"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：精读目标学科新版课标，在国家智慧教育平台观摩 10 节省级优质课并逐帧记录问题链与板书。",
+        "进阶实战（3-6个月）：独立完成 3 份不同课型教案与交互课件，对镜录像练习 10 分钟试讲并逐字复盘语速与停顿。",
+        "支教与实习（6-9个月）：参与校园师范技能俱乐部、暑期公益支教或教育见习实习，积累真实班主任处理与答疑经验。",
+        "赛事与考证（9-12个月）：考取教师资格证与普通话二级甲等/一级乙等，参赛“田家炳杯”或全国师范生教学技能竞赛、江苏省师范生技能大赛。"
+      ],
+      "recommended_skills": [
+        "教学设计",
+        "无生试讲",
+        "说课打磨",
+        "教师资格证",
+        "希沃白板",
+        "GeoGebra",
+        "微课录制",
+        "板书规范"
+      ],
+      "related_lab_keywords": [
+        "教育",
+        "课程",
+        "教学",
+        "教育技术",
+        "学科教学",
+        "学前",
+        "德育",
+        "智慧课堂"
+      ],
+      "related_comp_keywords": [
+        "师范生",
+        "田家炳",
+        "教学技能",
+        "课件",
+        "微课",
+        "三下乡",
+        "计算机设计"
+      ],
+      "related_outlet_keywords": [
+        "中小学教师",
+        "教研员",
+        "教育科技",
+        "课程设计",
+        "学前教育",
+        "培训讲师",
+        "高校辅导员",
+        "教育选调"
+      ],
+      "source_url": "https://basic.smartedu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "applied_psych_counseling_ux_stats",
+      "name": "应用心理学/心理咨询实务与 UX 用户研究量表统计",
+      "domain_group": "师范·教育与心理应用",
+      "tagline": "用实证测量、共情倾听与行为实验洞悉人心，横跨心理服务与科技产品用户研究",
+      "not_limited_to_major": true,
+      "suitable_for": "应用心理学、教育学、学前教育、社会工作及对产品用研、市场洞察和助人工作感兴趣的同学",
+      "suitable_majors": [
+        "应用心理学",
+        "教育学（师范）",
+        "学前教育",
+        "社会工作",
+        "市场营销",
+        "产品设计",
+        "视觉传达设计"
+      ],
+      "suitable_disciplines": [
+        "理学",
+        "教育学",
+        "法学",
+        "管理学"
+      ],
+      "summary": "发挥应用心理学与社会/设计交叉魅力，覆盖心理咨询基础技术与伦理（共情、倾听、危机识别与界限）、经典心理实验编程（PsychoPy/E-Prime）、问卷量表编制与结构方程模型（SPSS/JASP/Mplus/R），以及互联网 UX 用户研究与可用性测试。",
+      "languages_and_tools": [
+        "SPSS / JASP / Jamovi",
+        "R (lavaan 结构方程)",
+        "PsychoPy（实验编程）",
+        "Figma / 飞书访谈整理",
+        "Eye-Tracking / 眼动概念",
+        "Zotero"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "普通心理学",
+          "实验心理学",
+          "心理统计学",
+          "心理测量学",
+          "发展心理学",
+          "社会心理学",
+          "咨询心理学"
+        ],
+        "extracurricular_skills": [
+          "实证心理统计与量表信效度（探索性/验证性因子分析 EFA/CFA、中介与调节效应检验 PROCESS/lavaan）",
+          "PsychoPy/开源平台搭建反应时、Stroop、N-back 等认知与行为实验范式",
+          "助人倾听技术与专业伦理（保密与例外原则、识别高危信号并规范转介校心理中心）",
+          "商业 UX 用户研究转化：用户深度访谈、卡片分类、眼动/热力图解读与可用性测试报告"
+        ],
+        "recommended_resources": [
+          "JASP / Jamovi 免费开源统计软件与官方教程",
+          "PsychoPy 官方实验编写文档（Python/Builder 双模式）",
+          "《心理测量与统计》与中国心理学会临床与咨询心理学工作伦理守则",
+          "Nielsen Norman Group（NN/g）开源 UX 研究方法文章库"
+        ],
+        "extracurricular_core": [
+          "实证心理统计与量表信效度（探索性/验证性因子分析 EFA/CFA、中介与调节效应检验 PROCESS/lavaan）",
+          "PsychoPy/开源平台搭建反应时、Stroop、N-back 等认知与行为实验范式",
+          "助人倾听技术与专业伦理（保密与例外原则、识别高危信号并规范转介校心理中心）",
+          "商业 UX 用户研究转化：用户深度访谈、卡片分类、眼动/热力图解读与可用性测试报告"
+        ],
+        "advanced_topics": [
+          "脑电（EEG/ERPs）与 fNIRS 认知神经科学数据分析（MNE-Python）",
+          "大模型心理陪伴对话安全评测与人机信任研究",
+          "企业员工心理援助（EAP）与人才胜任力测评"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：熟练 JASP 或 SPSS 完成一次公开心理学数据的 t 检验、方差分析与相关回归解读。",
+        "进阶实战（3-6个月）：用 PsychoPy 搭建 1 个经典行为实验或完成 1 份完整量表 EFA/CFA 与中介效应分析报告。",
+        "应用落地（6-9个月）：结合校园公益担任朋辈心理委员/热线志愿（严守伦理边界），或联合开发团队完成 1 轮产品可用性测试。",
+        "赛事与深造（9-12个月）：联系心理实验室进组科研，参加全国大学生心理学创新实验/应用设计竞赛、挑战杯或市场调查大赛。"
+      ],
+      "recommended_skills": [
+        "心理统计",
+        "量表编制",
+        "中介调节",
+        "PsychoPy",
+        "UX用户研究",
+        "访谈技巧",
+        "咨询伦理",
+        "JASP/SPSS"
+      ],
+      "related_lab_keywords": [
+        "心理",
+        "认知",
+        "脑电",
+        "发展",
+        "社会心理",
+        "教育心理",
+        "人因",
+        "用户体验"
+      ],
+      "related_comp_keywords": [
+        "心理学",
+        "人因",
+        "市场调查",
+        "挑战杯",
+        "国创赛",
+        "科普"
+      ],
+      "related_outlet_keywords": [
+        "用户研究员UXR",
+        "心理教师",
+        "HR测评",
+        "市场研究",
+        "心理咨询助理",
+        "产品研究",
+        "认知科研",
+        "EAP服务"
+      ],
+      "source_url": "https://www.psychopy.org/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "academic_writing_origin_latex_repro",
+      "name": "学术论文英文写作/Origin&LaTeX 科研绘图与开源复现",
+      "domain_group": "全校通用硬核加分能力",
+      "tagline": "面向全学科本科生的通用科研入门底盘：检索、阅读、作图、排版与诚信复现",
+      "not_limited_to_major": true,
+      "suitable_for": "全校 29 个学院所有有志于进实验室、发论文、冲刺保研或海外深造的各年级本科生",
+      "suitable_majors": [
+        "全校各专业通用（尤适理工/医学/经管/文史科研预备同学）",
+        "数学与应用数学",
+        "物理学",
+        "化学",
+        "临床医学",
+        "药学",
+        "计算机科学与技术",
+        "光电信息科学与工程",
+        "电子信息工程",
+        "集成电路设计与集成系统",
+        "微电子科学与工程",
+        "经济学",
+        "汉语言文学"
+      ],
+      "suitable_disciplines": [
+        "理学",
+        "工学",
+        "医学",
+        "农学",
+        "经济学",
+        "管理学",
+        "法学",
+        "文学",
+        "历史学",
+        "哲学",
+        "教育学",
+        "艺术学"
+      ],
+      "summary": "无论你身处文理工医哪一学院，只要计划保研、读博、申请海外名校或冲击大创/挑战杯高奖，都需要一套标准化的科研工具链：Zotero 文献管理、学术英文结构化写作（IMRaD）、Origin/R/Python/Inkscape 顶刊级组图、Overleaf LaTeX 排版与代码/数据开源复现规范。",
+      "languages_and_tools": [
+        "Zotero / EndNote",
+        "Overleaf / LaTeX",
+        "OriginPro / GraphPad Prism",
+        "Python (matplotlib/seaborn) / ggplot2",
+        "Inkscape / BioRender",
+        "Git / Zenodo"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "大学英语（学术阅读）",
+          "概率统计与科研方法通识",
+          "图书馆文献检索讲座",
+          "学科前沿导论课"
+        ],
+        "extracurricular_skills": [
+          "精准文献检索与管理（Web of Science/PubMed/CNKI 布尔检索式、Zotero 插件自动引文与笔记卡片）",
+          "IMRaD 英文学术论文逻辑结构（Introduction 漏斗、Method 可复现细节、Results 客观呈现、Discussion 机制局限）",
+          "出版级科研可视化规范（色盲友好配色、分辨率 DPI、矢量图 SVG/PDF、多图面板对齐与清晰图注）",
+          "Overleaf LaTeX 长文档与 BibTeX 编译排版、学术汇报 Beamer PPT 及科研诚信红线（杜绝篡改与查重风险）"
+        ],
+        "recommended_resources": [
+          "Overleaf 官方 30 分钟 LaTeX 入门与常用期刊模板库",
+          "Zotero 官方中文使用文档与文献工作流指南",
+          "《Nature》/《Science》官方图表制作与科研写作规范专栏",
+          "GitHub / Zenodo 代码与数据可复现性（FAIR 原则）指南"
+        ],
+        "extracurricular_core": [
+          "精准文献检索与管理（Web of Science/PubMed/CNKI 布尔检索式、Zotero 插件自动引文与笔记卡片）",
+          "IMRaD 英文学术论文逻辑结构（Introduction 漏斗、Method 可复现细节、Results 客观呈现、Discussion 机制局限）",
+          "出版级科研可视化规范（色盲友好配色、分辨率 DPI、矢量图 SVG/PDF、多图面板对齐与清晰图注）",
+          "Overleaf LaTeX 长文档与 BibTeX 编译排版、学术汇报 Beamer PPT 及科研诚信红线（杜绝篡改与查重风险）"
+        ],
+        "advanced_topics": [
+          "PRISMA/审稿意见逐条回复（Rebuttal Letter）写作策略",
+          "arXiv / 预印本追踪自动化工作流",
+          "开源仓库 README 与论文补充材料标准化发布"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：安装 Zotero 与 Overleaf，学会使用苏大图书馆数据库下载核心文献并建立 20 篇方向阅读表格。",
+        "进阶实战（3-6个月）：精读本专业 3 篇高引用论文并复现其中 1 张核心数据图或统计表格，严格按矢量格式排版。",
+        "写作训练（6-9个月）：用 LaTeX 或规范 Word 撰写 1 篇课程小综述或实验报告，请导师/师兄师姐做一轮模拟同行评议。",
+        "成果沉淀（9-12个月）：形成可展示的 GitHub/作品集或大创结题报告，为夏令营、预推免或留学申请储备强力证据。"
+      ],
+      "recommended_skills": [
+        "Zotero",
+        "LaTeX",
+        "Origin绘图",
+        "学术英文写作",
+        "文献检索",
+        "科研诚信",
+        "统计作图",
+        "开源复现"
+      ],
+      "related_lab_keywords": [
+        "科研",
+        "交叉",
+        "创新",
+        "实验室",
+        "前沿",
+        "学术"
+      ],
+      "related_comp_keywords": [
+        "挑战杯",
+        "国创赛",
+        "数学建模",
+        "生命科学",
+        "物理学术",
+        "大创"
+      ],
+      "related_outlet_keywords": [
+        "保研读研",
+        "海外深造",
+        "科研助理",
+        "研发工程师",
+        "行业研究员",
+        "技术写作"
+      ],
+      "source_url": "https://www.overleaf.com/learn",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "ai_office_nocode_coze_dify",
+      "name": "AI 办公提效与零代码工作流搭建 Coze/Dify/多维表",
+      "domain_group": "全校通用硬核加分能力",
+      "tagline": "不会写复杂代码也能造出智能应用与自动化助手，成倍放大任意专业生产力",
+      "not_limited_to_major": true,
+      "suitable_for": "全校各学院同学，尤其是文史哲经管法医艺及想快速落地个人效率工具的“零代码创作者”",
+      "suitable_majors": [
+        "全校各专业通用（尤适文/法/商/医/艺/教零基础跨界）",
+        "行政管理",
+        "秘书学",
+        "网络与新媒体",
+        "市场营销",
+        "电子商务",
+        "信息资源管理",
+        "教育技术学",
+        "工商管理"
+      ],
+      "suitable_disciplines": [
+        "管理学",
+        "经济学",
+        "文学",
+        "法学",
+        "历史学",
+        "哲学",
+        "教育学",
+        "艺术学",
+        "医学",
+        "工学",
+        "理学",
+        "农学"
+      ],
+      "summary": "面向非计算机与全校跨专业同学，系统掌握结构化提示工程（Prompt Engineering）、Coze（扣子）/Dify 智能体工作流编排、知识库挂载与插件调用、飞书多维表/Notion 数据库自动化，以及用 AI 加速文献综述、PPT 大纲、纪要总结与数据整理。",
+      "languages_and_tools": [
+        "Coze / Dify（工作流）",
+        "飞书多维表格 / Notion",
+        "影刀 RPA（无代码自动化）",
+        "Prompt 结构化模板",
+        "DeepSeek / 主流大模型工具",
+        "Make / n8n 基础"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "大学计算机应用基础",
+          "办公软件进阶（Office/WPS）",
+          "信息检索与信息素养",
+          "专业课程痛点观察"
+        ],
+        "extracurricular_skills": [
+          "高阶提示词工程（角色设定、少样本示例、思维链拆解、输出 JSON/表格规范与事实幻觉交叉核查）",
+          "Coze/Dify 可视化工作流编排（LLM 节点、条件分支、知识库 RAG 检索、API 插件串联）",
+          "飞书多维表/Notion 搭建轻量业务系统（仪表盘、自动化提醒、表单收集与团队协作）",
+          "AI 伦理、学术规范与数据隐私边界（敏感个人数据绝不盲目投喂公网模型）"
+        ],
+        "recommended_resources": [
+          "Coze 扣子官方教程文档与模板商店",
+          "Dify 开源官方文档（工作流与知识库最佳实践）",
+          "飞书多维表格官方学习中心模板库",
+          "OpenAI / Anthropic 官方 Prompt Engineering 指南"
+        ],
+        "extracurricular_core": [
+          "高阶提示词工程（角色设定、少样本示例、思维链拆解、输出 JSON/表格规范与事实幻觉交叉核查）",
+          "Coze/Dify 可视化工作流编排（LLM 节点、条件分支、知识库 RAG 检索、API 插件串联）",
+          "飞书多维表/Notion 搭建轻量业务系统（仪表盘、自动化提醒、表单收集与团队协作）",
+          "AI 伦理、学术规范与数据隐私边界（敏感个人数据绝不盲目投喂公网模型）"
+        ],
+        "advanced_topics": [
+          "将个人零代码原型升级接入微信公众号/小程序/网页端",
+          "企业部门级 RPA+AI 办公自动化降本增效方案",
+          "垂直领域评测集构建与幻觉率压降"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：用飞书多维表或 Notion 搭建 1 套个人大学全周期课表、DDL、奖助条件与文献追踪看板。",
+        "进阶实战（3-6个月）：基于 Coze 或 Dify 搭建 1 个解决本专业真实痛点的工作流（如外语精读批改/法条检索核查/实验记录整理助手）。",
+        "团队提效（6-9个月）：为社团、课题组或班级设计自动化通知/签到/素材归档流，量化节省工时并收集同学反馈。",
+        "赛事与展示（9-12个月）：录制 2 分钟演示视频参与 AI 创意黑客松、计算机设计大赛、国创赛或作为求职差异化作品展示。"
+      ],
+      "recommended_skills": [
+        "Prompt工程",
+        "Coze工作流",
+        "Dify",
+        "飞书多维表",
+        "RPA自动化",
+        "知识库搭建",
+        "AI办公提效",
+        "隐私合规"
+      ],
+      "related_lab_keywords": [
+        "人工智能",
+        "智能体",
+        "数字人文",
+        "效率",
+        "信息管理",
+        "交叉应用"
+      ],
+      "related_comp_keywords": [
+        "国创赛",
+        "计算机设计",
+        "三创赛",
+        "互联网+",
+        "服务外包",
+        "AI黑客松"
+      ],
+      "related_outlet_keywords": [
+        "AI产品运营",
+        "数字化专员",
+        "效率工具顾问",
+        "行政运营",
+        "内容运营",
+        "业务分析师",
+        "管培生"
+      ],
+      "source_url": "https://docs.dify.ai/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "cross_major_bi_sql_powerbi_tableau",
+      "name": "跨专业数据分析与 BI 可视化 SQL/PowerBI/Tableau",
+      "domain_group": "全校通用硬核加分能力",
+      "tagline": "无需深厚算法背景，用 SQL 取数、数据清洗与交互仪表盘成为团队里最懂数字的人",
+      "not_limited_to_major": true,
+      "suitable_for": "全校各专业想补齐“硬核数字技能”以便实习、调研、科研与运营分析的同学",
+      "suitable_majors": [
+        "全校各专业通用（尤适经管/社科/医药/教育/传媒）",
+        "统计学",
+        "管理科学",
+        "经济学",
+        "市场营销",
+        "会计学",
+        "财务管理",
+        "电子商务",
+        "新闻学",
+        "预防医学",
+        "应用心理学"
+      ],
+      "suitable_disciplines": [
+        "经济学",
+        "管理学",
+        "理学",
+        "医学",
+        "法学",
+        "文学",
+        "教育学",
+        "工学",
+        "农学",
+        "历史学",
+        "哲学",
+        "艺术学"
+      ],
+      "summary": "区别于偏重算法的计算机/数据科学路线，本方向专为经管、社科、理工、医学、人文等非 CS 同学定制：聚焦 Excel 函数与透视表进阶、SQL 多表查询、Power BI / Tableau 交互看板与 DAX 指标建模，以及用清晰图表支撑决策汇报。",
+      "languages_and_tools": [
+        "SQL（SQLite/MySQL/DuckDB）",
+        "Power BI（DAX/Power Query）",
+        "Tableau Public",
+        "Excel（XLOOKUP/数据透视）",
+        "ECharts / Flourish",
+        "Looker Studio"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "大学数学基础",
+          "统计学/概率论基础",
+          "管理信息系统/计算机通识"
+        ],
+        "extracurricular_skills": [
+          "SQL 核心数据分析（JOIN、GROUP BY、CASE WHEN、CTE 公共表表达式与窗口函数）",
+          "Excel 清洗与 Power Query 自动化（告别复制粘贴，一键更新月度/学期报表）",
+          "Power BI / Tableau 交互式商业看板（星型数据模型、DAX 度量值、钻取联动与配色美学）",
+          "数据故事化（Data Storytelling）：选择合适的图表类型，把指标异动归因成可执行建议"
+        ],
+        "recommended_resources": [
+          "SQLBolt 与 Mode SQL Tutorial 免费互动练习网站",
+          "Microsoft Learn 官方 Power BI 数据分析学习路径（免费）",
+          "Tableau Public 免费版与官方 Viz of the Day 灵感库",
+          "《用数据讲故事》（Cole Nussbaumer Knaflic）图表设计法则"
+        ],
+        "extracurricular_core": [
+          "SQL 核心数据分析（JOIN、GROUP BY、CASE WHEN、CTE 公共表表达式与窗口函数）",
+          "Excel 清洗与 Power Query 自动化（告别复制粘贴，一键更新月度/学期报表）",
+          "Power BI / Tableau 交互式商业看板（星型数据模型、DAX 度量值、钻取联动与配色美学）",
+          "数据故事化（Data Storytelling）：选择合适的图表类型，把指标异动归因成可执行建议"
+        ],
+        "advanced_topics": [
+          "指标体系搭建（北极星指标、留存队列、漏斗与 RFM 分层）",
+          "A/B 实验样本量估算与结果解读（业务侧）",
+          "轻量 Python pandas/DuckDB 衔接自动化周报"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：刷通 SQLBolt 全部互动关卡，并用 Excel 透视表分析一份公开校园/消费 CSV 数据集。",
+        "进阶实战（3-6个月）：使用 Power BI 或 Tableau Public 完成 1 套包含至少 3 个交互页面的行业分析看板（如苏州文旅/电影票房/医疗资源）。",
+        "归因汇报（6-9个月）：为看板撰写 2 页精炼分析简报，包含背景、指标异常发现、根因假设与 3 条可落地行动建议。",
+        "赛事与认证（9-12个月）：参加全国大学生市场调查与分析大赛、统计建模大赛或将公开看板链接写入简历冲击商业分析/运营实习。"
+      ],
+      "recommended_skills": [
+        "SQL",
+        "Power BI",
+        "Tableau",
+        "Excel进阶",
+        "Power Query",
+        "数据可视化",
+        "指标体系",
+        "数据叙事"
+      ],
+      "related_lab_keywords": [
+        "数据",
+        "统计",
+        "信息管理",
+        "商业分析",
+        "可视化",
+        "智慧"
+      ],
+      "related_comp_keywords": [
+        "市场调查",
+        "统计建模",
+        "数据挖掘",
+        "大数据",
+        "挑战杯",
+        "三创赛"
+      ],
+      "related_outlet_keywords": [
+        "商业分析BA",
+        "运营分析",
+        "数据分析师",
+        "财务BP",
+        "数据新闻",
+        "市场研究",
+        "BI工程师",
+        "供应链分析"
+      ],
+      "source_url": "https://learn.microsoft.com/zh-cn/training/powerplatform/power-bi/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "direction_id": "debate_structured_comm_bp_pitch",
+      "name": "演讲辩论/结构化表达与大创商业计划书 BP 路演",
+      "domain_group": "全校通用硬核加分能力",
+      "tagline": "把你的专业研究与项目想法讲得清晰、动人、有说服力，在答辩与面试中脱颖而出",
+      "not_limited_to_major": true,
+      "suitable_for": "全校 29 个学院所有希望提升自信表达、竞赛答辩拿金奖、保研面试与公考结构化面试表现的同学",
+      "suitable_majors": [
+        "全校各专业通用（尤适队长/主答辩/学生骨干/面试备战）",
+        "法学",
+        "播音与主持艺术",
+        "工商管理",
+        "市场营销",
+        "汉语言文学",
+        "哲学",
+        "思想政治教育（师范）",
+        "新闻学",
+        "英语"
+      ],
+      "suitable_disciplines": [
+        "文学",
+        "法学",
+        "管理学",
+        "经济学",
+        "教育学",
+        "哲学",
+        "历史学",
+        "艺术学",
+        "工学",
+        "理学",
+        "医学",
+        "农学"
+      ],
+      "summary": "无论做多厉害的技术、科研还是公益，最终都需要通过演讲、辩论、答辩或商业路演被世界看见。本方向系统训练辩论立论与反驳逻辑、即兴结构化表达（PREP/SCQA）、高水准路演 BP 与答辩 PPT 视觉呈现，以及评委 Q&A 高压控场技巧。",
+      "languages_and_tools": [
+        "Keynote / PowerPoint 路演版",
+        "SCQA / PREP 表达模型",
+        "秒表计时与视频复盘工具",
+        "思维导图（XMind）",
+        "BP 商业计划书 12 页框架",
+        "飞书妙记（逐字稿复盘）"
+      ],
+      "what_to_learn": {
+        "campus_foundations": [
+          "大学语文/应用写作",
+          "逻辑学导论",
+          "创新创业导论",
+          "专业课程展示与小组汇报"
+        ],
+        "extracurricular_skills": [
+          "逻辑论证与辩论基本功（定义标准、举证责任、归谬与逻辑谬误识别）",
+          "结构化表达框架（结论先行、SCQA 故事引入、PREP 即兴回答、黄金三点）",
+          "竞赛路演与大创答辩（5-8 分钟 BP 节奏卡点、痛点共鸣开场、数据壁垒佐证与清晰收尾）",
+          "Q&A 压力应对与面试控场（先承接再分层答复、未知问题诚实界定边界并给出验证思路）"
+        ],
+        "recommended_resources": [
+          "TED Talks 精选演讲稿结构与节奏拆解",
+          "《金字塔原理》与《演讲的力量》（克里斯·安德森）",
+          "中国国际大学生创新大赛（原互联网+）国金项目路演公开复盘",
+          "全国高校华语辩论赛经典场次逻辑拆解"
+        ],
+        "extracurricular_core": [
+          "逻辑论证与辩论基本功（定义标准、举证责任、归谬与逻辑谬误识别）",
+          "结构化表达框架（结论先行、SCQA 故事引入、PREP 即兴回答、黄金三点）",
+          "竞赛路演与大创答辩（5-8 分钟 BP 节奏卡点、痛点共鸣开场、数据壁垒佐证与清晰收尾）",
+          "Q&A 压力应对与面试控场（先承接再分层答复、未知问题诚实界定边界并给出验证思路）"
+        ],
+        "advanced_topics": [
+          "保研夏令营/预推免 3 分钟自我介绍与专业追问模拟",
+          "国省考及选调结构化/无领导小组讨论面试实战",
+          "英文学术国际会议口头报告（Oral Presentation）"
+        ]
+      },
+      "what_to_do": [
+        "起步阶段（1-2个月）：加入院辩论队/演讲协会或组建 3 人表达打卡组，每周录制 1 次 2 分钟即兴 PREP 视频并去口头禅复盘。",
+        "进阶实战（3-6个月）：为你参与过的 1 个课程项目或大创制作一份不超过 12 页的高颜值路演 PPT，并逐句打磨 5 分钟讲稿。",
+        "高压模拟（6-9个月）：组织模拟答辩，邀请学长姐或老师扮演挑剔评委连环追问并整理高频 Q&A 防守手册。",
+        "赛场检验（9-12个月）：出征高校辩论赛、“外研社”演讲赛道、国创赛/挑战杯答辩现场，沉淀高光路演录像。"
+      ],
+      "recommended_skills": [
+        "结构化表达",
+        "演讲路演",
+        "辩论逻辑",
+        "BP撰写",
+        "答辩PPT",
+        "Q&A控场",
+        "面试技巧",
+        "故事叙事"
+      ],
+      "related_lab_keywords": [
+        "创业",
+        "孵化",
+        "创新",
+        "辩论",
+        "公共表达",
+        "领导力"
+      ],
+      "related_comp_keywords": [
+        "辩论",
+        "演讲",
+        "国创赛",
+        "挑战杯",
+        "互联网+",
+        "大创",
+        "外研社"
+      ],
+      "related_outlet_keywords": [
+        "产品经理",
+        "管理咨询",
+        "律师/法务",
+        "教师",
+        "公务员选调",
+        "品牌公关",
+        "创业团队",
+        "管培生"
+      ],
+      "source_url": "https://www.ted.com/talks",
+      "collected_at": "2026-12-20",
       "confidence_status": "已核实"
     }
   ]

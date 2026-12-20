@@ -7,6 +7,7 @@ renders 100% identical, verified SUDA data without needing a separate live backe
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -22,13 +23,15 @@ from backend.app.config import OFFICIAL_MODELS, OFFLINE_MODEL, Settings
 from backend.app.data_loader import complete_credit_rules
 from backend.app.engines.academic_graph import transfer_candidates
 from backend.app.engines.advisor import (
+    ACADEMIC_PACES, SPECIAL_CONCERNS, WEEKLY_HOURS,
     CAREER_CUE_PATTERN, DIRECTION_CUE_PATTERN, FOLLOW_UP_PATTERN, INTERVIEW_GOALS, INTERVIEW_INTERESTS,
     GOAL_REVISION_PATTERN, INTERVIEW_LEVEL_PATTERN, INTERVIEW_LEVELS, INTERVIEW_POLICY_TERMS,
     INTERVIEW_QUESTIONS, INTERVIEW_STAGE_ADVICE,
     POLICY_CUE_PATTERN, POLICY_TERMS, PROFILE_INTRO_PATTERN, UNDECIDED_PATTERN,
     WORD_STOP, interview_policy_cards, policy_index,
 )
-from backend.app.engines.recommender import DIRECTION_ALIASES, LAB_SKILL_ALIASES, match_direction_resources
+from backend.app.engines.intent_nlu import COMPETITION_SHORTCUTS, POLICY_PATTERNS, discipline_skill_bucket
+from backend.app.engines.recommender import COMPETITION_ALIASES, DIRECTION_ALIASES, LAB_SKILL_ALIASES, match_direction_resources
 from backend.app.main import create_app
 from backend.app.routers.api import get_data
 
@@ -36,22 +39,32 @@ from backend.app.routers.api import get_data
 def validate_release(data) -> None:
     sizes = {
         "majors_catalog": (len(data.majors_catalog.majors), 143),
-        "detailed_dags": (sum(plan.has_detailed_dag for plan in data.majors.values()), 16),
-        "outlets": (len(data.outlets), 120), "labs": (len(data.labs), 156),
-        "directions": (len(data.directions.directions), 30),
-        "competitions": (len(data.competitions), 65), "whitelist": (len(data.whitelist.items), 84),
+        "detailed_dags": (sum(plan.has_detailed_dag for plan in data.majors.values()), 28),
+        "outlets": (len(data.outlets), 240), "labs": (len(data.labs), 200),
+        "directions": (len(data.directions.directions), 60),
+        "competitions": (len(data.competitions), 115), "whitelist": (len(data.whitelist.items), 84),
         "scholarships": (len(data.policies.scholarships), 7),
+        "policies.metadata": (len(data.policies.metadata), 9),
     }
     missing = [f"{name} {actual}/{minimum}" for name, (actual, minimum) in sizes.items() if actual < minimum]
-    if set(data.majors) != {row.major_id for row in data.majors_catalog.majors}:
+    if (set(data.majors) != {row.major_id for row in data.majors_catalog.majors}
+            or any(not (plan.modules and plan.courses) for plan in data.majors.values())):
         missing.append("major plans")
-    if not complete_credit_rules(data.policies.curriculum_credit_rules) or len(data.policies.metadata) < 7:
+    if (not complete_credit_rules(data.policies.curriculum_credit_rules)
+            or not data.policies.financial_aid or not data.policies.campus_calendar
+            or not {"financial_aid", "campus_calendar"} <= data.policies.metadata.keys()):
         missing.append("policy bundles")
+    if not data.intent_taxonomy.get("colloquial_synonyms"):
+        missing.append("intent taxonomy")
     if missing:
         raise ValueError("Incomplete static snapshot: " + ", ".join(missing))
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "frontend/public/demo-snapshot.json",
+                        help="Write the snapshot to this path")
+    args = parser.parse_args()
     settings = Settings()
     app = create_app(settings)
     data = app.state.loader.reload(strict=True)
@@ -75,8 +88,9 @@ def main() -> int:
         directions = get("/directions")
 
     detailed = [plan for plan in data.majors.values() if plan.has_detailed_dag]
+    indexed_policies = policy_index(data.policies)
     snapshot = {
-        "version": "4.0",
+        "version": "5.0",
         "health": {
             "status": "ok",
             "llm_mode": "offline",
@@ -93,6 +107,7 @@ def main() -> int:
         "competitions": competitions,
         "whitelist_84": whitelist_84,
         "policies": policies,
+        "intent_taxonomy": data.intent_taxonomy,
         "counselor": counselor,
         "directions": directions,
         "direction_matches": {
@@ -106,7 +121,10 @@ def main() -> int:
         "advisor": {
             "direction_aliases": DIRECTION_ALIASES,
             "lab_skill_aliases": LAB_SKILL_ALIASES,
-            "policies": policy_index(data.policies),
+            "competition_aliases": COMPETITION_ALIASES,
+            "competition_shortcuts": COMPETITION_SHORTCUTS,
+            "policy_patterns": POLICY_PATTERNS,
+            "policies": indexed_policies,
             "policy_terms": POLICY_TERMS,
             "word_stop": sorted(WORD_STOP),
             "undecided_pattern": UNDECIDED_PATTERN,
@@ -124,12 +142,16 @@ def main() -> int:
                 "goal_revision_pattern": GOAL_REVISION_PATTERN,
                 "level_pattern": INTERVIEW_LEVEL_PATTERN,
                 "policy_terms": INTERVIEW_POLICY_TERMS,
-                "policy_cards": interview_policy_cards(data.policies),
+                "policy_cards": interview_policy_cards(data.policies, indexed_policies),
+                "skill_buckets_by_major": {row.major_id: discipline_skill_bucket(row) for row in data.majors_catalog.majors},
+                "academic_paces": ACADEMIC_PACES,
+                "weekly_hours": WEEKLY_HOURS,
+                "special_concerns": SPECIAL_CONCERNS,
             },
         },
     }
 
-    out_path = ROOT / "frontend" / "public" / "demo-snapshot.json"
+    out_path = args.output.resolve()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with NamedTemporaryFile(mode="w", encoding="utf-8", dir=out_path.parent, delete=False) as staged:
         staged_path = Path(staged.name)

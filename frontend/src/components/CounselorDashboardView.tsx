@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { safeText, useRemote } from "@/lib/workspace";
 import { DataNote, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
 
-const colors = { pine: "#1F6E58", lake: "#255C99", ginkgo: "#B7791F", dongwu: "#9B1B30" };
+const colors = { pine: "#1F6E5C", lake: "#255C99", ginkgo: "#B4691E", dongwu: "#9B1B30" };
 
 export function CounselorDashboardView() {
   const result = useRemote("counselor", () => api.getCounselorOverview());

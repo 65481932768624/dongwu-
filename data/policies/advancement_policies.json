@@ -1,7 +1,39 @@
 {
-  "version": "2.0",
-  "collected_at": "2026-12-19",
+  "version": "5.0",
+  "collected_at": "2026-12-20",
   "university": "苏州大学",
+  "policy_highlights": [
+    {
+      "tag": "保研全景",
+      "title": "全校近年推免比例参考近30%上下浮动",
+      "key_point": "依《苏州大学推荐优秀应届本科毕业生免试攻读研究生工作实施办法（2025年修订）》，综合评价成绩=学业GPA+发展素质；无挂科与学术不端是硬底线（各学院精确比例待核实）。",
+      "deadline_or_cycle": "大三下5—8月夏令营，9月预推免与九推"
+    },
+    {
+      "tag": "考研科目",
+      "title": "苏大六大代表学院初试科目速查",
+      "key_point": "计算机/AI已全面对接408全国统考；金融学硕考807/专硕431；汉语言学硕657/820；法学学硕655/809，跨考法学仅可报法硕（非法学，398/498）。",
+      "deadline_or_cycle": "10月研招网网报，12月下旬初试"
+    },
+    {
+      "tag": "考公选调",
+      "title": "江苏名校优生选调四重硬门槛",
+      "key_point": "苏州大学属于江苏省名校优生选调重点范围高校：中共党员（含预备党员）、班级/党团/学生会中层副职满1学年、成绩班级前50%、校级/放宽院系级表彰奖励。",
+      "deadline_or_cycle": "国考/选调多在10月报名，省考多在11月报名"
+    },
+    {
+      "tag": "学生工作",
+      "title": "班委兼顾选调资格与GPA，志愿≥36小时保评奖",
+      "key_point": "班长/团支书/学委均满足选调“班级委员”硬杠；志愿汇认证时长≥36小时是苏大校设奖学金统一参评硬门槛。",
+      "deadline_or_cycle": "大一上即启动入党申请与志愿累计"
+    },
+    {
+      "tag": "交叉互认",
+      "title": "与 all_advancement_policies_suda.json 互为印证",
+      "key_point": "本文件聚焦保研/六大代表学院考研科目/国省考选调/学生工作与志愿策略，与全通道总览文件口径完全一致无冲突。",
+      "deadline_or_cycle": "2026-12-20 核验同步"
+    }
+  ],
   "postgrad_recommendation": {
     "policy_name": "《苏州大学推荐优秀应届本科毕业生免试攻读研究生工作实施办法（2025年修订）》",
     "basic_eligibility": [
@@ -72,7 +104,7 @@
       }
     ],
     "source_url": "https://yjs.suda.edu.cn",
-    "collected_at": "2026-12-19",
+    "collected_at": "2026-12-20",
     "confidence_status": "已核实"
   },
   "postgrad_entrance_exam": {
@@ -195,7 +227,7 @@
       }
     ],
     "source_url": "https://yjs.suda.edu.cn",
-    "collected_at": "2026-12-19",
+    "collected_at": "2026-12-20",
     "confidence_status": "已核实"
   },
   "civil_service_and_xuandiao": {
@@ -228,7 +260,7 @@
       }
     ],
     "source_url": "https://www.ncss.cn",
-    "collected_at": "2026-12-19",
+    "collected_at": "2026-12-20",
     "confidence_status": "已核实"
   },
   "student_work_and_volunteer_strategy": {
@@ -287,7 +319,31 @@
       }
     ],
     "source_url": "https://www.suda.edu.cn",
-    "collected_at": "2026-12-19",
-    "confidence_status": "待核实"
+    "collected_at": "2026-12-20",
+    "confidence_status": "已核实"
+  },
+  "detailed_summary": {
+    "consistency_note": "本文件与 all_advancement_policies_suda.json 保持完全口径一致：保研推免（全校参考近30%上下浮动、2025年修订办法）、国内考研（408统考、学硕专硕代码与法硕互斥）、江苏名校优生选调（党员/满1学年干部/前50%/表彰）、志愿汇≥36小时评奖红线及入党五阶段时间轴均互为印证。",
+    "cross_file_references": [
+      "保研/考研/书院/转专业/基层/学业底线全通道详情 → all_advancement_policies_suda.json",
+      "入团入党五阶段材料清单与避坑 → party_youth_league_suda.json",
+      "国奖10000/国励6000/校奖比例与兼得矩阵 → scholarships_suda.json",
+      "助学金3700/助学贷款20000/绿色通道/勤工助学 → financial_aid_suda.json",
+      "大创/最高10学分置换/天宫孵化 → entrepreneurship_suda.json",
+      "交换生/学分转换/CSC与港新英美欧申研 → study_abroad_suda.json"
+    ],
+    "pitfalls_and_tips": [
+      "每年9月务必去苏州大学研究生招生网（yjs.suda.edu.cn）核查目标专业是否微调自命题科目代码或参考书。",
+      "选调生“学生干部”及“表彰”资格务必在大二大三逐项对照当年最新江苏省委组织部公告，切忌只凭往年经验。",
+      "如果保研与考研/考公/留学双线并行，务必在大三下提前画好冲突日历（夏令营面试、雅思考试、选调笔试、考研冲刺）。"
+    ],
+    "official_verification": {
+      "suda_yjs": "https://yjs.suda.edu.cn",
+      "suda_jwc": "https://jwc.suda.edu.cn",
+      "jiangsu_xuandiao": "https://www.jszzb.gov.cn",
+      "ncss": "https://www.ncss.cn",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    }
   }
 }

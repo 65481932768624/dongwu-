@@ -3,10 +3,10 @@
 import { useEffect, useState } from "react";
 import { BookOpenCheck } from "lucide-react";
 import { api } from "@/lib/api";
-import { redactPhone } from "@/lib/privacy";
+import { redactPhone, safeStudentText } from "@/lib/privacy";
 import { httpUrl, safeText, useRemote } from "@/lib/workspace";
 import type { PolicyBundleKey, PolicyTab } from "@/types/api";
-import { BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
+import { BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source } from "./WorkspaceUI";
 
 export type PolicySection = "grad_paths" | "public_party" | "awards_academies";
 const policySections: Record<PolicySection, { title: string; tabs: ReadonlyArray<readonly [PolicyTab, string]> }> = {
@@ -17,13 +17,37 @@ const policySections: Record<PolicySection, { title: string; tabs: ReadonlyArray
     ["public_exams", "国考与江苏省考"], ["xuandiao", "江苏名校优生与乡镇选调"], ["grassroots", "军队文职与西部计划 / 三支一扶"],
     ["party_youth_league", "入团与入党五阶段"], ["student_work_and_volunteer_strategy", "学生干部与志愿时长"],
   ] },
-  awards_academies: { title: "奖学金 · 双创 · 书院选拔", tabs: [
+  awards_academies: { title: "奖助学金 · 双创 · 书院", tabs: [
+    ["financial_aid", "贫困助学金与资助体系"],
     ["scholarships", "苏大 7 项奖学金"], ["entrepreneurship", "大创、双创学分与孵化"],
     ["all_advancement", "书院、转专业、辅修与学业预警"],
   ] },
 };
 
 const labels: Record<string, string> = {
+  policy_highlights: "政策重点速览", detailed_summary: "政策详细总结", required_materials: "所需材料清单",
+  pitfalls_and_tips: "常见误区与避坑提示", system_boundary_note: "官方办理渠道", hardship_recognition: "家庭经济困难认定",
+  national_grants: "国家助学金", national_encouragement_link: "国家励志奖学金", student_loans: "国家助学贷款",
+  green_channel: "入学绿色通道", work_study: "校内勤工助学", temporary_aid_and_warmth: "临时困难补助与暖心帮扶",
+  military_and_grassroots_waiver: "兵役与基层就业学费补偿", amount_or_standard: "资助金额与标准", application_timeline: "申请时间",
+  process_steps: "申请办理流程", base_thresholds_and_gpa: "基本参评门槛与绩点", national_standard_update_2024_2026: "国家奖助标准更新（2024–2026）",
+  stacking_matrix: "奖助项目兼得规则", four_year_decision_compass: "四年升学与发展规划", official_verification: "官方核验渠道",
+  tag: "主题", key_point: "政策要点", deadline_or_cycle: "申请时间与周期", module_title: "资助项目",
+  consistency_note: "口径说明", cross_file_references: "关联政策", suda_jwc: "苏大教务处", suda_yjs: "苏大研究生院",
+  ncss: "国家大学生就业服务平台", jiangsu_xuandiao: "江苏选调公告", postgrad_recommendation: "推免政策",
+  postgrad_entrance_exam: "考研初试", civil_service_and_xuandiao: "考公与选调", student_work_and_volunteer_strategy: "学生工作与志愿服务",
+  closing_and_acceptance_standards: "结项与验收标准", credit_note: "学分说明", cxcy_portal: "苏大创新创业学院",
+  entry_conditions_reference: "申请条件参考", grade_by_grade_checklist: "分年级行动清单", incubation_ref: "孵化项目参考",
+  jwc_portal: "苏大教务处", scope: "适用范围", substitution_reference_matrix: "学分折抵对照",
+  chsi_yz: "中国研究生招生信息网", scs_guokao: "国家公务员局", common_pitfalls: "常见误区",
+  document_archive_checklist: "档案材料清单", graduation_transfer_guide: "毕业组织关系转接",
+  jiangsu_xuandiao_source: "江苏选调来源", league_relation: "团组织关系", party_relation: "党组织关系",
+  party_rules_source: "入党规则来源", suda_portal: "苏州大学官方入口", warning: "注意事项",
+  youth_league_portal: "共青团官方入口", cost_and_budget_notes: "费用与预算说明", csc: "国家留学基金委",
+  master_checklist: "申请材料总清单", suda_aff: "苏大师生网上事务中心", suda_international: "苏大国际合作交流处",
+  can_stack: "可否同时获得", pair: "项目组合", rule: "适用规则", rules: "具体规定",
+  moe_policy_source: "教育部政策来源", national_aid_portal: "全国学生资助管理中心",
+
   academic_subjects: "学硕科目", professional_subjects: "专硕科目", key_diff: "报考差异", subject: "考试科目",
   subjects: "考试科目", academic_threshold: "排名与学业门槛", amount_reference: "奖学金标准参考",
   basic_eligibility: "基本门槛", eligibility: "参评资格", bonus_requirements: "综测、志愿与成果要求",
@@ -37,7 +61,7 @@ const labels: Record<string, string> = {
   scoring_framework: "综合评价与加分框架", research_and_competition_rules: "科研与竞赛加分",
   key_advice: "准备建议", timeline: "推免与夏令营时间轴", prep_timeline: "全年备考时间轴",
   party_membership_timeline: "入党申请与培养阶段", period: "时间", stage: "阶段", timing: "时间节点",
-  step: "流程", actions: "行动", action: "行动", detail: "说明",
+  step: "流程", actions: "阶段行动", action: "办理动作", detail: "实施细节",
   subjects_by_major: "六专业初试科目对照", major: "专业", tracks: "招录方向与报考条件",
   university_eligibility: "院校资格", hard_requirements: "硬性条件",
   dachuang_program: "大创申报与结题", levels: "立项层级", types: "项目类型", priority_domains: "重点支持领域",
@@ -47,7 +71,7 @@ const labels: Record<string, string> = {
   brand_competitions_link: "赛事与孵化衔接", micro_major: "创新创业微专业", target_audience: "选拔对象",
   modules: "培养模块", credit_recognition: "学分互认", closed_loop_pathway: "大一至大四双创路径",
   impact_chain: "综测与发展路径", items: "政策条目",
-  title: "政策专题", institution: "适用学校", sections: "政策通道", overview: "概览", description: "说明",
+  title: "政策专题", institution: "适用学校", sections: "政策通道", overview: "实施概览", description: "项目内容",
   baoyan_tuimian: "保研推免全通道", domestic_kaoyan: "国内考研全通道", campus_elevation_and_selection: "校内学业跃升与二次选拔",
   hk_macau_tw_and_joint_master: "港澳台与境外升学", public_sector_and_grassroots: "体制内与基层服务",
   academic_baseline_and_graduation: "学业底线与毕业学位", policy_basis: "政策依据", regulation_basis: "制度依据",
@@ -75,6 +99,17 @@ const labels: Record<string, string> = {
   admission_mechanism: "录取机制", prep_timeline_by_grade: "留学准备时间轴", focus: "准备重点",
   total_credits_required: "最低修读学分", total_credits_note: "学分计算规则", summary: "概要",
   ideological_and_political_courses: "思想政治理论课", college_foreign_language: "大学外语",
+  scholarships_note: "奖学金适用口径", policy_name: "政策名称", section_title: "章节标题",
+  scope_note: "学分规则适用范围", freshman_seminar: "新生研讨课", general_education_electives: "通识教育选修课",
+  general_education_required: "通识教育必修课", innovation_and_practice: "双创与实践环节",
+  graduation_and_credit_system: "毕业与学分制", curriculum_credit_rules: "培养与修读规则",
+  action_summary: "本期办理事项", campus_calendar: "学年校园日历", target_grades: "适用年级",
+  categories: "日程专题", months: "覆盖月份", month: "月份", period_label: "办理时段", events: "日程清单",
+  semester_segments: "学期阶段", segment: "阶段区间", by_category: "专题分布", by_month: "月份分布",
+  stats: "日程统计", total: "总数", metadata: "来源与核验记录", advancement: "升学发展手册",
+  all_advancement: "升学与校内选拔", entrepreneurship: "创新创业", financial_aid: "家庭困难与学生资助",
+  party_youth_league: "党团发展", scholarships: "奖学金项目", scholarships_meta: "奖学金共通规则",
+  study_abroad: "国际交流与留学",
   physical_education_and_health: "体育与健康", military_and_national_defense: "军事与国防教育",
   mental_health_career_safety: "心理健康、生涯与安全教育", computing_and_ai_literacy: "计算机与人工智能素养",
   labor_education: "劳动教育", hours_structure: "学时安排", exemption_and_cet_rules: "外语免修与四六级规则",
@@ -99,8 +134,8 @@ const labels: Record<string, string> = {
   pharmacy: "药学", clinical_medicine_5yr: "五年制临床医学",
 };
 
-const metadata = new Set(["version", "source_url", "official_url", "collected_at", "confidence_status", "stale_warning", "policy_name"]);
-const timelines = new Set(["timeline", "prep_timeline", "party_membership_timeline", "workflow", "five_stages", "milestones",
+const metadata = new Set(["policy_highlights", "module_title", "version", "source_url", "official_url", "collected_at", "confidence_status", "stale_warning", "policy_name"]);
+const timelines = new Set(["process_steps", "timeline", "prep_timeline", "party_membership_timeline", "workflow", "five_stages", "milestones",
   "prep_timeline_by_grade", "national_timeline_rules", "application_process", "key_process", "steps"]);
 const tables = new Set(["subjects_by_major", "college_reference_ranges", "cadre_role_comparison", "overseas_grad_tracks",
   "career_and_campus_impact", "official_portals"]);
@@ -122,43 +157,45 @@ function policySource(value: PolicyObject, parent?: PolicySource): PolicySource 
 }
 
 function fieldLabel(key: string) {
-  return labels[key] ?? key.replace(/_/g, " ");
+  return labels[key] ?? (/^[a-z][a-z0-9_]*$/i.test(key) ? "其他政策条目" : redactPhone(key));
 }
 
 function values(record: PolicyObject) {
   return Object.entries(record).filter(([key, value]) => !metadata.has(key) && !key.endsWith("_id") && value !== null && value !== "");
 }
 
-export function RecordFields({ record, source, omit, scholarship }: { record: PolicyObject; source: PolicySource; omit?: string; scholarship?: boolean }) {
+export function RecordFields({ record, source, omit, sectionIds }: { record: PolicyObject; source: PolicySource; omit?: string; sectionIds?: boolean }) {
   return <dl className="policy-fields">{values(record).filter(([key]) => key !== omit).map(([key, value]) =>
-    <div className={typeof value === "object" ? "policy-complex" : "policy-line"} key={key}>
-      <dt>{fieldLabel(key)}</dt><dd>{scholarship && key === "amount_reference" ? <ScholarshipAmount value={value} />
-        : <PolicyValue value={value} source={source} field={key} />}</dd>
+    <div className={typeof value === "object" ? "policy-complex" : "policy-line"} key={key} id={sectionIds ? `policy-${key}` : undefined}>
+      <dt>{fieldLabel(key)}</dt><dd><PolicyValue value={value} source={source} field={key} /></dd>
     </div>)}</dl>;
 }
 
-function ScholarshipAmount({ value }: { value: unknown }) {
+export function OfficialAidAmount({ value }: { value: unknown }) {
   const levels = asRecord(value);
   if (levels) return <dl className="policy-fields">{values(levels).map(([label, amount]) =>
-    <div className="policy-line" key={label}><dt>{redactPhone(label)}</dt><dd><ScholarshipAmount value={amount} /></dd></div>)}</dl>;
+    <div className="policy-line" key={label}><dt>{fieldLabel(label)}</dt><dd><OfficialAidAmount value={amount} /></dd></div>)}</dl>;
   if (Array.isArray(value)) return <ul className="list-disc pl-4">{value.map((amount, index) =>
-    <li key={index}><ScholarshipAmount value={amount} /></li>)}</ul>;
-  if (typeof value === "number" || typeof value === "string") return <span>{redactPhone(String(value))}</span>;
+    <li key={index}><OfficialAidAmount value={amount} /></li>)}</ul>;
+  if (typeof value === "number" || typeof value === "string") return <span>{safeStudentText(String(value), undefined, true)}</span>;
   return null;
 }
 
-export function ScholarshipList({ items, source, sectionId }: { items: PolicyObject[]; source: PolicySource; sectionId?: string }) {
+export function ScholarshipList({ items, source, sectionId, expanded }: {
+  items: PolicyObject[]; source?: PolicySource; sectionId?: string; expanded?: boolean;
+}) {
   return <div className="divide-y divide-stone">{items.map((item, index) => {
     const id = String(item.scholarship_id ?? index);
     const provenance = policySource(item, source);
-    return <details key={id} id={`policy-${id}`} open={sectionId ? id === sectionId : index === 0}>
+    return <details key={id} id={`policy-${id}`} open={expanded ?? (sectionId ? id === sectionId : index === 0)}>
       <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-4 font-semibold">
         <span className="studio-tag studio-tag-ginkgo">{safeText(String(item.category ?? "奖学金"))}</span>
         {safeText(String(item.name ?? "奖学金条目"))}
       </summary>
       <div className="space-y-3 px-4 pb-4">
         <RecordFields record={Object.fromEntries(values(item).filter(([key]) => key !== "category"))}
-          source={provenance} omit="name" scholarship />
+          source={provenance} omit="name" />
+        <BookmarkButton item={{ type: "policy", id: "scholarships", title: String(item.name ?? "奖学金"), policyView: "awards_academies", policySectionId: id }} />
         <Source value={provenance} />
       </div>
     </details>;
@@ -166,6 +203,15 @@ export function ScholarshipList({ items, source, sectionId }: { items: PolicyObj
 }
 
 function PolicyValue({ value, source, field }: { value: unknown; source: PolicySource; field: string }) {
+  if (["amount_reference", "amount_or_standard", "national_standard_update_2024_2026", "loan_limit"].includes(field))
+    return <OfficialAidAmount value={value} />;
+  if (["required_materials", "pitfalls_and_tips"].includes(field) && Array.isArray(value) && value.every((item) => typeof item === "string")) {
+    const materials = field === "required_materials";
+    return <div className={`studio-callout ${materials ? "lake" : "amber"}`}><ul className="space-y-2">
+      {value.map((item, index) => <li key={index}>{materials
+        ? <label className="flex items-start gap-2"><input className="mt-1" type="checkbox" />{redactPhone(item)}</label>
+        : <span>• {redactPhone(item)}</span>}</li>)}</ul></div>;
+  }
   if (Array.isArray(value)) {
     if (!value.length) return <span className="text-ink-muted">暂无记录</span>;
     if (value.every((item) => typeof item === "string")) return timelines.has(field)
@@ -209,6 +255,7 @@ function PolicyValue({ value, source, field }: { value: unknown; source: PolicyS
     const provenance = policySource(record, source);
     return <div className="space-y-2">
       {typeof record.policy_name === "string" && <p className="font-medium">{safeText(record.policy_name)}</p>}
+      <PolicyHighlights value={record.policy_highlights} source={provenance} />
       <RecordFields record={record} source={provenance} /><Source value={provenance} />
     </div>;
   }
@@ -220,11 +267,33 @@ function PolicyValue({ value, source, field }: { value: unknown; source: PolicyS
   return <span className="text-ink-muted">—</span>;
 }
 
+function PolicyHighlights({ value, source }: { value: unknown; source?: PolicySource }) {
+  const rows = Array.isArray(value) ? value.map(asRecord).filter((row): row is PolicyObject => typeof row?.title === "string") : [];
+  if (!rows.length) return null;
+  return <div className="policy-highlights">{rows.map((row, index) => <article className="policy-highlight" data-tone={index % 2 ? "lake" : "crimson"} key={String(row.title)}>
+    {typeof row.tag === "string" && <span className="studio-tag studio-tag-lake">{safeStudentText(row.tag)}</span>}
+    <h3 className="font-semibold">{safeStudentText(String(row.title))}</h3>
+    {typeof row.key_point === "string" && <p className="text-sm leading-6">{safeStudentText(row.key_point)}</p>}
+    {typeof row.deadline_or_cycle === "string" && <p className="text-xs font-semibold text-lake">{safeStudentText(row.deadline_or_cycle)}</p>}
+    <Source value={policySource(row, source)} compact />
+  </article>)}</div>;
+}
+
+export function openPolicySection(sectionId: string) {
+  const element = document.getElementById(`policy-${sectionId}`);
+  if (!element) return;
+  for (let parent: HTMLElement | null = element; parent; parent = parent.parentElement) {
+    if (parent instanceof HTMLDetailsElement) parent.open = true;
+  }
+  element.scrollIntoView({ block: "start" });
+}
+
 export function PoliciesHubView({ section, initialTab, initialSectionId, onContext }: {
   section: PolicySection; initialTab?: PolicyTab; initialSectionId?: string; onContext: (title: string) => void;
 }) {
   const { tabs, title: sectionTitle } = policySections[section];
   const [tab, setTab] = useState<PolicyTab>(tabs.some(([key]) => key === initialTab) && initialTab ? initialTab : tabs[0][0]);
+  const [expansion, setExpansion] = useState<{ open: boolean; revision: number }>();
   const [majorQuery, setMajorQuery] = useState("");
   const result = useRemote("policies", () => api.getPolicies());
   const majors = useRemote("majors-catalog", () => api.getMajorsCatalog(), tab === "domestic_kaoyan" || tab === "all_advancement");
@@ -233,7 +302,8 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
   const bundle = result.data;
   const focusId = tab === initialTab ? initialSectionId : undefined;
   useEffect(() => {
-    if (bundle && focusId) document.getElementById(`policy-${focusId}`)?.scrollIntoView({ block: "start" });
+    if (!bundle || !focusId) return;
+    openPolicySection(focusId);
   }, [bundle, focusId]);
   const sections = asRecord(bundle?.all_advancement.sections);
   const bundleKey: PolicyBundleKey = tab === "postgrad_recommendation" || tab === "student_work_and_volunteer_strategy"
@@ -247,10 +317,15 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
   }
 
   if (bundle) {
-    if (tab === "all_advancement" && sections) {
+    if (tab === "financial_aid") {
+      for (const [id, value] of Object.entries(asRecord(bundle.financial_aid.detailed_summary) ?? {})) {
+        add(String(asRecord(value)?.module_title ?? fieldLabel(id)), value, parent, id);
+      }
+    } else if (tab === "all_advancement" && sections) {
       add("书院协同育人与拔尖培养", majors.data?.academy_system_notes, parent);
       add("敬文、唐文治书院、拔尖班与校内二次选拔", sections.campus_elevation_and_selection, parent, "campus_elevation_and_selection");
       add("辅修双学位、微专业与毕业学业预警", sections.academic_baseline_and_graduation, parent, "academic_baseline_and_graduation");
+      add("四年升学决策与官方核验", bundle.all_advancement.detailed_summary, parent, "detailed_summary");
     } else if (tab === "postgrad_recommendation") {
       add("各学院推免与综合评价参考", bundle.advancement.postgrad_recommendation, parent, "postgrad_recommendation");
       add("专项推免与全国时间轴", sections?.baoyan_tuimian, bundle.metadata.all_advancement, "baoyan_tuimian");
@@ -261,7 +336,13 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
       const items = asRecord(sections?.public_sector_and_grassroots)?.items;
       const rows = Array.isArray(items) ? items : [];
       const selected = tab === "public_exams" ? rows.slice(0, 1) : tab === "xuandiao" ? rows.slice(1, 2) : rows.slice(2);
-      for (const item of selected) add(String(asRecord(item)?.title ?? asRecord(item)?.name ?? title), item, bundle.metadata.all_advancement);
+      if (tab !== "grassroots") add("校内准备与候选资格", bundle.advancement.civil_service_and_xuandiao, parent, "civil_service_and_xuandiao");
+      for (const [index, item] of Array.from(selected.entries())) {
+        const record = asRecord(item);
+        add(String(record?.title ?? record?.name ?? title),
+          index === 0 && record ? { ...record, policy_highlights: asRecord(sections?.public_sector_and_grassroots)?.policy_highlights } : item,
+          bundle.metadata.all_advancement, index === 0 ? "public_sector_and_grassroots" : String(record?.item_id ?? index));
+      }
     } else if (tab === "student_work_and_volunteer_strategy") {
       add(title, bundle.advancement.student_work_and_volunteer_strategy, parent, "student_work_and_volunteer_strategy");
     } else if (tab === "study_abroad" || tab === "entrepreneurship" || tab === "party_youth_league") {
@@ -279,13 +360,25 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
     }
   }
 
+  const tabRoot = bundle && (tab === "scholarships" ? bundle.scholarships_meta : bundle[bundleKey]);
+  const topHighlights = asRecord(tabRoot)?.policy_highlights;
+
   return <>
     <PageHeading title={sectionTitle} description="对照各通道的申请条件、材料与时间节点，查阅官方来源。" />
     <nav className="section-tabs studio-panel" aria-label="政策主题">
-      {tabs.map(([key, name]) => <button type="button" aria-pressed={tab === key} key={key} onClick={() => setTab(key)}>{name}</button>)}
+      {tabs.map(([key, name]) => <button type="button" aria-pressed={tab === key} key={key} onClick={() => { setTab(key); setExpansion(undefined); }}>{name}</button>)}
     </nav>
     {result.loading && <Loading label="正在加载苏大政策手册…" />}
     {result.error && <Failure message={result.error} retry={result.retry} />}
+    {bundle && <section className="studio-panel space-y-3 p-4">
+      <h2 className="section-title">政策重点速览</h2>
+      <PolicyHighlights value={topHighlights} source={parent} />
+      {tab === "financial_aid" && <div className="studio-callout lake">
+        <p className="text-sm leading-6">{redactPhone(String(bundle.financial_aid.system_boundary_note ?? ""))}</p>
+        <div className="mt-2 flex flex-wrap gap-3"><External url="https://scc.suda.edu.cn">苏大学生资助管理中心</External>
+          <External url="https://aff.suda.edu.cn">苏大智慧资助办事入口</External></div>
+      </div>}
+    </section>}
     {tab === "domestic_kaoyan" && <details className="studio-panel policy-section">
       <summary>全校专业考研科目与方向参考</summary>
       <div className="space-y-3 px-4 pb-4">
@@ -301,18 +394,30 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, onConte
       </div>
     </details>}
     {bundle && <section className="studio-panel divide-y divide-stone">
-      <div className="section-bar"><h2 className="section-title flex items-center gap-2"><BookOpenCheck size={18} className="text-lake" />{title}</h2></div>
+      <div className="section-bar flex-wrap"><h2 className="section-title flex items-center gap-2"><BookOpenCheck size={18} className="text-lake" />政策详细总结</h2>
+        <div className="flex flex-wrap gap-2">
+          {[true, false].map((open) => <button key={String(open)} type="button" className="studio-button"
+            onClick={() => setExpansion({ open, revision: (expansion?.revision ?? 0) + 1 })}>{open ? "全部展开" : "全部折叠"}</button>)}
+          <BookmarkButton item={{ type: "policy", id: tab, title, policyView: section }} />
+        </div>
+      </div>
       {tab === "scholarships" ? <>
         {bundle.scholarships_note && <p className="px-4 py-3 text-sm text-ink-muted">{safeText(bundle.scholarships_note)}</p>}
-        {bundle.scholarships.length ? <ScholarshipList items={bundle.scholarships} source={parent} sectionId={focusId} />
+        {bundle.scholarships.length ? <ScholarshipList key={expansion?.revision ?? 0} items={bundle.scholarships} source={parent} sectionId={focusId} expanded={expansion?.open} />
           : <div className="p-4"><Empty>暂无奖学金政策条目。</Empty></div>}
+        {asRecord(bundle.scholarships_meta?.detailed_summary) && <details id="policy-detailed_summary" key={expansion?.revision ?? 0} open={expansion?.open ?? false} className="policy-section">
+          <summary>校级与国家奖学金共通规则</summary>
+          <div className="p-4"><RecordFields record={asRecord(bundle.scholarships_meta?.detailed_summary)!} source={parent} sectionIds /></div>
+        </details>}
       </> : blocks.length ? (
         <div className="divide-y divide-stone">{blocks.map(({ label, id, record, source }, index) => {
           const fields = values(record);
           const single = fields.length === 1 ? fields[0] : undefined;
-          return <details key={tab + id} id={`policy-${id}`} open={blocks.some((block) => block.id === focusId) ? id === focusId : index === 0} className="policy-section">
+          return <details key={tab + id + (expansion?.revision ?? 0)} id={`policy-${id}`} open={expansion?.open ?? (blocks.some((block) => block.id === focusId) ? id === focusId : index === 0)} className="policy-section">
             <summary><span>{label}</span></summary>
             <div className="space-y-3 px-4 pb-4 lg:px-5">
+              <BookmarkButton item={{ type: "policy", id: tab, title: label, policyView: section, policySectionId: id }} />
+              <PolicyHighlights value={record.policy_highlights} source={source} />
               {typeof record.policy_name === "string" && <h3 className="font-medium">{safeText(record.policy_name)}</h3>}
               {single ? <PolicyValue field={single[0]} value={single[1]} source={source} />
                 : <RecordFields record={record} source={source} omit="title" />}

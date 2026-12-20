@@ -44,6 +44,7 @@ class ModuleRequirement(BaseModel):
     module_id: str = ""
     module_name: str
     required_credits: float = 0.0
+    listed_credits: float = 0.0
     description: str = ""
 
 
@@ -53,6 +54,7 @@ class CourseItem(BaseModel):
     credits: float = 2.0
     recommended_semester: int = Field(default=1, ge=1, le=10)
     module: str = "专业核心"
+    course_type: str = ""
     prerequisites: List[str] = Field(default_factory=list)
     is_core: bool = True
     skills_gained: List[str] = Field(default_factory=list)
@@ -84,6 +86,8 @@ class MajorPlan(ProvenanceMixin):
     duration_years: int = 4
     has_detailed_dag: bool = True
     credits_note: str = ""
+    major_core_skills: list[str] = Field(default_factory=list)
+    curriculum_highlights: list[str] = Field(default_factory=list)
     curriculum_requirements: Optional[Dict[str, Any]] = None
     core_courses_by_stage: Dict[str, List[str]] = Field(default_factory=dict)
     postgrad_exam_focus: str = ""
@@ -118,6 +122,10 @@ class CatalogMajorItem(ProvenanceMixin):
     has_detailed_dag: bool = False
     total_credits_reference: float = 0
     module_credits: Dict[str, float] = Field(default_factory=dict)
+    semester_course_plan: list[dict[str, Any]] = Field(default_factory=list)
+    major_core_skills: list[str] = Field(default_factory=list)
+    curriculum_highlights: list[str] = Field(default_factory=list)
+    credits_note: str = ""
     core_courses_by_stage: Dict[str, List[str]] = Field(default_factory=dict)
     postgrad_exam_focus: str = ""
     recommended_career_keywords: List[str] = Field(default_factory=list)
@@ -150,6 +158,9 @@ class PaperItem(BaseModel):
 
 class LabRequiredSkills(BaseModel):
     core_tech: List[str] = Field(default_factory=list)
+    programming_and_tools: list[str] = Field(default_factory=list)
+    math_and_theory: list[str] = Field(default_factory=list)
+    research_and_soft_skills: list[str] = Field(default_factory=list)
     nice_to_have: List[str] = Field(default_factory=list)
     freshman_prep_advice: str = ""
 
@@ -158,6 +169,13 @@ class LabItem(ProvenanceMixin):
     lab_id: str
     lab_name: str
     college: str
+    department: str = ""
+    open_to_cross_majors: bool = True
+    match_score: int | None = None
+    matched_skills: list[str] = Field(default_factory=list)
+    missing_skills: list[str] = Field(default_factory=list)
+    match_reason: str = ""
+    match_mode: str = ""
     related_majors: List[str] = Field(default_factory=list)
     advisor_name: str
     advisor_title: str = ""
@@ -186,6 +204,12 @@ class CompetitionItem(ProvenanceMixin):
     tier: CompetitionTier = "T1"
     tier_label: str = "国家级高含金量"
     in_84_whitelist: bool = True
+    in_cahe_whitelist: bool = False
+    suitable_majors: list[str] = Field(default_factory=list)
+    schedule: str = ""
+    prep_strategy: str = ""
+    suda_bonus_reference: str = ""
+    official_url: str = ""
     organizer: str = ""
     related_majors: List[str] = Field(default_factory=list)
     enterprise_recognition: str = "高"
@@ -245,6 +269,8 @@ class DirectionWhatToLearn(BaseModel):
     extracurricular_core: List[str] = Field(default_factory=list)
     campus_foundations: List[str] = Field(default_factory=list)
     advanced_topics: List[str] = Field(default_factory=list)
+    extracurricular_skills: list[str] = Field(default_factory=list)
+    recommended_resources: list[str] = Field(default_factory=list)
 
 
 class DirectionItem(ProvenanceMixin):
@@ -254,6 +280,9 @@ class DirectionItem(ProvenanceMixin):
     tagline: str = ""
     not_limited_to_major: bool = True
     suitable_for: str = ""
+    suitable_majors: list[str] = Field(default_factory=list)
+    suitable_disciplines: list[str] = Field(default_factory=list)
+    related_outlet_keywords: list[str] = Field(default_factory=list)
     summary: str = ""
     languages_and_tools: List[str] = Field(default_factory=list)
     what_to_learn: DirectionWhatToLearn = Field(default_factory=DirectionWhatToLearn)
@@ -304,6 +333,9 @@ class PoliciesBundle(BaseModel):
     study_abroad: Dict[str, Any] = Field(default_factory=dict)
     curriculum_credit_rules: Dict[str, Any] = Field(default_factory=dict)
     scholarships_note: str = ""
+    financial_aid: dict[str, Any] = Field(default_factory=dict)
+    campus_calendar: dict[str, Any] = Field(default_factory=dict)
+    scholarships_meta: dict[str, Any] = Field(default_factory=dict)
     metadata: Dict[str, ProvenanceMixin] = Field(default_factory=dict)
 
 
@@ -325,6 +357,7 @@ class CourseTreeNode(BaseModel):
     credits: float
     recommended_semester: int
     module: str
+    course_type: str = ""
     prerequisites: List[str]
     is_core: bool
     skills_gained: List[str]
@@ -367,6 +400,9 @@ class AcademicEvaluateResponse(BaseModel):
     transfer_diff: Optional[TransferDiffResult] = None
     provenance: ProvenanceMixin
     has_detailed_dag: bool = True
+    has_credit_table: bool = True
+    major_core_skills: list[str] = Field(default_factory=list)
+    curriculum_highlights: list[str] = Field(default_factory=list)
 
 
 class PathwayRecommendRequest(BaseModel):
@@ -511,10 +547,20 @@ class AdvisorChatResponse(BaseModel):
     recommended_labs: List[LabItem] = Field(default_factory=list)
     recommended_competitions: List[CompetitionItem] = Field(default_factory=list)
     policy_cards: List[Dict[str, str]] = Field(default_factory=list)
+    understood_signals: list[str] = Field(default_factory=list)
+    excluded_notes: list[str] = Field(default_factory=list)
+    skill_gap_summary: dict[str, Any] = Field(default_factory=dict)
 
 
 class AdvisorIntake(BaseModel):
-    step: int = Field(default=1, ge=1, le=4)
+    step: int = Field(default=1, ge=1, le=6)
+    known_skills: list[str] = Field(default_factory=list)
+    prior_achievements: list[str] = Field(default_factory=list)
+    work_styles: list[str] = Field(default_factory=list)
+    excluded_preferences: list[str] = Field(default_factory=list)
+    academic_pace: str = ""
+    weekly_hours: str = ""
+    special_concerns: list[str] = Field(default_factory=list)
     grade: Optional[int] = Field(default=None, ge=1, le=5)
     major_id: Optional[str] = Field(default=None, max_length=150)
     major_name: Optional[str] = Field(default=None, max_length=150)
@@ -526,9 +572,24 @@ class AdvisorIntake(BaseModel):
 
 
 class AdvisorInterviewRequest(BaseModel):
+    protocol_version: Literal[4, 5] = 5
     intake: AdvisorIntake = Field(default_factory=AdvisorIntake)
     user_input: str = Field(default="", max_length=1200)
     generate_now: bool = False
+
+
+LabMatchText = Annotated[str, Field(max_length=160)]
+
+
+class LabMatchRequest(BaseModel):
+    mode: Literal["all", "skill_match", "undecided_major_infer"] = "all"
+    major_id: LabMatchText = ""
+    college: LabMatchText = ""
+    skill: LabMatchText = ""
+    q: str = Field(default="", max_length=1200)
+    known_skills: list[LabMatchText] = Field(default_factory=list, max_length=256)
+    completed_skills: list[LabMatchText] = Field(default_factory=list, max_length=256)
+    interests: list[LabMatchText] = Field(default_factory=list, max_length=256)
 
 
 class AdvisorInterviewResponse(AdvisorChatResponse):

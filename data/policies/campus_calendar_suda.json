@@ -1,0 +1,1161 @@
+{
+  "version": "5.0",
+  "university": "苏州大学",
+  "collected_at": "2026-12-20",
+  "total": 71,
+  "note": "本校园日历覆盖苏大本科生 1-12 月全学年关键节点。国家级考试与全国赛事参考历年规律，校内院系评审/推优/选课/大创等具体截止日期每年存在微调，请务必以苏州大学教务处、学生工作部（处）、团委及所在学院当年最新正式通知为准。",
+  "categories": [
+    "保研",
+    "党团奖助",
+    "就业实习",
+    "竞赛大创",
+    "考公选调",
+    "考研",
+    "选课学业"
+  ],
+  "semester_segments": [
+    {
+      "segment": "秋季学期",
+      "months": [
+        9,
+        10,
+        11,
+        12,
+        1
+      ]
+    },
+    {
+      "segment": "春季学期",
+      "months": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "segment": "暑期",
+      "months": [
+        7,
+        8
+      ]
+    }
+  ],
+  "stats": {
+    "by_month": {
+      "1": 5,
+      "2": 5,
+      "3": 6,
+      "4": 6,
+      "5": 6,
+      "6": 6,
+      "7": 6,
+      "8": 6,
+      "9": 8,
+      "10": 6,
+      "11": 6,
+      "12": 5
+    },
+    "by_category": {
+      "选课学业": 17,
+      "竞赛大创": 17,
+      "就业实习": 11,
+      "党团奖助": 8,
+      "考研": 7,
+      "保研": 6,
+      "考公选调": 5
+    }
+  },
+  "events": [
+    {
+      "event_id": "cal_01_finals",
+      "month": 1,
+      "period_label": "1月·秋季学期期末",
+      "title": "秋季学期期末考试与学业成绩归档",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "全力复习核心专业课，严守考纪避免挂科与取消评优资格；考后核查教务系统绩点与已修学分，大一同学同步对照培养方案检查通识选修与美育学分缺口。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_01_mcm_prep",
+      "month": 1,
+      "period_label": "1月·寒假黄金期",
+      "title": "美国大学生数学建模竞赛（MCM/ICM）组队备赛与冲刺",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "通常在1月下旬至2月初连续四天进行（以当年 COMAP 官网日期为准）；三人分工明确（建模/编程/英文 LaTeX 写作），提前完成历年特等奖真题演练与模板配置。",
+      "source_url": "https://www.comap.com/contests/mcm-icm",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_01_ntce_reg",
+      "month": 1,
+      "period_label": "1月·寒假窗口",
+      "title": "上半年中小学教师资格证（NTCE）笔试报名",
+      "category": "选课学业",
+      "target_grades": [
+        "大三",
+        "大四"
+      ],
+      "action_summary": "关注中国教育考试网与江苏省教育考试院通知，师范与非师范立志从教同学完成上半年教资笔试网报与缴费，寒假同步推进科一/科二/科三刷题。",
+      "source_url": "https://ntce.neea.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_01_winter_intern",
+      "month": 1,
+      "period_label": "1月·寒假实习期",
+      "title": "寒假政务/律所/四大/医院见习与套磁科研启动",
+      "category": "就业实习",
+      "target_grades": [
+        "大二",
+        "大三"
+      ],
+      "action_summary": "利用寒假完成 3-6 周短期实习或实验室入门文献阅读；计划申请夏令营的大三同学开始整理个人学术简历与成绩单，提前关注目标导师课题动态。",
+      "source_url": "https://www.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_01_party_winter",
+      "month": 1,
+      "period_label": "1月·学期末节点",
+      "title": "季度思想汇报提交与学生干部任职考核存档",
+      "category": "党团奖助",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "入党积极分子及预备党员按学院党支部要求完成本季度手写思想汇报；拟走选调路线的同学留存好班委/团干/院学生会满一学年任职证明材料。",
+      "source_url": "https://www.12371.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_02_course_adjust",
+      "month": 2,
+      "period_label": "2月·春季开学前",
+      "title": "春季学期选课调整、补退选与补考准备",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "关注苏大教务处春季开学报到与补退选时间窗口，及时处理重修/辅修/通识选修及美育选课；上学期有不及格科目的同学全力备战开学补考。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_02_mcm_contest",
+      "month": 2,
+      "period_label": "2月·赛事窗口",
+      "title": "美赛（MCM/ICM）正式竞赛及论文提交",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "按官方截止时间完成英文 PDF 论文提交与 AI 使用合规声明；赛后立刻整理代码、图表与摘要作为大创/夏令营/简历素材。",
+      "source_url": "https://www.comap.com/contests/mcm-icm",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_02_kaoyan_score",
+      "month": 2,
+      "period_label": "2月·考研节点",
+      "title": "全国硕士研究生初试成绩公布与复试启动",
+      "category": "考研",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "2月中下旬查询考研初试成绩，对照往年苏大及目标院校复试线同步启动复试专业课、英文口语练习与导师联系，或同步评估调剂备选。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_02_spring_intern_open",
+      "month": 2,
+      "period_label": "2月·春招/实习启动",
+      "title": "春季校招与互联网/金融/快消大厂暑期实习早批网申",
+      "category": "就业实习",
+      "target_grades": [
+        "大三",
+        "大四"
+      ],
+      "action_summary": "大三同学迎来含金量最高的暑期实习网申期（直接关联秋招转正）；大四未定去向同学把握春招补录机会，完善作品集/刷题/行测。",
+      "source_url": "https://www.ncss.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_02_catti_plan",
+      "month": 2,
+      "period_label": "2月·考证规划",
+      "title": "上半年全国翻译资格考试（CATTI）及法考/CPA备考启动",
+      "category": "选课学业",
+      "target_grades": [
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "外语/法学/财会专业同学在新学期伊始制定全年考证节奏，避免下半年考试与保研面试、实习、毕业论文扎堆冲突。",
+      "source_url": "https://www.catticenter.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_03_dachuang_apply",
+      "month": 3,
+      "period_label": "3月·大创申报季",
+      "title": "大学生创新创业训练计划（大创）校/省/国家级申报启动",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "关注教务处及学院大创年度立项通知（一般在3-4月集中申报与评审，具体以当年为准），提前联系导师确认选题、跨学院组队并撰写立项申请书。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_03_party_push",
+      "month": 3,
+      "period_label": "3月·春季团推优",
+      "title": "春季学期“团推优”与党校积极分子/发展对象培训",
+      "category": "党团奖助",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "各学院陆续开展春季团支部推优大会、入党申请谈话与分党校开班（具体批次以学院通知为准）；大一满18周岁未申请的同学务必抓紧递交。",
+      "source_url": "https://www.12371.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_03_major_transfer_prep",
+      "month": 3,
+      "period_label": "3月·转专业关注期",
+      "title": "苏州大学校内转专业政策解读与绩点自查",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二"
+      ],
+      "action_summary": "关注苏大教务处当年转专业实施细则与各学院接收考核要求（部分学院春季发布通知，通常在大一下集中考核），提前核对排名、先修课与作品/笔试准备。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_03_kaoyan_retest",
+      "month": 3,
+      "period_label": "3月·考研节点",
+      "title": "考研国家线发布、苏大及目标院校复试与调剂准备",
+      "category": "考研",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "3月中旬国家线公布，进入复试同学按学院要求准备资格审查材料、简历及学术代表作；未达预期同学密切关注研招网调剂意向采集系统。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_03_comp_spring_open",
+      "month": 3,
+      "period_label": "3月·竞赛集群报名",
+      "title": "中国国际大学生创新大赛（原互联网+）、挑战杯校赛与计设赛启动",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "春季是国创赛、挑战杯、计算机设计大赛、服务外包、市场调查大赛、化学设计等白名单赛事的集中报名与院赛/校赛节点，务必对照学院认定的赛事目录组队。",
+      "source_url": "https://cy.ncss.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_03_cet_reg",
+      "month": 3,
+      "period_label": "3月·英语考试",
+      "title": "上半年大学英语四六级（CET-4/CET-6）网报",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "3月中下旬登录中国教育考试网完成6月场次四六级抢座报名与缴费；计划保研/留学同学建议大一至大二高分刷过四六级。",
+      "source_url": "https://cet.neea.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_04_lanqiao_prov",
+      "month": 4,
+      "period_label": "4月·竞赛省赛期",
+      "title": "蓝桥杯省赛、团体程序设计天梯赛（GPLT）全国赛",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "蓝桥杯软件/电子赛道省赛与天梯赛通常集中在4月举行（以当年组委会公告为准）；赛前集中刷近三年真题并做全真模拟限时训练。",
+      "source_url": "https://dasai.lanqiao.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_04_mati_baidustar",
+      "month": 4,
+      "period_label": "4月·算法竞赛季",
+      "title": "码蹄杯、百度之星程序设计大赛报名与热身赛",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "算法与编程爱好者关注码蹄杯、百度之星等高校高人气程序设计赛事春季报名及省赛/初赛安排（具体时间以当年官方赛历为准）。",
+      "source_url": "https://www.matiji.net/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_04_summer_camp_prep",
+      "month": 4,
+      "period_label": "4月·保研先手期",
+      "title": "保研夏令营材料定稿、成绩单排名开具与首批套磁",
+      "category": "保研",
+      "target_grades": [
+        "大三"
+      ],
+      "action_summary": "4月开始各高校重点院系陆续释放夏令营预通知；提前准备好英文/中文学术简历、个人陈述、导师推荐信预约、论文/竞赛证明扫描件及在读证明。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_04_dachuang_close",
+      "month": 4,
+      "period_label": "4月·大创结题期",
+      "title": "往届大创项目中期检查与结题验收",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "按学院时间完成大创报销凭据、结题报告、实物/软件 Demo 及论文/专利佐证提交，优秀结题项目可顺势转化为国创赛/挑战杯核心作品。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_04_cpa_reg",
+      "month": 4,
+      "period_label": "4月·财会考证",
+      "title": "CPA注册会计师全国统一考试报名",
+      "category": "就业实习",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "应届毕业生（大四）在4月网报当年8月举行的 CPA 专业阶段考试；建议根据自身时间合理搭配2-3科，切忌盲目报全科。",
+      "source_url": "https://www.cicpa.org.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_04_spring_job_fair",
+      "month": 4,
+      "period_label": "4月·就业黄金期",
+      "title": "苏州大学春季大型综合双选会与暑期实习面试高峰",
+      "category": "就业实习",
+      "target_grades": [
+        "大三",
+        "大四"
+      ],
+      "action_summary": "关注苏大就业创业指导中心校园招聘日历，携带多份纸质简历参加双选会与企业宣讲会，重点跟进苏州本地生物医药、纳米新材料、先进制造、金融及互联网名企。",
+      "source_url": "https://www.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_05_summer_camp_peak",
+      "month": 5,
+      "period_label": "5月·保研高峰期",
+      "title": "全国高校优秀大学生夏令营集中开放网申",
+      "category": "保研",
+      "target_grades": [
+        "大三"
+      ],
+      "action_summary": "5-6月是顶尖高校夏令营报名最高峰（含清北华五及苏大本校重点学院）；按冲/稳/保梯队建立追踪表格，谨防材料格式或截止日期遗漏。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_05_transfer_assess",
+      "month": 5,
+      "period_label": "5月·转专业考核",
+      "title": "苏州大学本科生校内转专业笔试/面试与录取公示",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二"
+      ],
+      "action_summary": "春季学期中后段留意拟转入学院考核方案，提前做好专业认知问答、作品集或基础笔试准备；确认转入后第一时间核对学分补修与降转规则。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_05_may_fourth_honors",
+      "month": 5,
+      "period_label": "5月·五四评优",
+      "title": "五四评优（优秀共青团员/优秀共青团干部/红旗团支部）",
+      "category": "党团奖助",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "校级五四评优荣誉是江苏名校优生选调生“校级综合性表彰奖励”及综测的重要加分项，提前整理上一年度团日活动与志愿服务证明。",
+      "source_url": "https://www.gqt.org.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_05_sanxiaxiang_team",
+      "month": 5,
+      "period_label": "5月·社会实践申报",
+      "title": "暑期“三下乡”社会实践立项申报与组队",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "组建跨专业调研/支教/科普/乡村振兴实践团队，对接地方政府/社区/基地并提交安全预案与项目书，优秀成果可直通挑战杯社科赛道或资政报告。",
+      "source_url": "https://www.gqt.org.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_05_comp_may_peak",
+      "month": 5,
+      "period_label": "5月·白名单赛高峰",
+      "title": "大广赛、市场调查大赛、计算机设计省赛及 RoboMaster 分区赛",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "5月迎来视觉传媒、数据统计、软件数媒与机器人分区赛集中评审/答辩，注意提前演练演示视频、备份演示环境并核查作品原创声明。",
+      "source_url": "https://www.sun-ada.net/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_05_ntce_interview",
+      "month": 5,
+      "period_label": "5月·教资节点",
+      "title": "上半年教师资格证面试考核",
+      "category": "选课学业",
+      "target_grades": [
+        "大三",
+        "大四"
+      ],
+      "action_summary": "通过上半年笔试的同学参加20分钟结构化+10分钟无生试讲+答辩面试，注意板书规范、教姿教态与互动模拟。",
+      "source_url": "https://ntce.neea.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_06_cet_exam",
+      "month": 6,
+      "period_label": "6月·考试节点",
+      "title": "上半年大学英语四六级（CET-4/CET-6）笔试",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "提前打印准考证、检查听力耳机电池与身份证件；四级通过是保研、学位与许多校招岗的隐形基础门槛，大一同学争取早日一次性通过。",
+      "source_url": "https://cet.neea.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_06_spring_finals",
+      "month": 6,
+      "period_label": "6月·春季学期期末",
+      "title": "春季学期期末考试与大四毕业答辩离校",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "大一至大三同学全力稳住期末 GPA（直接决定9月奖学金及大四保研推免资格！）；大四毕业生完成论文存档、党团关系转出（智慧团建）及户口档案核对。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_06_fake_exam_law",
+      "month": 6,
+      "period_label": "6月·法考报名",
+      "title": "国家统一法律职业资格考试客观题报名",
+      "category": "就业实习",
+      "target_grades": [
+        "大三",
+        "大四"
+      ],
+      "action_summary": "符合“法考”报考条件的大三下/大四应届法学同学（具体年限与资格以司法部当年公告为准）在6月中下旬完成客观题网报与考区选择。",
+      "source_url": "https://www.moj.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_06_summer_camp_early",
+      "month": 6,
+      "period_label": "6月·保研夏令营",
+      "title": "首批高校夏令营入营名单公布与参营准备",
+      "category": "保研",
+      "target_grades": [
+        "大三"
+      ],
+      "action_summary": "收到入营通知及时确认参营回执并协调与期末考、实习的时间冲突；针对目标实验室近2年论文提前梳理3-5个深度研讨问题。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_06_lanqiao_final",
+      "month": 6,
+      "period_label": "6月·国赛窗口",
+      "title": "蓝桥杯全国总决赛与百度之星/码蹄杯进阶赛段",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "晋级国赛同学做好上机环境检查与赛前冲刺，赛后及时保存官方获奖电子证书供9月综测奖学金与推免加分核验。",
+      "source_url": "https://dasai.lanqiao.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_06_fall_select_prep",
+      "month": 6,
+      "period_label": "6月·选课预备",
+      "title": "秋季学期预选课与辅修/微专业报名关注",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "关注教务处秋季学期首轮选课通知与全校辅修专业/跨学科微专业招生简章，优先锁定专业必修与名额紧张的艺术素养/通识核心课。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_07_summer_camp_main",
+      "month": 7,
+      "period_label": "7月·暑期核心",
+      "title": "保研夏令营参营考核与优秀营员争夺战",
+      "category": "保研",
+      "target_grades": [
+        "大三"
+      ],
+      "action_summary": "7月是全国高校夏令营最密集月份；兼顾笔试/机试/英语口语与课题组双选面试，务必保持专业核心课基础扎实并主动跟进心仪导师。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_07_summer_intern_run",
+      "month": 7,
+      "period_label": "7月·暑期黄金期",
+      "title": "暑期企业实习、实验室科研攻关与留校住宿申报",
+      "category": "就业实习",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "提前按学校宿管与学院通知办理暑期留校手续并严守实验室安全规定；暑期实习期间主动量化产出（代码/报告/活动数据），全力冲刺秋招转正答辩。",
+      "source_url": "https://www.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_07_sanxiaxiang_field",
+      "month": 7,
+      "period_label": "7月·暑期实践",
+      "title": "暑期“三下乡”线下实地调研、支教与科普实践",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "注意防暑与出行人身安全，留存真实访谈录音、照片、问卷数据及地方媒体报道，返回后即刻整理成调研报告与宣传作品。",
+      "source_url": "https://www.gqt.org.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_07_elec_lifesci_chem",
+      "month": 7,
+      "period_label": "7月·硬核国赛期",
+      "title": "电赛/生科赛/化工设计/节能减排等工科医科赛事集中备战",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "全国大学生电子设计竞赛（单双数年赛制差异以当年通知为准）、生命科学竞赛、化工设计及节能减排赛通常在7-8月进行高强度封闭集训或决赛。",
+      "source_url": "https://nuedc.xjtu.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_07_kaoyan_summer",
+      "month": 7,
+      "period_label": "7月·考研强化期",
+      "title": "考研暑期强化黄金月（政治启动、英语真题、数学/专业课二轮）",
+      "category": "考研",
+      "target_grades": [
+        "大三"
+      ],
+      "action_summary": "暑期无课业干扰，是最能拉开差距的复习阶段；明确目标院校考试大纲（如是否考408或自命题），每日定量输出并定期复盘错题。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_07_guochuang_prov",
+      "month": 7,
+      "period_label": "7月·双创省赛期",
+      "title": "中国国际大学生创新大赛（原互联网+）省赛与国赛集训",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "入围江苏省赛/国赛项目重点打磨商业计划书（BP）、财务测算逻辑、路演 PPT 及评委高压 Q&A 应答。",
+      "source_url": "https://cy.ncss.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_08_pre_tuimian_open",
+      "month": 8,
+      "period_label": "8月·保研衔接",
+      "title": "高校“预推免”报名陆续开启与夏令营复盘",
+      "category": "保研",
+      "target_grades": [
+        "大三"
+      ],
+      "action_summary": "8月中下旬大量高校开放预推免系统（特别是夏令营未中或想继续冲刺的同学必须高度盯紧）；核查本校学院推免综合排名计算细则及加分证明截止日。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_08_fall_recruit_early",
+      "month": 8,
+      "period_label": "8月·秋招抢跑",
+      "title": "秋招提前批与央国企/互联网/银行/制造龙头正式网申启动",
+      "category": "就业实习",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "8月即进入秋招早鸟与正式网申窗口！切忌等到10月才投简历，做好岗位追踪表并保持笔试刷题与面试复盘手感。",
+      "source_url": "https://www.ncss.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_08_elec_ic_contest",
+      "month": 8,
+      "period_label": "8月·硬核国赛期",
+      "title": "电子设计竞赛（电赛）、集创赛、化工设计及全国智能车总决赛",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "全国大学生集成电路创新创业大赛（集创赛）、化工设计竞赛、智能车与电赛全国测评多集中于8月；注意团队分工、电源/仪表保护与现场调试文档。",
+      "source_url": "https://univ.ciciec.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_08_loan_green",
+      "month": 8,
+      "period_label": "8月·入学资助窗口",
+      "title": "生源地信用助学贷款办理与新生绿色通道准备",
+      "category": "党团奖助",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "家庭经济困难新生及老生在户籍地学生资助中心完成年度助学贷款续贷或首贷，留存回执校验码待9月开学提交苏州大学资助中心核验。",
+      "source_url": "https://www.xszz.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_08_bar_cpa_exam",
+      "month": 8,
+      "period_label": "8月·职业考试",
+      "title": "CPA注册会计师全国统一考试",
+      "category": "就业实习",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "8月下旬参加 CPA 专业阶段考试；考试完成后迅速衔接9月秋招网申与实习面试。",
+      "source_url": "https://www.cicpa.org.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_08_abroad_prep",
+      "month": 8,
+      "period_label": "8月·留学申请准备",
+      "title": "海外名校留学雅思/托福冲刺与选校文书定稿",
+      "category": "选课学业",
+      "target_grades": [
+        "大三"
+      ],
+      "action_summary": "计划申请中国香港、新加坡、英国、澳洲等下一学年秋季入学的同学（多数采用滚动录取 Rolling Basis！），务必在8月出齐语言成绩并敲定推荐人。",
+      "source_url": "https://international.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_freshman_league_party",
+      "month": 9,
+      "period_label": "9月·新生开学必做",
+      "title": "新生“智慧团建”关系转接与首批入党申请书递交",
+      "category": "党团奖助",
+      "target_grades": [
+        "大一"
+      ],
+      "action_summary": "入学报到后按学院团委通知在智慧团建完成升学关系转入与纸质团员档案核验；已满18周岁有意入党的新生尽早手写递交入党申请书，抢占培养周期（江苏选调刚需！）。",
+      "source_url": "https://zhtj.youth.cn/zhtj",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_scholarship_aid",
+      "month": 9,
+      "period_label": "9月·奖助评定核心月",
+      "title": "家庭经济困难认定、国家/校设奖学金与综合奖学金申报启动",
+      "category": "党团奖助",
+      "target_grades": [
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "通过苏大智慧学工系统集中申报：家庭经济困难认定（国家助学金、勤工俭学、国家励志奖学金前提）、国奖（前10%）、学习优秀/创新创业/专项奖学金及综合奖学金（务必核对德育B+、志愿36小时+、无挂科处分门槛）。",
+      "source_url": "https://www.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_tuimian_final",
+      "month": 9,
+      "period_label": "9月·保研决胜月",
+      "title": "苏州大学校内推免资格公示与教育部“九推”系统正式填报",
+      "category": "保研",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "9月中上旬校内公示推免名额资格，9月下旬教育部“全国推免服务系统”开放志愿填报、复试通知与待录取确认；一旦确认拟录取即不可再参加考研或反悔。",
+      "source_url": "https://yz.chsi.com.cn/tm/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_cumcm",
+      "month": 9,
+      "period_label": "9月·数模国赛",
+      "title": "高教社杯全国大学生数学建模竞赛（国赛）正式开赛",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "通常在9月初周四晚至周日晚连续72小时进行，是全校各专业覆盖最广、含金量极高的白名单建模赛事；提前测试 MATLAB/Python/Gurobi 环境与查重规范。",
+      "source_url": "https://www.mcm.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_kaoyan_pre_reg",
+      "month": 9,
+      "period_label": "9月·考研节点",
+      "title": "研招网考研大纲发布与网上预报名",
+      "category": "考研",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "关注新一年考研大纲变化与苏大/目标院校最新招生专业目录（留意统考科目是否调整）；9月下旬应届生可通过研招网预报名锁定考点并核验信息。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_fall_recruit_peak",
+      "month": 9,
+      "period_label": "9月·金九银十",
+      "title": "“金九”秋招宣讲高峰、校园双选会与港新留学首轮开放",
+      "category": "就业实习",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "校招企业宣讲会与大型双选会密集进驻苏大各校区；同时港新英部分高校9月已开放首轮网申，先到先得切勿拖延。",
+      "source_url": "https://www.ncss.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_cet_reg_fall",
+      "month": 9,
+      "period_label": "9月·英语与体测",
+      "title": "下半年四六级网报与国家学生体质健康测试准备",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "9月中下旬完成12月场次四六级网报；同步留意校体测中心安排，体测达标（一般C级及以上）是苏大综合奖学金及毕业的硬性资格条件之一。",
+      "source_url": "https://cet.neea.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_09_bar_obj_exam",
+      "month": 9,
+      "period_label": "9月·法考客观题",
+      "title": "国家统一法律职业资格考试客观题考试",
+      "category": "就业实习",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "通过网报的法学同学在9月中旬参加客观题机考，考后立即无缝衔接主观题案例分析与法条检索训练。",
+      "source_url": "https://www.moj.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_10_kaoyan_formal",
+      "month": 10,
+      "period_label": "10月·考研硬节点",
+      "title": "全国硕士研究生招生考试正式网上报名",
+      "category": "考研",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "10月中下旬完成正式网报与缴费，务必反复核对报考单位、专业代码、研究方向与考点要求（错过无补报！）。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_10_guokao_reg",
+      "month": 10,
+      "period_label": "10月·考公硬节点",
+      "title": "国家公务员考试（国考）公告发布与岗位填报",
+      "category": "考公选调",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "10月中旬关注国家公务员局官网招考公告与职位表，精准筛选应届生身份、专业代码、党员/基层要求及四六级门槛，避免压哨审核失败。",
+      "source_url": "https://www.scs.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_10_js_xuandiao_reg",
+      "month": 10,
+      "period_label": "10月·苏大重磅窗口",
+      "title": "江苏省名校优生选调（第一批/第二批）公告与校内推荐审核",
+      "category": "考公选调",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "苏州大学属于江苏省名校优生选调重点推荐高校！10月关注江苏先锋网与校就业中心通知，核验硬性条件：中共党员（含预备）、班级排名前50%、学生干部满1学年、校级表彰奖励，按时完成学院初审与学校推荐。",
+      "source_url": "https://www.jszzb.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_10_sch_publicity",
+      "month": 10,
+      "period_label": "10月·奖助复核",
+      "title": "国家奖学金/国家励志奖学金/校设综合奖学金评审公示与助学金入库",
+      "category": "党团奖助",
+      "target_grades": [
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "及时查看学院及学工部公示名单与资助金发放进度；未入选同学可据此复盘 GPA、竞赛、志愿时长与体测短板，为下一学年提前补齐。",
+      "source_url": "https://www.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_10_bar_subj_and_fltrp",
+      "month": 10,
+      "period_label": "10月·赛事与考证",
+      "title": "法考主观题考试、外研社·国才杯校赛/省赛及挑战杯/国创赛总决赛",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "10月法考主观题开考；同时外语演讲/写作/翻译赛与年度双创顶赛（国创赛/挑战杯交替周期）进入国赛决战阶段。",
+      "source_url": "https://ucc.fltrp.com/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_10_tiche",
+      "month": 10,
+      "period_label": "10月·学业体测",
+      "title": "秋季大学生体质健康标准集中测试",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "按学院排期参加50米、立定跳远、引体/仰卧及800/1000米测试，提前热身防范受伤，确保成绩及时录入避免影响评奖毕业。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_11_kaoyan_confirm",
+      "month": 11,
+      "period_label": "11月·考研硬节点",
+      "title": "考研网上确认（核验学籍证件照与考点资格）",
+      "category": "考研",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "一般在11月上旬按苏州市教育考试院或所选报考点要求提交清晰证件照、学生证/学籍核验材料，未通过网上确认无法参加初试。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_11_guokao_exam",
+      "month": 11,
+      "period_label": "11月·考公笔试",
+      "title": "国家公务员考试（国考）公共科目与专业科目笔试",
+      "category": "考公选调",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "通常在11月底或12月初周末举行（以当年国家公务员局公告为准），提前预订考场附近住宿并严格卡表练习行测涂卡与申论时间分配。",
+      "source_url": "https://www.scs.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_11_js_shengkao_reg",
+      "month": 11,
+      "period_label": "11月·省考节点",
+      "title": "江苏省公务员考试（省考）公告发布与报名",
+      "category": "考公选调",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "江苏省考通常在11月上旬发布公告并网报（以江苏先锋网/省人社厅最新通知为准），同步留意苏州本地岗位招录要求及江苏选调笔试时间。",
+      "source_url": "https://www.jszzb.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_11_fall_offer_decide",
+      "month": 11,
+      "period_label": "11月·秋招签约期",
+      "title": "秋招 Offer 比较、三方协议签约与劳动权益核查",
+      "category": "就业实习",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "集中进入三方签约阶段，审慎核对工作地点、试用期、违约金、户口档案接收方式及违约改派流程；有疑问先咨询学院辅导员或校就业指导中心。",
+      "source_url": "https://www.ncss.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_11_party_autumn_dev",
+      "month": 11,
+      "period_label": "11月·党团发展",
+      "title": "秋季发展对象政审考察与预备党员接收支部大会",
+      "category": "党团奖助",
+      "target_grades": [
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "各学院党支部陆续完成下半年度发展对象培训、预备党员接收及转正支部表决（具体以学院批次通知为准）；拟走下一年选调的同学务必核对时间进度。",
+      "source_url": "https://www.12371.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_11_normal_comp",
+      "month": 11,
+      "period_label": "11月·师范与专业赛",
+      "title": "江苏省/全国师范生教学技能竞赛（田家炳杯）及数学竞赛初赛",
+      "category": "竞赛大创",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "师范生重点打磨说课与板书冲击教学技能竞赛；理学与工科同学关注全国大学生数学竞赛（CMC）与物理实验竞赛赛程。",
+      "source_url": "https://www.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_12_cet_exam_fall",
+      "month": 12,
+      "period_label": "12月·考试节点",
+      "title": "下半年大学英语四六级（CET-4/CET-6）笔试",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三",
+        "大四"
+      ],
+      "action_summary": "大一具备报考资格学院的新生首次试水四级，其余同学冲刺六级高分（保研/留学/外企/国考不少岗位均设分数要求）。",
+      "source_url": "https://cet.neea.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_12_js_exam",
+      "month": 12,
+      "period_label": "12月·省考选调笔试",
+      "title": "江苏省公务员考试（省考）与江苏省选调生笔试",
+      "category": "考公选调",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "通常在12月上中旬进行笔试（以当年江苏官方公告为准），区分 A/B/C 类试卷侧重点，考后可同步复盘准备翌年春季结构化面试。",
+      "source_url": "https://www.jszzb.gov.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_12_kaoyan_exam",
+      "month": 12,
+      "period_label": "12月·考研决战",
+      "title": "全国硕士研究生招生考试（初试）",
+      "category": "考研",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "通常在12月下旬周末举行！考前一周打印准考证、熟悉考场路线与文具规范，保持规律作息与稳定心态完成政治、外语及两门专业课。",
+      "source_url": "https://yz.chsi.com.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    },
+    {
+      "event_id": "cal_12_thesis_opening",
+      "month": 12,
+      "period_label": "12月·毕业论文启动",
+      "title": "大四本科毕业论文（设计）开题与导师进度确认",
+      "category": "选课学业",
+      "target_grades": [
+        "大四"
+      ],
+      "action_summary": "考完研/省考的大四同学立刻切换回毕业论文节奏，完成文献综述、开题报告与实验/代码框架搭建，避免春季答辩前仓促返工。",
+      "source_url": "https://jwc.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "待核实"
+    },
+    {
+      "event_id": "cal_12_winter_exchange",
+      "month": 12,
+      "period_label": "12月·国际交流",
+      "title": "寒暑期海外短期访学/春季校际交换项目校内报名",
+      "category": "选课学业",
+      "target_grades": [
+        "大一",
+        "大二",
+        "大三"
+      ],
+      "action_summary": "持续关注苏州大学国际合作交流处通知，了解校际交换免学费名额、短期访学项目及校内资助政策，提前规划学分互认方案。",
+      "source_url": "https://international.suda.edu.cn/",
+      "collected_at": "2026-12-20",
+      "confidence_status": "已核实"
+    }
+  ]
+}

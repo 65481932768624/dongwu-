@@ -1,0 +1,6135 @@
+{
+  "version": "5.0",
+  "collected_at": "2026-12-20",
+  "description": "苏州大学「东吴学途参谋 v5.0」智能意图识别知识图谱、否定约束降权规则与按学科门类动态“已会技能”速选池",
+  "stats": {
+    "colloquial_synonyms_count": 392,
+    "negative_constraints_count": 11,
+    "skill_discipline_groups_count": 13,
+    "work_style_preferences_count": 7,
+    "interview_scenarios_count": 10
+  },
+  "colloquial_synonyms": {
+    "写代码打比赛": {
+      "intent": "competition",
+      "canonical": "算法与编程竞赛",
+      "keywords": [
+        "程序设计",
+        "蓝桥杯",
+        "ICPC",
+        "算法"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "刷题": {
+      "intent": "learning",
+      "canonical": "算法刷题与数据结构训练",
+      "keywords": [
+        "LeetCode",
+        "数据结构",
+        "算法",
+        "笔试"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf",
+        "java_enterprise_backend"
+      ]
+    },
+    "刷力扣": {
+      "intent": "learning",
+      "canonical": "LeetCode算法训练",
+      "keywords": [
+        "LeetCode",
+        "数据结构",
+        "算法",
+        "校招笔试"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf",
+        "java_enterprise_backend"
+      ]
+    },
+    "打ACM": {
+      "intent": "competition",
+      "canonical": "ICPC国际大学生程序设计竞赛",
+      "keywords": [
+        "ACM",
+        "ICPC",
+        "算法",
+        "程序设计"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "打天梯赛": {
+      "intent": "competition",
+      "canonical": "中国高校计算机大赛团体程序设计天梯赛",
+      "keywords": [
+        "天梯赛",
+        "GPLT",
+        "程序设计",
+        "算法"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "天梯赛": {
+      "intent": "competition",
+      "canonical": "中国高校计算机大赛团体程序设计天梯赛",
+      "keywords": [
+        "天梯赛",
+        "GPLT",
+        "程序设计"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "码蹄杯": {
+      "intent": "competition",
+      "canonical": "码蹄杯全国职业院校/大学生程序设计大赛",
+      "keywords": [
+        "码蹄杯",
+        "程序设计",
+        "算法"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "百度之星": {
+      "intent": "competition",
+      "canonical": "百度之星程序设计大赛",
+      "keywords": [
+        "百度之星",
+        "程序设计",
+        "算法"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "蓝桥": {
+      "intent": "competition",
+      "canonical": "蓝桥杯全国软件和信息技术专业人才大赛",
+      "keywords": [
+        "蓝桥杯",
+        "算法",
+        "软件",
+        "单片机"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf",
+        "mcu_embedded_hardware"
+      ]
+    },
+    "CCPC": {
+      "intent": "competition",
+      "canonical": "中国大学生程序设计竞赛",
+      "keywords": [
+        "CCPC",
+        "ICPC",
+        "算法"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "PAT": {
+      "intent": "competition",
+      "canonical": "计算机程序设计能力考试PAT",
+      "keywords": [
+        "PAT",
+        "程序设计",
+        "算法"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "转码": {
+      "intent": "direction",
+      "canonical": "跨专业转计算机/软件开发",
+      "keywords": [
+        "跨专业",
+        "Python",
+        "前端",
+        "后端",
+        "大模型应用"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "frontend_ts_fullstack",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "零基础转码": {
+      "intent": "direction",
+      "canonical": "跨专业零基础编程入门",
+      "keywords": [
+        "Python",
+        "前端",
+        "零代码",
+        "AI办公"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "写后端": {
+      "intent": "direction",
+      "canonical": "后端服务工程开发",
+      "keywords": [
+        "Java",
+        "Go",
+        "Python",
+        "数据库",
+        "后端"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "go_cloud_native",
+        "python_eng_fullstack"
+      ]
+    },
+    "写前端": {
+      "intent": "direction",
+      "canonical": "前端与TypeScript全栈开发",
+      "keywords": [
+        "React",
+        "Vue",
+        "TypeScript",
+        "网页"
+      ],
+      "direction_ids": [
+        "frontend_ts_fullstack"
+      ]
+    },
+    "做网页": {
+      "intent": "direction",
+      "canonical": "Web全栈与前端开发",
+      "keywords": [
+        "HTML",
+        "CSS",
+        "React",
+        "全栈"
+      ],
+      "direction_ids": [
+        "frontend_ts_fullstack",
+        "python_eng_fullstack"
+      ]
+    },
+    "写App": {
+      "intent": "direction",
+      "canonical": "移动应用开发（Android/iOS/跨端）",
+      "keywords": [
+        "Kotlin",
+        "Swift",
+        "Flutter",
+        "App",
+        "小程序"
+      ],
+      "direction_ids": [
+        "mobile_app_dev"
+      ]
+    },
+    "做小程序": {
+      "intent": "direction",
+      "canonical": "移动端与微信小程序开发",
+      "keywords": [
+        "小程序",
+        "Flutter",
+        "前端",
+        "全栈"
+      ],
+      "direction_ids": [
+        "mobile_app_dev",
+        "frontend_ts_fullstack"
+      ]
+    },
+    "写安卓": {
+      "intent": "direction",
+      "canonical": "Android原生开发",
+      "keywords": [
+        "Android",
+        "Kotlin",
+        "Compose"
+      ],
+      "direction_ids": [
+        "mobile_app_dev"
+      ]
+    },
+    "写iOS": {
+      "intent": "direction",
+      "canonical": "iOS原生开发",
+      "keywords": [
+        "iOS",
+        "Swift",
+        "SwiftUI"
+      ],
+      "direction_ids": [
+        "mobile_app_dev"
+      ]
+    },
+    "鸿蒙": {
+      "intent": "direction",
+      "canonical": "HarmonyOS跨端应用开发",
+      "keywords": [
+        "鸿蒙",
+        "移动端",
+        "跨端"
+      ],
+      "direction_ids": [
+        "mobile_app_dev"
+      ]
+    },
+    "做运维": {
+      "intent": "direction",
+      "canonical": "Go云原生与SRE运维开发",
+      "keywords": [
+        "Docker",
+        "Kubernetes",
+        "Linux",
+        "云原生"
+      ],
+      "direction_ids": [
+        "go_cloud_native"
+      ]
+    },
+    "云原生": {
+      "intent": "direction",
+      "canonical": "Go云原生与高并发后端",
+      "keywords": [
+        "Docker",
+        "Kubernetes",
+        "gRPC",
+        "Go"
+      ],
+      "direction_ids": [
+        "go_cloud_native"
+      ]
+    },
+    "写底层": {
+      "intent": "direction",
+      "canonical": "C/C++/Rust系统与高性能开发",
+      "keywords": [
+        "C++",
+        "Rust",
+        "操作系统",
+        "Linux"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf",
+        "rust_systems_infra"
+      ]
+    },
+    "黑客": {
+      "intent": "direction",
+      "canonical": "网络安全与授权渗透攻防",
+      "keywords": [
+        "CTF",
+        "渗透",
+        "漏洞",
+        "网络安全"
+      ],
+      "direction_ids": [
+        "cybersecurity_pentest"
+      ]
+    },
+    "打CTF": {
+      "intent": "competition",
+      "canonical": "信息安全CTF夺旗赛",
+      "keywords": [
+        "CTF",
+        "CISCN",
+        "信息安全",
+        "网络安全"
+      ],
+      "direction_ids": [
+        "cybersecurity_pentest"
+      ]
+    },
+    "挖洞": {
+      "intent": "direction",
+      "canonical": "网络安全授权漏洞挖掘与SRC",
+      "keywords": [
+        "SRC",
+        "CTF",
+        "渗透测试",
+        "OWASP"
+      ],
+      "direction_ids": [
+        "cybersecurity_pentest"
+      ]
+    },
+    "信安赛": {
+      "intent": "competition",
+      "canonical": "全国大学生信息安全竞赛",
+      "keywords": [
+        "CISCN",
+        "信息安全",
+        "网络安全"
+      ],
+      "direction_ids": [
+        "cybersecurity_pentest"
+      ]
+    },
+    "测开": {
+      "intent": "direction",
+      "canonical": "软件测试与测开工程",
+      "keywords": [
+        "自动化测试",
+        "Playwright",
+        "pytest",
+        "测开"
+      ],
+      "direction_ids": [
+        "software_qa_sdet"
+      ]
+    },
+    "找Bug": {
+      "intent": "direction",
+      "canonical": "软件测试与质量保障",
+      "keywords": [
+        "测试",
+        "自动化测试",
+        "JMeter"
+      ],
+      "direction_ids": [
+        "software_qa_sdet"
+      ]
+    },
+    "造轮子": {
+      "intent": "direction",
+      "canonical": "底层系统/工具链/Rust开源开发",
+      "keywords": [
+        "Rust",
+        "C++",
+        "开源",
+        "系统软件"
+      ],
+      "direction_ids": [
+        "rust_systems_infra",
+        "cpp_systems_perf"
+      ]
+    },
+    "写脚本": {
+      "intent": "direction",
+      "canonical": "Python自动化与效率工程",
+      "keywords": [
+        "Python",
+        "自动化",
+        "爬虫",
+        "脚本"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack"
+      ]
+    },
+    "爬虫": {
+      "intent": "direction",
+      "canonical": "合规数据采集与Python自动化",
+      "keywords": [
+        "Python",
+        "Playwright",
+        "数据采集"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "data_science_ba"
+      ]
+    },
+    "不想卷代码": {
+      "intent": "negative",
+      "canonical": "规避高强度纯编码竞争",
+      "keywords": [
+        "非编码",
+        "产品",
+        "数据",
+        "设计",
+        "经管",
+        "考公"
+      ],
+      "direction_ids": [
+        "pm_ui_ux_design",
+        "ai_office_nocode_coze_dify",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "不想敲代码": {
+      "intent": "negative",
+      "canonical": "规避高强度纯编码竞争",
+      "keywords": [
+        "非编码",
+        "零代码",
+        "分析",
+        "人文",
+        "设计"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "pm_ui_ux_design"
+      ]
+    },
+    "码农": {
+      "intent": "outlet",
+      "canonical": "软件工程与研发岗位",
+      "keywords": [
+        "软件",
+        "后端",
+        "前端",
+        "开发"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "python_eng_fullstack"
+      ]
+    },
+    "大厂": {
+      "intent": "outlet",
+      "canonical": "头部互联网与科技企业校招实习",
+      "keywords": [
+        "大厂",
+        "暑期实习",
+        "校招",
+        "研发",
+        "产品"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "llm_ai_agent_dev",
+        "pm_ui_ux_design"
+      ]
+    },
+    "进大厂": {
+      "intent": "outlet",
+      "canonical": "头部科技企业实习与求职路线",
+      "keywords": [
+        "暑期实习",
+        "算法",
+        "后端",
+        "产品经理"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "llm_ai_agent_dev",
+        "data_science_ba"
+      ]
+    },
+    "暑期实习": {
+      "intent": "career",
+      "canonical": "大三暑期实习与转正招聘",
+      "keywords": [
+        "实习",
+        "春招",
+        "转正",
+        "作品集"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "data_science_ba"
+      ]
+    },
+    "日常实习": {
+      "intent": "career",
+      "canonical": "在校长期/日常实习积累履历",
+      "keywords": [
+        "实习",
+        "简历",
+        "项目经验"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "new_media_brand_storytelling"
+      ]
+    },
+    "开源": {
+      "intent": "learning",
+      "canonical": "开源社区贡献与Git协作",
+      "keywords": [
+        "GitHub",
+        "PR",
+        "开源之夏",
+        "开源"
+      ],
+      "direction_ids": [
+        "rust_systems_infra",
+        "go_cloud_native",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "开源之夏": {
+      "intent": "competition",
+      "canonical": "OSPP开源之夏学生开发项目",
+      "keywords": [
+        "开源之夏",
+        "GitHub",
+        "开源"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf",
+        "go_cloud_native",
+        "rust_systems_infra"
+      ]
+    },
+    "计设赛": {
+      "intent": "competition",
+      "canonical": "中国大学生计算机设计大赛",
+      "keywords": [
+        "计算机设计",
+        "数字媒体",
+        "人工智能",
+        "软件"
+      ],
+      "direction_ids": [
+        "frontend_ts_fullstack",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "服创": {
+      "intent": "competition",
+      "canonical": "中国大学生服务外包创新创业大赛",
+      "keywords": [
+        "服务外包",
+        "软件",
+        "AI",
+        "创业"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "软著": {
+      "intent": "achievement",
+      "canonical": "软件著作权登记申请",
+      "keywords": [
+        "软著",
+        "专利",
+        "大创"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "搞AI": {
+      "intent": "direction",
+      "canonical": "人工智能算法与应用开发",
+      "keywords": [
+        "深度学习",
+        "大模型",
+        "PyTorch",
+        "Agent"
+      ],
+      "direction_ids": [
+        "deep_learning_multimodal",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "玩大模型": {
+      "intent": "direction",
+      "canonical": "大模型应用与AI Agent开发",
+      "keywords": [
+        "LLM",
+        "RAG",
+        "Agent",
+        "Prompt"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "做Agent": {
+      "intent": "direction",
+      "canonical": "AI Agent智能体与工作流开发",
+      "keywords": [
+        "Agent",
+        "RAG",
+        "MCP",
+        "Coze",
+        "Dify"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "智能体": {
+      "intent": "direction",
+      "canonical": "AI Agent与零代码工作流搭建",
+      "keywords": [
+        "Agent",
+        "Coze",
+        "Dify",
+        "工作流"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "炼丹": {
+      "intent": "direction",
+      "canonical": "深度学习模型训练与调参科研",
+      "keywords": [
+        "PyTorch",
+        "深度学习",
+        "GPU",
+        "多模态"
+      ],
+      "direction_ids": [
+        "deep_learning_multimodal"
+      ]
+    },
+    "打Kaggle": {
+      "intent": "competition",
+      "canonical": "Kaggle数据科学竞赛",
+      "keywords": [
+        "Kaggle",
+        "机器学习",
+        "特征工程",
+        "数据"
+      ],
+      "direction_ids": [
+        "data_science_ba",
+        "deep_learning_multimodal"
+      ]
+    },
+    "天池": {
+      "intent": "competition",
+      "canonical": "阿里云天池大数据/AI竞赛",
+      "keywords": [
+        "天池",
+        "机器学习",
+        "数据挖掘"
+      ],
+      "direction_ids": [
+        "data_science_ba",
+        "deep_learning_multimodal"
+      ]
+    },
+    "调Prompt": {
+      "intent": "direction",
+      "canonical": "提示工程与AI提效应用",
+      "keywords": [
+        "Prompt",
+        "Coze",
+        "Dify",
+        "RAG"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "搭扣子": {
+      "intent": "direction",
+      "canonical": "Coze/Dify零代码工作流",
+      "keywords": [
+        "Coze",
+        "Dify",
+        "零代码",
+        "飞书多维表"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "用Dify": {
+      "intent": "direction",
+      "canonical": "Dify知识库与智能体编排",
+      "keywords": [
+        "Dify",
+        "RAG",
+        "知识库",
+        "工作流"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "archival_digitization_km"
+      ]
+    },
+    "数据分析": {
+      "intent": "direction",
+      "canonical": "数据科学与商业分析/BI",
+      "keywords": [
+        "SQL",
+        "PowerBI",
+        "Tableau",
+        "Excel",
+        "Python"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau",
+        "data_science_ba"
+      ]
+    },
+    "做看板": {
+      "intent": "direction",
+      "canonical": "BI数据可视化仪表盘",
+      "keywords": [
+        "PowerBI",
+        "Tableau",
+        "SQL",
+        "可视化"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "商分": {
+      "intent": "outlet",
+      "canonical": "商业分析BA岗位方向",
+      "keywords": [
+        "SQL",
+        "商业分析",
+        "A/B测试",
+        "Tableau"
+      ],
+      "direction_ids": [
+        "data_science_ba",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "CV": {
+      "intent": "direction",
+      "canonical": "计算机视觉与多模态算法",
+      "keywords": [
+        "CV",
+        "视觉",
+        "PyTorch",
+        "深度学习"
+      ],
+      "direction_ids": [
+        "deep_learning_multimodal"
+      ]
+    },
+    "NLP": {
+      "intent": "direction",
+      "canonical": "自然语言处理与大模型",
+      "keywords": [
+        "NLP",
+        "Transformer",
+        "大模型"
+      ],
+      "direction_ids": [
+        "deep_learning_multimodal",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "微调模型": {
+      "intent": "direction",
+      "canonical": "大模型SFT/LoRA微调与评测",
+      "keywords": [
+        "LoRA",
+        "微调",
+        "SFT",
+        "大模型"
+      ],
+      "direction_ids": [
+        "deep_learning_multimodal",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "做知识库": {
+      "intent": "direction",
+      "canonical": "RAG向量检索与企业知识库",
+      "keywords": [
+        "RAG",
+        "Dify",
+        "知识管理",
+        "档案"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "archival_digitization_km"
+      ]
+    },
+    "飞书多维表": {
+      "intent": "direction",
+      "canonical": "零代码协作与业务流自动化",
+      "keywords": [
+        "飞书多维表",
+        "自动化",
+        "RPA",
+        "AI办公"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "RPA": {
+      "intent": "direction",
+      "canonical": "无代码流程自动化机器人",
+      "keywords": [
+        "RPA",
+        "影刀",
+        "自动化",
+        "财务自动化"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "AI赋能本专业": {
+      "intent": "direction",
+      "canonical": "AI+跨专业提效与智能应用",
+      "keywords": [
+        "AI办公",
+        "Coze",
+        "Dify",
+        "Agent"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "做游戏": {
+      "intent": "direction",
+      "canonical": "Unity/Unreal游戏开发与策划",
+      "keywords": [
+        "Unity",
+        "UE5",
+        "C#",
+        "Shader",
+        "游戏"
+      ],
+      "direction_ids": [
+        "unity_game_dev",
+        "unreal_engine_3d"
+      ]
+    },
+    "独立游戏": {
+      "intent": "direction",
+      "canonical": "独立游戏开发与GameJam",
+      "keywords": [
+        "Unity",
+        "GameJam",
+        "C#",
+        "剧情策划"
+      ],
+      "direction_ids": [
+        "unity_game_dev"
+      ]
+    },
+    "GameJam": {
+      "intent": "competition",
+      "canonical": "48小时极限游戏开发活动",
+      "keywords": [
+        "GameJam",
+        "Unity",
+        "游戏设计"
+      ],
+      "direction_ids": [
+        "unity_game_dev"
+      ]
+    },
+    "学Unity": {
+      "intent": "direction",
+      "canonical": "Unity游戏开发与实时交互",
+      "keywords": [
+        "Unity",
+        "C#",
+        "ShaderGraph"
+      ],
+      "direction_ids": [
+        "unity_game_dev"
+      ]
+    },
+    "学UE": {
+      "intent": "direction",
+      "canonical": "Unreal Engine 5实时三维开发",
+      "keywords": [
+        "UE5",
+        "蓝图",
+        "C++",
+        "Lumen"
+      ],
+      "direction_ids": [
+        "unreal_engine_3d"
+      ]
+    },
+    "学虚幻": {
+      "intent": "direction",
+      "canonical": "Unreal Engine 5三维开发",
+      "keywords": [
+        "UE5",
+        "蓝图",
+        "实时渲染"
+      ],
+      "direction_ids": [
+        "unreal_engine_3d"
+      ]
+    },
+    "做TA": {
+      "intent": "direction",
+      "canonical": "技术美术与计算机图形学渲染",
+      "keywords": [
+        "Shader",
+        "GLSL",
+        "HLSL",
+        "图形学",
+        "渲染"
+      ],
+      "direction_ids": [
+        "computer_graphics_rendering",
+        "unity_game_dev"
+      ]
+    },
+    "渲染": {
+      "intent": "direction",
+      "canonical": "图形学渲染与三维视觉表现",
+      "keywords": [
+        "OpenGL",
+        "Vulkan",
+        "Blender",
+        "KeyShot"
+      ],
+      "direction_ids": [
+        "computer_graphics_rendering",
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "画画": {
+      "intent": "direction",
+      "canonical": "美术创作与视觉品牌商业设计",
+      "keywords": [
+        "插画",
+        "品牌设计",
+        "美术",
+        "AIGC"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d",
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "做建模": {
+      "intent": "direction",
+      "canonical": "3D建模（Blender/C4D/Rhino/SolidWorks）",
+      "keywords": [
+        "Blender",
+        "C4D",
+        "Rhino",
+        "SolidWorks"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d",
+        "mech_cad_cae_plc",
+        "arch_urban_bim_parametric"
+      ]
+    },
+    "学Blender": {
+      "intent": "direction",
+      "canonical": "Blender三维建模材质与动效",
+      "keywords": [
+        "Blender",
+        "渲染",
+        "动效",
+        "3D"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "做包装": {
+      "intent": "direction",
+      "canonical": "品牌视觉VI与包装结构设计",
+      "keywords": [
+        "VI",
+        "包装",
+        "字体排版",
+        "印前"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "玩ComfyUI": {
+      "intent": "direction",
+      "canonical": "AIGC商业视觉与ComfyUI工作流",
+      "keywords": [
+        "ComfyUI",
+        "ControlNet",
+        "AIGC",
+        "设计"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "AI画图": {
+      "intent": "direction",
+      "canonical": "AIGC商业设计工作流",
+      "keywords": [
+        "AIGC",
+        "ComfyUI",
+        "品牌视觉"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "做UI": {
+      "intent": "direction",
+      "canonical": "UI/UX交互设计与产品经理",
+      "keywords": [
+        "Figma",
+        "原型",
+        "交互设计",
+        "UI"
+      ],
+      "direction_ids": [
+        "pm_ui_ux_design"
+      ]
+    },
+    "做交互": {
+      "intent": "direction",
+      "canonical": "UX用户研究与交互原型设计",
+      "keywords": [
+        "Figma",
+        "交互",
+        "可用性测试",
+        "PRD"
+      ],
+      "direction_ids": [
+        "pm_ui_ux_design",
+        "applied_psych_counseling_ux_stats"
+      ]
+    },
+    "产品汪": {
+      "intent": "outlet",
+      "canonical": "互联网产品经理岗位",
+      "keywords": [
+        "产品经理",
+        "PRD",
+        "Figma",
+        "用户研究"
+      ],
+      "direction_ids": [
+        "pm_ui_ux_design"
+      ]
+    },
+    "画原型": {
+      "intent": "direction",
+      "canonical": "产品原型与Figma组件系统",
+      "keywords": [
+        "Figma",
+        "Axure",
+        "PRD"
+      ],
+      "direction_ids": [
+        "pm_ui_ux_design"
+      ]
+    },
+    "做文创": {
+      "intent": "direction",
+      "canonical": "非遗文创设计与文化IP商业化",
+      "keywords": [
+        "非遗",
+        "文创",
+        "苏绣",
+        "IP策划",
+        "工业设计"
+      ],
+      "direction_ids": [
+        "industrial_product_spatial_heritage",
+        "chinese_writing_digital_humanities_ip"
+      ]
+    },
+    "工业设计": {
+      "intent": "direction",
+      "canonical": "工业产品与CMF设计",
+      "keywords": [
+        "Rhino",
+        "KeyShot",
+        "人机工学",
+        "CMF"
+      ],
+      "direction_ids": [
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "室内设计": {
+      "intent": "direction",
+      "canonical": "环境空间与商业展陈设计",
+      "keywords": [
+        "环境设计",
+        "D5",
+        "SketchUp",
+        "施工图"
+      ],
+      "direction_ids": [
+        "industrial_product_spatial_heritage",
+        "arch_urban_bim_parametric"
+      ]
+    },
+    "做服装": {
+      "intent": "direction",
+      "canonical": "服装设计与CLO3D虚拟试衣",
+      "keywords": [
+        "CLO3D",
+        "制版",
+        "功能面料",
+        "时尚"
+      ],
+      "direction_ids": [
+        "textile_clo3d_functional_fabric"
+      ]
+    },
+    "做服饰": {
+      "intent": "direction",
+      "canonical": "服装设计与数字时尚",
+      "keywords": [
+        "CLO3D",
+        "服装CAD",
+        "纺织"
+      ],
+      "direction_ids": [
+        "textile_clo3d_functional_fabric"
+      ]
+    },
+    "大广赛": {
+      "intent": "competition",
+      "canonical": "全国大学生广告艺术大赛",
+      "keywords": [
+        "大广赛",
+        "广告",
+        "视觉",
+        "短视频"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d",
+        "new_media_brand_storytelling"
+      ]
+    },
+    "未来设计师": {
+      "intent": "competition",
+      "canonical": "未来设计师NCDA数字艺术设计大赛",
+      "keywords": [
+        "NCDA",
+        "未来设计师",
+        "视觉",
+        "文创"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d",
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "红点奖": {
+      "intent": "competition",
+      "canonical": "红点/iF国际工业与品牌设计奖",
+      "keywords": [
+        "红点",
+        "iF",
+        "设计",
+        "工业设计"
+      ],
+      "direction_ids": [
+        "industrial_product_spatial_heritage",
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "好创意": {
+      "intent": "competition",
+      "canonical": "中国好创意暨全国数字艺术设计大赛",
+      "keywords": [
+        "好创意",
+        "数字媒体",
+        "视觉设计"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "米兰设计周": {
+      "intent": "competition",
+      "canonical": "米兰设计周中国高校设计学科师生优秀作品展",
+      "keywords": [
+        "米兰设计",
+        "工业设计",
+        "环艺"
+      ],
+      "direction_ids": [
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "做音乐": {
+      "intent": "direction",
+      "canonical": "音乐编曲制作DAW与舞台策展",
+      "keywords": [
+        "DAW",
+        "Logic Pro",
+        "编曲",
+        "混音"
+      ],
+      "direction_ids": [
+        "music_daw_production_stage_curation"
+      ]
+    },
+    "写歌编曲": {
+      "intent": "direction",
+      "canonical": "数字音频编曲与配乐制作",
+      "keywords": [
+        "MIDI",
+        "编曲",
+        "Cubase",
+        "配乐"
+      ],
+      "direction_ids": [
+        "music_daw_production_stage_curation"
+      ]
+    },
+    "游戏配乐": {
+      "intent": "direction",
+      "canonical": "游戏交互音频与音效Foley",
+      "keywords": [
+        "FMOD",
+        "Wwise",
+        "配乐",
+        "音效"
+      ],
+      "direction_ids": [
+        "music_daw_production_stage_curation"
+      ]
+    },
+    "大艺展": {
+      "intent": "competition",
+      "canonical": "全国大学生艺术展演活动",
+      "keywords": [
+        "大艺展",
+        "声乐",
+        "器乐",
+        "美术"
+      ],
+      "direction_ids": [
+        "music_daw_production_stage_curation",
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "做芯片": {
+      "intent": "direction",
+      "canonical": "FPGA与数字IC芯片设计验证",
+      "keywords": [
+        "Verilog",
+        "FPGA",
+        "RISC-V",
+        "IC验证"
+      ],
+      "direction_ids": [
+        "fpga_ic_design"
+      ]
+    },
+    "造芯片": {
+      "intent": "direction",
+      "canonical": "集成电路设计与半导体工艺",
+      "keywords": [
+        "IC设计",
+        "Verilog",
+        "半导体",
+        "集创赛"
+      ],
+      "direction_ids": [
+        "fpga_ic_design"
+      ]
+    },
+    "集创赛": {
+      "intent": "competition",
+      "canonical": "全国大学生集成电路创新创业大赛",
+      "keywords": [
+        "集创赛",
+        "集成电路",
+        "FPGA",
+        "芯"
+      ],
+      "direction_ids": [
+        "fpga_ic_design"
+      ]
+    },
+    "一生一芯": {
+      "intent": "learning",
+      "canonical": "一生一芯RISC-V开源处理器计划",
+      "keywords": [
+        "RISC-V",
+        "Verilog",
+        "CPU",
+        "ysyx"
+      ],
+      "direction_ids": [
+        "fpga_ic_design"
+      ]
+    },
+    "焊板子": {
+      "intent": "direction",
+      "canonical": "单片机与嵌入式硬件PCB开发",
+      "keywords": [
+        "STM32",
+        "PCB",
+        "焊接",
+        "嵌入式"
+      ],
+      "direction_ids": [
+        "mcu_embedded_hardware"
+      ]
+    },
+    "画PCB": {
+      "intent": "direction",
+      "canonical": "立创EDA/KiCad硬件电路设计",
+      "keywords": [
+        "PCB",
+        "立创EDA",
+        "KiCad",
+        "电路"
+      ],
+      "direction_ids": [
+        "mcu_embedded_hardware"
+      ]
+    },
+    "电赛": {
+      "intent": "competition",
+      "canonical": "全国大学生电子设计竞赛",
+      "keywords": [
+        "电赛",
+        "电子设计",
+        "STM32",
+        "FPGA"
+      ],
+      "direction_ids": [
+        "mcu_embedded_hardware",
+        "fpga_ic_design"
+      ]
+    },
+    "智能车": {
+      "intent": "competition",
+      "canonical": "全国大学生智能汽车竞赛",
+      "keywords": [
+        "智能车",
+        "嵌入式",
+        "控制",
+        "传感器"
+      ],
+      "direction_ids": [
+        "mcu_embedded_hardware",
+        "robotics_embodied_ai"
+      ]
+    },
+    "做机器人": {
+      "intent": "direction",
+      "canonical": "机器人与具身智能",
+      "keywords": [
+        "ROS2",
+        "SLAM",
+        "机械臂",
+        "控制"
+      ],
+      "direction_ids": [
+        "robotics_embodied_ai"
+      ]
+    },
+    "机甲大师": {
+      "intent": "competition",
+      "canonical": "RoboMaster机甲大师赛",
+      "keywords": [
+        "RoboMaster",
+        "机器人",
+        "控制",
+        "机械"
+      ],
+      "direction_ids": [
+        "robotics_embodied_ai",
+        "mech_cad_cae_plc"
+      ]
+    },
+    "打RM": {
+      "intent": "competition",
+      "canonical": "RoboMaster机甲大师高校赛",
+      "keywords": [
+        "RoboMaster",
+        "机器人",
+        "嵌入式"
+      ],
+      "direction_ids": [
+        "robotics_embodied_ai"
+      ]
+    },
+    "睿抗": {
+      "intent": "competition",
+      "canonical": "睿抗机器人开发者大赛",
+      "keywords": [
+        "睿抗",
+        "机器人",
+        "算法"
+      ],
+      "direction_ids": [
+        "robotics_embodied_ai",
+        "cpp_systems_perf"
+      ]
+    },
+    "造车": {
+      "intent": "direction",
+      "canonical": "车辆工程、智能网联与新能源汽车研发",
+      "keywords": [
+        "车辆工程",
+        "SolidWorks",
+        "ANSYS",
+        "新能源",
+        "控制"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "rail_transit_signal_sim",
+        "robotics_embodied_ai"
+      ]
+    },
+    "画CAD": {
+      "intent": "direction",
+      "canonical": "机械/建筑CAD工程制图",
+      "keywords": [
+        "AutoCAD",
+        "SolidWorks",
+        "工程图",
+        "BIM"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "arch_urban_bim_parametric"
+      ]
+    },
+    "学SW": {
+      "intent": "direction",
+      "canonical": "SolidWorks三维机械建模",
+      "keywords": [
+        "SolidWorks",
+        "装配",
+        "GD&T",
+        "CSWA"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc"
+      ]
+    },
+    "做仿真": {
+      "intent": "direction",
+      "canonical": "CAE有限元/交通/流程仿真",
+      "keywords": [
+        "ANSYS",
+        "SUMO",
+        "Aspen Plus",
+        "MATLAB"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "rail_transit_signal_sim",
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "玩PLC": {
+      "intent": "direction",
+      "canonical": "工业PLC电气自动化控制",
+      "keywords": [
+        "PLC",
+        "西门子",
+        "博途",
+        "自动化"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc"
+      ]
+    },
+    "西门子杯": {
+      "intent": "competition",
+      "canonical": "西门子杯中国智能制造挑战赛",
+      "keywords": [
+        "西门子杯",
+        "PLC",
+        "智能制造"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc"
+      ]
+    },
+    "成图大赛": {
+      "intent": "competition",
+      "canonical": "全国大学生先进成图技术与产品信息建模创新大赛",
+      "keywords": [
+        "成图",
+        "CAD",
+        "SolidWorks",
+        "BIM"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "arch_urban_bim_parametric"
+      ]
+    },
+    "搞地铁": {
+      "intent": "direction",
+      "canonical": "轨道交通信号与智慧交通运营",
+      "keywords": [
+        "轨道交通",
+        "CBTC",
+        "SUMO",
+        "调度"
+      ],
+      "direction_ids": [
+        "rail_transit_signal_sim"
+      ]
+    },
+    "做建筑": {
+      "intent": "direction",
+      "canonical": "建筑/规划/园林BIM与参数化设计",
+      "keywords": [
+        "Rhino",
+        "Grasshopper",
+        "Revit",
+        "BIM"
+      ],
+      "direction_ids": [
+        "arch_urban_bim_parametric"
+      ]
+    },
+    "学Rhino": {
+      "intent": "direction",
+      "canonical": "Rhino与Grasshopper参数化设计",
+      "keywords": [
+        "Rhino",
+        "Grasshopper",
+        "建筑",
+        "工业设计"
+      ],
+      "direction_ids": [
+        "arch_urban_bim_parametric",
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "学BIM": {
+      "intent": "direction",
+      "canonical": "Revit全专业建筑信息模型",
+      "keywords": [
+        "Revit",
+        "BIM",
+        "碰撞检查"
+      ],
+      "direction_ids": [
+        "arch_urban_bim_parametric"
+      ]
+    },
+    "园林设计": {
+      "intent": "direction",
+      "canonical": "风景园林与苏州古建保护",
+      "keywords": [
+        "风景园林",
+        "QGIS",
+        "历史建筑",
+        "植物配置"
+      ],
+      "direction_ids": [
+        "arch_urban_bim_parametric",
+        "smart_horticulture_agri_biotech"
+      ]
+    },
+    "搞化工": {
+      "intent": "direction",
+      "canonical": "化工流程模拟Aspen Plus",
+      "keywords": [
+        "Aspen Plus",
+        "精馏",
+        "PID工艺图",
+        "化工"
+      ],
+      "direction_ids": [
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "化工设计大赛": {
+      "intent": "competition",
+      "canonical": "全国大学生化工设计竞赛",
+      "keywords": [
+        "化工设计",
+        "Aspen Plus",
+        "工艺"
+      ],
+      "direction_ids": [
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "做电池": {
+      "intent": "direction",
+      "canonical": "新能源锂/钠电池与电化学研究",
+      "keywords": [
+        "电池",
+        "EIS",
+        "储能",
+        "电化学"
+      ],
+      "direction_ids": [
+        "chem_aspen_battery_materials",
+        "materials_chem_energy"
+      ]
+    },
+    "炼钢": {
+      "intent": "direction",
+      "canonical": "冶金工程与金属材料表征",
+      "keywords": [
+        "冶金",
+        "金相",
+        "金属材料",
+        "Thermo-Calc"
+      ],
+      "direction_ids": [
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "金相大赛": {
+      "intent": "competition",
+      "canonical": "全国大学生金相技能大赛",
+      "keywords": [
+        "金相",
+        "金属材料",
+        "材料"
+      ],
+      "direction_ids": [
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "双碳": {
+      "intent": "direction",
+      "canonical": "碳中和、碳盘查与ESG评估",
+      "keywords": [
+        "双碳",
+        "LCA",
+        "ESG",
+        "节能减排"
+      ],
+      "direction_ids": [
+        "env_monitoring_esg_carbon"
+      ]
+    },
+    "做ESG": {
+      "intent": "direction",
+      "canonical": "企业ESG评级与可持续披露",
+      "keywords": [
+        "ESG",
+        "GRI",
+        "碳盘查",
+        "ISSB"
+      ],
+      "direction_ids": [
+        "env_monitoring_esg_carbon"
+      ]
+    },
+    "节能减排大赛": {
+      "intent": "competition",
+      "canonical": "全国大学生节能减排社会实践与科技竞赛",
+      "keywords": [
+        "节能减排",
+        "新能源",
+        "环保",
+        "碳中和"
+      ],
+      "direction_ids": [
+        "env_monitoring_esg_carbon",
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "不想进工厂": {
+      "intent": "negative",
+      "canonical": "规避一线倒班/传统重工车间",
+      "keywords": [
+        "非车间",
+        "研发设计",
+        "咨询",
+        "数字化",
+        "职能"
+      ],
+      "direction_ids": [
+        "arch_urban_bim_parametric",
+        "env_monitoring_esg_carbon",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "纺织": {
+      "intent": "direction",
+      "canonical": "功能性面料研发与数字纺织",
+      "keywords": [
+        "纺织",
+        "面料",
+        "非织造",
+        "CLO3D"
+      ],
+      "direction_ids": [
+        "textile_clo3d_functional_fabric"
+      ]
+    },
+    "种花种草": {
+      "intent": "direction",
+      "canonical": "现代智慧园艺与生态种植",
+      "keywords": [
+        "园艺",
+        "组织培养",
+        "设施农业",
+        "植物配置"
+      ],
+      "direction_ids": [
+        "smart_horticulture_agri_biotech"
+      ]
+    },
+    "进医院": {
+      "intent": "outlet",
+      "canonical": "临床医学、护理、医技与药师岗位",
+      "keywords": [
+        "临床",
+        "规培",
+        "护理",
+        "医技",
+        "医院"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai",
+        "nursing_rehab_public_health_epi"
+      ]
+    },
+    "规培": {
+      "intent": "policy",
+      "canonical": "住院医师规范化培训与专硕并轨",
+      "keywords": [
+        "规培",
+        "执业医师",
+        "临床医学",
+        "专硕"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "执医": {
+      "intent": "policy",
+      "canonical": "国家执业医师资格考试",
+      "keywords": [
+        "执业医师",
+        "临床技能",
+        "OSCE"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "做Meta": {
+      "intent": "direction",
+      "canonical": "循证医学Meta分析与系统评价",
+      "keywords": [
+        "Meta分析",
+        "PRISMA",
+        "RevMan",
+        "PubMed"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "挖公共数据库": {
+      "intent": "direction",
+      "canonical": "NHANES/SEER/GEO临床生信数据挖掘",
+      "keywords": [
+        "NHANES",
+        "GEO",
+        "生信",
+        "R语言"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai",
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "搞生信": {
+      "intent": "direction",
+      "canonical": "生物信息学测序分析与AIDD",
+      "keywords": [
+        "生信",
+        "RNA-seq",
+        "Seurat",
+        "Python",
+        "R"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "biomed_lifesci_research"
+      ]
+    },
+    "做单细胞": {
+      "intent": "direction",
+      "canonical": "单细胞转录组测序分析",
+      "keywords": [
+        "Seurat",
+        "Scanpy",
+        "scRNA-seq",
+        "生信"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "做新药": {
+      "intent": "direction",
+      "canonical": "药学研发、分子对接与AI制药",
+      "keywords": [
+        "AIDD",
+        "分子对接",
+        "RDKit",
+        "药学",
+        "CRA"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "打iGEM": {
+      "intent": "competition",
+      "canonical": "国际基因工程机器大赛iGEM",
+      "keywords": [
+        "iGEM",
+        "合成生物",
+        "生命科学"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "biomed_lifesci_research"
+      ]
+    },
+    "生科赛": {
+      "intent": "competition",
+      "canonical": "全国大学生生命科学竞赛",
+      "keywords": [
+        "生命科学",
+        "生物",
+        "科研"
+      ],
+      "direction_ids": [
+        "biomed_lifesci_research",
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "医学创新大赛": {
+      "intent": "competition",
+      "canonical": "全国大学生医学创新大赛暨实验设计论坛",
+      "keywords": [
+        "基础医学",
+        "医学创新",
+        "科研"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "做护理": {
+      "intent": "direction",
+      "canonical": "专科护理循证与慢病管理",
+      "keywords": [
+        "护理",
+        "慢病管理",
+        "健康科普"
+      ],
+      "direction_ids": [
+        "nursing_rehab_public_health_epi"
+      ]
+    },
+    "去疾控": {
+      "intent": "outlet",
+      "canonical": "公共卫生预防医学与疾控选调",
+      "keywords": [
+        "预防医学",
+        "流行病学",
+        "疾控",
+        "卫生统计"
+      ],
+      "direction_ids": [
+        "nursing_rehab_public_health_epi"
+      ]
+    },
+    "做流调": {
+      "intent": "direction",
+      "canonical": "流行病学调查与统计分析",
+      "keywords": [
+        "流行病学",
+        "EpiData",
+        "SPSS",
+        "卫生统计"
+      ],
+      "direction_ids": [
+        "nursing_rehab_public_health_epi"
+      ]
+    },
+    "做康复": {
+      "intent": "direction",
+      "canonical": "运动康复评估与肌骨治疗",
+      "keywords": [
+        "运动康复",
+        "FMS",
+        "肌内效贴",
+        "康复治疗师"
+      ],
+      "direction_ids": [
+        "sports_rehab_sc_event_ops",
+        "nursing_rehab_public_health_epi"
+      ]
+    },
+    "健身教练": {
+      "intent": "direction",
+      "canonical": "科学体能训练与运动处方",
+      "keywords": [
+        "CSCS",
+        "体能训练",
+        "运动解剖",
+        "FMS"
+      ],
+      "direction_ids": [
+        "sports_rehab_sc_event_ops"
+      ]
+    },
+    "办比赛": {
+      "intent": "direction",
+      "canonical": "体育赛事与会展活动运营",
+      "keywords": [
+        "赛事运营",
+        "会展",
+        "MICE",
+        "项目管理"
+      ],
+      "direction_ids": [
+        "sports_rehab_sc_event_ops",
+        "tourism_mice_hotel_revenue"
+      ]
+    },
+    "晕血": {
+      "intent": "negative",
+      "canonical": "规避临床手术与动物湿实验",
+      "keywords": [
+        "干实验",
+        "生信",
+        "公卫",
+        "药事",
+        "数据分析"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "不想值夜班": {
+      "intent": "negative",
+      "canonical": "规避高强度临床病房倒班",
+      "keywords": [
+        "药企",
+        "CRA",
+        "生信",
+        "医学编辑",
+        "公卫"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "nursing_rehab_public_health_epi"
+      ]
+    },
+    "CPA": {
+      "intent": "exam",
+      "canonical": "注册会计师全国统一考试",
+      "keywords": [
+        "CPA",
+        "会计",
+        "审计",
+        "税法",
+        "财务"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "注会": {
+      "intent": "exam",
+      "canonical": "注册会计师考试CPA",
+      "keywords": [
+        "CPA",
+        "审计",
+        "财务会计"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "ACCA": {
+      "intent": "exam",
+      "canonical": "特许公认会计师公会认证",
+      "keywords": [
+        "ACCA",
+        "国际会计",
+        "审计",
+        "财管"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "进四大": {
+      "intent": "outlet",
+      "canonical": "四大会计师事务所审计/咨询实习",
+      "keywords": [
+        "审计",
+        "CPA",
+        "财务分析",
+        "四大"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "CFA": {
+      "intent": "exam",
+      "canonical": "特许金融分析师体系",
+      "keywords": [
+        "CFA",
+        "估值",
+        "金融",
+        "行研"
+      ],
+      "direction_ids": [
+        "ib_equity_research",
+        "quant_finance_fe"
+      ]
+    },
+    "FRM": {
+      "intent": "exam",
+      "canonical": "金融风险管理师体系",
+      "keywords": [
+        "FRM",
+        "风险管理",
+        "量化",
+        "银行"
+      ],
+      "direction_ids": [
+        "quant_finance_fe",
+        "ib_equity_research"
+      ]
+    },
+    "做量化": {
+      "intent": "direction",
+      "canonical": "金融量化投研与策略开发",
+      "keywords": [
+        "量化",
+        "多因子",
+        "回测",
+        "Python",
+        "时间序列"
+      ],
+      "direction_ids": [
+        "quant_finance_fe"
+      ]
+    },
+    "炒股分析": {
+      "intent": "direction",
+      "canonical": "券商行研与财务估值建模",
+      "keywords": [
+        "估值",
+        "DCF",
+        "行研",
+        "财报"
+      ],
+      "direction_ids": [
+        "ib_equity_research"
+      ]
+    },
+    "进投行": {
+      "intent": "outlet",
+      "canonical": "投资银行IBD与并购承做",
+      "keywords": [
+        "投行",
+        "DCF",
+        "财报",
+        "估值",
+        "CFA"
+      ],
+      "direction_ids": [
+        "ib_equity_research"
+      ]
+    },
+    "做行研": {
+      "intent": "direction",
+      "canonical": "券商卖方/买方行业研究",
+      "keywords": [
+        "行研",
+        "行业研究",
+        "Wind",
+        "估值"
+      ],
+      "direction_ids": [
+        "ib_equity_research"
+      ]
+    },
+    "进银行": {
+      "intent": "outlet",
+      "canonical": "银行管培/金融科技/风控岗位",
+      "keywords": [
+        "银行",
+        "金融",
+        "财务",
+        "风控"
+      ],
+      "direction_ids": [
+        "ib_equity_research",
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "带货": {
+      "intent": "direction",
+      "canonical": "新媒体电商直播与内容运营",
+      "keywords": [
+        "电商",
+        "直播",
+        "短视频",
+        "增长",
+        "运营"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain",
+        "new_media_brand_storytelling"
+      ]
+    },
+    "做跨境": {
+      "intent": "direction",
+      "canonical": "跨境电商出海与供应链",
+      "keywords": [
+        "跨境电商",
+        "Shopify",
+        "独立站",
+        "外贸",
+        "GA4"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain"
+      ]
+    },
+    "出海": {
+      "intent": "direction",
+      "canonical": "品牌出海与国际业务运营",
+      "keywords": [
+        "出海",
+        "跨境电商",
+        "本地化",
+        "多语种"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain",
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "三创赛": {
+      "intent": "competition",
+      "canonical": "全国大学生电子商务三创赛",
+      "keywords": [
+        "三创赛",
+        "电商",
+        "创业",
+        "供应链"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain",
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "物流大赛": {
+      "intent": "competition",
+      "canonical": "全国大学生物流设计大赛",
+      "keywords": [
+        "物流设计",
+        "供应链",
+        "库存优化"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain"
+      ]
+    },
+    "做HR": {
+      "intent": "direction",
+      "canonical": "人力资源三支柱与OD组织发展",
+      "keywords": [
+        "HRBP",
+        "招聘",
+        "OKR",
+        "劳动法"
+      ],
+      "direction_ids": [
+        "hr_od_management_consulting"
+      ]
+    },
+    "做咨询": {
+      "intent": "direction",
+      "canonical": "管理咨询与商业Case分析",
+      "keywords": [
+        "咨询",
+        "MECE",
+        "Case",
+        "战略"
+      ],
+      "direction_ids": [
+        "hr_od_management_consulting",
+        "ib_equity_research"
+      ]
+    },
+    "练Case": {
+      "intent": "learning",
+      "canonical": "管理咨询案例面试训练",
+      "keywords": [
+        "Case",
+        "MECE",
+        "费米估算",
+        "咨询"
+      ],
+      "direction_ids": [
+        "hr_od_management_consulting"
+      ]
+    },
+    "当管培": {
+      "intent": "outlet",
+      "canonical": "企业管理培训生综合路线",
+      "keywords": [
+        "管培生",
+        "轮岗",
+        "项目管理",
+        "商业分析"
+      ],
+      "direction_ids": [
+        "hr_od_management_consulting",
+        "cross_border_ecom_supply_chain"
+      ]
+    },
+    "市调大赛": {
+      "intent": "competition",
+      "canonical": "全国大学生市场调查与分析大赛",
+      "keywords": [
+        "市场调查",
+        "统计",
+        "问卷",
+        "SPSS"
+      ],
+      "direction_ids": [
+        "data_science_ba",
+        "public_policy_spss_nvivo_gov",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "法考": {
+      "intent": "exam",
+      "canonical": "国家统一法律职业资格考试",
+      "keywords": [
+        "法考",
+        "民法",
+        "刑法",
+        "法律"
+      ],
+      "direction_ids": [
+        "law_practice_compliance",
+        "intl_law_ip_moot_bar_exam"
+      ]
+    },
+    "司考": {
+      "intent": "exam",
+      "canonical": "国家统一法律职业资格考试（原司考）",
+      "keywords": [
+        "法考",
+        "法律",
+        "律所"
+      ],
+      "direction_ids": [
+        "law_practice_compliance",
+        "intl_law_ip_moot_bar_exam"
+      ]
+    },
+    "当律师": {
+      "intent": "outlet",
+      "canonical": "律所诉讼/非诉/涉外与知产律师",
+      "keywords": [
+        "律所",
+        "法考",
+        "模拟法庭",
+        "文书"
+      ],
+      "direction_ids": [
+        "law_practice_compliance",
+        "intl_law_ip_moot_bar_exam"
+      ]
+    },
+    "做专利": {
+      "intent": "direction",
+      "canonical": "知识产权与专利代理实务",
+      "keywords": [
+        "专利",
+        "FTO",
+        "知识产权",
+        "涉外"
+      ],
+      "direction_ids": [
+        "intl_law_ip_moot_bar_exam"
+      ]
+    },
+    "打模拟法庭": {
+      "intent": "competition",
+      "canonical": "权威模拟法庭竞赛",
+      "keywords": [
+        "模拟法庭",
+        "Jessup",
+        "理律杯",
+        "贸仲杯"
+      ],
+      "direction_ids": [
+        "intl_law_ip_moot_bar_exam",
+        "law_practice_compliance"
+      ]
+    },
+    "数据合规": {
+      "intent": "direction",
+      "canonical": "PIPL个人信息保护与AI法务合规",
+      "keywords": [
+        "数据合规",
+        "GDPR",
+        "法务",
+        "AI版权"
+      ],
+      "direction_ids": [
+        "law_practice_compliance",
+        "intl_law_ip_moot_bar_exam"
+      ]
+    },
+    "不想背法条": {
+      "intent": "negative",
+      "canonical": "规避高强度纯法律记忆",
+      "keywords": [
+        "实务分析",
+        "产品",
+        "合规工具",
+        "商业"
+      ],
+      "direction_ids": [
+        "pm_ui_ux_design",
+        "hr_od_management_consulting"
+      ]
+    },
+    "搞调研": {
+      "intent": "direction",
+      "canonical": "社会调查定量SPSS与定性NVivo",
+      "keywords": [
+        "社会调查",
+        "SPSS",
+        "NVivo",
+        "田野调查"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov"
+      ]
+    },
+    "三下乡": {
+      "intent": "competition",
+      "canonical": "暑期大学生三下乡社会实践",
+      "keywords": [
+        "三下乡",
+        "社会实践",
+        "乡村振兴",
+        "调研"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov",
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "整理档案": {
+      "intent": "direction",
+      "canonical": "档案数字化与企业知识治理",
+      "keywords": [
+        "档案",
+        "元数据",
+        "知识库",
+        "RAG"
+      ],
+      "direction_ids": [
+        "archival_digitization_km"
+      ]
+    },
+    "进体制": {
+      "intent": "outlet",
+      "canonical": "公务员/选调生/事业单位/国企",
+      "keywords": [
+        "考公",
+        "选调",
+        "事业编",
+        "党员",
+        "学生干部"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "铁饭碗": {
+      "intent": "outlet",
+      "canonical": "体制内公考、事业编、国企与教师编",
+      "keywords": [
+        "考公",
+        "选调",
+        "教师编",
+        "国企"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "上岸": {
+      "intent": "outlet",
+      "canonical": "成功录取公务员/研究生/教师编",
+      "keywords": [
+        "考公",
+        "考研",
+        "教编",
+        "保研"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "考公": {
+      "intent": "exam",
+      "canonical": "国考与省考公务员招录",
+      "keywords": [
+        "国考",
+        "省考",
+        "行测",
+        "申论"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "国考": {
+      "intent": "exam",
+      "canonical": "国家公务员考试",
+      "keywords": [
+        "国考",
+        "行测",
+        "申论",
+        "党员"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "江苏省考": {
+      "intent": "exam",
+      "canonical": "江苏省公务员考试",
+      "keywords": [
+        "省考",
+        "江苏",
+        "行测",
+        "申论"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "名校优生": {
+      "intent": "policy",
+      "canonical": "江苏省名校优生选调生",
+      "keywords": [
+        "选调",
+        "江苏选调",
+        "党员",
+        "前50%",
+        "干部"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "选调生": {
+      "intent": "policy",
+      "canonical": "江苏及各省定向选调生",
+      "keywords": [
+        "选调",
+        "党员",
+        "学生干部",
+        "表彰"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "入党积极分子": {
+      "intent": "policy",
+      "canonical": "党团发展五阶段（积极分子与团推优）",
+      "keywords": [
+        "入党",
+        "积极分子",
+        "团推优",
+        "党校",
+        "思想汇报"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "入党": {
+      "intent": "policy",
+      "canonical": "高校发展党员全流程",
+      "keywords": [
+        "入党",
+        "申请书",
+        "预备党员",
+        "选调"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "团推优": {
+      "intent": "policy",
+      "canonical": "共青团推优入党程序",
+      "keywords": [
+        "团推优",
+        "积极分子",
+        "智慧团建"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "智慧团建": {
+      "intent": "policy",
+      "canonical": "新生团组织关系转接系统",
+      "keywords": [
+        "智慧团建",
+        "团籍",
+        "关系接转"
+      ],
+      "direction_ids": []
+    },
+    "志愿时长": {
+      "intent": "policy",
+      "canonical": "苏州大学评奖评优36小时志愿门槛",
+      "keywords": [
+        "志愿时长",
+        "36小时",
+        "综合奖学金",
+        "公益"
+      ],
+      "direction_ids": []
+    },
+    "综测": {
+      "intent": "policy",
+      "canonical": "综合素质测评与奖学金评定",
+      "keywords": [
+        "综测",
+        "奖学金",
+        "GPA",
+        "德育"
+      ],
+      "direction_ids": []
+    },
+    "国奖": {
+      "intent": "policy",
+      "canonical": "本科生国家奖学金",
+      "keywords": [
+        "国家奖学金",
+        "前10%",
+        "科研",
+        "竞赛"
+      ],
+      "direction_ids": []
+    },
+    "国家励志": {
+      "intent": "policy",
+      "canonical": "国家励志奖学金",
+      "keywords": [
+        "励志奖学金",
+        "困难认定",
+        "资助"
+      ],
+      "direction_ids": []
+    },
+    "贫补": {
+      "intent": "policy",
+      "canonical": "家庭经济困难认定与国家助学金",
+      "keywords": [
+        "困难认定",
+        "助学金",
+        "资助",
+        "励志"
+      ],
+      "direction_ids": []
+    },
+    "困难认定": {
+      "intent": "policy",
+      "canonical": "家庭经济困难学生认定",
+      "keywords": [
+        "困难认定",
+        "助学金",
+        "勤工俭学",
+        "资助"
+      ],
+      "direction_ids": []
+    },
+    "助学金": {
+      "intent": "policy",
+      "canonical": "国家助学金与校内补助",
+      "keywords": [
+        "助学金",
+        "困难认定",
+        "资助"
+      ],
+      "direction_ids": []
+    },
+    "勤工俭学": {
+      "intent": "policy",
+      "canonical": "校内勤工助学岗位",
+      "keywords": [
+        "勤工助学",
+        "资助",
+        "困难认定"
+      ],
+      "direction_ids": []
+    },
+    "助学贷款": {
+      "intent": "policy",
+      "canonical": "生源地信用助学贷款与国家贷款",
+      "keywords": [
+        "助学贷款",
+        "绿色通道",
+        "资助"
+      ],
+      "direction_ids": []
+    },
+    "绿色通道": {
+      "intent": "policy",
+      "canonical": "新生入学资助绿色通道",
+      "keywords": [
+        "绿色通道",
+        "助学贷款",
+        "学费缓交"
+      ],
+      "direction_ids": []
+    },
+    "家里条件一般": {
+      "intent": "policy",
+      "canonical": "经济支持、奖助体系与低成本成长路线",
+      "keywords": [
+        "资助",
+        "助学金",
+        "励志奖学金",
+        "勤工助学",
+        "助学贷款"
+      ],
+      "direction_ids": []
+    },
+    "穷学生怎么办": {
+      "intent": "policy",
+      "canonical": "资助政策、开源免费资源与奖学金路线",
+      "keywords": [
+        "助学金",
+        "勤工助学",
+        "国家励志",
+        "免费课程"
+      ],
+      "direction_ids": []
+    },
+    "当老师": {
+      "intent": "outlet",
+      "canonical": "中小学/高校教师与教育科技岗位",
+      "keywords": [
+        "教资",
+        "师范",
+        "试讲",
+        "说课",
+        "教师编"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "教资": {
+      "intent": "exam",
+      "canonical": "国家中小学教师资格证考试",
+      "keywords": [
+        "教资",
+        "NTCE",
+        "试讲",
+        "说课",
+        "教学设计"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "考教编": {
+      "intent": "exam",
+      "canonical": "中小学教师编制招考",
+      "keywords": [
+        "教师编",
+        "教资",
+        "试讲",
+        "苏教"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "田家炳杯": {
+      "intent": "competition",
+      "canonical": "田家炳杯全国师范生教学技能竞赛",
+      "keywords": [
+        "田家炳",
+        "师范生",
+        "教学技能"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "心理咨询": {
+      "intent": "direction",
+      "canonical": "应用心理学与咨询助人伦理",
+      "keywords": [
+        "心理咨询",
+        "量表",
+        "伦理",
+        "EAP"
+      ],
+      "direction_ids": [
+        "applied_psych_counseling_ux_stats"
+      ]
+    },
+    "做用研": {
+      "intent": "direction",
+      "canonical": "UX用户研究与可用性测试",
+      "keywords": [
+        "UXR",
+        "用户研究",
+        "问卷",
+        "访谈",
+        "SPSS"
+      ],
+      "direction_ids": [
+        "applied_psych_counseling_ux_stats",
+        "pm_ui_ux_design"
+      ]
+    },
+    "学翻译": {
+      "intent": "direction",
+      "canonical": "口笔译CATTI与Trados本地化",
+      "keywords": [
+        "CATTI",
+        "Trados",
+        "口译",
+        "笔译",
+        "L10N"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "考CATTI": {
+      "intent": "exam",
+      "canonical": "全国翻译专业资格考试CATTI",
+      "keywords": [
+        "CATTI",
+        "笔译",
+        "口译",
+        "翻译"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "做字幕组": {
+      "intent": "direction",
+      "canonical": "多语种字幕译制与本地化",
+      "keywords": [
+        "Aegisub",
+        "字幕",
+        "本地化",
+        "翻译"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "外研社": {
+      "intent": "competition",
+      "canonical": "外研社·国才杯理解当代中国外语大赛",
+      "keywords": [
+        "外研社",
+        "英语竞赛",
+        "演讲",
+        "翻译"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "韩素音": {
+      "intent": "competition",
+      "canonical": "韩素音国际翻译大赛",
+      "keywords": [
+        "韩素音",
+        "翻译",
+        "外语"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "写文案": {
+      "intent": "direction",
+      "canonical": "深度写作、品牌文案与新媒体内容",
+      "keywords": [
+        "文案",
+        "写作",
+        "公众号",
+        "小红书",
+        "品牌"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "chinese_writing_digital_humanities_ip"
+      ]
+    },
+    "做古籍": {
+      "intent": "direction",
+      "canonical": "古籍整理与数字人文",
+      "keywords": [
+        "古籍",
+        "数字人文",
+        "CBDB",
+        "CHGIS",
+        "Gephi"
+      ],
+      "direction_ids": [
+        "chinese_writing_digital_humanities_ip"
+      ]
+    },
+    "做自媒体": {
+      "intent": "direction",
+      "canonical": "新媒体账号运营与内容变现",
+      "keywords": [
+        "新媒体",
+        "B站",
+        "小红书",
+        "剪辑",
+        "运营"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "剪视频": {
+      "intent": "direction",
+      "canonical": "短视频/纪录片导演剪辑调色",
+      "keywords": [
+        "PR",
+        "达芬奇",
+        "剪映",
+        "剪辑",
+        "分镜"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting",
+        "new_media_brand_storytelling"
+      ]
+    },
+    "拍Vlog": {
+      "intent": "direction",
+      "canonical": "短视频拍摄剪辑与视觉叙事",
+      "keywords": [
+        "摄像",
+        "布光",
+        "剪辑",
+        "分镜"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "做播音": {
+      "intent": "direction",
+      "canonical": "播音发声、主持与出镜表达",
+      "keywords": [
+        "播音",
+        "主持",
+        "配音",
+        "出镜",
+        "齐越节"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "搞文旅": {
+      "intent": "direction",
+      "canonical": "文旅策划、研学线路与酒店运营",
+      "keywords": [
+        "文旅",
+        "研学",
+        "会展",
+        "酒店收益"
+      ],
+      "direction_ids": [
+        "tourism_mice_hotel_revenue"
+      ]
+    },
+    "搞辩论": {
+      "intent": "direction",
+      "canonical": "辩论逻辑、演讲与路演答辩",
+      "keywords": [
+        "辩论",
+        "演讲",
+        "SCQA",
+        "BP",
+        "路演"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "做PPT": {
+      "intent": "direction",
+      "canonical": "结构化商业汇报与答辩PPT设计",
+      "keywords": [
+        "PPT",
+        "Keynote",
+        "路演",
+        "金字塔原理"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch",
+        "hr_od_management_consulting"
+      ]
+    },
+    "套磁": {
+      "intent": "policy",
+      "canonical": "联系课题组导师进组或夏令营套磁",
+      "keywords": [
+        "套磁",
+        "导师",
+        "邮件",
+        "实验室",
+        "夏令营"
+      ],
+      "direction_ids": [
+        "physics_math_research",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "进组": {
+      "intent": "policy",
+      "canonical": "本科生提前进入实验室科研训练",
+      "keywords": [
+        "进组",
+        "课题组",
+        "导师",
+        "科研",
+        "实验"
+      ],
+      "direction_ids": [
+        "materials_chem_energy",
+        "biomed_lifesci_research",
+        "deep_learning_multimodal",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "发论文": {
+      "intent": "achievement",
+      "canonical": "学术论文撰写、绘图与投稿复现",
+      "keywords": [
+        "论文",
+        "SCI",
+        "LaTeX",
+        "Origin",
+        "Zotero"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro",
+        "physics_math_research"
+      ]
+    },
+    "写综述": {
+      "intent": "learning",
+      "canonical": "文献检索与系统综述写作",
+      "keywords": [
+        "PubMed",
+        "Zotero",
+        "综述",
+        "Web of Science"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro",
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "做科研绘图": {
+      "intent": "learning",
+      "canonical": "Origin/R/Python/BioRender出版级作图",
+      "keywords": [
+        "Origin",
+        "GraphPad",
+        "BioRender",
+        "ggplot2"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "保研": {
+      "intent": "policy",
+      "canonical": "推荐免试攻读硕士研究生（推免）",
+      "keywords": [
+        "推免",
+        "保研",
+        "夏令营",
+        "预推免",
+        "GPA"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro",
+        "physics_math_research"
+      ]
+    },
+    "推免": {
+      "intent": "policy",
+      "canonical": "本科免试推荐读研资格与流程",
+      "keywords": [
+        "推免",
+        "保研",
+        "夏令营",
+        "九推"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "夏令营": {
+      "intent": "policy",
+      "canonical": "保研优秀大学生夏令营申请",
+      "keywords": [
+        "夏令营",
+        "保研",
+        "套磁",
+        "简历"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "预推免": {
+      "intent": "policy",
+      "canonical": "9月高校预推免考核复试",
+      "keywords": [
+        "预推免",
+        "推免",
+        "面试",
+        "专业课"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "九推": {
+      "intent": "policy",
+      "canonical": "教育部推免服务系统正式填报",
+      "keywords": [
+        "九推",
+        "推免系统",
+        "确认待录取"
+      ],
+      "direction_ids": []
+    },
+    "研支团": {
+      "intent": "policy",
+      "canonical": "研究生支教团专项推免",
+      "keywords": [
+        "研支团",
+        "支教",
+        "保研",
+        "志愿"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "408": {
+      "intent": "exam",
+      "canonical": "计算机学科专业基础408统考",
+      "keywords": [
+        "408",
+        "数据结构",
+        "操作系统",
+        "计组",
+        "计网"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf"
+      ]
+    },
+    "考研": {
+      "intent": "exam",
+      "canonical": "全国硕士研究生招生考试",
+      "keywords": [
+        "考研",
+        "初试",
+        "复试",
+        "报名",
+        "调剂"
+      ],
+      "direction_ids": []
+    },
+    "不想考研": {
+      "intent": "negative",
+      "canonical": "规避考研备考路径，聚焦直接就业或出国",
+      "keywords": [
+        "就业",
+        "实习",
+        "考公",
+        "留学",
+        "作品集"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "cross_border_ecom_supply_chain",
+        "new_media_brand_storytelling"
+      ]
+    },
+    "美赛": {
+      "intent": "competition",
+      "canonical": "美国大学生数学建模竞赛MCM/ICM",
+      "keywords": [
+        "美赛",
+        "MCM",
+        "数学建模",
+        "LaTeX"
+      ],
+      "direction_ids": [
+        "math_modeling_or"
+      ]
+    },
+    "国赛建模": {
+      "intent": "competition",
+      "canonical": "高教社杯全国大学生数学建模竞赛",
+      "keywords": [
+        "数学建模",
+        "国赛",
+        "运筹",
+        "MATLAB"
+      ],
+      "direction_ids": [
+        "math_modeling_or"
+      ]
+    },
+    "大挑": {
+      "intent": "competition",
+      "canonical": "挑战杯全国大学生课外学术科技作品竞赛",
+      "keywords": [
+        "挑战杯",
+        "大挑",
+        "学术科技",
+        "调研"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "public_policy_spss_nvivo_gov"
+      ]
+    },
+    "小挑": {
+      "intent": "competition",
+      "canonical": "挑战杯中国大学生创业计划竞赛",
+      "keywords": [
+        "挑战杯",
+        "小挑",
+        "创业计划",
+        "BP"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "互联网+": {
+      "intent": "competition",
+      "canonical": "中国国际大学生创新大赛（原互联网+）",
+      "keywords": [
+        "国创赛",
+        "互联网+",
+        "创新创业",
+        "路演"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "国创赛": {
+      "intent": "competition",
+      "canonical": "中国国际大学生创新大赛",
+      "keywords": [
+        "国创赛",
+        "互联网+",
+        "BP",
+        "路演"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "红旅": {
+      "intent": "competition",
+      "canonical": "青年红色筑梦之旅赛道",
+      "keywords": [
+        "红旅",
+        "乡村振兴",
+        "国创赛",
+        "公益"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "smart_horticulture_agri_biotech"
+      ]
+    },
+    "大创": {
+      "intent": "competition",
+      "canonical": "大学生创新创业训练计划",
+      "keywords": [
+        "大创",
+        "结题",
+        "创新训练",
+        "导师"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "写BP": {
+      "intent": "direction",
+      "canonical": "商业计划书撰写与路演",
+      "keywords": [
+        "BP",
+        "路演",
+        "国创赛",
+        "创业"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch",
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "CUPT": {
+      "intent": "competition",
+      "canonical": "中国大学生物理学术竞赛",
+      "keywords": [
+        "CUPT",
+        "物理学术",
+        "辩论",
+        "实验"
+      ],
+      "direction_ids": [
+        "physics_math_research"
+      ]
+    },
+    "申港新": {
+      "intent": "policy",
+      "canonical": "香港/新加坡授课与研究型硕士申请",
+      "keywords": [
+        "港新",
+        "雅思",
+        "GPA",
+        "海外留学",
+        "文书"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "出国": {
+      "intent": "policy",
+      "canonical": "海外名校留学深造与交换项目",
+      "keywords": [
+        "留学",
+        "雅思",
+        "托福",
+        "交换",
+        "CSC"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "不考虑出国": {
+      "intent": "negative",
+      "canonical": "规避高预算海外自费留学路径",
+      "keywords": [
+        "国内就业",
+        "保研",
+        "考研",
+        "考公",
+        "低成本"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "考雅思": {
+      "intent": "exam",
+      "canonical": "IELTS学术英语语言考试",
+      "keywords": [
+        "雅思",
+        "托福",
+        "英语",
+        "留学"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "考托福": {
+      "intent": "exam",
+      "canonical": "TOEFL学术英语语言考试",
+      "keywords": [
+        "托福",
+        "雅思",
+        "留学"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "考GRE": {
+      "intent": "exam",
+      "canonical": "GRE研究生入学能力测试",
+      "keywords": [
+        "GRE",
+        "留学",
+        "北美"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "校际交换": {
+      "intent": "policy",
+      "canonical": "苏州大学校际交换生与暑期访学",
+      "keywords": [
+        "交换",
+        "国际合作",
+        "访学",
+        "学分互认"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "选修课学分": {
+      "intent": "policy",
+      "canonical": "通识选修课最低10学分毕业要求",
+      "keywords": [
+        "通识选修",
+        "10学分",
+        "培养方案",
+        "选课"
+      ],
+      "direction_ids": []
+    },
+    "美育": {
+      "intent": "policy",
+      "canonical": "艺术文化素养/美育至少2学分要求",
+      "keywords": [
+        "美育",
+        "艺术素养",
+        "2学分",
+        "选修"
+      ],
+      "direction_ids": []
+    },
+    "挂科": {
+      "intent": "policy",
+      "canonical": "补考、重修与评奖评优资格影响",
+      "keywords": [
+        "挂科",
+        "补考",
+        "重修",
+        "无不及格"
+      ],
+      "direction_ids": []
+    },
+    "重修": {
+      "intent": "policy",
+      "canonical": "课程重修与GPA绩点刷分规则",
+      "keywords": [
+        "重修",
+        "GPA",
+        "选课",
+        "学业预警"
+      ],
+      "direction_ids": []
+    },
+    "退课": {
+      "intent": "policy",
+      "canonical": "选课期与开学初期退补选规则",
+      "keywords": [
+        "退选",
+        "补选",
+        "选课",
+        "教务"
+      ],
+      "direction_ids": []
+    },
+    "转专业": {
+      "intent": "policy",
+      "canonical": "苏州大学校内本科生转专业政策",
+      "keywords": [
+        "转专业",
+        "绩点",
+        "面试",
+        "培养方案"
+      ],
+      "direction_ids": []
+    },
+    "辅修": {
+      "intent": "policy",
+      "canonical": "跨学科辅修专业与微专业修读",
+      "keywords": [
+        "辅修",
+        "微专业",
+        "跨学科",
+        "学分"
+      ],
+      "direction_ids": []
+    },
+    "微专业": {
+      "intent": "policy",
+      "canonical": "跨学科特色微专业项目",
+      "keywords": [
+        "微专业",
+        "辅修",
+        "交叉"
+      ],
+      "direction_ids": []
+    },
+    "体测": {
+      "intent": "policy",
+      "canonical": "国家学生体质健康标准测试与评奖门槛",
+      "keywords": [
+        "体测",
+        "体育",
+        "C级",
+        "奖学金"
+      ],
+      "direction_ids": []
+    },
+    "四六级": {
+      "intent": "exam",
+      "canonical": "大学英语CET-4/CET-6考试",
+      "keywords": [
+        "四级",
+        "六级",
+        "CET-4",
+        "CET-6",
+        "英语"
+      ],
+      "direction_ids": []
+    },
+    "过四级": {
+      "intent": "achievement",
+      "canonical": "通过大学英语四级考试",
+      "keywords": [
+        "四级",
+        "CET-4"
+      ],
+      "direction_ids": []
+    },
+    "过六级": {
+      "intent": "achievement",
+      "canonical": "通过大学英语六级考试",
+      "keywords": [
+        "六级",
+        "CET-6"
+      ],
+      "direction_ids": []
+    },
+    "计算机二级": {
+      "intent": "exam",
+      "canonical": "全国计算机等级考试NCRE二级",
+      "keywords": [
+        "计算机二级",
+        "Office",
+        "Python"
+      ],
+      "direction_ids": []
+    },
+    "普通话": {
+      "intent": "exam",
+      "canonical": "普通话水平测试（教资/播音必备）",
+      "keywords": [
+        "普通话",
+        "二甲",
+        "一乙",
+        "教资"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech",
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "数学不好": {
+      "intent": "negative",
+      "canonical": "规避强数理推导/高难统计算法方向",
+      "keywords": [
+        "低数学门槛",
+        "人文",
+        "设计",
+        "产品",
+        "法学",
+        "新媒体",
+        "零代码"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "pm_ui_ux_design",
+        "ai_office_nocode_coze_dify",
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "高数救命": {
+      "intent": "negative",
+      "canonical": "数学基础薄弱或存在挂科风险",
+      "keywords": [
+        "低数学门槛",
+        "学业辅导",
+        "补考",
+        "非算法"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "ai_office_nocode_coze_dify",
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "英语不好": {
+      "intent": "negative",
+      "canonical": "规避强英文阅读/涉外口译/海外申请",
+      "keywords": [
+        "中文主线",
+        "考公",
+        "国内就业",
+        "实操"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "mech_cad_cae_plc",
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "英语弱": {
+      "intent": "negative",
+      "canonical": "英语薄弱需避开全英文主线",
+      "keywords": [
+        "中文主线",
+        "国内升学",
+        "考公",
+        "技能实操"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "社恐": {
+      "intent": "negative",
+      "canonical": "规避高频陌生人销售/地推/重商务社交",
+      "keywords": [
+        "独立创作",
+        "技术研发",
+        "数据",
+        "后台",
+        "科研"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "bioinformatics_aidd_sequencing",
+        "cross_major_bi_sql_powerbi_tableau",
+        "archival_digitization_km"
+      ]
+    },
+    "不想做销售": {
+      "intent": "negative",
+      "canonical": "规避业绩背负型销售BD岗",
+      "keywords": [
+        "技术",
+        "分析",
+        "职能",
+        "教研",
+        "设计"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp",
+        "visual_brand_aigc_blender_c4d",
+        "data_science_ba"
+      ]
+    },
+    "不想读博": {
+      "intent": "negative",
+      "canonical": "偏向产业应用与毕业直接工作/专硕",
+      "keywords": [
+        "应用落地",
+        "实习",
+        "就业",
+        "作品集"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "cross_border_ecom_supply_chain",
+        "pm_ui_ux_design"
+      ]
+    },
+    "迷茫": {
+      "intent": "scenario",
+      "canonical": "大一/大二方向探索与生涯破局",
+      "keywords": [
+        "探索",
+        "测试",
+        "选课",
+        "社团",
+        "通识"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "摆烂": {
+      "intent": "scenario",
+      "canonical": "学业低谷重启与最小可执行计划",
+      "keywords": [
+        "学业恢复",
+        "时间管理",
+        "补考",
+        "基础习惯"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "没经验": {
+      "intent": "scenario",
+      "canonical": "零基础新手起步项目清单",
+      "keywords": [
+        "入门",
+        "课程作业",
+        "开源教程",
+        "小项目"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "cross_major_bi_sql_powerbi_tableau",
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "打辩论": {
+      "intent": "competition",
+      "canonical": "高校华语辩论赛",
+      "keywords": [
+        "辩论",
+        "逻辑",
+        "演讲"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "写小说": {
+      "intent": "direction",
+      "canonical": "汉语言创意写作与IP故事",
+      "keywords": [
+        "写作",
+        "文学",
+        "剧本",
+        "IP"
+      ],
+      "direction_ids": [
+        "chinese_writing_digital_humanities_ip"
+      ]
+    },
+    "编故事": {
+      "intent": "direction",
+      "canonical": "剧本杀/游戏剧情/品牌叙事策划",
+      "keywords": [
+        "剧本",
+        "叙事",
+        "文案",
+        "游戏策划"
+      ],
+      "direction_ids": [
+        "chinese_writing_digital_humanities_ip",
+        "unity_game_dev"
+      ]
+    },
+    "写剧本": {
+      "intent": "direction",
+      "canonical": "微电影/短视频分镜与叙事脚本",
+      "keywords": [
+        "脚本",
+        "分镜",
+        "导演",
+        "微电影"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "做播客": {
+      "intent": "direction",
+      "canonical": "音频内容制作与声音IP运营",
+      "keywords": [
+        "播客",
+        "音频",
+        "Audition",
+        "访谈"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting",
+        "music_daw_production_stage_curation"
+      ]
+    },
+    "学调色": {
+      "intent": "direction",
+      "canonical": "达芬奇影视后期调色",
+      "keywords": [
+        "达芬奇",
+        "调色",
+        "后期"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "打灯光": {
+      "intent": "direction",
+      "canonical": "摄影摄像与布光收音",
+      "keywords": [
+        "摄影",
+        "布光",
+        "微单",
+        "视听"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "画插画": {
+      "intent": "direction",
+      "canonical": "商业插画与视觉设计",
+      "keywords": [
+        "插画",
+        "PS",
+        "AI",
+        "视觉设计"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "学PS": {
+      "intent": "direction",
+      "canonical": "平面设计/修图与新媒体排版",
+      "keywords": [
+        "Photoshop",
+        "排版",
+        "视觉"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d",
+        "new_media_brand_storytelling"
+      ]
+    },
+    "学PR": {
+      "intent": "direction",
+      "canonical": "视频剪辑与节奏表达",
+      "keywords": [
+        "Premiere",
+        "剪辑",
+        "短视频"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting",
+        "new_media_brand_storytelling"
+      ]
+    },
+    "学AE": {
+      "intent": "direction",
+      "canonical": "动态图形MG动画与片头包装",
+      "keywords": [
+        "After Effects",
+        "动效",
+        "包装"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d",
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "学C4D": {
+      "intent": "direction",
+      "canonical": "Cinema 4D三维电商与品牌动效",
+      "keywords": [
+        "C4D",
+        "三维",
+        "渲染",
+        "电商"
+      ],
+      "direction_ids": [
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "做展陈": {
+      "intent": "direction",
+      "canonical": "博物馆/快闪/商业展陈空间设计",
+      "keywords": [
+        "展陈",
+        "环境设计",
+        "空间",
+        "文创"
+      ],
+      "direction_ids": [
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "看图纸": {
+      "intent": "direction",
+      "canonical": "工程图/建筑施工图识图规范",
+      "keywords": [
+        "CAD",
+        "工程图",
+        "施工图",
+        "GD&T"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "arch_urban_bim_parametric"
+      ]
+    },
+    "做3D打印": {
+      "intent": "direction",
+      "canonical": "快速成型打样与机械/产品验证",
+      "keywords": [
+        "3D打印",
+        "打样",
+        "模型",
+        "SolidWorks"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "搞无人机": {
+      "intent": "direction",
+      "canonical": "飞控/SLAM导航与具身机器人",
+      "keywords": [
+        "无人机",
+        "ROS2",
+        "控制",
+        "SLAM"
+      ],
+      "direction_ids": [
+        "robotics_embodied_ai",
+        "mcu_embedded_hardware"
+      ]
+    },
+    "画流程图": {
+      "intent": "direction",
+      "canonical": "化工PID/产品PRD/业务流程图",
+      "keywords": [
+        "PID",
+        "PRD",
+        "流程图",
+        "架构"
+      ],
+      "direction_ids": [
+        "chem_aspen_battery_materials",
+        "pm_ui_ux_design"
+      ]
+    },
+    "做测序": {
+      "intent": "direction",
+      "canonical": "高通量基因测序与生信分析",
+      "keywords": [
+        "测序",
+        "RNA-seq",
+        "Linux",
+        "生信"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "跑SPSS": {
+      "intent": "learning",
+      "canonical": "SPSS统计检验与社科医学分析",
+      "keywords": [
+        "SPSS",
+        "统计",
+        "回归",
+        "问卷"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov",
+        "applied_psych_counseling_ux_stats",
+        "nursing_rehab_public_health_epi"
+      ]
+    },
+    "跑Stata": {
+      "intent": "learning",
+      "canonical": "Stata计量经济学与政策评估",
+      "keywords": [
+        "Stata",
+        "计量",
+        "DID",
+        "实证"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov",
+        "data_science_ba"
+      ]
+    },
+    "用R语言": {
+      "intent": "learning",
+      "canonical": "R统计建模、生信与ggplot2绘图",
+      "keywords": [
+        "R",
+        "ggplot2",
+        "Seurat",
+        "统计"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "用Origin": {
+      "intent": "learning",
+      "canonical": "Origin科研实验数据作图",
+      "keywords": [
+        "Origin",
+        "科研绘图",
+        "材料",
+        "化学"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro",
+        "materials_chem_energy"
+      ]
+    },
+    "用LaTeX": {
+      "intent": "learning",
+      "canonical": "Overleaf/LaTeX学术与数模排版",
+      "keywords": [
+        "LaTeX",
+        "Overleaf",
+        "数学建模",
+        "论文"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro",
+        "math_modeling_or"
+      ]
+    },
+    "写SQL": {
+      "intent": "learning",
+      "canonical": "SQL多表查询与业务取数",
+      "keywords": [
+        "SQL",
+        "数据库",
+        "BI",
+        "分析"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau",
+        "data_science_ba"
+      ]
+    },
+    "学PowerBI": {
+      "intent": "learning",
+      "canonical": "Power BI交互看板与DAX",
+      "keywords": [
+        "PowerBI",
+        "DAX",
+        "Power Query",
+        "看板"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "学Tableau": {
+      "intent": "learning",
+      "canonical": "Tableau可视化与数据叙事",
+      "keywords": [
+        "Tableau",
+        "可视化",
+        "BI"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "玩Excel": {
+      "intent": "learning",
+      "canonical": "Excel函数、透视表与Power Query",
+      "keywords": [
+        "Excel",
+        "透视表",
+        "Power Query",
+        "建模"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau",
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "考计算机证": {
+      "intent": "exam",
+      "canonical": "计算机等级考试与实用数字技能",
+      "keywords": [
+        "NCRE",
+        "Excel",
+        "Python",
+        "SQL"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "做问卷": {
+      "intent": "learning",
+      "canonical": "问卷设计、抽样与信效度检验",
+      "keywords": [
+        "问卷",
+        "信效度",
+        "SPSS",
+        "市场调查"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov",
+        "applied_psych_counseling_ux_stats"
+      ]
+    },
+    "做访谈": {
+      "intent": "learning",
+      "canonical": "半结构深度访谈与质性编码",
+      "keywords": [
+        "访谈",
+        "NVivo",
+        "用研",
+        "扎根理论"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov",
+        "applied_psych_counseling_ux_stats"
+      ]
+    },
+    "做实验": {
+      "intent": "direction",
+      "canonical": "理工医农湿实验与安全规范",
+      "keywords": [
+        "实验",
+        "实验室安全",
+        "表征",
+        "记录"
+      ],
+      "direction_ids": [
+        "materials_chem_energy",
+        "biomed_lifesci_research"
+      ]
+    },
+    "养细胞": {
+      "intent": "direction",
+      "canonical": "生物医药细胞与分子湿实验",
+      "keywords": [
+        "细胞培养",
+        "PCR",
+        "Western",
+        "生命科学"
+      ],
+      "direction_ids": [
+        "biomed_lifesci_research"
+      ]
+    },
+    "做合成": {
+      "intent": "direction",
+      "canonical": "有机/无机/纳米材料合成表征",
+      "keywords": [
+        "合成",
+        "XRD",
+        "SEM",
+        "XPS",
+        "催化"
+      ],
+      "direction_ids": [
+        "materials_chem_energy",
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "看电镜": {
+      "intent": "direction",
+      "canonical": "SEM/TEM微观形貌分析",
+      "keywords": [
+        "SEM",
+        "TEM",
+        "ImageJ",
+        "表征"
+      ],
+      "direction_ids": [
+        "materials_chem_energy",
+        "chem_aspen_battery_materials"
+      ]
+    },
+    "搞光电": {
+      "intent": "direction",
+      "canonical": "光电信息、激光与光学器件研发",
+      "keywords": [
+        "光电",
+        "光学",
+        "光纤",
+        "传感器",
+        "FPGA"
+      ],
+      "direction_ids": [
+        "fpga_ic_design",
+        "physics_math_research"
+      ]
+    },
+    "测控": {
+      "intent": "direction",
+      "canonical": "智能测控、仪器仪表与信号处理",
+      "keywords": [
+        "测控",
+        "LabVIEW",
+        "传感器",
+        "STM32"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "mcu_embedded_hardware"
+      ]
+    },
+    "搞环保": {
+      "intent": "direction",
+      "canonical": "环境工程治理与监测评价",
+      "keywords": [
+        "环境监测",
+        "水处理",
+        "环评",
+        "双碳"
+      ],
+      "direction_ids": [
+        "env_monitoring_esg_carbon"
+      ]
+    },
+    "去药企": {
+      "intent": "outlet",
+      "canonical": "生物医药研发、注册、CRA/CRC与MSL",
+      "keywords": [
+        "药企",
+        "CRA",
+        "注册",
+        "AIDD",
+        "药物研发"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "当药师": {
+      "intent": "outlet",
+      "canonical": "临床药师/医院药房/药物警戒",
+      "keywords": [
+        "临床药学",
+        "药学",
+        "执业药师"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "做口腔": {
+      "intent": "outlet",
+      "canonical": "口腔临床医疗与数字化正畸修复",
+      "keywords": [
+        "口腔医学",
+        "规培",
+        "执业医师",
+        "3D Slicer"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "做麻醉": {
+      "intent": "outlet",
+      "canonical": "临床麻醉与围术期重症管理",
+      "keywords": [
+        "麻醉学",
+        "规培",
+        "OSCE",
+        "临床"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai"
+      ]
+    },
+    "做法医": {
+      "intent": "outlet",
+      "canonical": "法医鉴定、公检法技术岗位",
+      "keywords": [
+        "法医学",
+        "司法鉴定",
+        "考公"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai",
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "做检验": {
+      "intent": "outlet",
+      "canonical": "医院检验科与IVD体外诊断研发",
+      "keywords": [
+        "医学检验",
+        "IVD",
+        "分子诊断"
+      ],
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai",
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "做中药": {
+      "intent": "direction",
+      "canonical": "中药有效成分分析与网络药理学",
+      "keywords": [
+        "中药学",
+        "网络药理",
+        "HPLC",
+        "分子对接"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "考执业药师": {
+      "intent": "exam",
+      "canonical": "执业药师职业资格考试",
+      "keywords": [
+        "药师",
+        "药事管理",
+        "临床药学"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "做财务BP": {
+      "intent": "outlet",
+      "canonical": "企业财务业务伙伴与经营分析",
+      "keywords": [
+        "财务BP",
+        "PowerBI",
+        "Excel",
+        "业财融合"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "考初级会计": {
+      "intent": "exam",
+      "canonical": "初级会计专业技术资格",
+      "keywords": [
+        "会计",
+        "财报",
+        "税务"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "考税务师": {
+      "intent": "exam",
+      "canonical": "全国税务师职业资格考试",
+      "keywords": [
+        "税务",
+        "金税四期",
+        "财会"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "做电商运营": {
+      "intent": "outlet",
+      "canonical": "国内/跨境电商运营与投放",
+      "keywords": [
+        "电商",
+        "运营",
+        "转化",
+        "投放"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain"
+      ]
+    },
+    "做采购": {
+      "intent": "outlet",
+      "canonical": "供应链采购与计划S&OP岗位",
+      "keywords": [
+        "采购",
+        "供应链",
+        "库存",
+        "ERP"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain"
+      ]
+    },
+    "做外贸": {
+      "intent": "outlet",
+      "canonical": "国际贸易单证与海外业务拓展",
+      "keywords": [
+        "外贸",
+        "Incoterms",
+        "报关",
+        "英语"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain",
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "做精算": {
+      "intent": "direction",
+      "canonical": "金融数学、保险精算与风险定价",
+      "keywords": [
+        "精算",
+        "概率统计",
+        "时间序列",
+        "R"
+      ],
+      "direction_ids": [
+        "quant_finance_fe"
+      ]
+    },
+    "统计建模": {
+      "intent": "competition",
+      "canonical": "全国大学生统计建模大赛",
+      "keywords": [
+        "统计建模",
+        "统计",
+        "数据",
+        "回归"
+      ],
+      "direction_ids": [
+        "data_science_ba",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "做公关": {
+      "intent": "outlet",
+      "canonical": "品牌公关PR与危机传播",
+      "keywords": [
+        "公关",
+        "品牌",
+        "传播",
+        "文案"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "进报社": {
+      "intent": "outlet",
+      "canonical": "主流融媒体记者与深度编辑",
+      "keywords": [
+        "新闻",
+        "采访",
+        "数据新闻",
+        "融媒体"
+      ],
+      "direction_ids": [
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "做编辑": {
+      "intent": "outlet",
+      "canonical": "数字出版策划与图书内容编辑",
+      "keywords": [
+        "出版",
+        "编辑",
+        "审校",
+        "IP策划"
+      ],
+      "direction_ids": [
+        "chinese_writing_digital_humanities_ip"
+      ]
+    },
+    "进博物馆": {
+      "intent": "outlet",
+      "canonical": "文博策展、文物保护与档案展陈",
+      "keywords": [
+        "文博",
+        "历史",
+        "档案",
+        "展陈",
+        "非遗"
+      ],
+      "direction_ids": [
+        "chinese_writing_digital_humanities_ip",
+        "archival_digitization_km",
+        "industrial_product_spatial_heritage"
+      ]
+    },
+    "进档案馆": {
+      "intent": "outlet",
+      "canonical": "党政企事业单位档案与知识管理",
+      "keywords": [
+        "档案",
+        "信息资源",
+        "数字化"
+      ],
+      "direction_ids": [
+        "archival_digitization_km"
+      ]
+    },
+    "做社工": {
+      "intent": "outlet",
+      "canonical": "基层社会工作站与公益NGO项目",
+      "keywords": [
+        "社会工作",
+        "社工证",
+        "基层治理",
+        "公益"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov"
+      ]
+    },
+    "考社工证": {
+      "intent": "exam",
+      "canonical": "全国社会工作者职业水平考试",
+      "keywords": [
+        "社工",
+        "社会工作",
+        "社区"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov"
+      ]
+    },
+    "进国企": {
+      "intent": "outlet",
+      "canonical": "央国企职能/技术/管理类校招",
+      "keywords": [
+        "国企",
+        "央企",
+        "党建",
+        "行测",
+        "综合素质"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "mech_cad_cae_plc",
+        "accounting_cpa_acca_erp"
+      ]
+    },
+    "进事业编": {
+      "intent": "outlet",
+      "canonical": "事业单位统考与人才引进",
+      "keywords": [
+        "事业编",
+        "职测",
+        "综应",
+        "教师",
+        "医院"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "三支一扶": {
+      "intent": "policy",
+      "canonical": "高校毕业生三支一扶基层计划",
+      "keywords": [
+        "三支一扶",
+        "基层",
+        "乡村振兴",
+        "考公"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "西部计划": {
+      "intent": "policy",
+      "canonical": "大学生志愿服务西部计划",
+      "keywords": [
+        "西部计划",
+        "志愿",
+        "基层",
+        "研支团"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "入伍": {
+      "intent": "policy",
+      "canonical": "大学生应征入伍优待与考研专项",
+      "keywords": [
+        "参军",
+        "入伍",
+        "退役专项",
+        "考公"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "当辅导员": {
+      "intent": "outlet",
+      "canonical": "高校思政辅导员与党团管理岗位",
+      "keywords": [
+        "辅导员",
+        "党员",
+        "学生干部",
+        "思政"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "做幼教": {
+      "intent": "outlet",
+      "canonical": "学前教育与儿童发展早教教研",
+      "keywords": [
+        "学前教育",
+        "幼儿",
+        "观察记录",
+        "教资"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "做少儿编程": {
+      "intent": "outlet",
+      "canonical": "STEM/信息科技教育与智慧课堂",
+      "keywords": [
+        "教育技术",
+        "PBL",
+        "微课",
+        "教资"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "做武术": {
+      "intent": "direction",
+      "canonical": "民族传统体育教学与文旅演艺",
+      "keywords": [
+        "武术",
+        "体育教育",
+        "非遗",
+        "康复"
+      ],
+      "direction_ids": [
+        "sports_rehab_sc_event_ops"
+      ]
+    },
+    "去马拉松": {
+      "intent": "direction",
+      "canonical": "大型路跑赛事组织与急救保障",
+      "keywords": [
+        "赛事运营",
+        "马拉松",
+        "急救CPR",
+        "运动康复"
+      ],
+      "direction_ids": [
+        "sports_rehab_sc_event_ops"
+      ]
+    },
+    "搞乐队": {
+      "intent": "direction",
+      "canonical": "现场演出排练、音响与原创编曲",
+      "keywords": [
+        "音乐表演",
+        "DAW",
+        "舞台",
+        "录音"
+      ],
+      "direction_ids": [
+        "music_daw_production_stage_curation"
+      ]
+    },
+    "做音乐老师": {
+      "intent": "outlet",
+      "canonical": "中小学音乐师范与艺术素质教育",
+      "keywords": [
+        "音乐学",
+        "师范",
+        "教资",
+        "合唱指挥"
+      ],
+      "direction_ids": [
+        "music_daw_production_stage_curation",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "做美术老师": {
+      "intent": "outlet",
+      "canonical": "中小学美术师范与美育策展",
+      "keywords": [
+        "美术学",
+        "师范",
+        "教资",
+        "美育"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech",
+        "visual_brand_aigc_blender_c4d"
+      ]
+    },
+    "做体育老师": {
+      "intent": "outlet",
+      "canonical": "中小学体育教育与体测教练",
+      "keywords": [
+        "体育教育",
+        "教资",
+        "体能",
+        "急救"
+      ],
+      "direction_ids": [
+        "sports_rehab_sc_event_ops",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "做历史老师": {
+      "intent": "outlet",
+      "canonical": "中学历史教学与研学课程设计",
+      "keywords": [
+        "历史学",
+        "师范",
+        "教资",
+        "研学"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech",
+        "tourism_mice_hotel_revenue"
+      ]
+    },
+    "做思政老师": {
+      "intent": "outlet",
+      "canonical": "思政课教学与党务宣传研究",
+      "keywords": [
+        "思政",
+        "师范",
+        "党员",
+        "教资"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech",
+        "public_policy_spss_nvivo_gov"
+      ]
+    },
+    "做语文老师": {
+      "intent": "outlet",
+      "canonical": "中小学语文教学与整本书阅读",
+      "keywords": [
+        "汉语言",
+        "师范",
+        "教资",
+        "写作"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech",
+        "chinese_writing_digital_humanities_ip"
+      ]
+    },
+    "做英语老师": {
+      "intent": "outlet",
+      "canonical": "中小学英语与国际中文教学",
+      "keywords": [
+        "英语",
+        "师范",
+        "汉语国际教育",
+        "教资"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech",
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "做物理老师": {
+      "intent": "outlet",
+      "canonical": "中学物理实验教学与科学竞赛",
+      "keywords": [
+        "物理学",
+        "师范",
+        "教资",
+        "实验"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech",
+        "physics_math_research"
+      ]
+    },
+    "做化学老师": {
+      "intent": "outlet",
+      "canonical": "中学化学实验与安全教学",
+      "keywords": [
+        "化学",
+        "师范",
+        "教资",
+        "实验"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "做数学老师": {
+      "intent": "outlet",
+      "canonical": "中学数学与GeoGebra可视化教学",
+      "keywords": [
+        "数学",
+        "师范",
+        "教资",
+        "GeoGebra"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "教外国人中文": {
+      "intent": "direction",
+      "canonical": "汉语国际教育与跨文化教学",
+      "keywords": [
+        "汉语国际教育",
+        "外语",
+        "跨文化"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "搞哲学": {
+      "intent": "direction",
+      "canonical": "逻辑思辨、伦理治理与人文研究",
+      "keywords": [
+        "哲学",
+        "逻辑",
+        "AI伦理",
+        "政策"
+      ],
+      "direction_ids": [
+        "public_policy_spss_nvivo_gov",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "AI伦理": {
+      "intent": "direction",
+      "canonical": "生成式AI伦理、版权与数据治理",
+      "keywords": [
+        "AI伦理",
+        "合规",
+        "数据治理",
+        "哲学"
+      ],
+      "direction_ids": [
+        "intl_law_ip_moot_bar_exam",
+        "public_policy_spss_nvivo_gov"
+      ]
+    },
+    "学日语": {
+      "intent": "direction",
+      "canonical": "日语高阶翻译N1与对日商务",
+      "keywords": [
+        "日语",
+        "JLPT",
+        "翻译",
+        "跨境"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "学法语": {
+      "intent": "direction",
+      "canonical": "法语DELF/DALF与国际组织/涉外",
+      "keywords": [
+        "法语",
+        "翻译",
+        "涉外",
+        "国际法"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "学德语": {
+      "intent": "direction",
+      "canonical": "德语TestDaF与先进制造/留德",
+      "keywords": [
+        "德语",
+        "翻译",
+        "机械",
+        "留学"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm",
+        "overseas_grad_study"
+      ]
+    },
+    "学西语": {
+      "intent": "direction",
+      "canonical": "西班牙语DELE与拉美出海跨境",
+      "keywords": [
+        "西班牙语",
+        "出海",
+        "跨境电商",
+        "翻译"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm",
+        "cross_border_ecom_supply_chain"
+      ]
+    },
+    "学韩语": {
+      "intent": "direction",
+      "canonical": "朝鲜语TOPIK与文创/跨境运营",
+      "keywords": [
+        "朝鲜语",
+        "韩语",
+        "翻译",
+        "文创"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "学俄语": {
+      "intent": "direction",
+      "canonical": "俄语TRKI与欧亚经贸涉外传播",
+      "keywords": [
+        "俄语",
+        "外贸",
+        "涉外",
+        "翻译"
+      ],
+      "direction_ids": [
+        "translation_catti_trados_intl_comm"
+      ]
+    },
+    "做酒店": {
+      "intent": "outlet",
+      "canonical": "高星酒店管培生与收益管理",
+      "keywords": [
+        "酒店",
+        "RevPAR",
+        "服务管理",
+        "管培"
+      ],
+      "direction_ids": [
+        "tourism_mice_hotel_revenue"
+      ]
+    },
+    "做会展": {
+      "intent": "outlet",
+      "canonical": "会议展览MICE策划与项目管理",
+      "keywords": [
+        "会展",
+        "活动执行",
+        "招商",
+        "甘特图"
+      ],
+      "direction_ids": [
+        "tourism_mice_hotel_revenue"
+      ]
+    },
+    "做研学": {
+      "intent": "direction",
+      "canonical": "博物馆/自然/文化研学旅行策划",
+      "keywords": [
+        "研学",
+        "文旅",
+        "教育",
+        "路线"
+      ],
+      "direction_ids": [
+        "tourism_mice_hotel_revenue",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "找对象": {
+      "intent": "scenario",
+      "canonical": "校园社交与健康平衡生活建议",
+      "keywords": [
+        "社团",
+        "志愿",
+        "体育",
+        "平衡"
+      ],
+      "direction_ids": []
+    },
+    "水课": {
+      "intent": "policy",
+      "canonical": "合理规划通识选修与兴趣课程",
+      "keywords": [
+        "通识选修",
+        "10学分",
+        "美育"
+      ],
+      "direction_ids": []
+    },
+    "双学位": {
+      "intent": "policy",
+      "canonical": "中外合作双学位与辅修学位规划",
+      "keywords": [
+        "中外合作",
+        "双学位",
+        "辅修",
+        "交换"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "CSC": {
+      "intent": "policy",
+      "canonical": "国家公派留学基金委资助项目",
+      "keywords": [
+        "CSC",
+        "公派",
+        "留学",
+        "读博"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "寒暑期研学": {
+      "intent": "policy",
+      "canonical": "校内资助的海外短期交流访学",
+      "keywords": [
+        "短期访学",
+        "交换",
+        "国际合作"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "唐文治书院": {
+      "intent": "policy",
+      "canonical": "苏州大学唐文治书院拔尖人文培养",
+      "keywords": [
+        "书院",
+        "人文",
+        "跨学科"
+      ],
+      "direction_ids": [
+        "chinese_writing_digital_humanities_ip"
+      ]
+    },
+    "敬文书院": {
+      "intent": "policy",
+      "canonical": "苏州大学敬文书院通识书院制",
+      "keywords": [
+        "书院",
+        "跨学科",
+        "导师制"
+      ],
+      "direction_ids": []
+    },
+    "荣誉学院": {
+      "intent": "policy",
+      "canonical": "苏州大学拔尖创新人才培养选拔",
+      "keywords": [
+        "书院",
+        "拔尖",
+        "保研",
+        "科研"
+      ],
+      "direction_ids": [
+        "physics_math_research"
+      ]
+    },
+    "独墅湖校区": {
+      "intent": "campus",
+      "canonical": "独墅湖校区学习资源与实验室分布",
+      "keywords": [
+        "独墅湖",
+        "图书馆",
+        "实验室"
+      ],
+      "direction_ids": []
+    },
+    "天赐庄校区": {
+      "intent": "campus",
+      "canonical": "天赐庄本部历史校园与院系分布",
+      "keywords": [
+        "天赐庄",
+        "本部",
+        "钟楼"
+      ],
+      "direction_ids": []
+    },
+    "阳澄湖校区": {
+      "intent": "campus",
+      "canonical": "阳澄湖校区工科实验与轨交资源",
+      "keywords": [
+        "阳澄湖",
+        "机电",
+        "轨交",
+        "沙钢"
+      ],
+      "direction_ids": [
+        "mech_cad_cae_plc",
+        "rail_transit_signal_sim"
+      ]
+    },
+    "未来校区": {
+      "intent": "campus",
+      "canonical": "未来校区新工科与人工智能实验室",
+      "keywords": [
+        "未来校区",
+        "人工智能",
+        "机器人",
+        "大数据"
+      ],
+      "direction_ids": [
+        "robotics_embodied_ai",
+        "deep_learning_multimodal"
+      ]
+    },
+    "奖学金怎么拿": {
+      "intent": "policy",
+      "canonical": "校设与国家奖学金评定攻略",
+      "keywords": [
+        "奖学金",
+        "GPA",
+        "志愿36小时",
+        "竞赛"
+      ],
+      "direction_ids": []
+    },
+    "怎么进实验室": {
+      "intent": "policy",
+      "canonical": "本科进组流程与套磁信撰写",
+      "keywords": [
+        "进组",
+        "套磁",
+        "导师",
+        "邮件"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "怎么写简历": {
+      "intent": "career",
+      "canonical": "校园求职/保研/套磁简历打磨",
+      "keywords": [
+        "简历",
+        "STAR",
+        "作品集",
+        "实习"
+      ],
+      "direction_ids": []
+    },
+    "怎么找实习": {
+      "intent": "career",
+      "canonical": "寒暑期与日常实习投递节奏",
+      "keywords": [
+        "实习",
+        "秋招",
+        "春招",
+        "内推"
+      ],
+      "direction_ids": []
+    },
+    "无领导小组": {
+      "intent": "career",
+      "canonical": "校招与选调无领导小组讨论面试",
+      "keywords": [
+        "无领导",
+        "群面",
+        "结构化表达"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "二面": {
+      "intent": "career",
+      "canonical": "企业技术/业务复试与压力面试",
+      "keywords": [
+        "面试",
+        "STAR",
+        "Q&A",
+        "复盘"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    }
+  },
+  "negative_constraints": [
+    {
+      "constraint_id": "no_heavy_coding",
+      "label": "不想高强度写代码",
+      "trigger_phrases": [
+        "不想写代码",
+        "不想敲代码",
+        "不想卷代码",
+        "讨厌编程",
+        "写不来代码",
+        "代码头疼",
+        "怕写代码"
+      ],
+      "downweight_direction_ids": [
+        "cpp_systems_perf",
+        "java_enterprise_backend",
+        "go_cloud_native",
+        "rust_systems_infra",
+        "computer_graphics_rendering",
+        "fpga_ic_design"
+      ],
+      "downweight_keywords": [
+        "C++",
+        "Rust",
+        "高并发",
+        "JVM",
+        "底层内核",
+        "Verilog",
+        "手写算法"
+      ],
+      "recommended_alternative_tags": [
+        "零代码AI工作流",
+        "产品与UX",
+        "BI可视化",
+        "内容创意",
+        "商业分析",
+        "法政与考公"
+      ],
+      "recommended_direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "pm_ui_ux_design",
+        "cross_major_bi_sql_powerbi_tableau",
+        "new_media_brand_storytelling",
+        "civil_service_jiangsu_xuandiao"
+      ],
+      "gentle_note": "完全不必硬卷底层代码。现在大量高价值方向依赖审美、业务逻辑、调研表达或零代码 AI 工具同样能做出漂亮成果。"
+    },
+    {
+      "constraint_id": "no_postgrad_exam",
+      "label": "不想考研",
+      "trigger_phrases": [
+        "不想考研",
+        "不打算考研",
+        "不考硕",
+        "不想二战",
+        "只想直接工作",
+        "早点就业"
+      ],
+      "downweight_direction_ids": [
+        "physics_math_research",
+        "deep_learning_multimodal"
+      ],
+      "downweight_keywords": [
+        "408统考",
+        "读博",
+        "理论推导",
+        "初试复试"
+      ],
+      "recommended_alternative_tags": [
+        "暑期实习",
+        "作品集驱动",
+        "职业资格证",
+        "考公选调",
+        "跨境与商业运营"
+      ],
+      "recommended_direction_ids": [
+        "java_enterprise_backend",
+        "llm_ai_agent_dev",
+        "cross_border_ecom_supply_chain",
+        "accounting_cpa_acca_erp",
+        "civil_service_jiangsu_xuandiao"
+      ],
+      "gentle_note": "不考研反而能比同龄人更早把时间投入实习、真实项目作品集、核心职业证书或选调考公准备，抢跑优势很明显。"
+    },
+    {
+      "constraint_id": "weak_math",
+      "label": "数学基础比较弱",
+      "trigger_phrases": [
+        "数学不好",
+        "高数救命",
+        "线代听不懂",
+        "数学挂了",
+        "怕算公式",
+        "数理差",
+        "讨厌微积分"
+      ],
+      "downweight_direction_ids": [
+        "quant_finance_fe",
+        "math_modeling_or",
+        "physics_math_research",
+        "deep_learning_multimodal",
+        "computer_graphics_rendering"
+      ],
+      "downweight_keywords": [
+        "随机微积分",
+        "凸优化",
+        "线性代数推导",
+        "量子力学",
+        "偏微分方程",
+        "高频量化"
+      ],
+      "recommended_alternative_tags": [
+        "低数学门槛",
+        "语言与叙事",
+        "视觉与空间设计",
+        "法务与政策",
+        "零代码工具",
+        "教学与助人"
+      ],
+      "recommended_direction_ids": [
+        "new_media_brand_storytelling",
+        "visual_brand_aigc_blender_c4d",
+        "ai_office_nocode_coze_dify",
+        "translation_catti_trados_intl_comm",
+        "k12_teaching_design_smart_edtech"
+      ],
+      "gentle_note": "避开强理论推导型方向，把精力放在需要表达力、共情力、审美力、工程实操或规范实务的领域，更容易拿到正反馈。"
+    },
+    {
+      "constraint_id": "no_study_abroad",
+      "label": "不考虑出国留学",
+      "trigger_phrases": [
+        "不考虑出国",
+        "不出国",
+        "不留学",
+        "留学太贵",
+        "国内发展",
+        "不想去国外"
+      ],
+      "downweight_direction_ids": [
+        "overseas_grad_study"
+      ],
+      "downweight_keywords": [
+        "雅思",
+        "托福",
+        "GRE",
+        "GMAT",
+        "港新",
+        "海外网申",
+        "自费硕士"
+      ],
+      "recommended_alternative_tags": [
+        "国内保研/考研",
+        "国省考选调",
+        "本土产业实习",
+        "开源免费学习"
+      ],
+      "recommended_direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "academic_writing_origin_latex_repro",
+        "k12_teaching_design_smart_edtech",
+        "cross_major_bi_sql_powerbi_tableau"
+      ],
+      "gentle_note": "长三角和苏州本土产业、高校与体制内机会十分密集，完全可以通过零留学成本的路径走稳走远。"
+    },
+    {
+      "constraint_id": "no_factory_floor",
+      "label": "不想进传统工厂车间",
+      "trigger_phrases": [
+        "不想进工厂",
+        "不想下车间",
+        "不想倒班",
+        "不去制造业一线",
+        "怕拧螺丝",
+        "不想进厂"
+      ],
+      "downweight_direction_ids": [
+        "mech_cad_cae_plc"
+      ],
+      "downweight_keywords": [
+        "车间产线",
+        "驻厂倒班",
+        "现场调试",
+        "冶炼一线"
+      ],
+      "recommended_alternative_tags": [
+        "研发仿真/数字孪生",
+        "ESG双碳咨询",
+        "产品与工业设计",
+        "BI与供应链分析",
+        "体制内/选调"
+      ],
+      "recommended_direction_ids": [
+        "arch_urban_bim_parametric",
+        "env_monitoring_esg_carbon",
+        "industrial_product_spatial_heritage",
+        "cross_major_bi_sql_powerbi_tableau",
+        "civil_service_jiangsu_xuandiao"
+      ],
+      "gentle_note": "即使在工科背景里，也可以往 CAD/BIM/仿真研发、工业设计、双碳咨询、供应链计划或数字化转型岗延伸。"
+    },
+    {
+      "constraint_id": "low_budget",
+      "label": "家庭经济预算有限",
+      "trigger_phrases": [
+        "家里条件一般",
+        "预算有限",
+        "没钱报班",
+        "想勤工俭学",
+        "省钱",
+        "穷学生"
+      ],
+      "downweight_direction_ids": [
+        "overseas_grad_study"
+      ],
+      "downweight_keywords": [
+        "高价留学",
+        "付费训练营",
+        "高额报名费"
+      ],
+      "recommended_alternative_tags": [
+        "资助奖助政策",
+        "免费开源官方教程",
+        "校内勤工助学",
+        "考公/师范稳健路径"
+      ],
+      "recommended_direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "python_eng_fullstack",
+        "cross_major_bi_sql_powerbi_tableau",
+        "k12_teaching_design_smart_edtech",
+        "civil_service_jiangsu_xuandiao"
+      ],
+      "gentle_note": "所有建议优先采用开源免费官方资料与校内免费资源，并同步提醒困难认定、国家励志奖学金、国家助学金与勤工助学窗口。"
+    },
+    {
+      "constraint_id": "no_sales_heavy",
+      "label": "性格偏内向/不想做强销售",
+      "trigger_phrases": [
+        "社恐",
+        "不想做销售",
+        "不想背业绩",
+        "不喜欢社交应酬",
+        "怕打电话推销",
+        "性格内向"
+      ],
+      "downweight_direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ],
+      "downweight_keywords": [
+        "地推销售",
+        "陌生拜访",
+        "商务应酬",
+        "直播带货出镜"
+      ],
+      "recommended_alternative_tags": [
+        "后台研究与分析",
+        "生信/科研",
+        "档案知识管理",
+        "财务合规",
+        "视觉/工程设计"
+      ],
+      "recommended_direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau",
+        "bioinformatics_aidd_sequencing",
+        "archival_digitization_km",
+        "accounting_cpa_acca_erp",
+        "visual_brand_aigc_blender_c4d"
+      ],
+      "gentle_note": "内向型同学在深度专注、文字/代码/数据严谨打磨与后台专业支持方面往往更具优势。"
+    },
+    {
+      "constraint_id": "no_wet_lab_or_nightshift",
+      "label": "不想熬夜进病房/晕血/厌倦湿实验",
+      "trigger_phrases": [
+        "晕血",
+        "不想值夜班",
+        "不想进病房",
+        "怕做动物实验",
+        "不想刷瓶子",
+        "不想做湿实验"
+      ],
+      "downweight_direction_ids": [
+        "clinical_ebm_med_imaging_ai",
+        "materials_chem_energy"
+      ],
+      "downweight_keywords": [
+        "动物实验",
+        "外科值班",
+        "危化品湿实验",
+        "病房夜班"
+      ],
+      "recommended_alternative_tags": [
+        "干实验生信",
+        "Meta/公共数据库",
+        "公卫统计",
+        "药事合规与注册",
+        "医学可视化"
+      ],
+      "recommended_direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "nursing_rehab_public_health_epi",
+        "cross_major_bi_sql_powerbi_tableau",
+        "academic_writing_origin_latex_repro"
+      ],
+      "gentle_note": "医学和生化材料背景做“干实验”与数据统计同样含金量很高，可以避开血腥或高频轮班场景。"
+    },
+    {
+      "constraint_id": "weak_english",
+      "label": "英语基础较薄弱",
+      "trigger_phrases": [
+        "英语不好",
+        "四级没过",
+        "英语差",
+        "看不懂英文文献",
+        "口语社恐"
+      ],
+      "downweight_direction_ids": [
+        "overseas_grad_study",
+        "translation_catti_trados_intl_comm",
+        "intl_law_ip_moot_bar_exam"
+      ],
+      "downweight_keywords": [
+        "雅思托福",
+        "全英文辩论",
+        "CATTI",
+        "Westlaw英文检索"
+      ],
+      "recommended_alternative_tags": [
+        "中文母语优势",
+        "国省考选调",
+        "本土工程实操",
+        "国内教资/财会/法考"
+      ],
+      "recommended_direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "mech_cad_cae_plc",
+        "k12_teaching_design_smart_edtech",
+        "accounting_cpa_acca_erp",
+        "journalism_doc_short_video_hosting"
+      ],
+      "gentle_note": "先以拿稳四级作为底线目标，把主航道放在中文体系优势明显的专业实操、国内考试或工程设计上。"
+    },
+    {
+      "constraint_id": "no_phd_pure_theory",
+      "label": "不想读博或做纯基础理论",
+      "trigger_phrases": [
+        "不想读博",
+        "不想搞纯理论",
+        "偏应用",
+        "想做看得见的东西",
+        "毕业就想工作"
+      ],
+      "downweight_direction_ids": [
+        "physics_math_research",
+        "deep_learning_multimodal"
+      ],
+      "downweight_keywords": [
+        "直博",
+        "理论推导",
+        "顶会纯理论"
+      ],
+      "recommended_alternative_tags": [
+        "工程项目落地",
+        "商业实务",
+        "产品与设计",
+        "零代码AI应用"
+      ],
+      "recommended_direction_ids": [
+        "llm_ai_agent_dev",
+        "frontend_ts_fullstack",
+        "pm_ui_ux_design",
+        "cross_border_ecom_supply_chain",
+        "visual_brand_aigc_blender_c4d"
+      ],
+      "gentle_note": "专注能迅速产生可演示 Demo、商业报告或作品集的应用型方向，能最快建立成就感和求职竞争力。"
+    },
+    {
+      "constraint_id": "no_heavy_memorization",
+      "label": "不擅长死记硬背大段条文",
+      "trigger_phrases": [
+        "不想背书",
+        "记性差",
+        "不想背法条",
+        "讨厌死记硬背",
+        "怕背概念"
+      ],
+      "downweight_direction_ids": [
+        "law_practice_compliance",
+        "intl_law_ip_moot_bar_exam"
+      ],
+      "downweight_keywords": [
+        "大段背诵",
+        "八大部门法背记",
+        "条文默写"
+      ],
+      "recommended_alternative_tags": [
+        "逻辑与工具实操",
+        "数据分析",
+        "视觉建模",
+        "实验与制作"
+      ],
+      "recommended_direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau",
+        "mech_cad_cae_plc",
+        "visual_brand_aigc_blender_c4d",
+        "python_eng_fullstack",
+        "ai_office_nocode_coze_dify"
+      ],
+      "gentle_note": "偏向动手建模、写逻辑、做设计和工具组合的方向更靠理解与练习，几乎不需要机械背诵。"
+    }
+  ],
+  "known_skills_by_discipline": {
+    "common_foundations_and_achievements": [
+      "英语四级已过",
+      "英语六级已过",
+      "做过课程大作业",
+      "拿过校赛/省赛奖",
+      "拿过国赛奖项",
+      "主持或参与大创",
+      "有实习或进组经历",
+      "有学生干部/志愿经历",
+      "熟练 Word/PPT/Excel 办公",
+      "使用过 AI 辅助学习/提效",
+      "考过计算机二级",
+      "考过普通话证书",
+      "写过公众号/短视频/个人博客",
+      "具备团队队长或项目统筹经验"
+    ],
+    "groups": {
+      "工学-计算机软件": [
+        "C / C++ 基础语法",
+        "Python 编程与脚本",
+        "Java 基础与面向对象",
+        "数据结构与基础算法",
+        "刷过 LeetCode / 洛谷题",
+        "HTML / CSS / JS 前端基础",
+        "React / Vue 框架入门",
+        "SQL 与 MySQL 数据库",
+        "Git 与 GitHub 代码托管",
+        "Linux 命令行基础",
+        "调用过大模型 API / Prompt",
+        "用过 Docker 容器",
+        "做过完整个人项目/小程序",
+        "接触过 Unity / Godot 做小游戏",
+        "网络安全/CTF 新生题体验"
+      ],
+      "工学-硬件机械制造": [
+        "AutoCAD 二维工程制图",
+        "SolidWorks / UG 三维建模",
+        "电路分析与焊接基本功",
+        "Arduino / STM32 / ESP32 点灯",
+        "画过简单 PCB（立创EDA/KiCad）",
+        "用过示波器/万用表/逻辑分析仪",
+        "Verilog 数字电路基础",
+        "MATLAB / Simulink 仿真",
+        "了解 ROS2 或小车控制 PID",
+        "ANSYS 有限元入门",
+        "西门子/三菱 PLC 梯形图",
+        "3D 打印/激光切割打样体验",
+        "LabVIEW 测控界面入门",
+        "交通仿真 SUMO/Vissim 体验"
+      ],
+      "工学-化工材料建筑纺织": [
+        "已通过实验室安全准入",
+        "Origin / Excel 实验数据绘图",
+        "XRD/SEM/红外等基础表征识读",
+        "ChemDraw 化学结构绘制",
+        "Aspen Plus 流程仿真入门",
+        "CAD 建筑/服装图纸基础",
+        "Rhino / SketchUp 空间建模",
+        "Grasshopper 参数化入门",
+        "Revit BIM 概念或建模",
+        "D5 / Lumion 实时渲染入门",
+        "CLO3D 虚拟试衣入门",
+        "做过金相制样或面料检测",
+        "了解 LCA 碳足迹 / ESG 指标",
+        "手工实体模型制作经验"
+      ],
+      "理学": [
+        "高等数学/数学分析基础扎实",
+        "线性代数与矩阵运算熟练",
+        "概率论与数理统计基础",
+        "Python (NumPy/SciPy) 科学计算",
+        "MATLAB / Mathematica 符号计算",
+        "R 语言基础与统计检验",
+        "LaTeX / Overleaf 公式排版",
+        "参加过数学建模/数竞培训",
+        "大学物理实验操作与误差分析",
+        "化学基础实验与滴定合成规范",
+        "阅读过英文科研文献（PubMed/arXiv）",
+        "Zotero / EndNote 文献管理",
+        "使用过 GIS/空间分析软件",
+        "分子/细胞实验基础操作"
+      ],
+      "医学": [
+        "系统解剖与生理病理基础",
+        "规范病史采集与体格检查练习",
+        "PubMed 主题词检索文献",
+        "Zotero / EndNote 文献管理",
+        "SPSS / R 医学统计入门",
+        "GraphPad Prism 科研绘图",
+        "了解 Meta 分析 / PRISMA 流程",
+        "接触过 3D Slicer / ITK-SNAP",
+        "分子实验（PCR/WB/细胞培养）体验",
+        "Linux / R 生信差异分析入门",
+        "AutoDock / PyMOL 分子对接体验",
+        "掌握基础急救 CPR/AED 技能",
+        "临床见习或医院志愿服务经历",
+        "撰写过健康科普推文/海报"
+      ],
+      "农学": [
+        "常见园林/园艺植物分类辨识",
+        "植物无菌组织培养操作体验",
+        "无土栽培/水培管理经验",
+        "土壤/肥料/光照等环境参数测量",
+        "AutoCAD 园林平面图绘制",
+        "ImageJ 叶面积/表型测量",
+        "Origin / R 方差分析实验统计",
+        "开源物联网传感器自动浇水体验",
+        "生态修复与海绵城市基础概念",
+        "乡村调研或农林志愿实践经历",
+        "植物图鉴摄影与科普整理",
+        "SketchUp 景观小品建模"
+      ],
+      "经济学": [
+        "宏微观经济学核心框架",
+        "Excel 函数与数据透视表",
+        "财报三表勾稽关系识读",
+        "计量经济学与 Stata/R 回归",
+        "Wind / Choice / 巨潮数据检索",
+        "SQL 基础数据查询",
+        "Python (pandas) 数据清洗入门",
+        "撰写过行业研究/课程分析报告",
+        "了解 DCF / 可比估值方法",
+        "关注 CFA / 金融工程基础知识",
+        "参与过模拟炒股/量化回测",
+        "了解国际贸易术语与报关流程",
+        "做过问卷调查与描述性统计",
+        "PPT 商业可视化汇报经验"
+      ],
+      "管理学": [
+        "Excel 数据透视与 VLOOKUP/XLOOKUP",
+        "基础会计借贷记账与报表阅读",
+        "了解 CPA / ACCA / 初级会计知识",
+        "使用过用友/金蝶等 ERP 系统",
+        "Power BI / Tableau 看板入门",
+        "SQL 基础多表查询",
+        "问卷星设计与信效度基础检验",
+        "写过商业计划书（BP）或案例分析",
+        "做过市场/消费者竞品拆解",
+        "了解跨境电商/新媒体投放逻辑",
+        "组织过校园活动排期与预算表",
+        "了解招聘 STAR / OKR 绩效概念",
+        "信息分类、档案或 Notion/飞书知识库",
+        "公文写作与会议纪要整理规范"
+      ],
+      "法学": [
+        "法理学与民法/刑法核心框架",
+        "北大法宝/威科先行数据库检索",
+        "裁判文书网案例梳理与归纳",
+        "写过 IRAC 案例分析备忘录",
+        "了解起诉状/合同等文书基本格式",
+        "参与过院辩论队或模拟法庭",
+        "法律援助或法院/律所观摩志愿",
+        "了解法考基本科目与备考节奏",
+        "接触过知识产权/专利局检索",
+        "了解个人信息保护法/数据合规概念",
+        "开展过问卷访谈与社会调查",
+        "使用过 SPSS 或 NVivo 编码入门",
+        "撰写过公文/时政/资政调研报告",
+        "基层社区公益或社会工作体验"
+      ],
+      "文学外语传媒": [
+        "扎实的中文写作/长文编辑能力",
+        "写过公众号推文与秀米排版",
+        "运营过小红书/B站/抖音个人账号",
+        "使用过剪映/PR 基础视频剪辑",
+        "了解达芬奇调色或 AE 动效",
+        "手机/微单摄影构图与基本布光",
+        "播音发声、朗诵或主持人经历",
+        "英语笔译/口译日常精练",
+        "小语种（日/法/德/俄/朝/西）考级",
+        "用过 Trados / YiCAT 等翻译工具",
+        "使用过 Aegisub 制作双语字幕",
+        "古籍检索或文学/历史专题资料整理",
+        "做过非虚构人物采访或稿件审校",
+        "使用 AI 工具辅助选题/润色/大纲"
+      ],
+      "历史哲学": [
+        "中西方历史脉络与史料辨析基础",
+        "逻辑论证与概念辨析写作能力",
+        "使用过知网/古籍库查原始史料",
+        "了解古籍标点整理或识典古籍",
+        "接触过档案分类与元数据著录",
+        "使用过 Notion/Obsidian 构建知识库",
+        "了解 CBDB/CHGIS 等数字人文工具",
+        "使用过 Gephi 简单关系网络可视化",
+        "做过口述史访谈或田野考察记录",
+        "写过书评、影评或思想评论长文",
+        "博物馆/档案馆志愿讲解经历",
+        "辩论赛立论与反驳训练经验",
+        "对科技伦理/公共治理议题有思考"
+      ],
+      "教育学与体育": [
+        "撰写过教案或教学活动设计",
+        "练习过无生试讲或上台说课",
+        "使用过希沃白板/教学互动课件",
+        "制作过微课短视频或 PPT 动画",
+        "了解新课标核心素养与教资科目",
+        "参加过支教/家教/助教辅导经历",
+        "使用过 GeoGebra 动态演示工具",
+        "普通话二甲/一乙备考或已考",
+        "心理统计 SPSS / JASP 基础分析",
+        "担任过心理委员或朋辈倾听志愿",
+        "掌握 CPR/AED 急救与运动损伤常识",
+        "了解 FMS 筛查或基础体能训练计划",
+        "担任过运动会/体育联赛裁判或志愿",
+        "做过儿童/学生课堂行为观察记录"
+      ],
+      "艺术学与音乐": [
+        "素描/色彩/速写等造型基本功",
+        "Photoshop / Illustrator 平面设计",
+        "InDesign 版式设计与画册排版",
+        "Figma / 界面与交互设计入门",
+        "Blender / C4D 三维建模入门",
+        "Rhino / KeyShot 工业产品渲染入门",
+        "ComfyUI / Midjourney AI 辅助出图",
+        "手绘包装刀版或实体模型打样",
+        "乐理/视唱练耳与声乐器乐主科功底",
+        "MuseScore / Sibelius 规范打谱",
+        "Logic Pro / Cubase / FL 编曲入门",
+        "基础录音摆位与降噪混音体验",
+        "参与过演出/展览布置或策展志愿",
+        "整理过个人视觉或音频作品集"
+      ]
+    }
+  },
+  "work_style_preferences": [
+    {
+      "pref_id": "build_code_tools",
+      "label": "写代码造工具",
+      "description": "享受把想法敲成能运行的软件、App、网站、游戏或智能体。",
+      "direction_ids": [
+        "python_eng_fullstack",
+        "frontend_ts_fullstack",
+        "java_enterprise_backend",
+        "go_cloud_native",
+        "cpp_systems_perf",
+        "mobile_app_dev",
+        "llm_ai_agent_dev",
+        "unity_game_dev",
+        "unreal_engine_3d",
+        "ai_office_nocode_coze_dify"
+      ],
+      "outlet_categories": [
+        "软件与后端开发",
+        "AI与软件工程",
+        "游戏与图形",
+        "系统与安全"
+      ]
+    },
+    {
+      "pref_id": "build_hardware_lab",
+      "label": "搭硬件做实验",
+      "description": "喜欢动手焊板子、画三维模型、跑仿真或在实验室做表征和合成。",
+      "direction_ids": [
+        "mcu_embedded_hardware",
+        "fpga_ic_design",
+        "robotics_embodied_ai",
+        "mech_cad_cae_plc",
+        "rail_transit_signal_sim",
+        "chem_aspen_battery_materials",
+        "materials_chem_energy",
+        "biomed_lifesci_research",
+        "smart_horticulture_agri_biotech",
+        "textile_clo3d_functional_fabric"
+      ],
+      "outlet_categories": [
+        "硬件与嵌入式",
+        "硬件与物联网",
+        "芯片与半导体",
+        "光电与光学",
+        "机器人与智造",
+        "材料与新能源"
+      ]
+    },
+    {
+      "pref_id": "analyze_data_biz",
+      "label": "分析数据做商业决策",
+      "description": "偏好拆解财务报表、搭看板、做市场调研、量化策略或优化供应链。",
+      "direction_ids": [
+        "data_science_ba",
+        "cross_major_bi_sql_powerbi_tableau",
+        "quant_finance_fe",
+        "ib_equity_research",
+        "accounting_cpa_acca_erp",
+        "cross_border_ecom_supply_chain",
+        "hr_od_management_consulting",
+        "env_monitoring_esg_carbon",
+        "math_modeling_or"
+      ],
+      "outlet_categories": [
+        "数据与量化",
+        "咨询与商业分析",
+        "金融与投研",
+        "金融与投行",
+        "金融与投资",
+        "金融与量化",
+        "财会与税务",
+        "运营与供应链",
+        "银行与金融"
+      ]
+    },
+    {
+      "pref_id": "create_content_visual",
+      "label": "内容创作与视觉设计",
+      "description": "热爱讲故事、排版视觉、拍剪视频、三维动效、音乐配乐或品牌传播。",
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "visual_brand_aigc_blender_c4d",
+        "industrial_product_spatial_heritage",
+        "arch_urban_bim_parametric",
+        "journalism_doc_short_video_hosting",
+        "chinese_writing_digital_humanities_ip",
+        "music_daw_production_stage_curation",
+        "pm_ui_ux_design",
+        "tourism_mice_hotel_revenue"
+      ],
+      "outlet_categories": [
+        "传媒与内容运营",
+        "视觉与体验设计",
+        "市场与品牌",
+        "产品与游戏策划",
+        "建筑规划与空间",
+        "人文与互联网"
+      ]
+    },
+    {
+      "pref_id": "help_teach_med_law",
+      "label": "帮助他人·教学医疗法务",
+      "description": "追求社会价值与专业守望，愿意教书育人、治病康复、心理支持或维护公正。",
+      "direction_ids": [
+        "clinical_ebm_med_imaging_ai",
+        "nursing_rehab_public_health_epi",
+        "sports_rehab_sc_event_ops",
+        "k12_teaching_design_smart_edtech",
+        "applied_psych_counseling_ux_stats",
+        "law_practice_compliance",
+        "intl_law_ip_moot_bar_exam",
+        "translation_catti_trados_intl_comm"
+      ],
+      "outlet_categories": [
+        "临床医疗与检验",
+        "医药研发与注册",
+        "教育与公共服务",
+        "教育与公考",
+        "法学与律所",
+        "法学与知识产权",
+        "企业法务与合规",
+        "法律实务"
+      ]
+    },
+    {
+      "pref_id": "organize_gov_public",
+      "label": "组织协调与公共治理",
+      "description": "擅长带队统筹、写汇报、做调研政策分析，对体制内治理或创业孵化有热情。",
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "public_policy_spss_nvivo_gov",
+        "archival_digitization_km",
+        "innovation_entrepreneurship_dachuang",
+        "debate_structured_comm_bp_pitch",
+        "hr_od_management_consulting"
+      ],
+      "outlet_categories": [
+        "公共管理与体制内",
+        "法学与体制内",
+        "人力与职能",
+        "外语与国际业务",
+        "教育与公考"
+      ]
+    },
+    {
+      "pref_id": "academic_theory_research",
+      "label": "学术深造与理论探索",
+      "description": "喜欢读论文、做严谨推演与科学实验，计划保研直博或冲刺海外顶尖名校。",
+      "direction_ids": [
+        "physics_math_research",
+        "deep_learning_multimodal",
+        "academic_writing_origin_latex_repro",
+        "bioinformatics_aidd_sequencing",
+        "materials_chem_energy",
+        "overseas_grad_study",
+        "math_modeling_or",
+        "chinese_writing_digital_humanities_ip"
+      ],
+      "outlet_categories": [
+        "AI与算法",
+        "AI与系统",
+        "生命科学与生信",
+        "材料与新能源",
+        "数据与量化"
+      ]
+    }
+  ],
+  "interview_scenarios": [
+    {
+      "scenario_id": "freshman_lost",
+      "label": "刚大一很迷茫，不知道课外该先做什么",
+      "prompt": "我刚上大一，对未来完全迷茫，既怕错过重要节点又不想盲目内卷，能根据我的专业告诉我这学期先做什么吗？",
+      "tags": [
+        "大一",
+        "探索",
+        "选课",
+        "奖助"
+      ]
+    },
+    {
+      "scenario_id": "hate_coding_switch",
+      "label": "不想卷代码/数学不好，有哪些好出路？",
+      "prompt": "我数学不太好也不想天天卷底层代码，但我希望大学能学到真正有竞争力、不虚度的技能，有哪些方向适合我？",
+      "tags": [
+        "非编码",
+        "低数学门槛",
+        "AI提效",
+        "设计",
+        "分析"
+      ]
+    },
+    {
+      "scenario_id": "grad_vs_job",
+      "label": "保研、考研、出国还是直接就业？",
+      "prompt": "我一直在纠结要全力保研/考研、申请港新留学，还是趁早实习直接就业，怎么结合我的年级和成绩做决策？",
+      "tags": [
+        "保研",
+        "考研",
+        "留学",
+        "就业"
+      ]
+    },
+    {
+      "scenario_id": "jiangsu_xuandiao",
+      "label": "想走考公和江苏名校优生选调怎么准备？",
+      "prompt": "我未来想进体制内，特别关注江苏名校优生选调生。从现在开始，入党、学生干部、绩点和表彰应该怎么卡时间线？",
+      "tags": [
+        "考公",
+        "江苏选调",
+        "入党",
+        "学生干部"
+      ]
+    },
+    {
+      "scenario_id": "low_budget_support",
+      "label": "家里预算有限，想了解资助+零成本逆袭",
+      "prompt": "我家里条件一般，不考虑高价留学或付费培训班。请帮我整理苏大能申请的奖助/困难认定/勤工俭学，以及免费自学路线。",
+      "tags": [
+        "资助",
+        "勤工俭学",
+        "奖学金",
+        "免费资源"
+      ]
+    },
+    {
+      "scenario_id": "join_lab_paper",
+      "label": "想进实验室科研/发论文，怎么套磁导师？",
+      "prompt": "我还是本科生没做过科研，但想提前进本学院或交叉课题组做大创、冲击论文，该怎么找导师写套磁邮件？",
+      "tags": [
+        "进组",
+        "套磁",
+        "大创",
+        "科研"
+      ]
+    },
+    {
+      "scenario_id": "non_cs_add_ai",
+      "label": "非计算机专业想学点硬核加分技能",
+      "prompt": "我是文科/商科/医学/传统工科专业，不想转码但想把 AI 工具、数据分析或专业软件学成核心壁垒，怎么起步？",
+      "tags": [
+        "跨专业",
+        "Coze/Dify",
+        "SQL/BI",
+        "专业软件"
+      ]
+    },
+    {
+      "scenario_id": "failed_course_recover",
+      "label": "有挂科/成绩落后，怎么补救评优和毕业？",
+      "prompt": "我前学期有课程挂科、绩点不太理想，会影响综合奖学金、选调和保研吗？现在补考重修之外还能怎么翻盘？",
+      "tags": [
+        "挂科",
+        "重修",
+        "GPA",
+        "竞赛"
+      ]
+    },
+    {
+      "scenario_id": "competition_team",
+      "label": "想打高含金量竞赛，零经验怎么选赛事？",
+      "prompt": "我想在本科拿 1-2 个学校认可的高含金量竞赛奖（比如白名单、挑战杯、国创赛、本专业赛事），请帮我按时间表推荐。",
+      "tags": [
+        "竞赛",
+        "大创",
+        "团队",
+        "日历"
+      ]
+    },
+    {
+      "scenario_id": "teacher_med_law_cert",
+      "label": "师范/医科/法学/财会考证与实务怎么统筹？",
+      "prompt": "我的专业有教资、法考、规培、CPA 或 CATTI 等关键证照，和大创、实习、毕业论文撞时间的话应该怎么排优先级？",
+      "tags": [
+        "考证",
+        "教资",
+        "法考",
+        "CPA",
+        "规培"
+      ]
+    }
+  ]
+}

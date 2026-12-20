@@ -1,0 +1,581 @@
+{
+  "major_id": "visual_comm_2025",
+  "major_name": "视觉传达设计",
+  "college": "艺术学院",
+  "college_url": "https://ysxy.suda.edu.cn",
+  "degree": "艺术学学士",
+  "duration_years": 4,
+  "total_credits_required": 152,
+  "credits_note": "苏州大学艺术学院源承苏州丝绸工学院工艺美术系，设计学科底蕴深厚。艺术类通识选修美育要求按学院细则执行；完整版内部PDF需统一身份认证查阅，具体学分以教务系统为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 152.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "艺术类专业仍须修满通识选修10学分，其中“文化与艺术/跨学科人文美学”要求按艺术学院细则执行（通常建议>=2学分跨学科人文艺术通识）。",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分，计入10学分通选框架（上限<=4学分，最低开班10人，不可缓考），推荐选修江南美学、数字艺术与AIGC设计研讨",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），结合文创工艺工作坊、校园美育志愿、非遗调研与展览布展完成。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（约6-8学分，关注国际设计赛事与英文作品集需求）；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
+    "graduation_thesis_credits": 12.0,
+    "elective_selection_tips": [
+      "艺术类专业注意：本专业核心设计课偏重工作室制（Studio）与项目制交付，通识选修10学分（含文化与艺术/跨学科人文>=2学分）仍须按期修满",
+      "核心进阶链：造型与形式基础 → 图形/字体/版式三大支柱 → 品牌VI/包装/书籍/广告/数字动态与UI → 综合毕业设计与展览",
+      "充分利用苏州非遗、丝绸与江南文化IP，搭配AIGC/Blender/Figma/AE工具，打造高水准个人作品集（Portfolio）",
+      "积极参赛（红点/IF/大广赛/米兰设计周高校展/全国美展）可申请双创学分认定（最高10学分）"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、军训、新生研讨及10学分通选含文化与艺术>=2学分）",
+      "required_credits": 38
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（设计素描/色彩、构成基础、中外设计史、设计思维、数字软件基础）",
+      "required_credits": 28
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（图形创意、字体设计、版式编排、品牌形象VI、包装设计、书籍设计、广告创意）",
+      "required_credits": 36
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（信息可视化、UI/交互设计、动态图形MG、AIGC辅助设计、展示空间、江南文创）",
+      "required_credits": 26
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（考察采风、劳育、双创竞赛、设计机构实习、毕业设计与展览）",
+      "required_credits": 24
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "VCD101",
+      "name": "设计素描与造型基础",
+      "credits": 3.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "观察解构",
+        "手绘表现"
+      ],
+      "description": "艺术设计造型起点。"
+    },
+    {
+      "course_id": "VCD102",
+      "name": "设计色彩与构成基础",
+      "credits": 3.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "平面/色彩/立体构成",
+        "形式美法则"
+      ],
+      "description": "所有视觉设计底层语法。"
+    },
+    {
+      "course_id": "VCD103",
+      "name": "设计思维与方法导论",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "发散收敛思维",
+        "用户同理心"
+      ],
+      "description": "破除纯美术思维。"
+    },
+    {
+      "course_id": "VCD104",
+      "name": "数字设计软件基础（PS/AI/ID）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "矢量排版",
+        "图像合成"
+      ],
+      "description": "视传工具必修。"
+    },
+    {
+      "course_id": "VCD105",
+      "name": "思想政治理论必修（德法/习概等代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "设计伦理",
+        "文化自信"
+      ],
+      "description": "思政必修代表节点（约17-19学分）。"
+    },
+    {
+      "course_id": "VCD106",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国际设计调研",
+        "英文排版基础"
+      ],
+      "description": "分层教学（约6-8学分）。"
+    },
+    {
+      "course_id": "VCD107",
+      "name": "新生研讨课（东方美学与当代视觉设计）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "审美批判",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "VCD108",
+      "name": "中外设计史与设计概论",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "包豪斯到当代",
+        "理论论述"
+      ],
+      "description": "考研理论核心课。"
+    },
+    {
+      "course_id": "VCD109",
+      "name": "图形创意设计",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "VCD101",
+        "VCD102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "同构/隐喻联想",
+        "视觉符号"
+      ],
+      "description": "视传三大支柱之一。"
+    },
+    {
+      "course_id": "VCD110",
+      "name": "字体设计（中西文字体）",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "VCD102",
+        "VCD104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "字形结构",
+        "字库微调"
+      ],
+      "description": "视传三大支柱之二。"
+    },
+    {
+      "course_id": "VCD111",
+      "name": "通识选修·文化与艺术（人文美学拓展）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "跨学科视野",
+        "人文积淀"
+      ],
+      "description": "按艺术学院通识细则修读。"
+    },
+    {
+      "course_id": "VCD112",
+      "name": "计算机与“X+ai”AIGC视觉探索",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "生成式工作流",
+        "提示词构图"
+      ],
+      "description": "拥抱AI辅助视觉创作。"
+    },
+    {
+      "course_id": "VCD201",
+      "name": "版式设计与网格系统",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "VCD109",
+        "VCD110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "视觉层级",
+        "多栏编排"
+      ],
+      "description": "视传三大支柱之三。"
+    },
+    {
+      "course_id": "VCD202",
+      "name": "插画与视觉叙事",
+      "credits": 2.5,
+      "recommended_semester": 3,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD101",
+        "VCD109"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "风格化绘本",
+        "商业插画"
+      ],
+      "description": "提升个人画风辨识度。"
+    },
+    {
+      "course_id": "VCD203",
+      "name": "商业摄影与摄像基础",
+      "credits": 2.5,
+      "recommended_semester": 3,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD102"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "布光构图",
+        "产品静物拍摄"
+      ],
+      "description": "包装与广告前期素材。"
+    },
+    {
+      "course_id": "VCD204",
+      "name": "艺术采风与非遗工艺考察",
+      "credits": 2.5,
+      "recommended_semester": 3,
+      "module": "实践教学",
+      "prerequisites": [
+        "VCD108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "江南手工艺调研",
+        "素材转译"
+      ],
+      "description": "依托苏杭非遗特色。"
+    },
+    {
+      "course_id": "VCD205",
+      "name": "印刷工艺与纸材表现",
+      "credits": 2.5,
+      "recommended_semester": 4,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "完稿印前规范",
+        "特种纸工艺"
+      ],
+      "description": "线下物料落地必学。"
+    },
+    {
+      "course_id": "VCD206",
+      "name": "品牌形象设计（VI系统）",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "VCD109",
+        "VCD110",
+        "VCD201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "Logo设计",
+        "VI手册规范"
+      ],
+      "description": "核心商业竞争力课。"
+    },
+    {
+      "course_id": "VCD207",
+      "name": "包装设计与结构创新",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "VCD201",
+        "VCD205"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "刀版结构",
+        "可持续包装"
+      ],
+      "description": "结合江南茶食/丝绸文创。"
+    },
+    {
+      "course_id": "VCD208",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "工作坊实践",
+        "布展志愿"
+      ],
+      "description": "32课堂学时+4周专业实践。"
+    },
+    {
+      "course_id": "VCD301",
+      "name": "书籍装帧与出版物设计",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "VCD201",
+        "VCD205"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "翻阅节奏",
+        "装订工艺"
+      ],
+      "description": "苏大艺术学院传统强项。"
+    },
+    {
+      "course_id": "VCD302",
+      "name": "广告创意与整合传播",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "VCD206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "策略洞察",
+        "多触点传播"
+      ],
+      "description": "直通大广赛与4A机构。"
+    },
+    {
+      "course_id": "VCD303",
+      "name": "UI界面与数字交互设计",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD201",
+        "VCD104"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Figma组件",
+        "交互原型"
+      ],
+      "description": "拓宽互联网大厂就业。"
+    },
+    {
+      "course_id": "VCD304",
+      "name": "动态图形设计（AE/C4D/MG）",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD109",
+        "VCD203"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "动态海报",
+        "三维视觉"
+      ],
+      "description": "新媒体视觉紧缺能力。"
+    },
+    {
+      "course_id": "VCD305",
+      "name": "信息设计与数据可视化",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "复杂信息图解",
+        "导向标识"
+      ],
+      "description": "跨界信息设计方向。"
+    },
+    {
+      "course_id": "VCD306",
+      "name": "展示空间与导视系统设计",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD206",
+        "VCD305"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "展陈流线",
+        "空间平面协同"
+      ],
+      "description": "衔接博物馆/商业展陈。"
+    },
+    {
+      "course_id": "VCD307",
+      "name": "江南文创与IP形象开发",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD206",
+        "VCD207"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "在地文化IP",
+        "衍生品落地"
+      ],
+      "description": "苏州地域特色工作室。"
+    },
+    {
+      "course_id": "VCD308",
+      "name": "综合项目工作室（真实命题）",
+      "credits": 3.5,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "VCD206",
+        "VCD207",
+        "VCD302"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "甲方沟通",
+        "提案汇报"
+      ],
+      "description": "企业真题演练与作品集沉淀。"
+    },
+    {
+      "course_id": "VCD401",
+      "name": "设计伦理与版权法规",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "专业选修",
+      "prerequisites": [
+        "VCD302"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "知识产权",
+        "字体/AI商用合规"
+      ],
+      "description": "职业风险防控必修。"
+    },
+    {
+      "course_id": "VCD402",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "VCD308"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "红点/大广赛/文创孵化",
+        "双创转化"
+      ],
+      "description": "最高认定10学分折抵选修。"
+    },
+    {
+      "course_id": "VCD403",
+      "name": "设计机构/企业专业实习",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "VCD308"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "商业项目落地",
+        "团队协作"
+      ],
+      "description": "积累工业界履历。"
+    },
+    {
+      "course_id": "VCD404",
+      "name": "毕业设计（视觉综合系统与毕业展）",
+      "credits": 12.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "VCD308",
+        "VCD403"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "全案策划",
+        "实物打样",
+        "展陈答辩"
+      ],
+      "description": "全周期设计作品展演与答辩。"
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖、作品集或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "艺术类专业通常仅限艺术类相关专业间互转，须提交作品集并参加设计基础/手绘加试与面试（以当年艺术学院与教务处公告为准）",
+    "common_credit_substitutions": [
+      "设计史/构成基础 ⇄ 艺术学院院内相关专业互认",
+      "通识必修（思政、大学英语、体育）一般直接互认"
+    ],
+    "competition_or_portfolio_bonus": "有高水准视觉作品集、省级以上设计竞赛或美展入选经历者在加试中具明显优势"
+  },
+  "source_url": "https://ysxy.suda.edu.cn",
+  "collected_at": "2026-12-20",
+  "confidence_status": "待核实"
+}

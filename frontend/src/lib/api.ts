@@ -9,7 +9,7 @@ import type {
   DirectionsCatalogResponse,
   EmailDraftResponse,
   GoalType,
-  LabItem,
+  LabItem, LabFilters, IntentTaxonomy,
   MajorPlan,
   MajorSummary,
   OutletItem,
@@ -21,6 +21,7 @@ import type {
 } from "@/types/api";
 
 import { staticDemoApi } from "./staticDemo";
+import { sanitizeLabFilters } from "./privacy";
 
 const USE_STATIC = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
 
@@ -107,13 +108,19 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  listLabs: (params?: { college?: string; major_id?: string; skill?: string; q?: string }) => {
-    if (USE_STATIC) return staticDemoApi.listLabs(params);
+  getNluTaxonomy: () => USE_STATIC ? staticDemoApi.getNluTaxonomy() : request<IntentTaxonomy>("/nlu/taxonomy"),
+
+  listLabs: (params: LabFilters = {}) => {
+    const clean = sanitizeLabFilters(params);
+    if (USE_STATIC) return staticDemoApi.listLabs(clean);
+    if ((clean.mode && clean.mode !== "all") || clean.known_skills?.length ||
+      clean.completed_skills?.length || clean.interests?.length || clean.q) {
+      return request<LabItem[]>("/labs/match", { method: "POST", body: JSON.stringify(clean) });
+    }
     const qs = new URLSearchParams();
-    if (params?.college) qs.set("college", params.college);
-    if (params?.major_id) qs.set("major_id", params.major_id);
-    if (params?.skill) qs.set("skill", params.skill);
-    if (params?.q) qs.set("q", params.q);
+    for (const [key, value] of Object.entries(clean)) {
+      if (value?.length) qs.set(key, Array.isArray(value) ? value.join(",") : value);
+    }
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return request<LabItem[]>(`/labs${suffix}`);
   },

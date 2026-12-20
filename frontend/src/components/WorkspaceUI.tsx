@@ -1,12 +1,26 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, CircleAlert, Database, MessageSquareWarning, RotateCw } from "lucide-react";
+import { ArrowUpRight, Bookmark, CircleAlert, Database, MessageSquareWarning, RotateCw } from "lucide-react";
 import { ProvenanceBadge } from "@/components/ProvenanceBadge";
 import { api } from "@/lib/api";
-import { goalOptions, httpUrl, majors, safeText, useRemote } from "@/lib/workspace";
-import { searchKey } from "@/lib/staticAdvisor";
+import { bookmarkKey, goalOptions, httpUrl, majors, safeText, useRemote, type BookmarkItem } from "@/lib/workspace";
+import { searchKey } from "@/lib/matching";
 import type { GoalType } from "@/types/api";
+
+export const BookmarkContext = createContext<{
+  bookmarks: BookmarkItem[];
+  onToggleBookmark: (item: BookmarkItem) => void;
+}>({ bookmarks: [], onToggleBookmark: () => {} });
+
+export function BookmarkButton({ item }: { item: BookmarkItem }) {
+  const { bookmarks, onToggleBookmark } = useContext(BookmarkContext);
+  const saved = bookmarks.some((row) => bookmarkKey(row) === bookmarkKey(item));
+  return <button className="studio-button bookmark-button" type="button" aria-pressed={saved}
+    aria-label={`${saved ? "取消收藏" : "收藏"} ${item.title}`} onClick={() => onToggleBookmark(item)}>
+    <Bookmark size={14} fill={saved ? "currentColor" : "none"} />{saved ? "已收藏" : "收藏"}
+  </button>;
+}
 
 export type CorrectionTarget = { type: "major" | "lab" | "competition" | "outlet" | "policy" | "other"; id: string };
 export const CorrectionContext = createContext<(target?: CorrectionTarget) => void>(() => {});
@@ -129,7 +143,7 @@ export function GoalChecks({ goals, competition, onChange }: {
   </div>;
 }
 
-export function Tags({ items, color = "neutral" }: { items: string[]; color?: "neutral" | "pine" | "lake" | "ginkgo" }) {
+export function Tags({ items, color = "neutral" }: { items: string[]; color?: "neutral" | "pine" | "lake" | "ginkgo" | "dongwu" }) {
   if (!items.length) return <span className="text-sm text-ink-muted">暂无记录</span>;
   return <span className="flex flex-wrap gap-1.5">{items.map((item, index) =>
     <span className={`studio-tag studio-tag-${color}`} key={`${item}-${index}`}>{safeText(item)}</span>
@@ -158,8 +172,8 @@ export function Meter({ value, label, tone = "pine" }: { value: number; label: s
   </div>;
 }
 
-export function Modal({ open, onClose, label, drawer = false, children }: {
-  open: boolean; onClose: () => void; label: string; drawer?: boolean; children: ReactNode;
+export function Modal({ open, onClose, label, drawer = false, wide = false, children }: {
+  open: boolean; onClose: () => void; label: string; drawer?: boolean; wide?: boolean; children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -167,7 +181,7 @@ export function Modal({ open, onClose, label, drawer = false, children }: {
     if (open && dialog && !dialog.open) dialog.showModal();
     if (!open && dialog?.open) dialog.close();
   }, [open]);
-  return <dialog ref={ref} aria-label={label} className={drawer ? "studio-dialog studio-drawer" : "studio-dialog"}
+  return <dialog ref={ref} aria-label={label} className={drawer ? "studio-dialog studio-drawer" : wide ? "studio-dialog studio-dialog-wide" : "studio-dialog"}
     onCancel={(event) => { event.preventDefault(); onClose(); }}
     onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <div className={drawer ? "flex h-full min-h-0 flex-col" : ""}>{children}</div>

@@ -1,32 +1,52 @@
-export function safeText(value: string) {
+import type { LabFilters } from "@/types/api";
+
+export function sanitizeLabFilters(params: LabFilters): LabFilters {
+  const cleanList = (values?: string[]) => values?.slice(0, 256).map((value) => safeStudentText(value).slice(0, 160));
+  return {
+    ...params,
+    skill: params.skill && safeStudentText(params.skill).slice(0, 160),
+    q: params.q && safeStudentText(params.q).slice(0, 1200),
+    known_skills: cleanList(params.known_skills),
+    completed_skills: cleanList(params.completed_skills),
+    interests: cleanList(params.interests),
+  };
+}
+
+export function safeText(value: string, preserveAid = false) {
   const modifier = String.raw`(?:约莫|大约|大概|大致|约为|约|将近|接近|左右|上下|[:=\s])`;
   const moneyStart = String.raw`[¥$￥\d零一二两三四五六七八九十百千万]`;
-  const restricted = new RegExp(String.raw`薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|实习|税前|税后|基本|总)薪|工\s*资|总包|年包|年终奖|劳务报酬|劳动报酬|(?:月|年|日)(?:收入|入账|入(?=${modifier}*${moneyStart}))|每小时${modifier}*${moneyStart}|\d+\s*薪|\b(?:salar(?:y|ies)|wages?|payroll|compensation|remuneration|stipends?|earnings|base\s*pay|take[- ]home pay|pay\s*(?:grade|band|range|rate|scale|package)|paid\s+per)\b|(?:到手|税前|税后)(?=${modifier}*${moneyStart})|\d+(?:\.\d+)?${modifier}*(?:k|w|千|万|元|人民币)${modifier}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)`, "i");
+  const commercial = new RegExp(String.raw`薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|实习|税前|税后|基本|总)薪|工\s*资|总包|年包|年终奖|劳务报酬|劳动报酬|(?:月|年|日)(?:收入|入账|入(?=${modifier}*${moneyStart}))|每小时${modifier}*${moneyStart}|\d+\s*薪|\b(?:salar(?:y|ies)|wages?|payroll|compensation|remuneration|stipends?|earnings|base\s*pay|take[- ]home pay|pay\s*(?:grade|band|range|rate|scale|package)|paid\s+per)\b|(?:到手|税前|税后)(?=${modifier}*${moneyStart})`, "i");
+  const restricted = new RegExp(commercial.source + String.raw`|(?<![\w.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k\b|\d+(?:\.\d+)?${modifier}*(?:k|w|千|万|元|人民币)${modifier}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)`, "i");
   const amount =
-    /[¥$]\s*\d[\d,.]*|\d[\d,.]*\s*(?:[kw](?![a-z])|[千万元块]|人民币|rmb\b|usd\b)|[零一二两三四五六七八九十百千万]+\s*[元块万]/gi;
-  const context = /按月|每月|实习|转正|试用期|待遇|报酬/;
+    /[¥$]\s*\d[\d,.]*|\d[\d,.]*\s*(?:[kw](?![a-z])|[千万元块]|人民币|rmb\b|usd\b)|[零一二两三四五六七八九十百千万]+\s*[元块万](?!别|不要|不能|不可)/i;
+  const context = /按月|每月|实习|转正|试用期|待遇|报酬|岗位|每小时|薪|招聘|offer|开价|给到|月给|校招给/i;
   const bareAmount =
     "\\d[\\d,.]{2,}(?![\\d,.])(?!\\s*(?:学分|学时|小时|分钟|个?月|年|周|天|人|项|次|门|名|份|字))";
   const barePay = new RegExp(
-    `(?:${context.source})(?:期间|工资|待遇|发放|给到?|开到|可达|是|为|${modifier})*${bareAmount}`
+    `(?:${context.source})(?:期间|工资|待遇|发放|给到?|开到|可达|是|为|${modifier})*${bareAmount}`, "i"
   );
   const leadingAmount = new RegExp(`^${modifier}*(?:${amount.source}|${bareAmount})`, "i");
   let previousPay = false;
-  return value.replace(/(?:\d[,，]\d|[^,，。！？!?；;\r\n])+/g, (part) => {
+  let aidContext = preserveAid;
+  return value.replace(/(?:\d[,，]\d|[^,，。！？!?；;\r\n])+|[。！？!?\r\n]/g, (part) => {
+    if (/^[。！？!?\r\n]$/.test(part)) {
+      previousPay = false;
+      aidContext = preserveAid;
+      return part;
+    }
     const text = part.normalize("NFKC");
-    if (/(?:奖学金|助学金)/.test(text) && !/薪|工资|实习|转正|试用期|岗位|年包|总包|每小时/.test(text)) {
+    const detached = previousPay && leadingAmount.test(text.trimStart());
+    const aid = /奖学金|助学金|助学贷款|困难补助|学费减免|学费补偿|贷款代偿|资助标准|分档标准|贴息|国家教育资助|勤工助学|退役士兵.*资助/;
+    if (commercial.test(text) || /薪|工\s*资|总包|年包|实习|转正|试用期|岗位|每小时|招聘|offer|开价|给到|月给|校招给/i.test(text) || detached) aidContext = false;
+    else if (aid.test(text)) aidContext = true;
+    if (aidContext) {
       previousPay = false;
       return part;
     }
     const hasContext = context.test(text);
     const hasKeyword = restricted.test(text);
-    const amounts = Array.from(text.matchAll(amount));
-    const hasAmount = amounts.some(
-      (match) =>
-        !/(?:奖学金|助学金)(?:标准|金额|额度|为|是|[:：\s])*$/.test(text.slice(0, match.index))
-    );
+    const hasAmount = amount.test(text);
     const hasBarePay = barePay.test(text);
-    const detached = previousPay && leadingAmount.test(text.trimStart());
     previousPay = (hasContext || hasKeyword) && !(hasAmount || hasBarePay);
     return hasKeyword || (hasContext && hasAmount) || hasBarePay || detached ? "[相关内容已隐藏]" : part;
   });
@@ -48,7 +68,7 @@ export function redactPhone(value: string) {
   return result + value.slice(offset);
 }
 
-export function safeStudentText(value: string, majorNames?: ReadonlySet<string>) {
+export function safeStudentText(value: string, majorNames?: ReadonlySet<string>, preserveAid = false) {
   const normalized = value.normalize("NFKC");
   const withoutContacts = normalized
     .replace(
@@ -57,7 +77,11 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>)
     )
     .replace(/(学号(?:是|为)?\s*[:=]?\s*)[0-9](?:[ \t\-‐‑–]*[0-9]){7,11}(?![ \t\-‐‑–]*[0-9])/g, "$1[已脱敏学号]");
   const cleaned = redactPhone(withoutContacts)
-    .replace(/(?<![A-Za-z0-9])[0-9]{10,12}(?![A-Za-z0-9])/g, "[已脱敏学号]")
+    .replace(/(?<![A-Za-z0-9])[0-9]{8,12}(?![A-Za-z0-9])/g, "[已脱敏学号]")
+    .replace(
+      /(联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|(?:^|(?<=[,，。;；\r\n]))[ \t]*本人(?=[\u3400-\u9fff]{2,4}(?![\u3400-\u9fff])))[\u3400-\u9fff]{2,4}/g,
+      "$1[已脱敏姓名]"
+    )
     .replace(
       /((?:我叫|姓名(?:是|为|(?=\s*[:=])|(?=[\u3400-\u9fff])))[ \t]*[:=]?[ \t]*[「『“"']?)(?:(?!(?:和|及|与|填写|一栏|字段|信息|加密|脱敏))[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)/g,
       "$1[已脱敏姓名]"
@@ -67,7 +91,7 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>)
       (match, intro: string, name: string) => /(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$/.test(name) || majorNames?.has(name)
         ? match : `${intro}[已脱敏姓名]`
     );
-  return safeText(cleaned === normalized ? value : cleaned);
+  return safeText(cleaned === normalized ? value : cleaned, preserveAid);
 }
 
 const privateUrlKey = /email|mail|phone|mobile|tel|student.?id|name|token|secret|password|session|credential|auth|学号|姓名|邮箱|手机/i;

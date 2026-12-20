@@ -7,15 +7,20 @@ from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
 PAY_MODIFIER = r"(?:约莫|大约|大概|大致|约为|约|将近|接近|左右|上下|[:=\s])"
 MONEY_START = r"[¥$￥\d零一二两三四五六七八九十百千万]"
 
-SALARY_TERMS = re.compile(
+COMMERCIAL_SALARY = re.compile(
     r"薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|基本|税前|税后|实习|总)薪"
     r"|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖"
     rf"|(?:月|年|日)(?:收入|入账|入(?={PAY_MODIFIER}*{MONEY_START}))"
     rf"|每小时{PAY_MODIFIER}*{MONEY_START}"
     rf"|(?:到手|税前|税后)(?={PAY_MODIFIER}*{MONEY_START})|\d+\s*薪"
     r"|\b(?:salar(?:y|ies)|wages?|payroll|pay\s*(?:grade|band|range|rate|scale|package)|base\s*pay|"
-    r"compensation|remuneration|take[- ]home pay|stipends?|earnings|paid\s+per)\b"
-    rf"|\d+(?:\.\d+)?{PAY_MODIFIER}*(?:k|w|千|万|元|人民币){PAY_MODIFIER}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)",
+    r"compensation|remuneration|take[- ]home pay|stipends?|earnings|paid\s+per)\b",
+    re.IGNORECASE,
+)
+SALARY_TERMS = re.compile(
+    COMMERCIAL_SALARY.pattern
+    + r"|(?<![\w.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k\b"
+    + rf"|\d+(?:\.\d+)?{PAY_MODIFIER}*(?:k|w|千|万|元|人民币){PAY_MODIFIER}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)",
     re.IGNORECASE,
 )
 PHONE_SEPARATOR = r"[ \t().\-‐‑–\u200b\u200c\u200d]*"
@@ -24,7 +29,12 @@ PHONE = re.compile(
     rf"(?:{PHONE_SEPARATOR}[0-9]){{9}}(?![A-Za-z0-9])"
 )
 LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([0-9](?:[ \t\-‐‑–]*[0-9]){7,11})(?![ \t\-‐‑–]*[0-9])")
-STUDENT_ID = re.compile(r"(?<![A-Za-z0-9])[0-9]{10,12}(?![A-Za-z0-9])")
+STUDENT_ID = re.compile(r"(?<![A-Za-z0-9])[0-9]{8,12}(?![A-Za-z0-9])")
+CONTACT_NAME = re.compile(
+    r"(联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|"
+    r"(?:^|(?<=[,，。;；\r\n]))[ \t]*本人(?=[\u3400-\u9fff]{2,4}(?![\u3400-\u9fff])))"
+    r"[\u3400-\u9fff]{2,4}"
+)
 EMAIL = re.compile(
     r"[A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}(?![A-Za-z0-9-])"
 )
@@ -41,21 +51,26 @@ INTRO_NAME = re.compile(
 )
 MAJOR_SUFFIX = re.compile(r"(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$")
 PRIVATE_URL_KEY = re.compile(r"email|mail|phone|mobile|tel|student.?id|name|token|secret|password|session|credential|auth|学号|姓名|邮箱|手机", re.I)
-CLAUSE = re.compile(r"(?:\d,\d|[^,，。！？!?；;\r\n])+")
+CLAUSE = re.compile(r"(?:\d,\d|[^,，。！？!?；;\r\n])+|[。！？!?\r\n]")
 AMOUNT = re.compile(
     r"(?:[¥$]\s*\d[\d,.]*|\d[\d,.]*\s*(?:[kw](?![a-z])|[千万元块]|人民币|rmb\b|usd\b)"
-    r"|[零一二两三四五六七八九十百千万]+\s*[元块万])",
+    r"|[零一二两三四五六七八九十百千万]+\s*[元块万](?!别|不要|不能|不可))",
     re.IGNORECASE,
 )
-PAY_CONTEXT = re.compile(r"按月|每月|实习|转正|试用期|待遇|报酬")
+PAY_CONTEXT = re.compile(r"按月|每月|实习|转正|试用期|待遇|报酬|岗位|每小时|薪|招聘|offer|开价|给到|月给|校招给", re.I)
 BARE_AMOUNT = r"\d[\d,.]{2,}(?![\d,.])(?!\s*(?:学分|学时|小时|分钟|个?月|年|周|天|人|项|次|门|名|份|字))"
 BARE_PAY = re.compile(
-    rf"(?:{PAY_CONTEXT.pattern})(?:期间|工资|待遇|发放|给到?|开到|可达|是|为|{PAY_MODIFIER})*{BARE_AMOUNT}"
+    rf"(?:{PAY_CONTEXT.pattern})(?:期间|工资|待遇|发放|给到?|开到|可达|是|为|{PAY_MODIFIER})*{BARE_AMOUNT}", re.I
 )
 LEADING_AMOUNT = re.compile(rf"{PAY_MODIFIER}*(?:{AMOUNT.pattern}|{BARE_AMOUNT})", re.IGNORECASE)
-ACADEMIC_AMOUNT = re.compile(
-    r"(?:奖学金|助学金)(?:标准|金额|额度|为|是|[:：\s])*$"
+ACADEMIC_AID = re.compile(
+    r"奖学金|助学金|助学贷款|困难补助|学费减免|学费补偿|贷款代偿|资助标准|分档标准|贴息|国家教育资助|勤工助学|退役士兵.*资助"
 )
+COMMERCIAL_CONTEXT = re.compile(r"薪|工\s*资|总包|年包|实习|转正|试用期|岗位|每小时|招聘|offer|开价|给到|月给|校招给", re.I)
+ACADEMIC_FIELDS = {
+    "amount_reference", "scholarships", "financial_aid", "amount_or_standard", "loan_limit",
+    "scholarships_meta", "national_standard_update_2024_2026", "work_study",
+}
 SALARY_REDACTION = "[相关内容已隐藏]"
 PHONE_REDACTION = "[已脱敏手机号]"
 STUDENT_ID_REDACTION = "[已脱敏学号]"
@@ -69,7 +84,7 @@ class Guardrail:
         self._lock = Lock()
 
     def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True,
-                    major_names=()) -> tuple[str, bool]:
+                    major_names=(), preserve_scholarship: bool = False) -> tuple[str, bool]:
         normalized = normalize("NFKC", text)
         filtered = normalized
         student_ids = emails = names = 0
@@ -81,6 +96,8 @@ class Guardrail:
             filtered, unlabeled_ids = STUDENT_ID.subn(STUDENT_ID_REDACTION, filtered)
             student_ids += unlabeled_ids
             filtered, names = NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
+            filtered, contact_names = CONTACT_NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
+            names += contact_names
             intro_names = 0
 
             def redact_intro(match):
@@ -95,18 +112,27 @@ class Guardrail:
 
         salaries = 0
         previous_pay_context = False
+        aid_context = preserve_scholarship
 
         def redact_salary(match: re.Match[str]) -> str:
-            nonlocal salaries, previous_pay_context
+            nonlocal salaries, previous_pay_context, aid_context
             part = match[0]
-            if re.search(r"奖学金|助学金", part) and not re.search(r"薪|工资|实习|转正|试用期|岗位|年包|总包|每小时", part):
+            if part in "。！？!?\r\n":
+                previous_pay_context = False
+                aid_context = preserve_scholarship
+                return part
+            detached_pay = previous_pay_context and bool(LEADING_AMOUNT.match(part.lstrip()))
+            if COMMERCIAL_SALARY.search(part) or COMMERCIAL_CONTEXT.search(part) or detached_pay:
+                aid_context = False
+            elif ACADEMIC_AID.search(part):
+                aid_context = True
+            if aid_context:
                 previous_pay_context = False
                 return part
             pay_context = bool(PAY_CONTEXT.search(part))
             salary_term = bool(SALARY_TERMS.search(part))
-            amount = any(not ACADEMIC_AMOUNT.search(part[:item.start()]) for item in AMOUNT.finditer(part))
+            amount = bool(AMOUNT.search(part))
             bare_pay = bool(BARE_PAY.search(part))
-            detached_pay = previous_pay_context and bool(LEADING_AMOUNT.match(part.lstrip()))
             previous_pay_context = (pay_context or salary_term) and not (amount or bare_pay)
             if salary_term or (pay_context and amount) or bare_pay or detached_pay:
                 salaries += 1
@@ -165,9 +191,8 @@ class Guardrail:
     def clean_data(self, value, *, preserve_scholarship: bool = False, free_text: bool = False):
         """Sanitize source data while preserving catalog IDs, scholarship tiers, and public contact fields."""
         if isinstance(value, str):
-            if preserve_scholarship:
-                return PHONE.sub(PHONE_REDACTION, value)
-            return self.filter_text(value, audit=False, free_text=free_text)[0]
+            return self.filter_text(value, audit=False, free_text=free_text,
+                                    preserve_scholarship=preserve_scholarship)[0]
         if type(value) is int and PHONE.fullmatch(str(value)):
             return PHONE_REDACTION
         if isinstance(value, list):
@@ -177,7 +202,7 @@ class Guardrail:
                 self.clean_data(key, free_text=free_text): self.filter_url(item, audit=False)[0]
                 if isinstance(item, str) and item.lower().startswith(("http://", "https://")) else self.clean_data(
                     item,
-                    preserve_scholarship=preserve_scholarship or not free_text and key in ("amount_reference", "scholarships"),
+                    preserve_scholarship=preserve_scholarship or not free_text and key in ACADEMIC_FIELDS,
                     free_text=free_text,
                 )
                 for key, item in value.items()

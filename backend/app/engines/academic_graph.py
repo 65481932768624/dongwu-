@@ -157,7 +157,7 @@ def transfer_diff(source: MajorPlan, target: MajorPlan, completed: list[CourseIt
             target_major_id=target.major_id, target_major_name=target.major_name,
             gpa_requirement=target_rules.gpa_requirement if target_rules else "未检索到公开信息",
             assessment_method=target_rules.assessment_method if target_rules else "未检索到公开信息",
-            tips=["目录专业缺少单门课学分或先修要求，请对照两份执行培养方案确认置换学分与补修课程。",
+            tips=["目录专业提供参考课程与学分，请对照两份执行培养方案确认置换学分与补修课程。",
                   *(target_rules.tips if target_rules else [])],
         )
     # Use course order to resolve equal-weight matches in both runtime modes.
@@ -185,6 +185,28 @@ def transfer_diff(source: MajorPlan, target: MajorPlan, completed: list[CourseIt
     )
 
 
+def module_credit_totals(modules, courses):
+    exact_modules = {name: index for index, requirement in enumerate(modules)
+                     for name in (requirement.module_id, requirement.module_name) if name}
+    prefixes = [MODULE_PREFIXES.get(requirement.module_id, re.split(r"[（(]", requirement.module_name)[0])
+                for requirement in modules]
+    credits_by_module = defaultdict(float)
+    for course in {row.course_id: row for row in courses}.values():
+        index = exact_modules.get(course.module)
+        if index is None and course.module:
+            candidates = [(len(prefix), i) for i, prefix in enumerate(prefixes)
+                          if prefix and course.module.startswith(prefix)]
+            if not candidates:
+                candidates = [(len(course.module), i) for i, prefix in enumerate(prefixes)
+                              if prefix.startswith(course.module)]
+            candidates.sort(reverse=True)
+            if len(candidates) == 1 or len(candidates) > 1 and candidates[0][0] > candidates[1][0]:
+                index = candidates[0][1]
+        if index is not None:
+            credits_by_module[index] += course.credits
+    return [round(credits_by_module[index], 2) for index in range(len(modules))]
+
+
 def evaluate_academic(request: AcademicEvaluateRequest, plan: MajorPlan,
                       target: MajorPlan | None = None) -> AcademicEvaluateResponse:
     graph = build_course_graph(plan)
@@ -204,16 +226,10 @@ def evaluate_academic(request: AcademicEvaluateRequest, plan: MajorPlan,
         nodes.append(CourseTreeNode(**course.model_dump(exclude={"description"}), status=status,
                                     missing_prereqs=missing if status != "completed" else []))
 
-    credits_by_module = defaultdict(float)
-    for course in completed:
-        credits_by_module[course.module] += course.credits
+    credits_by_module = module_credit_totals(plan.modules, completed)
     gaps = []
-    for requirement in plan.modules:
-        prefix = MODULE_PREFIXES.get(requirement.module_id, re.split(r"[（(]", requirement.module_name)[0])
-        earned = round(sum(credits for module, credits in credits_by_module.items() if module and (
-            module == requirement.module_id or module == requirement.module_name
-            or module.startswith(prefix) or prefix.startswith(module)
-        )), 2)
+    for index, requirement in enumerate(plan.modules):
+        earned = round(credits_by_module[index], 2)
         required = requirement.required_credits
         gaps.append(ModuleGapItem(module_name=requirement.module_name, required_credits=required,
                                   completed_credits=earned, remaining_credits=round(max(0, required - earned), 2),
@@ -228,6 +244,8 @@ def evaluate_academic(request: AcademicEvaluateRequest, plan: MajorPlan,
                                and node.recommended_semester <= request.current_semester + 1],
         acquired_skills=list(dict.fromkeys(skill for course in completed for skill in course.skills_gained)),
         has_detailed_dag=plan.has_detailed_dag,
+        has_credit_table=bool(plan.modules and plan.courses),
+        major_core_skills=plan.major_core_skills, curriculum_highlights=plan.curriculum_highlights,
         transfer_diff=transfer_diff(plan, target, completed) if target else None,
         provenance=ProvenanceMixin.model_validate(plan.model_dump()),
     )

@@ -1,0 +1,591 @@
+{
+  "major_id": "admin_mgmt_2025",
+  "major_name": "行政管理",
+  "college": "政治与公共管理学院",
+  "college_url": "https://pac.suda.edu.cn",
+  "degree": "管理学学士",
+  "duration_years": 4,
+  "total_credits_required": 148,
+  "credits_note": "政治与公共管理学院行政管理融合政治学、管理学、法学与经济学，完整版内部PDF需统一身份认证查阅，具体学分以教务系统个人培养方案为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 148.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分，计入10学分通选框架（上限<=4学分，最低开班10人，不可缓考），推荐选修数字政府、基层治理或经典政治原著导读",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），结合政务服务见习、社区志愿与公共议题调研完成。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（约6-8学分）；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
+    "graduation_thesis_credits": 8.0,
+    "elective_selection_tips": [
+      "三大主干支柱：政治与行政理论 + 公共政策与公共经济 + 行政法与现代政务实务",
+      "高度契合公务员/选调生、国企党务行政与高校行政，大二大三务必夯实公文写作、电子政务与政策分析能力",
+      "建议修读统计/Python与“X+ai”数字政府课程，提升公共数据治理与实证研究能力（保研/考研优势大）",
+      "第5学期前务必完成通识选修“文学与艺术/美育”>=2学分"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、军训、新生研讨及10学分通选含文学与艺术>=2学分）",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（管理学、政治学、经济学、高等数学、统计学、法学概论）",
+      "required_credits": 30
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（行政管理学、公共管理学、公共政策学、公共经济学、行政法、当代中国政治制度、公文写作）",
+      "required_credits": 34
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（西方行政学说、电子政务与数字政府、地方政府学、公共部门HR、危机管理、社会调查）",
+      "required_credits": 26
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（政务模拟与案例实践、劳育、双创、党政/企事业实习、毕业论文）",
+      "required_credits": 16
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "ADM101",
+      "name": "管理学原理",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "计划组织领导控制",
+        "组织分析"
+      ],
+      "description": "管理学科共同底座。"
+    },
+    {
+      "course_id": "ADM102",
+      "name": "政治学原理",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "政体与权力",
+        "政治参与"
+      ],
+      "description": "公共管理核心前置。"
+    },
+    {
+      "course_id": "ADM103",
+      "name": "微观经济学",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "市场与效率",
+        "外部性分析"
+      ],
+      "description": "公共经济学前置。"
+    },
+    {
+      "course_id": "ADM104",
+      "name": "文科高等数学（基础）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "微积分基础",
+        "量化思维"
+      ],
+      "description": "统计与计量前置。"
+    },
+    {
+      "course_id": "ADM105",
+      "name": "思想政治理论必修（德法/习概等代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "治理使命",
+        "法治素养"
+      ],
+      "description": "思政必修代表节点（约17-19学分）。"
+    },
+    {
+      "course_id": "ADM106",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "公共事务英语",
+        "文献阅读"
+      ],
+      "description": "分层教学（约6-8学分）。"
+    },
+    {
+      "course_id": "ADM107",
+      "name": "新生研讨课（数字时代公共治理）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "政策思辨",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "ADM108",
+      "name": "行政管理学",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "ADM101",
+        "ADM102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "行政职能",
+        "行政效率与改革"
+      ],
+      "description": "专业核心龙头课。"
+    },
+    {
+      "course_id": "ADM109",
+      "name": "宏观经济学",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "ADM103"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "财政货币政策",
+        "宏观调控"
+      ],
+      "description": "政策分析基础。"
+    },
+    {
+      "course_id": "ADM110",
+      "name": "法学概论与宪法学",
+      "credits": 2.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "法治政府思维",
+        "公民权利"
+      ],
+      "description": "行政法前置。"
+    },
+    {
+      "course_id": "ADM111",
+      "name": "计算机与“X+ai”数字政务通识",
+      "credits": 2.5,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "办公自动化",
+        "AI政务辅助"
+      ],
+      "description": "数字政府能力底色。"
+    },
+    {
+      "course_id": "ADM112",
+      "name": "通识选修·文学与艺术（美育限定）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "审美与人文素养"
+      ],
+      "description": "毕业硬性要求>=2学分。"
+    },
+    {
+      "course_id": "ADM201",
+      "name": "公共管理学",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "ADM108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多元共治",
+        "公共价值"
+      ],
+      "description": "考研核心理论课。"
+    },
+    {
+      "course_id": "ADM202",
+      "name": "当代中国政治制度",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "ADM102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "人大/政党/行政体制",
+        "国情洞察"
+      ],
+      "description": "考公选调必备。"
+    },
+    {
+      "course_id": "ADM203",
+      "name": "统计学与SPSS应用",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "ADM104"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "问卷统计",
+        "回归分析"
+      ],
+      "description": "实证研究核心工具。"
+    },
+    {
+      "course_id": "ADM204",
+      "name": "西方行政学说史",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM108"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "威尔逊/韦伯/新公共管理",
+        "理论流派"
+      ],
+      "description": "深造核心知识。"
+    },
+    {
+      "course_id": "ADM205",
+      "name": "公共政策学",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ADM108",
+        "ADM201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "政策议程",
+        "政策评估"
+      ],
+      "description": "专业核心与考研必考。"
+    },
+    {
+      "course_id": "ADM206",
+      "name": "公共经济学（政府经济学）",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ADM103",
+        "ADM109"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "公共品供给",
+        "财政预算"
+      ],
+      "description": "理解政府收支逻辑。"
+    },
+    {
+      "course_id": "ADM207",
+      "name": "行政法与行政诉讼法",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "ADM110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "依法行政",
+        "复议与诉讼"
+      ],
+      "description": "机关合规与法制基础。"
+    },
+    {
+      "course_id": "ADM208",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "政务窗口志愿",
+        "社区一线实践"
+      ],
+      "description": "32课堂学时+4周专业实践。"
+    },
+    {
+      "course_id": "ADM301",
+      "name": "公文写作与处理（申论衔接）",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "ADM108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "法定公文规范",
+        "策论文与调研报告"
+      ],
+      "description": "就业实战最硬技能。"
+    },
+    {
+      "course_id": "ADM302",
+      "name": "公共部门人力资源管理",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM101",
+        "ADM201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "公务员制度",
+        "绩效考核"
+      ],
+      "description": "行政人事核心。"
+    },
+    {
+      "course_id": "ADM303",
+      "name": "社会调查与研究方法",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM203"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "抽样访谈",
+        "田野调研"
+      ],
+      "description": "毕业论文直接前置。"
+    },
+    {
+      "course_id": "ADM304",
+      "name": "地方政府学与区域治理",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM202"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "长三角协同",
+        "府际关系"
+      ],
+      "description": "契合苏南治理样本。"
+    },
+    {
+      "course_id": "ADM305",
+      "name": "电子政务与数字政府",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM111",
+        "ADM205"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "一网通办",
+        "政务大数据治理"
+      ],
+      "description": "前沿数字化转型课。"
+    },
+    {
+      "course_id": "ADM306",
+      "name": "公共危机与应急管理",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM205"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "风险沟通",
+        "应急预案"
+      ],
+      "description": "现代政府高频课题。"
+    },
+    {
+      "course_id": "ADM307",
+      "name": "市政学与城市治理",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM304"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "智慧城市",
+        "社区治理"
+      ],
+      "description": "城市管理交叉方向。"
+    },
+    {
+      "course_id": "ADM308",
+      "name": "公共预算与绩效管理",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM206"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "财政绩效",
+        "成本收益分析"
+      ],
+      "description": "实务与咨询加分。"
+    },
+    {
+      "course_id": "ADM309",
+      "name": "政务模拟与公共政策案例实践",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "ADM205",
+        "ADM301"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "案例大赛",
+        "模拟新闻发布"
+      ],
+      "description": "衔接全国公管案例大赛。"
+    },
+    {
+      "course_id": "ADM401",
+      "name": "管理沟通与组织行为",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "专业选修",
+      "prerequisites": [
+        "ADM101",
+        "ADM302"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "向上沟通",
+        "团队协调"
+      ],
+      "description": "职场通用硬核能力。"
+    },
+    {
+      "course_id": "ADM402",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "ADM309"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "公管案例大赛",
+        "挑战杯调研"
+      ],
+      "description": "最高认定10学分折抵选修。"
+    },
+    {
+      "course_id": "ADM403",
+      "name": "党政机关与企事业专业实习",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "ADM301",
+        "ADM309"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "办文办会办事",
+        "政策执行观察"
+      ],
+      "description": "积累政企实务经历。"
+    },
+    {
+      "course_id": "ADM404",
+      "name": "毕业论文（政策评估或治理调研）",
+      "credits": 8.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "ADM303",
+        "ADM403"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "实证调研",
+        "政策建言",
+        "论文答辩"
+      ],
+      "description": "第7学期开题，第8学期答辩。"
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖、作品集或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "一般含公共管理/时政写作笔试及综合面试（具体以政治与公共管理学院当年通知为准）",
+    "common_credit_substitutions": [
+      "高等数学/微积分 ⇄ 文科高数",
+      "微观/宏观经济学 ⇄ 商学院同类课程",
+      "通识必修（思政、大学英语、体育）一般直接互认"
+    ],
+    "competition_or_portfolio_bonus": "有学生干部/党团服务、社会调研、辩论演讲或公文写作获奖经历者在面试中占优"
+  },
+  "source_url": "https://pac.suda.edu.cn",
+  "collected_at": "2026-12-20",
+  "confidence_status": "待核实"
+}

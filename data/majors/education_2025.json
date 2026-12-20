@@ -1,0 +1,586 @@
+{
+  "major_id": "education_2025",
+  "major_name": "教育学（师范）",
+  "college": "教育学院",
+  "college_url": "https://jyxy.suda.edu.cn",
+  "degree": "教育学学士",
+  "duration_years": 4,
+  "total_credits_required": 150,
+  "credits_note": "苏州大学教育学（师范）为国家级一流本科专业建设点，对标教育部师范类专业认证标准。完整版内部PDF需统一身份认证查阅，具体学分以教务系统个人培养方案为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 150.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分，计入10学分通选框架（上限<=4学分，最低开班10人，不可缓考），推荐选修AI赋能教育与儿童发展专题研讨",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），结合中小学助教、乡村支教、校园育人志愿活动完成。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语分层教学（约6-8学分）；体育Ⅰ-Ⅳ（共4学分）及年度体测；师范生须达标普通话水平测试（一般二级乙等及以上，语文方向二甲）。",
+    "graduation_thesis_credits": 8.0,
+    "elective_selection_tips": [
+      "严格对标师范专业认证要求：师德修养 + 教育心理基础 + 教育统计研究方法 + 教师基本技能（三笔字/普通话/微格教学）+ 教育见习/实习/研习全链条",
+      "普通话证书（二乙及以上）与教师资格证笔试/面试（教育知识与能力、综合素质）建议在大三大四前稳步通过",
+      "教育测量与统计+SPSS/R是教育学考研（311/自命题）与实证研究的绝对加分项",
+      "第5学期前务必完成通识选修“文学与艺术/美育”>=2学分，第7学期安排集中教育实习"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、军训、新生研讨及10学分通选含文学与艺术>=2学分）",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（教育原理、普通心理学、教育哲学、发展心理学、社会学基础）",
+      "required_credits": 28
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（中/外教育史、教育心理学、课程与教学论、教育测量与统计、教育研究方法、教育管理）",
+      "required_credits": 36
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修与教师技能（三笔字与板书、微格教学、比较教育、德育原理、教育政策法规、AI与教育）",
+      "required_credits": 24
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（教育见习、集中教育实习、教育研习、劳育、双创、毕业论文）",
+      "required_credits": 20
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "EDU101",
+      "name": "教育原理",
+      "credits": 3.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "教育本质",
+        "育人观念"
+      ],
+      "description": "教育学最核心入门课。"
+    },
+    {
+      "course_id": "EDU102",
+      "name": "普通心理学",
+      "credits": 3.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "认知情绪",
+        "心理机制"
+      ],
+      "description": "教育心理学前置。"
+    },
+    {
+      "course_id": "EDU103",
+      "name": "师范生教师技能（三笔字与普通话）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "专业选修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "钢笔粉笔毛笔",
+        "普通话二乙达标"
+      ],
+      "description": "师范生硬技能训练。"
+    },
+    {
+      "course_id": "EDU104",
+      "name": "思想政治理论必修（德法/习概等代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "师德师风",
+        "法治素养"
+      ],
+      "description": "思政必修代表节点（约17-19学分）。"
+    },
+    {
+      "course_id": "EDU105",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "学术阅读",
+        "国际教育前沿"
+      ],
+      "description": "分层教学（约6-8学分）。"
+    },
+    {
+      "course_id": "EDU106",
+      "name": "新生研讨课（教育强国与未来学校）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "教育思辨",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "EDU107",
+      "name": "中国教育史",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [
+        "EDU101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "儒家教育传统",
+        "近代学制演变"
+      ],
+      "description": "311考研核心。"
+    },
+    {
+      "course_id": "EDU108",
+      "name": "发展心理学",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "EDU102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "儿童青少年发展",
+        "阶段规律"
+      ],
+      "description": "教学设计与家校沟通基础。"
+    },
+    {
+      "course_id": "EDU109",
+      "name": "教育哲学与社会学基础",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "EDU101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "教育公平",
+        "批判思维"
+      ],
+      "description": "深化理论高度。"
+    },
+    {
+      "course_id": "EDU110",
+      "name": "通识选修·文学与艺术（美育限定）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "审美育人",
+        "人文素质"
+      ],
+      "description": "非艺术类毕业硬性要求>=2学分。"
+    },
+    {
+      "course_id": "EDU111",
+      "name": "计算机与“X+ai”智慧教育应用",
+      "credits": 2.5,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "信息化课件",
+        "AI辅助教学设计"
+      ],
+      "description": "师范数字化素养。"
+    },
+    {
+      "course_id": "EDU201",
+      "name": "外国教育史",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "EDU101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "西方教育思潮",
+        "比较视野"
+      ],
+      "description": "311考研核心。"
+    },
+    {
+      "course_id": "EDU202",
+      "name": "教育心理学",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "EDU102",
+        "EDU108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "学习动机",
+        "知识建构"
+      ],
+      "description": "教资与考研双核心。"
+    },
+    {
+      "course_id": "EDU203",
+      "name": "教育测量与统计",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "EDU111"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "SPSS/量表信效度",
+        "假设检验"
+      ],
+      "description": "教育实证研究必备。"
+    },
+    {
+      "course_id": "EDU204",
+      "name": "教育见习（Ⅰ）（中小学观摩）",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "实践教学",
+      "prerequisites": [
+        "EDU101",
+        "EDU202"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "课堂观察",
+        "教案记录"
+      ],
+      "description": "师范三段式实践起点。"
+    },
+    {
+      "course_id": "EDU205",
+      "name": "课程与教学论",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "EDU101",
+        "EDU202"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "课程标准解构",
+        "教学评一体化"
+      ],
+      "description": "教学能力核心课。"
+    },
+    {
+      "course_id": "EDU206",
+      "name": "教育研究方法",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "EDU203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "问卷访谈",
+        "行动研究"
+      ],
+      "description": "毕业论文直接前置。"
+    },
+    {
+      "course_id": "EDU207",
+      "name": "德育原理与班主任工作",
+      "credits": 2.5,
+      "recommended_semester": 4,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU101",
+        "EDU108"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "班级管理",
+        "心理危机识别"
+      ],
+      "description": "对接中小学实务。"
+    },
+    {
+      "course_id": "EDU208",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "支教志愿",
+        "校园育人劳动"
+      ],
+      "description": "32课堂学时+4周专业实践。"
+    },
+    {
+      "course_id": "EDU301",
+      "name": "教育管理学",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "EDU101",
+        "EDU109"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "学校治理",
+        "组织决策"
+      ],
+      "description": "教育行政与校长素养。"
+    },
+    {
+      "course_id": "EDU302",
+      "name": "比较教育学",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "OECD/PISA",
+        "国际课改"
+      ],
+      "description": "拓展国际教育视野。"
+    },
+    {
+      "course_id": "EDU303",
+      "name": "教育政策与法规",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU104",
+        "EDU301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "教育法/义务教育法",
+        "依法治校"
+      ],
+      "description": "教资与考编高频考点。"
+    },
+    {
+      "course_id": "EDU304",
+      "name": "微格教学与模拟授课训练",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU103",
+        "EDU205"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "说课评课",
+        "教态与板书"
+      ],
+      "description": "师范生教学技能竞赛核心。"
+    },
+    {
+      "course_id": "EDU305",
+      "name": "教育技术与AI教学资源开发",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU111",
+        "EDU205"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "智慧课堂设计",
+        "微课录制"
+      ],
+      "description": "面向未来学校需求。"
+    },
+    {
+      "course_id": "EDU306",
+      "name": "学业评价与命题设计",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU203",
+        "EDU205"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "核心素养命题",
+        "表现性评价"
+      ],
+      "description": "新课改紧缺能力。"
+    },
+    {
+      "course_id": "EDU307",
+      "name": "家庭教育与儿童发展指导",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU108",
+        "EDU207"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "家校协同",
+        "沟通干预"
+      ],
+      "description": "社会热门方向。"
+    },
+    {
+      "course_id": "EDU308",
+      "name": "教育见习（Ⅱ）与教案研训",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "EDU204",
+        "EDU304"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "同课异构",
+        "反思日志"
+      ],
+      "description": "大四实习前演练。"
+    },
+    {
+      "course_id": "EDU401",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "EDU206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "师范技能竞赛",
+        "教育调研大创"
+      ],
+      "description": "最高认定10学分折抵选修。"
+    },
+    {
+      "course_id": "EDU402",
+      "name": "集中教育实习（中小学/教育机构）",
+      "credits": 6.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "EDU304",
+        "EDU308"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "独立授课",
+        "班主任跟岗",
+        "实习研习"
+      ],
+      "description": "师范认证核心环节（含双导师指导）。"
+    },
+    {
+      "course_id": "EDU403",
+      "name": "教育研习与教学反思",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "EDU402"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "案例分析",
+        "教研汇报"
+      ],
+      "description": "巩固实习转化。"
+    },
+    {
+      "course_id": "EDU404",
+      "name": "教师职业发展与教资面试专题",
+      "credits": 1.5,
+      "recommended_semester": 7,
+      "module": "专业选修",
+      "prerequisites": [
+        "EDU303",
+        "EDU304"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "结构化面试",
+        "考编规划"
+      ],
+      "description": "助力顺利就业与上岗。"
+    },
+    {
+      "course_id": "EDU405",
+      "name": "毕业论文（教育实证或理论研究）",
+      "credits": 8.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "EDU206",
+        "EDU403"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "实证调查",
+        "学术写作",
+        "答辩"
+      ],
+      "description": "第7学期开题，第8学期答辩。"
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖、作品集或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "一般含教育学/心理学综合笔试与教师潜质面试（需评估表达与从教意愿，具体以教育学院细则为准）",
+    "common_credit_substitutions": [
+      "普通心理学 ⇄ 跨学院心理学通识/基础",
+      "教育统计 ⇄ 概率论与数理统计",
+      "通识必修（思政、大学英语、体育）一般直接互认"
+    ],
+    "competition_or_portfolio_bonus": "有支教经历、普通话二乙/二甲证书、辩论/演讲或心理科普活动经历者在面试中占优"
+  },
+  "source_url": "https://jyxy.suda.edu.cn",
+  "collected_at": "2026-12-20",
+  "confidence_status": "待核实"
+}

@@ -1,7 +1,8 @@
 import re
+from functools import lru_cache
 from unicodedata import normalize
 
-from ..data_loader import DataSnapshot, UNKNOWN, strings
+from ..data_loader import DataSnapshot, LAB_SKILL_FIELDS, UNKNOWN, strings
 from ..schemas import (
     DirectionDetailResponse, DirectionItem, DirectionsCatalogResponse, EmailDraftRequest, EmailDraftResponse,
     LabItem, PathwayRecommendRequest, PathwayRecommendResponse,
@@ -74,13 +75,39 @@ def key(text: str) -> str:
 
 
 def contains(query: str, *values: str) -> bool:
-    return not query or any(key(query) in key(value) for value in values)
+    query = key(query)
+    return not query or any(query in key(value) for value in values)
 
 
 def term_in(term: str, text: str) -> bool:
-    if re.fullmatch(r"[a-z0-9+#. -]+", term):
-        return bool(re.search(r"(?<![a-z0-9])" + re.escape(term) + r"(?![a-z0-9])", text))
-    return term in text
+    return bool(term and (ascii_term(term).search(text) if term.isascii() else term in text))
+
+
+@lru_cache(maxsize=4096)
+def ascii_term(term: str):
+    return re.compile(r"(?<![a-z0-9+#])" + re.escape(term) + r"(?![a-z0-9+#])")
+
+
+def direction_matches(message, directions, *, semantic_ids=(), alternative_ids=(), excluded_ids=(), excluded_keywords=()):
+    ranked = []
+    for row in directions:
+        name = key(row.name)
+        aliases = DIRECTION_ALIASES.get(row.direction_id, ())
+        exact = term_in(name, message) or term_in(row.direction_id, message)
+        selected = f"「{name}」" in message or f"“{name}”" in message
+        score = 100 if selected else 35 if exact else 0
+        score += sum(5 + min(len(term), 9) for term in aliases if term_in(term, message))
+        terms = set(map(key, [*row.recommended_skills, *row.languages_and_tools, *row.suitable_majors,
+                              *row.related_comp_keywords, *row.related_lab_keywords, *row.related_outlet_keywords]))
+        score += min(12, sum(3 for term in terms - BROAD_TERMS - set(aliases) if term_in(term, message)))
+        score += 7 * (row.direction_id in semantic_ids) + 12 * (row.direction_id in alternative_ids)
+        if not selected:
+            score -= 36 * (row.direction_id in excluded_ids)
+            score -= exclusion_penalty(excluded_keywords, row.name, *terms)
+        if score >= 3:
+            ranked.append((score, row))
+    ranked.sort(key=lambda entry: -entry[0])
+    return [row for score, row in ranked if score >= max(3, ranked[0][0] * 0.28)][:3]
 
 
 def list_directions(data: DataSnapshot, domain_group: str = "", q: str = "") -> DirectionsCatalogResponse:
@@ -114,7 +141,7 @@ def match_direction_resources(direction: DirectionItem, data: DataSnapshot) -> D
     return DirectionDetailResponse(
         direction=direction,
         matched_labs=rank(data.labs, lambda lab: (
-            " ".join([lab.lab_name, *lab.research_directions, *lab.required_skills.core_tech]),
+            " ".join([lab.lab_name, *lab.research_directions, *all_lab_skills(lab)]),
             " ".join([lab.college, *lab.required_skills.nice_to_have, *lab.achievements]),
         ), lab_terms),
         matched_competitions=rank(data.competitions, lambda item: (
@@ -137,15 +164,108 @@ def skill_matches(skill: str, current: list[str]) -> bool:
     return any(key(value) in aliases for value in current if value.strip())
 
 
-def filter_labs(data: DataSnapshot, college: str = "", major_id: str = "", skill: str = "", q: str = "") -> list[LabItem]:
+def all_lab_skills(lab: LabItem) -> list[str]:
+    return list(dict.fromkeys(skill for field in LAB_SKILL_FIELDS for skill in getattr(lab.required_skills, field)))
+
+
+def lab_search_fields(lab: LabItem):
+    return (lab.lab_id, lab.lab_name, lab.advisor_name, lab.college, lab.department, lab.advisor_title,
+            *lab.research_directions, *lab.related_majors, *lab.achievements, *all_lab_skills(lab))
+
+
+def exclusion_penalty(keywords, *values) -> int:
+    text = key(" ".join(values))
+    return min(45, 15 * sum(term_in(key(word), text) for word in keywords))
+
+
+GENERIC_SKILL_STOP = {
+    "基础", "入门", "工具", "技能", "核心", "实验", "项目", "能力", "研究",
+    "案例分析", "案例分", "例分析", "理论素养", "人文素养", "伦理", "法规",
+    "沟通", "协作", "方法", "思维", "应用", "原理", "概论", "导论",
+}
+
+
+def base_college(value: str) -> str:
+    return key(re.sub(r"[（(][^）)]*[）)]", "", value or ""))
+
+
+@lru_cache(maxsize=8192)
+def skill_tokens(value: str) -> frozenset[str]:
+    text = key(value)
+    aliases = {group for group, terms in LAB_SKILL_ALIASES.items() if any(term_in(term, text) for term in terms)}
+    tokens = set(re.findall(r"[a-z][a-z0-9+#.]*|[\u3400-\u9fff]{2,}", text))
+    for token in tuple(tokens):
+        if not token.isascii():
+            tokens.update(token[i:i + 3] for i in range(len(token) - 2))
+    return frozenset((tokens | aliases) - GENERIC_SKILL_STOP)
+
+
+def is_general_course(module: str) -> bool:
+    return bool(re.search(r"通识|新生研讨|general", module or "", re.I))
+
+
+def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skills=(), completed_skills=(),
+                   interests=(), college=None, q=None, excluded_keywords=()) -> list[LabItem]:
     major = data.majors.get(major_id)
-    return [lab for lab in data.labs if contains(college, lab.college)
-            and (major_match(lab.related_majors, major_id, major.major_name if major else major_id)
-                 or (major and not lab.related_majors and contains(lab.college, major.college)))
-            and any(contains(value, *lab.required_skills.core_tech, *lab.required_skills.nice_to_have, *lab.research_directions)
-                    for value in LAB_SKILL_ALIASES.get(key(skill), (skill,)))
-            and contains(q, lab.lab_name, lab.advisor_name, lab.college, lab.advisor_title,
-                         *lab.research_directions, *lab.achievements)]
+    current = [*known_skills, *completed_skills]
+    inferred = bool(major and (mode == "undecided_major_infer" or mode == "all" and not current))
+    if inferred:
+        current.extend(major.major_core_skills)
+        current.extend(skill for course in major.courses
+                       if course.is_core and not is_general_course(course.module)
+                       for skill in course.skills_gained)
+    owned = frozenset().union(*(skill_tokens(value) for value in current))
+    interest_tokens = frozenset().union(*(skill_tokens(value) for value in interests))
+    results = []
+    for lab in data.labs:
+        if not contains(college or "", lab.college) or not contains(q or "", *lab_search_fields(lab)):
+            continue
+        same_college = bool(major and base_college(lab.college) == base_college(major.college))
+        major_aligned = bool(major_id and major_match(lab.related_majors, major_id, major.major_name if major else major_id))
+        if mode == "all" and major_id and not (major_aligned or same_college and not lab.related_majors):
+            continue
+        if mode == "all" and not (current or interests or major_id):
+            results.append(lab)
+            continue
+        skills = all_lab_skills(lab)
+        matched = [skill for skill in skills if owned & skill_tokens(skill)]
+        gaps = [skill for skill in dict.fromkeys([*lab.required_skills.core_tech, *lab.required_skills.programming_and_tools])
+                if skill not in matched]
+        interest_hits = sum(bool(interest_tokens & skill_tokens(skill)) for skill in skills if skill not in matched)
+        score = round(75 * (len(matched) + 0.45 * interest_hits) / max(1, len(skills)))
+        score += (22 if inferred else 12) * major_aligned + 8 * same_college
+        if major and not same_college and not lab.open_to_cross_majors:
+            score -= 15
+        score = max(0, min(100, score - exclusion_penalty(excluded_keywords, *lab_search_fields(lab))))
+        evidence = "、".join(matched[:4])
+        if inferred:
+            reason = (f"{major.major_name}培养方案中的{evidence}对应该组技能。" if evidence
+                      else f"{major.major_name}培养方案与该组暂无明确的技能重合，可对照入门要求。")
+            if not same_college:
+                reason += ("属于跨学院匹配，可向团队确认进组要求。" if lab.open_to_cross_majors
+                           else "属于跨学院匹配，团队标注暂不开放跨专业。")
+        elif evidence:
+            reason = f"已有或已修技能与课题组的{evidence}重合。"
+        elif interest_hits:
+            reason = "你感兴趣的主题与课题组要求有交集，可从待补技能入手。"
+        else:
+            reason = "可先对照课题组的核心技术和工具要求。"
+        results.append(lab.model_copy(update={
+            "match_score": score, "matched_skills": matched[:6], "missing_skills": gaps[:6],
+            "match_reason": reason, "match_mode": mode,
+        }))
+    return sorted(results, key=lambda lab: -(lab.match_score or 0)) if mode != "all" else results
+
+
+def filter_labs(data: DataSnapshot, college: str = "", major_id: str = "", skill: str = "", q: str = "", *,
+                mode="all", known_skills=(), completed_skills=(), interests=()) -> list[LabItem]:
+    labs = recommend_labs(data, college=college, major_id=major_id, q=q, mode=mode,
+                          known_skills=known_skills, completed_skills=completed_skills, interests=interests)
+    if not skill:
+        return labs
+    return [lab for lab in labs
+            if any(contains(value, *all_lab_skills(lab), *lab.research_directions)
+                   for value in LAB_SKILL_ALIASES.get(key(skill), (skill,)))]
 
 
 def outlet_skills(outlet):
@@ -155,8 +275,8 @@ def outlet_skills(outlet):
 
 def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q: str = "",
                    industry_sector: str = "", skill: str = ""):
-    major = data.majors.get(major_id) or next((row for row in data.majors.values()
-                                              if key(major_id) in (key(row.major_id), key(row.major_name))), None)
+    major = next((row for row in data.majors_catalog.majors
+                  if key(major_id) in (key(row.major_id), key(row.major_name))), None) or data.majors.get(major_id)
     matches = [outlet for outlet in data.outlets
                if major_match(outlet.related_majors, major.major_id if major else major_id, major.major_name if major else major_id)
                and contains(category, outlet.category)
@@ -168,13 +288,21 @@ def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q
     return sorted(matches, key=lambda outlet: not contains(q, outlet.title))
 
 
+COMPETITION_ALIASES = {
+    "comp_ccf_csp": ("CSP", "CCFCSP"), "comp_ccf_ccsp": ("CCSP", "CCFCCSP"),
+    "comp_mcm_icm": ("美赛", "MCM", "ICM"), "comp_tianjiabing": ("田家炳",),
+}
+
+
 def filter_competitions(data: DataSnapshot, tier: str = "", major_id: str = "", q: str = ""):
-    major = data.majors.get(major_id)
+    major = next((row for row in data.majors_catalog.majors if row.major_id == major_id), None) or data.majors.get(major_id)
     return [competition for competition in data.competitions
             if (not tier or key(tier) == key(competition.tier))
-            and major_match(competition.related_majors, major_id, major.major_name if major else major_id)
+            and major_match([*competition.related_majors, *competition.suitable_majors], major_id,
+                            major.major_name if major else major_id)
             and contains(q, competition.name, competition.organizer, *competition.required_skills,
-                         competition.tier_label, competition.suda_prep_tips)]
+                         *competition.suitable_majors, competition.tier_label, competition.suda_prep_tips,
+                         *COMPETITION_ALIASES.get(competition.comp_id, ()))]
 
 
 def generate_lab_email_draft(request: EmailDraftRequest, lab: LabItem) -> EmailDraftResponse:

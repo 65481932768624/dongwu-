@@ -1,0 +1,671 @@
+{
+  "major_id": "rail_signal_2025",
+  "major_name": "轨道交通信号与控制",
+  "college": "轨道交通学院",
+  "college_url": "https://jtxy.suda.edu.cn",
+  "degree": "工学学士",
+  "duration_years": 4,
+  "total_credits_required": 156,
+  "credits_note": "苏州大学内部完整版2025/2026级培养方案PDF需通过authserver.suda.edu.cn查阅；本方案结合轨道交通学院公开专业培养要求、新工科控制/电工电子课程序列及苏大通识总则构建，具体学分以教务系统个人执行方案为准。",
+  "curriculum_requirements": {
+    "total_credits_required": 156.0,
+    "general_elective_credits_min": 10.0,
+    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "culture_and_arts_credits_min": 2.0,
+    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
+    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（上限通常不超过 4 学分，最低开班 10 人，不可缓考），推荐选修智慧交通与控制前沿专题研讨班",
+    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），结合金工/电子工艺实训、地铁检修运维调研与志愿服务完成。",
+    "innovation_practice_credits_min": 2.0,
+    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
+    "english_and_pe_requirement": "大学英语实行分层教学（通常第1-3/4学期修读约6-8学分）；体育Ⅰ-Ⅳ（第1-4学期共4学分）并须完成年度体测。",
+    "graduation_thesis_credits": 10.0,
+    "elective_selection_tips": [
+      "大一夯实高等数学、电路与C语言，大二稳扎自动控制原理与信号与系统，为大三列车控制核心课打底",
+      "务必在第5学期前修清“文学与艺术/美育”>=2学分，避开大三下生产实习与大四毕设高峰",
+      "建议依托苏州轨道交通等校企基地完成认识实习与生产实习，重点掌握CBTC、联锁逻辑与ATP/ATO工程规范",
+      "参与智能车/电子设计/机器人/交通科技大赛可申请创新创业学分认定（最高10学分）"
+    ]
+  },
+  "modules": [
+    {
+      "module_id": "general",
+      "name": "通识教育课程（思政、外语、体育、军训、心理、新生研讨及10学分通选含文学与艺术>=2学分）",
+      "required_credits": 42
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础课程（高数、线代、大物、概率、电路、模电/数电、编程）",
+      "required_credits": 38
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心课程（信号与系统、自动控制原理、轨道交通信号基础、联锁系统、列控ATC/CBTC）",
+      "required_credits": 32
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修课程（牵引与制动、供配电、轨道通信、故障诊断、智能交通与AI）",
+      "required_credits": 22
+    },
+    {
+      "module_id": "practice",
+      "name": "实践教学与双创（金工/电工实习、劳育、双创实践、课设、生产实习、毕业设计）",
+      "required_credits": 22
+    }
+  ],
+  "courses": [
+    {
+      "course_id": "RS101",
+      "name": "高等数学（上）",
+      "credits": 5.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "微积分建模",
+        "微分方程基础"
+      ],
+      "description": "理工科核心基础。"
+    },
+    {
+      "course_id": "RS102",
+      "name": "线性代数",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "矩阵运算",
+        "状态空间工具"
+      ],
+      "description": "现代控制理论前置。"
+    },
+    {
+      "course_id": "RS103",
+      "name": "程序设计基础（C语言）",
+      "credits": 4.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "C语言编程",
+        "嵌入式逻辑"
+      ],
+      "description": "单片机与联锁编程底座。"
+    },
+    {
+      "course_id": "RS104",
+      "name": "工程制图与CAD",
+      "credits": 2.5,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "机械识图",
+        "电气图纸规范"
+      ],
+      "description": "工科基础制图。"
+    },
+    {
+      "course_id": "RS105",
+      "name": "思想政治理论必修（德法/习概等代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "法治素养",
+        "工程伦理"
+      ],
+      "description": "思政必修代表节点（全学程约17-19学分，详见总则）。"
+    },
+    {
+      "course_id": "RS106",
+      "name": "大学英语（分层必修代表）",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "学术英语阅读",
+        "技术资料理解"
+      ],
+      "description": "分层教学（全学程约6-8学分）。"
+    },
+    {
+      "course_id": "RS107",
+      "name": "新生研讨课（智慧轨交与信号前沿）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "文献调研",
+        "导师对接"
+      ],
+      "description": "计入10学分通选框架，不可缓考。"
+    },
+    {
+      "course_id": "RS108",
+      "name": "高等数学（下）",
+      "credits": 5.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "RS101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "多元微积分",
+        "级数与变换"
+      ],
+      "description": "信号与系统前置。"
+    },
+    {
+      "course_id": "RS109",
+      "name": "大学物理（上）",
+      "credits": 3.5,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "RS101"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "力学与热学",
+        "物理建模"
+      ],
+      "description": "含大学物理实验衔接。"
+    },
+    {
+      "course_id": "RS110",
+      "name": "电路分析",
+      "credits": 4.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "prerequisites": [
+        "RS101"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "电路定律",
+        "暂态分析",
+        "Multisim仿真"
+      ],
+      "description": "电子与控制核心起点。"
+    },
+    {
+      "course_id": "RS111",
+      "name": "轨道交通概论",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "轨道系统全景",
+        "运营安全认知"
+      ],
+      "description": "了解高铁/城轨体系结构。"
+    },
+    {
+      "course_id": "RS112",
+      "name": "通识选修·文学与艺术（美育限定）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "审美与人文素养"
+      ],
+      "description": "非艺术类毕业硬性要求>=2学分。"
+    },
+    {
+      "course_id": "RS113",
+      "name": "军事理论与军事技能训练（代表）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国防观念",
+        "纪律协作"
+      ],
+      "description": "大一学年内集中完成。"
+    },
+    {
+      "course_id": "RS201",
+      "name": "概率论与数理统计",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "RS108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "随机过程基础",
+        "可靠性统计"
+      ],
+      "description": "故障率与安全评估工具。"
+    },
+    {
+      "course_id": "RS202",
+      "name": "模拟电子技术",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "RS110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "放大电路",
+        "信号调理",
+        "硬件调试"
+      ],
+      "description": "轨旁电子设备基础。"
+    },
+    {
+      "course_id": "RS203",
+      "name": "数字电子技术",
+      "credits": 3.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "prerequisites": [
+        "RS110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "组合/时序逻辑",
+        "FPGA入门"
+      ],
+      "description": "联锁逻辑电路前置。"
+    },
+    {
+      "course_id": "RS204",
+      "name": "信号与系统",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS108",
+        "RS110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "傅里叶变换",
+        "拉普拉斯分析",
+        "滤波"
+      ],
+      "description": "通信与控制主干课。"
+    },
+    {
+      "course_id": "RS205",
+      "name": "金工与电子工艺实习",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "实践教学",
+      "prerequisites": [
+        "RS104",
+        "RS110"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "焊接调试",
+        "机电加工基础"
+      ],
+      "description": "工程认证实践必修，注意实验室安全准入。"
+    },
+    {
+      "course_id": "RS206",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "实践教学",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "职业劳动素养",
+        "工程一线体验"
+      ],
+      "description": "32课堂学时+4周专业实践。"
+    },
+    {
+      "course_id": "RS207",
+      "name": "自动控制原理",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS204"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "PID整定",
+        "根轨迹",
+        "频域校正"
+      ],
+      "description": "轨交控制最核心理论。"
+    },
+    {
+      "course_id": "RS208",
+      "name": "微机原理与接口技术",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS103",
+        "RS203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "微处理器架构",
+        "中断与总线",
+        "嵌入式开发"
+      ],
+      "description": "车载控制单元前置。"
+    },
+    {
+      "course_id": "RS209",
+      "name": "轨道交通信号基础",
+      "credits": 3.5,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS110",
+        "RS111"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "转辙机",
+        "轨道电路",
+        "应答器原理"
+      ],
+      "description": "轨旁基础设备全解析。"
+    },
+    {
+      "course_id": "RS210",
+      "name": "Python与“X+ai”数据工具",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "prerequisites": [
+        "RS103"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Python脚本",
+        "AI辅助运维分析"
+      ],
+      "description": "跨学科计算与AI通识衔接。"
+    },
+    {
+      "course_id": "RS301",
+      "name": "现代控制理论",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS102",
+        "RS207"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "状态空间",
+        "可控可观性",
+        "LQR"
+      ],
+      "description": "高阶列车自动控制前置。"
+    },
+    {
+      "course_id": "RS302",
+      "name": "车站计算机联锁系统",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS203",
+        "RS209"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "故障-安全原则",
+        "进路联锁逻辑",
+        "冗余架构"
+      ],
+      "description": "铁路信号安全核心。"
+    },
+    {
+      "course_id": "RS303",
+      "name": "区间闭塞与列车运行控制",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS204",
+        "RS209"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "CTCS/CBTC",
+        "移动闭塞",
+        "行车间隔控制"
+      ],
+      "description": "高铁与地铁核心制式。"
+    },
+    {
+      "course_id": "RS304",
+      "name": "传感器与检测技术",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "RS202",
+        "RS208"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "测速定位",
+        "状态监测"
+      ],
+      "description": "轨旁与车载感知基础。"
+    },
+    {
+      "course_id": "RS305",
+      "name": "城市轨道交通供配电技术",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "prerequisites": [
+        "RS110"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "牵引变电",
+        "供电安全"
+      ],
+      "description": "系统级运行支撑。"
+    },
+    {
+      "course_id": "RS306",
+      "name": "列车自动控制（ATC）系统",
+      "credits": 3.5,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "prerequisites": [
+        "RS207",
+        "RS303"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "ATP/ATO/ATS子系统",
+        "制动曲线计算"
+      ],
+      "description": "城轨自动化核心课。"
+    },
+    {
+      "course_id": "RS307",
+      "name": "计算机控制系统",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "RS207",
+        "RS208"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "离散控制",
+        "工业PLC/DCS"
+      ],
+      "description": "实时控制系统实现。"
+    },
+    {
+      "course_id": "RS308",
+      "name": "轨道交通通信技术",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "RS204"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "GSM-R/LTE-M",
+        "车地无线通信"
+      ],
+      "description": "CBTC通信传输通道。"
+    },
+    {
+      "course_id": "RS309",
+      "name": "故障诊断与可靠性工程",
+      "credits": 2.5,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "prerequisites": [
+        "RS201",
+        "RS302"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "RAMS评估",
+        "SIL4安全标准"
+      ],
+      "description": "轨道交通高可靠要求。"
+    },
+    {
+      "course_id": "RS310",
+      "name": "轨道信号综合课程设计",
+      "credits": 3.0,
+      "recommended_semester": 6,
+      "module": "实践教学",
+      "prerequisites": [
+        "RS302",
+        "RS303"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "站场联锁仿真",
+        "工程文档规范"
+      ],
+      "description": "综合应用核心设计课。"
+    },
+    {
+      "course_id": "RS401",
+      "name": "智能交通与AI运维专题",
+      "credits": 2.5,
+      "recommended_semester": 7,
+      "module": "专业选修",
+      "prerequisites": [
+        "RS201",
+        "RS210"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "预测性维护",
+        "客流调度优化"
+      ],
+      "description": "融合AI前沿选修。"
+    },
+    {
+      "course_id": "RS402",
+      "name": "创新创业实践（双创学分）",
+      "credits": 2.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "RS205"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "学科竞赛",
+        "工程创新转化"
+      ],
+      "description": "最高可认定10学分折抵选修。"
+    },
+    {
+      "course_id": "RS403",
+      "name": "轨道交通生产实习",
+      "credits": 4.0,
+      "recommended_semester": 7,
+      "module": "实践教学",
+      "prerequisites": [
+        "RS306",
+        "RS310"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "地铁信号运维",
+        "现场安全规程"
+      ],
+      "description": "依托苏州轨道交通等校企实习基地。"
+    },
+    {
+      "course_id": "RS404",
+      "name": "毕业设计（论文）",
+      "credits": 10.0,
+      "recommended_semester": 8,
+      "module": "实践教学",
+      "prerequisites": [
+        "RS306",
+        "RS403"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "独立工程设计",
+        "仿真验证",
+        "技术答辩"
+      ],
+      "description": "第7学期末开题，第8学期完成答辩。"
+    }
+  ],
+  "transfer_rules": {
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
+    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，热门接收学院按绩点与考核成绩择优录取",
+    "out_quota_rule": "各专业原则上不设转出人数比例上限",
+    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖、作品集或专利等证明，经专家委员会审核与面试认定",
+    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
+    "source_url": "https://jwc.suda.edu.cn",
+    "assessment_method": "一般考察高等数学、大学物理或电路基础笔试与综合面试（具体名额与科目以当年轨道交通学院细则为准）",
+    "common_credit_substitutions": [
+      "高等数学（上/下）⇄ 同类理工高数",
+      "电路分析 ⇄ 电工电子基础",
+      "C语言程序设计 ⇄ 高级语言程序设计",
+      "通识必修（思政、大学英语、体育）一般可直接互认"
+    ],
+    "competition_or_portfolio_bonus": "有全国大学生电子设计竞赛、智能车、机器人、轨道交通科技竞赛省奖及以上经历者在面试中占优"
+  },
+  "source_url": "https://jtxy.suda.edu.cn",
+  "collected_at": "2026-12-20",
+  "confidence_status": "待核实"
+}

@@ -1,23 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { ArrowRight, Compass, Send, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { goalLabels, grades, requestError, safeStudentText, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { AdvisorChatResponse, AdvisorIntake, AdvisorInterviewResponse, DirectionItem, GoalType, PolicyCard, PolicyTab } from "@/types/api";
+import { LabMatchInsight } from "./LabMatchInsight";
 import { ProvenanceBadge } from "./ProvenanceBadge";
-import { BulletList, Failure, Loading, MajorPicker, PageHeading, Source, Tags } from "./WorkspaceUI";
+import { BookmarkButton, BulletList, Failure, Loading, MajorPicker, PageHeading, Source, Tags } from "./WorkspaceUI";
 
-export type ResourceTarget = { view: "directions" | "outlets" | "labs" | "competitions" | "courses"; id: string }
+export type ResourceTarget = { view: "directions" | "outlets" | "labs" | "competitions" | "courses"; id: string; sectionId?: string; mode?: "all" | "skill_match" | "undecided_major_infer" }
   | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string };
 export type ChatPrompt = { text: string; send?: boolean };
 
 const starters = [
-  "我想玩转 Unity 和图形学，应该先学什么？",
-  "我喜欢单片机和机器人，有哪些动手项目和比赛？",
-  "我想学 AI 和深度学习，怎么准备进苏大课题组？",
-  "想了解入团入党流程，以及苏大海外留学与交换政策。",
-  "我还没想好要干什么，帮我看看所有方向",
+  "家里条件一般，大一能申请哪些贫困助学金、助学贷款和勤工助学？",
+  "我数学不好不想写代码，但喜欢内容策划或视觉设计，有哪些出路？",
+  "想参加码蹄杯、百度之星和蓝桥杯，大一怎么规划算法与项目？",
+  "我还没想好要干什么，按我的专业未来会学的能力能进哪些课题组？",
+  "我想了解大一入团入党五阶段、通识选修10学分（含文化与艺术2学分）和转专业政策。",
 ];
 
 export function directionQuestion(name: string) {
@@ -26,24 +27,39 @@ export function directionQuestion(name: string) {
 
 type Turn = { question: string; answer?: AdvisorChatResponse; error?: string };
 const openingIntake: AdvisorIntake = { step: 1, primary_goals: [], interest_areas: [], skill_level: "", extra_notes: "" };
-const steps = ["了解你的起点", "主线意向", "兴趣现状", "个性化补充"];
+const steps = ["学籍起点", "毕业主线", "已会技能", "兴趣方式", "节奏关切", "自由倾诉"];
+const stepFields = [["grade"], ["primary_goals", "excluded_preferences"], ["known_skills", "prior_achievements"],
+  ["work_styles", "interest_areas", "skill_level"], ["academic_pace", "weekly_hours", "special_concerns"], ["interview_scenarios"]];
+const multiFields = ["primary_goals", "interest_areas", "known_skills", "prior_achievements", "excluded_preferences",
+  "work_styles", "special_concerns"] as const;
+const fieldTitles: Record<string, string> = {
+  grade: "年级", primary_goals: "毕业后想走哪条路", excluded_preferences: "不想做的方向（可选，AI 会自动规避）",
+  known_skills: "本专业/学科常见技能速选", prior_achievements: "已有证书、项目或校园经历",
+  work_styles: "喜欢怎么做事", interest_areas: "感兴趣的方向", skill_level: "目前基础",
+  academic_pace: "学业节奏", weekly_hours: "每周可用的课外时间", special_concerns: "想优先了解的事项",
+  interview_scenarios: "快捷倾诉",
+};
+const levels = ["零基础", "有一些基础", "做过课程项目", "有实习或科研经验"];
 const extraGoalLabels: Record<string, string> = { undecided: "目前迷茫没想好", ...goalLabels };
 
-export function ConversationalHubView({ profile, active, prompt, onOpen, onProfile }: {
+export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile }: {
   profile: Profile;
   active: boolean;
   prompt?: ChatPrompt;
   onOpen: (target: ResourceTarget) => void;
   onProfile: (next: Profile) => void;
+  profileSession?: RefObject<number>;
 }) {
   const [mode, setMode] = useState<"interview" | "chat">("interview");
   const [intake, setIntake] = useState<AdvisorIntake>(openingIntake);
   const [interview, setInterview] = useState<AdvisorInterviewResponse>();
+  const [stepReplies, setStepReplies] = useState<Record<number, AdvisorInterviewResponse>>({});
+  const [showDirections, setShowDirections] = useState(false);
   const [supplement, setSupplement] = useState("");
   const [interviewBusy, setInterviewBusy] = useState(false);
   const [interviewError, setInterviewError] = useState("");
   const [interviewRedacted, setInterviewRedacted] = useState(false);
-  const opening = useRemote("interview-opening", () => api.advisorInterview(), active && mode === "interview" && !interview);
+  const opening = useRemote("interview-opening", () => api.advisorInterview({ protocol_version: 5 }), active && mode === "interview" && !interview);
   const profileCatalog = useRemote("interview-majors", () => api.getMajorsCatalog(), active);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
@@ -52,33 +68,47 @@ export function ConversationalHubView({ profile, active, prompt, onOpen, onProfi
   const [redacted, setRedacted] = useState(false);
   const inFlight = useRef(false);
   const requestVersion = useRef(0);
+  const latestProfile = useRef(profile);
+  useLayoutEffect(() => { latestProfile.current = profile; }, [profile]);
+  useLayoutEffect(() => () => { requestVersion.current += 1; }, []);
   const composer = useRef<HTMLTextAreaElement>(null);
   const latest = useRef<HTMLElement>(null);
-  const intro = interview ?? opening.data;
+  const intro = stepReplies[intake.step] ?? (interview?.intake.step === intake.step ? interview : undefined) ?? opening.data;
   const selectedMajor = profileCatalog.data?.majors.find((row) => row.major_id === intake.major_id);
   const majorNames = new Set(profileCatalog.data?.majors.map((row) => row.major_name));
   const gradeOptions = grades.slice(0, undergraduateYears(selectedMajor?.duration_years))
     .map((label, index) => ({ value: String(index + 1), label }));
-  const quickOptions = intake.step === 1 ? { grade: gradeOptions } : intro?.quick_options ?? {};
+  const quickOptions: AdvisorInterviewResponse["quick_options"] = intake.step === 1 ? { grade: gradeOptions } :
+    { skill_level: levels.map((value) => ({ value, label: value })), ...intro?.quick_options };
 
   async function submitInterview(generate = false) {
     if (interviewBusy) return;
     const version = requestVersion.current;
+    const session = profileSession?.current;
+    const isCurrent = () => version === requestVersion.current && session === profileSession?.current;
     const clean = (value: string) => safeStudentText(value, majorNames);
     const cleaned = clean(supplement.trim());
-    const safeIntake = { ...intake, extra_notes: clean(intake.extra_notes).slice(0, 2400), skill_level: clean(intake.skill_level).slice(0, 150),
+    const cleanList = (values: string[] = []) => values.map((value) => clean(value).slice(0, 100)).slice(0, 24);
+    const safeIntake = { ...intake,
+      known_skills: cleanList(intake.known_skills ?? (intake.step === 3 ? profile.knownSkills : [])),
+      prior_achievements: cleanList(intake.prior_achievements ?? (intake.step === 3 ? profile.priorAchievements : [])),
+      work_styles: cleanList(intake.work_styles), excluded_preferences: cleanList(intake.excluded_preferences),
+      special_concerns: cleanList(intake.special_concerns), extra_notes: clean(intake.extra_notes).slice(0, 2400),
+      skill_level: clean(intake.skill_level).slice(0, 150),
       interest_areas: intake.interest_areas.map((interest) => clean(interest).slice(0, 100)) };
     setInterviewRedacted(cleaned !== supplement.trim());
     setInterviewBusy(true);
     setInterviewError("");
     try {
-      const answer = await api.advisorInterview({ intake: safeIntake, user_input: cleaned.slice(0, 1200), generate_now: generate });
-      if (version !== requestVersion.current) return;
+      const answer = await api.advisorInterview({ protocol_version: 5, intake: safeIntake, user_input: cleaned.slice(0, 1200), generate_now: generate });
+      if (!isCurrent()) return;
       setInterview(answer);
+      setShowDirections(false);
+      setStepReplies((previous) => ({ ...previous, [answer.intake.step]: answer }));
       setIntake(answer.intake);
       if (!answer.completed && answer.intake.step === intake.step) {
         setInterviewError(intake.step === 1 ? "请确认年级和目录中的本科专业。" : intake.step === 2
-          ? "请选一个主线，或者选择「目前迷茫没想好」。" : "请选一项兴趣或基础，也可以自由补充。");
+          ? "请选一个主线，或者选择「目前迷茫没想好」。" : "请选择已有技能、成果，或填写技能基础。");
       } else setSupplement("");
       if (answer.intake.major_id && answer.intake.grade) {
         const collected = answer.intake;
@@ -90,15 +120,21 @@ export function ConversationalHubView({ profile, active, prompt, onOpen, onProfi
           collected.interest_areas.length && `兴趣 ${collected.interest_areas.join("、")}`,
           collected.skill_level && `基础 ${collected.skill_level}`,
           collected.extra_notes && `补充 ${collected.extra_notes}`,
+          collected.excluded_preferences?.map((id) => stepReplies[2]?.quick_options.excluded_preferences?.find((row) => row.value === id)?.label)
+            .filter(Boolean).join("、"),
+          collected.known_skills?.length && `已会技能：${collected.known_skills.join("、")}`,
           directions.length && `推荐方向 ${directions.join("、")}`,
         ].filter(Boolean).join("\n");
-        onProfile({ ...profile, major: answer.intake.major_id, grade: answer.intake.grade, goals,
-          direction: collected.interest_areas[0], interviewContext: clean(summary).slice(0, 6000) });
+        const current = latestProfile.current;
+        onProfile({ ...current, major: answer.intake.major_id, grade: answer.intake.grade, goals,
+          direction: collected.interest_areas[0], interviewContext: clean(summary).slice(0, 6000),
+          knownSkills: answer.completed ? cleanList(collected.known_skills) : current.knownSkills,
+          priorAchievements: answer.completed ? cleanList(collected.prior_achievements) : current.priorAchievements });
       }
     } catch (error) {
-      if (version === requestVersion.current) setInterviewError(requestError(error));
+      if (isCurrent()) setInterviewError(requestError(error));
     } finally {
-      if (version === requestVersion.current) setInterviewBusy(false);
+      if (isCurrent()) setInterviewBusy(false);
     }
   }
 
@@ -116,14 +152,34 @@ export function ConversationalHubView({ profile, active, prompt, onOpen, onProfi
     setBusy(true);
     inFlight.current = true;
     try {
-      const answer = await api.advisorChat({
+      let answer = await api.advisorChat({
         major_id: profile.major, grade: profile.grade, goals: profile.goals, message: question,
-        profile_context: safeStudentText(profile.interviewContext ?? "", majorNames).slice(0, 6000),
+        profile_context: [safeStudentText(profile.interviewContext ?? "", majorNames),
+          ...(profile.knownSkills?.length ? ["已会技能：" + profile.knownSkills.map((value) => safeStudentText(value, majorNames)).join("、")] : [])]
+          .filter(Boolean).join("\n").slice(0, 6000),
         history: prior.flatMap((turn) => turn.answer ? [
           { role: "user" as const, content: turn.question },
           { role: "assistant" as const, content: safeStudentText(turn.answer.reply, majorNames).slice(0, 6000) },
         ] : []).slice(-24),
       });
+      if (version !== requestVersion.current) return;
+      const inferMajor = /课题组|进组|实验室/.test(question) && /专业|培养方案/.test(question)
+        && /没想好|迷茫|会学|将学|未来/.test(question);
+      if (inferMajor && !answer.recommended_labs?.some((lab) => lab.match_mode === "undecided_major_infer")) {
+        try {
+          const ranked = await api.listLabs({ mode: "undecided_major_infer", major_id: profile.major });
+          const colleges = new Set<string>();
+          const labs = ranked.filter((lab) => {
+            if (colleges.has(lab.college)) return false;
+            colleges.add(lab.college);
+            return true;
+          }).slice(0, 4);
+          if (labs.length) answer = { ...answer, recommended_labs: labs,
+            reply: "下面是按本专业培养方案将学能力筛出的跨学院课题组。\n" + answer.reply };
+        } catch {
+          // Keep the advisor reply usable when the separate lab directory is unavailable.
+        }
+      }
       if (version === requestVersion.current) setTurns([...prior, { question, answer }]);
     } catch (error) {
       if (version === requestVersion.current) setTurns([...prior, { question, error: requestError(error) }]);
@@ -164,19 +220,22 @@ export function ConversationalHubView({ profile, active, prompt, onOpen, onProfi
 
   return <div hidden={!active} className="hub-layout">
     <PageHeading title="AI 引导访谈参谋" description="从年级、专业和兴趣出发，制定课程、岗位、科研与升学计划。" />
+    <dl className="knowledge-strip studio-panel">{[["143", "专业计分表"], ["260", "全专业岗位"], ["60", "全学科方向"],
+      ["210", "课题组"], ["127", "竞赛"], ["8", "大政策库"]].map(([number, label]) =>
+      <div key={label}><dt>{label}</dt><dd className="tabular-nums">{number}</dd></div>)}</dl>
     <nav className="section-tabs studio-panel" aria-label="参谋模式">
       <button type="button" aria-pressed={mode === "interview"} onClick={() => setMode("interview")}>引导式诊断访谈（推荐）</button>
       <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>自由多轮对话</button>
     </nav>
     {mode === "interview" && <section className="studio-panel advisor-interview">
       <header className="section-bar flex-wrap">
-        <h2 className="section-title">{interview?.completed ? "全景定制学途诊断报告" : `第 ${intake.step}/4 步 · ${steps[intake.step - 1]}`}</h2>
-        {interview?.completed && <button className="studio-button" type="button" onClick={() => {
+        <h2 className="section-title">{interview?.completed ? "全景定制学途诊断报告" : `第 ${intake.step}/6 步 · ${steps[intake.step - 1]}`}</h2>
+        {(interview?.completed || intake.step > 1 || interviewBusy) && <button className="studio-button" type="button" onClick={() => {
           requestVersion.current += 1;
           inFlight.current = false;
           setBusy(false); setInterviewBusy(false); setDraft(""); setQueue(""); setRedacted(false);
-          setIntake(openingIntake); setInterview(undefined); setSupplement(""); setInterviewError(""); setInterviewRedacted(false); setTurns([]);
-          onProfile({ ...profile, interviewContext: undefined });
+          setIntake(openingIntake); setInterview(undefined); setStepReplies({}); setSupplement(""); setInterviewError(""); setInterviewRedacted(false); setTurns([]);
+          onProfile({ ...latestProfile.current, interviewContext: undefined });
         }}>重新开始访谈</button>}
       </header>
       <ol className="interview-progress" aria-label="访谈步骤">{steps.map((step, index) =>
@@ -198,30 +257,56 @@ export function ConversationalHubView({ profile, active, prompt, onOpen, onProfi
           {intake.step === 1 && <MajorPicker label="你的本科专业" value={intake.major_id ?? ""}
             onChange={(id) => setIntake({ ...intake, major_id: id, major_name: null, college: null,
               grade: intake.grade === 5 && undergraduateYears(profileCatalog.data?.majors.find((row) => row.major_id === id)?.duration_years) < 5 ? null : intake.grade })} />}
-          {Object.entries(quickOptions).map(([field, options]) =>
-            <div className="flex flex-wrap gap-2" key={field}>
-              {options.map(({ value, label }) => {
-                const listKey = field === "primary_goals" || field === "interest_areas" ? field : undefined;
-                const pressed = listKey ? intake[listKey].includes(value) : field === "grade" ? Number(value) === intake.grade
-                  : field === "skill_level" ? intake.skill_level === value : false;
-                return <button key={value} type="button" className={pressed ? "studio-primary" : "studio-button"} aria-pressed={field === "extra_notes" ? undefined : pressed}
-                  onClick={() => {
-                    if (listKey) setIntake({ ...intake, [listKey]: pressed ? intake[listKey].filter((item) => item !== value) : [...intake[listKey], value] });
-                    else if (field === "grade") setIntake({ ...intake, grade: Number(value) });
-                    else if (field === "skill_level") setIntake({ ...intake, skill_level: value });
-                    else setSupplement((previous) => Array.from(new Set([...previous.split("、").filter(Boolean), value])).join("、").slice(0, 1200));
-                  }}>{label}</button>;
-              })}
-            </div>)}
-          <label className="block text-sm font-medium">自由补充
-            <textarea className="studio-input mt-1 w-full" rows={2} maxLength={1200} value={supplement}
-              placeholder={intake.step === 1 ? "例如，大二，新闻学" : "写下你想补充的细节"} onChange={(event) => setSupplement(event.target.value)} />
+          {stepFields[intake.step - 1].map((field) => {
+            const allOptions = quickOptions[field] ?? [];
+            const collapsed = field === "interest_areas" && !showDirections && allOptions.length > 12;
+            const options = collapsed ? allOptions.filter(({ label }, index) => index < 12 || intake.interest_areas.includes(label)) : allOptions;
+            const listKey = multiFields.find((key) => key === field);
+            const singleKey = (["skill_level", "academic_pace", "weekly_hours"] as const).find((key) => key === field);
+            return options.length ? <fieldset className="space-y-2" key={field}>
+              <legend className="text-sm font-semibold">{fieldTitles[field]}</legend>
+              <div className={field === "known_skills" || field === "prior_achievements" ? "skill-choice-grid" : "flex flex-wrap gap-2"}>
+                {options.map(({ value, label }) => {
+                  const token = field === "interest_areas" ? label : value;
+                  const selected = listKey
+                    ? intake[listKey] ?? (listKey === "known_skills" ? profile.knownSkills : listKey === "prior_achievements" ? profile.priorAchievements : []) ?? []
+                    : [];
+                  const pressed = listKey ? selected.includes(token) : field === "grade" ? Number(value) === intake.grade
+                    : singleKey ? intake[singleKey] === value : supplement === value;
+                  const displayLabel = field === "special_concerns" && label === "奖学金" ? "冲奖学金"
+                    : field === "special_concerns" && label === "大创" ? "大创竞赛" : label;
+                  return <button key={value} type="button" className={pressed ? "studio-primary" : "studio-button"} aria-pressed={pressed}
+                    onClick={() => {
+                      if (listKey) setIntake({ ...intake, [listKey]: pressed ? selected.filter((item) => item !== token)
+                        : [...selected, token].slice(0, 24) });
+                      else if (field === "grade") setIntake({ ...intake, grade: Number(value) });
+                      else if (singleKey) setIntake({ ...intake, [singleKey]: pressed ? "" : value });
+                      else setSupplement(value);
+                    }}>{displayLabel}</button>;
+                })}
+              </div>
+              {field === "interest_areas" && allOptions.length > 12 && <button type="button" className="text-link text-sm"
+                aria-expanded={showDirections} onClick={() => setShowDirections(!showDirections)}>
+                {showDirections ? "收起更多方向" : `展开全部 ${allOptions.length} 个方向`}
+              </button>}
+            </fieldset> : null;
+          })}
+          {intake.step === 3 && <button type="button" className="studio-button" aria-pressed={intake.skill_level === "零基础"}
+            onClick={() => setIntake({ ...intake, skill_level: intake.skill_level === "零基础" ? "" : "零基础" })}>刚起步，暂无可填技能</button>}
+          <label className="block text-sm font-medium">{intake.step === 6 ? "自由倾诉" : "自由补充"}
+            <textarea className="studio-input mt-1 w-full" rows={intake.step === 6 ? 4 : 2} maxLength={1200} value={supplement}
+              placeholder={intake.step === 1 ? "例如，大二，新闻学" : intake.step === 3
+                ? "例如：我会 Python 爬虫、剪映剪辑、过英语四级，带过一次校级建模" : "写下你想补充的细节"}
+              onChange={(event) => setSupplement(event.target.value)} />
           </label>
           <div className="flex flex-wrap gap-2">
+            {intake.step > 1 && <button type="button" className="studio-button" onClick={() => {
+              setIntake({ ...intake, step: intake.step - 1 }); setSupplement(""); setInterviewError("");
+            }}>上一步</button>}
             <button type="submit" className="studio-primary" disabled={interviewBusy}>
-              {interviewBusy ? "正在分析…" : intake.step === 4 ? "生成我的专属诊断报告" : "提交并进入下一问"} <ArrowRight size={16} />
+              {interviewBusy ? "正在分析…" : intake.step === 6 ? "生成我的全景诊断报告" : "提交并进入下一问"} <ArrowRight size={16} />
             </button>
-            {intake.step > 1 && intake.step < 4 && <button type="button" className="studio-button" onClick={() => void submitInterview(true)}>直接生成我的专属推荐</button>}
+            {intake.step > 1 && intake.step < 6 && <button type="button" className="studio-button" onClick={() => void submitInterview(true)}>直接生成我的专属推荐</button>}
           </div>
         </fieldset>
         {interviewError && <Failure message={interviewError} />}
@@ -274,8 +359,17 @@ function Reply({ answer, busy, onAsk, onOpen }: {
   answer: AdvisorChatResponse; busy: boolean; onAsk: (text: string) => void; onOpen: (target: ResourceTarget) => void;
 }) {
   const questions = answer.follow_up_questions?.length ? answer.follow_up_questions : answer.suggested_actions;
+  const officialLines = new Set(answer.policy_cards.flatMap((card) => card.official_policy_text ? [card.title + "：" + card.official_policy_text] : []));
   return <div className="space-y-5">
-    <p className="max-w-prose whitespace-pre-line text-sm leading-7">{safeText(answer.reply)}</p>
+    {!!answer.understood_signals?.length && <div className="studio-callout lake"><h3>AI 参谋这样理解你的意思</h3>
+      <Tags items={answer.understood_signals} color="lake" /></div>}
+    {!!answer.excluded_notes?.length && <div className="studio-callout amber"><h3>已考虑你的排除偏好</h3>
+      <BulletList items={answer.excluded_notes} /></div>}
+    <p className="max-w-prose whitespace-pre-line text-sm leading-7">
+      {answer.reply.split("\n").map((line) => safeText(line, officialLines.has(line))).join("\n")}
+    </p>
+    {answer.skill_gap_summary && Object.keys(answer.skill_gap_summary).length > 0 &&
+      <SkillGapSummary summary={answer.skill_gap_summary} />}
     {Boolean(answer.recommended_outlets?.length) && <section>
       <h3 className="section-title mb-2">推荐细分工作岗位</h3>
       <div className="advisor-cards direction-cards">
@@ -283,6 +377,7 @@ function Reply({ answer, busy, onAsk, onOpen }: {
           <h4>{safeText(row.title)}</h4>
           <h5>必备硬技能</h5><Tags items={row.hard_skills_matrix.must_have ?? row.must_have_skills} color="lake" />
           <h5>高频 JD 要点</h5><BulletList items={row.jd_core_requirements.slice(0, 2)} />
+          <BookmarkButton item={{ type: "outlet", id: row.outlet_id, title: row.title }} />
           <Source value={row} compact />
           <ResourceButton onClick={() => onOpen({ view: "outlets", id: row.outlet_id })}>打开岗位与能力路线</ResourceButton>
         </article>)}
@@ -298,6 +393,7 @@ function Reply({ answer, busy, onAsk, onOpen }: {
           <div><h5>课外核心知识</h5><BulletList items={row.what_to_learn.extracurricular_core.slice(0, 2)} /></div>
           <div><h5>校内基础课</h5><p>{safeText(row.what_to_learn.campus_foundations.join("、"))}</p></div>
           <div><h5>大概要做什么</h5><p>{safeText(row.what_to_do[0] ?? row.tagline)}</p></div>
+          <BookmarkButton item={{ type: "direction", id: row.direction_id, title: row.name }} />
           <Source value={row} compact />
           <ResourceButton onClick={() => onOpen({ view: "directions", id: row.direction_id })}>展开完整方向详情</ResourceButton>
         </article>)}
@@ -309,10 +405,12 @@ function Reply({ answer, busy, onAsk, onOpen }: {
         {answer.recommended_labs.map((row) => <article key={row.lab_id} className="advisor-card">
           <p className="text-xs text-ink-muted">{safeText(row.college)} · {safeText(row.advisor_name)}</p>
           <h4>{safeText(row.lab_name)}</h4>
+          <LabMatchInsight lab={row} />
           <Tags items={row.required_skills.core_tech.slice(0, 4)} />
           <p className="break-all text-xs">公开办公邮箱 {row.public_email}</p>
+          <BookmarkButton item={{ type: "lab", id: row.lab_id, title: row.lab_name }} />
           <Source value={row} compact />
-          <ResourceButton onClick={() => onOpen({ view: "labs", id: row.lab_id })}>去课题组详情 / 写自荐信</ResourceButton>
+          <ResourceButton onClick={() => onOpen({ view: "labs", id: row.lab_id, mode: row.match_mode === "skill_match" || row.match_mode === "undecided_major_infer" ? row.match_mode : undefined })}>去课题组详情 / 写自荐信</ResourceButton>
         </article>)}
       </div>
     </section>}
@@ -322,6 +420,7 @@ function Reply({ answer, busy, onAsk, onOpen }: {
         {answer.recommended_competitions.map((row) => <article key={row.comp_id} className="advisor-card">
           <h4><Tier tier={row.tier} /> {safeText(row.name)}</h4>
           <p>企业认可度 {safeText(row.enterprise_recognition)} · 保研认可度 {safeText(row.postgrad_recognition)}</p>
+          <BookmarkButton item={{ type: "competition", id: row.comp_id, title: row.name }} />
           <Source value={row} compact />
           <ResourceButton onClick={() => onOpen({ view: "competitions", id: row.comp_id })}>查看竞赛详情</ResourceButton>
         </article>)}
@@ -330,12 +429,17 @@ function Reply({ answer, busy, onAsk, onOpen }: {
     {Boolean(answer.policy_cards?.length) && <section>
       <h3 className="section-title mb-2">政策直达</h3>
       <div className="advisor-cards">
-        {answer.policy_cards.map((row, i) => <article key={row.title + i} className="advisor-card">
+        {answer.policy_cards.map((row, i) => {
+          const target = policyTarget(row);
+          return <article key={row.title + i} className="advisor-card">
           <h4>{safeText(row.title)}</h4>
-          {answer.intent_mode !== "policy_guidance" && <p>{safeText(row.summary)}</p>}
+          {answer.intent_mode !== "policy_guidance" && <p>{safeText(row.summary, Boolean(row.official_policy_text))}</p>}
           <ProvenanceBadge compact status={row.confidence_status} sourceUrl={row.source_url} collectedAt={row.collected_at} />
-          <ResourceButton onClick={() => onOpen(policyTarget(row))}>查看政策专题</ResourceButton>
-        </article>)}
+          <BookmarkButton item={{ type: "policy", id: target.id, title: row.title,
+            policyView: target.view === "grad_paths" || target.view === "public_party" || target.view === "awards_academies" ? target.view : undefined,
+            policySectionId: "sectionId" in target ? target.sectionId : undefined }} />
+          <ResourceButton onClick={() => onOpen(target)}>查看政策专题</ResourceButton>
+        </article>; })}
       </div>
     </section>}
     {(questions.length > 0 || answer.cited_sources.length > 0) && <div className="space-y-3 border-t border-stone pt-3">
@@ -355,8 +459,23 @@ function Reply({ answer, busy, onAsk, onOpen }: {
   </div>;
 }
 
+function SkillGapSummary({ summary }: { summary: Record<string, unknown> }) {
+  const strings = (field: string) => Array.isArray(summary[field]) ? (summary[field] as unknown[]).filter((value): value is string => typeof value === "string") : [];
+  const owned = Array.from(new Set([...strings("known_skills"), ...strings("prior_achievements")]));
+  return <section className="studio-panel p-3">
+    <div className="grid gap-3 sm:grid-cols-2">
+      <div><h3 className="mb-2 text-sm font-semibold text-pine">已有优势技能</h3>
+        {owned.length ? <Tags items={owned} color="pine" /> : <p className="text-xs text-ink-muted">尚未记录已掌握技能</p>}</div>
+      <div><h3 className="mb-2 text-sm font-semibold text-ginkgo">建议优先补齐</h3>
+        <Tags items={strings("priority_gap_skills")} color="ginkgo" /></div>
+    </div>
+    {!!strings("top_matched_skills").length && <p className="mt-3 text-xs text-ink-muted">推荐课题组的重合能力 · {strings("top_matched_skills").join("、")}</p>}
+    {typeof summary.starting_stage_advice === "string" && <p className="mt-2 text-sm">{summary.starting_stage_advice}</p>}
+  </section>;
+}
+
 export function policyTarget({ policy_view: view, policy_target_tab, policy_section_id, policy_tab, title }: PolicyCard): ResourceTarget {
-  if (view === "courses") return { view, id: "credits" };
+  if (view === "courses") return { view, id: "credits", sectionId: policy_section_id };
   if (view && policy_target_tab) return { view, id: policy_target_tab, sectionId: policy_section_id };
   let tab = policy_tab;
   if (tab === "curriculum_credit_rules") return { view: "courses", id: "credits" };

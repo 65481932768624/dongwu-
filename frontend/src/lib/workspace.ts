@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ApiError } from "@/lib/api";
 import type { GoalType, PlannerResponse } from "@/types/api";
+import { safeStudentText } from "./privacy";
 
 export const majors = [
   { id: "ai_2025", name: "人工智能" },
@@ -38,6 +39,8 @@ export interface Profile {
   competition: boolean;
   direction?: string;
   interviewContext?: string;
+  knownSkills?: string[];
+  priorAchievements?: string[];
 }
 
 export type SavedPlan = { plan: PlannerResponse; changes: string[]; warningCap: number };
@@ -85,18 +88,21 @@ export function httpUrl(value?: string) {
 
 export { safeStudentText, safeText } from "./privacy";
 
-export function useStoredState<T>(key: string, initial: T) {
+export function useStoredState<T>(key: string, initial: T, normalize?: (stored: T) => T) {
   const [value, setValue] = useState(initial);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     try {
       const stored = localStorage.getItem(key);
-      if (stored) setValue(JSON.parse(stored) as T);
+      if (stored) {
+        const parsed = JSON.parse(stored) as T;
+        setValue(normalize ? normalize(parsed) : parsed);
+      }
     } catch {
       // Storage can be unavailable in private browsing.
     }
     setReady(true);
-  }, [key]);
+  }, [key, normalize]);
   useEffect(() => {
     if (!ready) return;
     try {
@@ -151,4 +157,61 @@ export function useRemote<T>(key: string, load: () => Promise<T>, enabled = true
   }, [active?.error]);
 
   return { data: active?.error ? undefined : active?.latest, previous: result?.latest, error: active?.error, loading: enabled && !active, retry };
+}
+
+export interface BookmarkItem {
+  type: "outlet" | "direction" | "lab" | "competition" | "policy";
+  id: string;
+  title: string;
+  subtitle?: string;
+  policyView?: "grad_paths" | "public_party" | "awards_academies";
+  policySectionId?: string;
+}
+
+export const bookmarkLabels: Record<BookmarkItem["type"], string> = {
+  outlet: "工作岗位", direction: "学习方向", lab: "科研课题组", competition: "学科竞赛", policy: "校园政策",
+};
+export const bookmarkKey = (item: BookmarkItem) => JSON.stringify([item.type, item.id, item.policyView, item.policySectionId]);
+
+export function sanitizeBookmark(item: BookmarkItem): BookmarkItem {
+  return { ...item, title: safeStudentText(item.title), subtitle: item.subtitle ? safeStudentText(item.subtitle) : undefined };
+}
+
+export function sanitizeBookmarks(items: BookmarkItem[]): BookmarkItem[] {
+  return Array.isArray(items) ? items.filter((item) => item && typeof item.title === "string" &&
+    typeof item.id === "string" && (item.subtitle === undefined || typeof item.subtitle === "string")).map(sanitizeBookmark) : [];
+}
+
+export interface ManualCredits {
+  generalElective: number;
+  cultureArt: number;
+  innovation: number;
+  moduleSupplements?: Record<string, number>;
+}
+export const emptyManualCredits: ManualCredits = { generalElective: 0, cultureArt: 0, innovation: 0 };
+export function useManualCredits() {
+  return useStoredState<Record<string, ManualCredits>>("soopath-manual-credits", {});
+}
+
+export function buildStudyPlanMarkdown(profile: Profile, majorName: string, bookmarks: BookmarkItem[], completedCount: number, totalCredits: number) {
+  const escape = (value: string) => safeStudentText(value).replace(/[\r\n]+/g, " ").replace(/[<>&]/g, (character) =>
+    ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[character] ?? character)).replace(/[\\`*_{}\[\]]/g, "\\$&");
+  const lines = ["# 东吴学途规划书", "", `**学籍** ${escape(majorName)} · ${grades[profile.grade - 1] ?? "本科"}`,
+    `**目标** ${[...profile.goals.map((goal) => goalLabels[goal]), ...(profile.competition ? ["竞赛"] : [])].join("、") || "探索中"}`,
+    `**学分进度** 已勾修 ${completedCount} 门课程 · 已修 ${totalCredits} 学分`, ""];
+  for (const [title, entries] of [["已有技能", profile.knownSkills], ["已有成果", profile.priorAchievements]] as const) {
+    if (entries?.length) lines.push("## " + title, "", ...entries.map((value) => "- " + escape(value)), "");
+  }
+  const context = safeStudentText(profile.interviewContext ?? "").split(/\r?\n/).map(escape).filter(Boolean);
+  if (context.length) lines.push("## 访谈概况", "", ...context.map((value) => "- " + value), "");
+  const safeBookmarks = sanitizeBookmarks(bookmarks);
+  lines.push("## 我的学途清单", "");
+  if (!safeBookmarks.length) lines.push("暂未收藏条目。", "");
+  for (const [type, title] of Object.entries(bookmarkLabels)) {
+    const rows = safeBookmarks.filter((item) => item.type === type);
+    if (rows.length) lines.push("### " + title, "", ...rows.map((item) =>
+      "- " + escape(item.title) + (item.subtitle ? " · " + escape(item.subtitle) : "")), "");
+  }
+  lines.push("学分和政策以苏州大学教务系统及当年正式通知为准。", "");
+  return lines.join("\n");
 }

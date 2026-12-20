@@ -76,8 +76,8 @@ class FullPlatformTest(unittest.TestCase):
         self.assertEqual(len(catalog["discipline_categories"]), 12)
         self.assertEqual(len(self.get("/majors")), 143)
         detailed = self.get("/majors/catalog", {"has_detailed_dag": True})
-        self.assertEqual(detailed["total"], 16)
-        self.assertEqual(self.get("/majors/catalog", {"has_detailed_dag": False})["total"], 127)
+        self.assertEqual(detailed["total"], 28)
+        self.assertEqual(self.get("/majors/catalog", {"has_detailed_dag": False})["total"], 115)
         selected = self.get("/majors/catalog", {
             "q": "architecture_2025", "college": "金螳螂建筑学院", "discipline_category": "工学",
         })["majors"]
@@ -96,15 +96,18 @@ class FullPlatformTest(unittest.TestCase):
                                      plan["total_credits_required"])
                 else:
                     self.assertEqual({m["module_name"]: m["required_credits"] for m in plan["modules"]}, row["module_credits"])
+                    self.assertEqual(len(plan["courses"]), len(row["semester_course_plan"]))
+                    self.assertTrue(all(course["credits"] > 0 for course in plan["courses"]))
                     self.assertEqual(plan["core_courses_by_stage"], row["core_courses_by_stage"])
                     self.assertIn(row["transfer_notes"], plan["transfer_rules"]["tips"])
 
     def test_catalog_academic_evaluation_and_transfer_guidance(self):
         result = self.post("/academic/evaluate", {
-            "major_id": "architecture_2025", "current_semester": 3, "target_transfer_major_id": "cs_2025",
+            "major_id": "ds_bigdata_2025", "current_semester": 3, "target_transfer_major_id": "cs_2025",
         })
-        plan = self.get("/majors/architecture_2025/plan")
+        plan = self.get("/majors/ds_bigdata_2025/plan")
         self.assertFalse(result["has_detailed_dag"])
+        self.assertTrue(result["has_credit_table"])
         self.assertEqual(len(result["course_nodes"]), len(plan["courses"]))
         self.assertEqual(result["total_credits_required"], plan["total_credits_required"])
         self.assertEqual(result["provenance"]["source_url"], plan["source_url"])
@@ -117,7 +120,7 @@ class FullPlatformTest(unittest.TestCase):
 
     def test_deep_outlets_filters_and_chat(self):
         rows = self.get("/outlets")
-        self.assertEqual(len({row["outlet_id"] for row in rows}), 120)
+        self.assertEqual(len({row["outlet_id"] for row in rows}), 260)
         for row in rows:
             self.assertEqual(set(row["hard_skills_matrix"]), MATRIX_KEYS)
             self.assertTrue(all(row["hard_skills_matrix"].values()))
@@ -132,7 +135,7 @@ class FullPlatformTest(unittest.TestCase):
 
     def test_credit_rules_and_scholarships(self):
         bundle = self.get("/policies")
-        self.assertEqual(len(bundle["metadata"]), 7)
+        self.assertEqual(len(bundle["metadata"]), 9)
         rules = bundle["curriculum_credit_rules"]
         electives = rules["general_education_electives"]
         self.assertEqual(electives["total_credits_required"], 10)
@@ -161,19 +164,19 @@ class FullPlatformTest(unittest.TestCase):
         self.assertEqual(first["intake"]["step"], 1)
         self.assertIn("大几", first["question"])
         self.assertEqual(len(first["quick_options"]["grade"]), 4)
-        second = self.post(path, {"intake": first["intake"], "user_input": "大二建筑学"})
+        second = self.post(path, {"protocol_version": 4, "intake": first["intake"], "user_input": "大二建筑学"})
         self.assertEqual(second["intake"]["step"], 2)
         self.assertEqual(second["intake"]["major_id"], "architecture_2025")
         self.assertIn("建筑学", second["question"])
-        third = self.post(path, {"intake": second["intake"], "user_input": "考虑工作、国内考研、考公选调和留学"})
+        third = self.post(path, {"protocol_version": 4, "intake": second["intake"], "user_input": "考虑工作、国内考研、考公选调和留学"})
         self.assertEqual(third["intake"]["step"], 3)
         self.assertEqual(set(third["intake"]["primary_goals"]), {
             "direct_employment", "postgrad_exam", "civil_service", "study_abroad",
         })
-        fourth = self.post(path, {"intake": third["intake"], "user_input": "对 Unity 和图形学有兴趣，我是零基础"})
+        fourth = self.post(path, {"protocol_version": 4, "intake": third["intake"], "user_input": "对 Unity 和图形学有兴趣，我是零基础"})
         self.assertEqual(fourth["intake"]["step"], 4)
         self.assertEqual(fourth["intake"]["skill_level"], "零基础")
-        report = self.post(path, {"intake": fourth["intake"], "user_input": "我想了解大一入党、奖学金、大创和通识选课"})
+        report = self.post(path, {"protocol_version": 4, "intake": fourth["intake"], "user_input": "我想了解大一入党、奖学金、大创和通识选课"})
         self.assertTrue(report["completed"])
         self.assertIn("大二建筑学", report["diagnosis_summary"])
         self.assertTrue(1 <= len(report["recommended_directions"]) <= 3)
@@ -198,7 +201,7 @@ class FullPlatformTest(unittest.TestCase):
         self.assertTrue(report["completed"])
         self.assertFalse(report["guardrail_passed"])
         self.assertTrue(report["show_all_directions_picker"])
-        self.assertEqual(len({row["domain_group"] for row in report["recommended_directions"]}), 8)
+        self.assertEqual(len({row["domain_group"] for row in report["recommended_directions"]}), 17)
         body = json.dumps(report, ensure_ascii=False)
         for value in ("张小明", "2025-1234-5678", "mock@example.edu", "250 元", "50 万"):
             self.assertNotIn(value, body)
@@ -279,7 +282,7 @@ class FullPlatformTest(unittest.TestCase):
                           json.dumps(stem, ensure_ascii=False) if current == stem_path else read_text(current, *args, **kwargs)):
             updated = loader.reload()
         self.assertIsNot(updated, previous)
-        self.assertEqual(len(updated.outlets), 120)
+        self.assertEqual(len(updated.outlets), 260)
         for value in PRIVATE_VALUES + ("7000",):
             self.assertNotIn(value, updated.outlets[0].model_dump_json())
         self.assertEqual([row.public_email for row in previous.labs], [row.public_email for row in updated.labs])
@@ -297,7 +300,7 @@ class FullPlatformTest(unittest.TestCase):
         self.assertEqual(waiting["intake"]["step"], 1)
         self.assertEqual(waiting["intake"]["extra_notes"], "")
         long_notes = "我叫李雷。" * 480
-        interests = self.post(path, {"intake": {"step": 3, "grade": 2, "major_id": "journalism_2025",
+        interests = self.post(path, {"protocol_version": 4, "intake": {"step": 3, "grade": 2, "major_id": "journalism_2025",
             "primary_goals": ["undecided"], "skill_level": "有一些基础", "extra_notes": long_notes},
             "user_input": "钟表修复"})
         self.assertEqual(interests["intake"]["interest_areas"], ["钟表修复"])
@@ -306,7 +309,7 @@ class FullPlatformTest(unittest.TestCase):
         for answer, expected in (("我决定直接找工作", "direct_employment"), ("我决定留学", "study_abroad"),
                                  ("我决定考研", "postgrad_exam"), ("我决定保研", "postgrad_recommend"),
                                  ("我决定考公", "civil_service")):
-            report = self.post(path, {"intake": {**interests["intake"], "extra_notes": "我之前很迷茫"}, "user_input": answer})
+            report = self.post(path, {"protocol_version": 4, "intake": {**interests["intake"], "extra_notes": "我之前很迷茫"}, "user_input": answer})
             self.assertTrue(report["completed"])
             self.assertEqual(report["intake"]["primary_goals"], [expected])
             self.assertFalse(report["show_all_directions_picker"])
@@ -365,7 +368,7 @@ const { policyTarget } = require('./src/components/ConversationalHubView');
 const { chatFromSnapshot } = require('./src/lib/staticAdvisor');
 const amounts = JSON.parse(fs.readFileSync('../data/policies/scholarships_suda.json', 'utf8')).items;
 assert.equal(amounts.length, 7);
-const html = renderToStaticMarkup(React.createElement(ScholarshipList, { items: snapshot.policies.scholarships }));
+const html = renderToStaticMarkup(React.createElement(ScholarshipList, { items: fixture.scholarships }));
 for (const item of amounts) {
   assert.ok(html.includes(item.name), item.name);
   for (const amount of Object.values(typeof item.amount_reference === 'object' ? item.amount_reference : { amount: item.amount_reference })) {
@@ -392,14 +395,14 @@ for (const message of ['中外合作办学与联合培养硕士通道', '港澳�
 }
 assert.equal(undergraduateYears(snapshot.major_plans.clinical_med_5plus3_2025.duration_years) * 2, 10);
 assert.equal(undergraduateYears(snapshot.major_plans.journalism_2025.duration_years) * 2, 8);
-""")
+""", {"scholarships": self.get("/policies")["scholarships"]})
 
     def test_static_interview_guardrails_and_correction_storage(self):
         self.run_frontend(r"""
 const { safeStudentText } = require('./src/lib/privacy');
 const { staticDemoApi } = require('./src/lib/staticDemo');
 const { interviewFromSnapshot, chatFromSnapshot } = require('./src/lib/staticAdvisor');
-const run = (payload) => interviewFromSnapshot(snapshot, payload);
+const run = (payload) => interviewFromSnapshot(snapshot, { protocol_version: 4, ...payload });
 const names = new Set(snapshot.majors_catalog.majors.map((row) => row.major_name));
 for (const name of names) assert.equal(safeStudentText(`我是${name}，大二`, names), `我是${name}，大二`);
 assert.equal(safeStudentText(fixture.academic), fixture.academic);
@@ -471,6 +474,7 @@ react.useRef = (initial) => {
   return hooks[index] ?? (hooks[index] = { current: initial });
 };
 react.useEffect = () => {};
+react.useLayoutEffect = (effect) => effect();
 workspace.useRemote = (key) => ({ data: key === 'interview-majors' ? snapshot.majors_catalog : interviewFromSnapshot(snapshot, {}) });
 api.advisorInterview = async (input) => interviewFromSnapshot(snapshot, input);
 const { ConversationalHubView } = require('./src/components/ConversationalHubView');

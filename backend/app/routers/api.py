@@ -3,7 +3,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -22,7 +22,7 @@ from ..schemas import (
     AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse,
     CorrectionRequest, CorrectionResponse, CounselorOverviewResponse, DirectionDetailResponse, DirectionsCatalogResponse,
     EmailDraftRequest, EmailDraftResponse,
-    LabItem, MajorPlan, MajorSummary, OutletItem, PathwayRecommendRequest, PathwayRecommendResponse,
+    LabItem, LabMatchRequest, MajorPlan, MajorSummary, OutletItem, PathwayRecommendRequest, PathwayRecommendResponse,
     PlannerAdjustRequest, PlannerGenerateRequest, PlannerResponse, PoliciesBundle, TaskItem, WhitelistCatalogMeta,
 )
 
@@ -91,8 +91,27 @@ def academic_evaluate(payload: AcademicEvaluateRequest, data: Data):
 
 
 @router.get("/labs", response_model=list[LabItem])
-def list_labs(data: Data, college: str = "", major_id: str = "", skill: str = "", q: str = ""):
-    return filter_labs(data, college, major_id, skill, q)
+def list_labs(data: Data, college: str = "", major_id: str = "", skill: str = "", q: str = "",
+              mode: Literal["all", "skill_match", "undecided_major_infer"] = "all",
+              known_skills: str = "", completed_skills: str = "", interests: str = ""):
+    return filter_labs(data, college, major_id, skill, q, mode=mode,
+                       known_skills=split_query_list(known_skills), completed_skills=split_query_list(completed_skills),
+                       interests=split_query_list(interests))
+
+
+def split_query_list(value: str) -> list[str]:
+    return [item.strip() for item in value.replace("，", ",").split(",") if item.strip()]
+
+
+@router.post("/labs/match", response_model=list[LabItem])
+def match_labs(payload: LabMatchRequest, request: Request, data: Data):
+    fields, _ = request.app.state.guardrail.filter_fields(payload.model_dump(exclude={"mode"}))
+    return filter_labs(data, mode=payload.mode, **fields)
+
+
+@router.get("/nlu/taxonomy")
+def nlu_taxonomy(data: Data):
+    return data.intent_taxonomy
 
 
 @router.post("/labs/email-draft", response_model=EmailDraftResponse)

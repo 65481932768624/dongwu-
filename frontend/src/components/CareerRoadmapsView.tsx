@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ArrowRight, CalendarDays, ClipboardCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote, useStoredState, type Profile } from "@/lib/workspace";
-import { BulletList, DataNote, Empty, Failure, Loading, MajorPicker, Meter, Source, Tags } from "./WorkspaceUI";
+import { CompareButton, CompareTray, outletCompare, type CompareState } from "./CompareTray";
+import { BookmarkButton, BulletList, DataNote, Empty, Failure, Loading, MajorPicker, Meter, Source, Tags } from "./WorkspaceUI";
 
 const sectors: ReadonlyArray<readonly [string, RegExp]> = [
   ["软件互联网", /软件与后端/],
@@ -21,10 +22,11 @@ const matrixLabels = {
   must_have: "必备硬技能", tools_and_frameworks: "工具与框架", bonus_skills: "进阶加分", campus_foundations: "校内基础课",
 };
 
-export function CareerRoadmapsView({ profile, initialId, onAsk, onContext }: {
-  profile: Profile; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void;
+export function CareerRoadmapsView({ profile, initialId, onAsk, onContext, compare }: {
+  profile: Profile; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void; compare: CompareState;
 }) {
-  const [major, setMajor] = useState("");
+  const [major, setMajor] = useState(initialId === "major" ? profile.major : "");
+  const majorMatches = useRemote(profile.major, () => api.listOutlets({ major_id: profile.major }));
   const [selected, setSelected] = useState(initialId ?? "");
   const [sector, setSector] = useState("");
   const [industry, setIndustry] = useState("");
@@ -70,6 +72,9 @@ export function CareerRoadmapsView({ profile, initialId, onAsk, onContext }: {
         <datalist id="roadmap-skills">{["Python", "SQL", "Java", "Unity", "FPGA", "Figma", "计量经济学", "法律检索"].map((item) =>
           <option key={item} value={item} />)}</datalist>
       </div>
+      <button className="studio-button" type="button" aria-pressed={major === profile.major} onClick={() => setMajor(major === profile.major ? "" : profile.major)}>
+        仅看本专业对口岗位{majorMatches.data ? `（${majorMatches.data.length}）` : ""}
+      </button>
       <details open={major ? true : undefined}><summary className="mb-2 cursor-pointer text-sm font-medium">按关联专业筛选</summary>
         <MajorPicker label="岗位关联专业" value={major} onChange={setMajor} allowAll />
       </details>
@@ -97,9 +102,12 @@ export function CareerRoadmapsView({ profile, initialId, onAsk, onContext }: {
           <Tags items={[outlet.category, outlet.industry_sector].filter(Boolean)} color="lake" />
           <p className="max-w-[72ch] text-sm leading-6 text-ink-secondary">{safeText(outlet.role_summary)}</p>
           <Source value={outlet} />
+          <div className="flex flex-wrap gap-2">
+            <BookmarkButton item={{ type: "outlet", id: outlet.outlet_id, title: outlet.title, subtitle: outlet.category }} />
+            <CompareButton item={outletCompare(outlet)} compare={compare} />
           <button type="button" className="studio-button" onClick={() => onAsk("我想为「" + outlet.title + "」这个岗位做进一步规划，应该先补哪些能力？")}>
             去 AI 参谋规划此岗位 <ArrowRight size={15} />
-          </button>
+          </button></div>
         </header>
         <section className="space-y-3 p-5 lg:p-6">
           <h3 className="section-title">高频 JD 核心要求</h3>
@@ -144,6 +152,7 @@ export function CareerRoadmapsView({ profile, initialId, onAsk, onContext }: {
         <DataNote target={{ type: "outlet", id: outlet.outlet_id }}><Source value={outlet} /></DataNote>
       </article>
     </div>}
+    <CompareTray compare={compare} kind="outlet" />
     {!outlet && <DataNote target={{ type: "outlet", id: "" }} />}
   </>;
 }

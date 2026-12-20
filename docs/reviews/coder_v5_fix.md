@@ -1,0 +1,14 @@
+Fixed all **8 P1 findings and 3 P2 findings**, added a regression test for each P1 in [test_v5_platform.py](/E:/dongwu_xuetu/tests/test_v5_platform.py), and regenerated [demo-snapshot.json](/E:/dongwu_xuetu/frontend/public/demo-snapshot.json).
+
+1. **Privacy.** Redacted standalone student IDs and labeled contact names in both runtimes, sanitized bookmarks and exports, and moved personalized lab matching to a sanitized POST body. Public catalog GET queries remain compatible.
+2. **Pay and financial aid.** Blocked recruitment pay ranges and preserved verified aid amounts, including `2500—5000元` and `3700元/年`, in backend and static advisor replies and cards.
+3. **GPA.** Applied SUDA’s quadratic formula, validated scores and credits, and excluded grade-only courses from GPA while retaining their credits in the display. [SUDA Undergraduate Study Guide](https://jwc.suda.edu.cn/_upload/article/files/12/d7/6fb2682a4a9987886ddd05bd6d06/770d8329-dcf6-45dd-8ebd-eee96a709f6a.pdf#page=37)
+4. **Credit accounting.** Normalized manual inputs, classified 美育 by course name, counted it once within general electives, capped graduation credits by module, and restricted innovation substitutions to eligible elective gaps.
+5. **DAG coverage.** Reconciled listed and required credits for all 28 detailed plans. Partial ledgers now show module-level coverage, accept supplements, and flag graduation clearance for official verification.
+6. **Interview.** Made v5 explicit, aligned Step 3 skill and achievement parsing across both runtimes, and invalidated pending responses on profile switches and restarts.
+7. **Eligibility.** Added prerequisite controls for scholarships, aid, and 推免. Unknown criteria are listed by name, and college- and year-specific requirements require explicit confirmation. [SUDA scholarship rules](https://nano.suda.edu.cn/c4/79/c5793a377977/page.htm) · [SUDA 推免 guidance](https://jwc.suda.edu.cn/_upload/article/files/12/d7/6fb2682a4a9987886ddd05bd6d06/770d8329-dcf6-45dd-8ebd-eee96a709f6a.pdf#page=34)
+8. **Policy links.** Verified every indexed section ID against its rendered destination and opened enclosing details before scrolling.
+
+**P2 polish.** 岗位 and 方向 retain independent comparison selections, catalog credit rows have unique module IDs and fallback React keys, and policy overviews show only top-level highlights. Financial Aid has eight overview cards, with child highlights and Chinese field labels in the relevant details.
+
+**Verification passed.** All 54 tests, data validation, security scan, snapshot sync, frontend typecheck, production build, and static-demo export succeeded. The exported snapshot matches the regenerated source.

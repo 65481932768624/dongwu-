@@ -6,7 +6,7 @@ import httpx
 
 from ..config import OFFICIAL_MODELS, OFFLINE_MODEL, Settings
 from ..data_loader import DataSnapshot
-from ..engines.advisor import structured_reply
+from ..engines.advisor import sanitize_advisor_output, structured_reply
 from ..engines.recommender import (
     GOAL_LABELS, GOAL_POLICY_TERMS, GRADE_LABELS, filter_competitions, filter_labs, filter_outlets,
     key, policy_entries, policy_excerpt,
@@ -185,8 +185,9 @@ class LLMProvider:
         structured = structured_reply(safe_request, data)
         if structured is not None:
             # Catalog entities are already cleaned by the loader, which preserves public office contacts.
-            text, output_passed = self.guardrail.filter_fields(structured.model_dump(include={
+            text, output_passed = sanitize_advisor_output(self.guardrail, structured.model_dump(include={
                 "reply", "suggested_actions", "follow_up_questions", "policy_cards", "cited_sources",
+                  "understood_signals", "excluded_notes", "skill_gap_summary",
             }), major_names=major_names)
             text["cited_sources"] = [CitedSource.model_validate(source) for source in text["cited_sources"]
                                      if source["url"].startswith(("https://", "http://"))]

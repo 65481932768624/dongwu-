@@ -26,7 +26,7 @@ const config: Config = {
           muted: "#647285",
         },
         pine: {
-          DEFAULT: "#1F6E58",
+          DEFAULT: "#1F6E5C",
           soft: "#EEF7F4",
           border: "#C3E3D8",
         },
@@ -36,7 +36,7 @@ const config: Config = {
           border: "#C6DAEE",
         },
         ginkgo: {
-          DEFAULT: "#B7791F",
+          DEFAULT: "#B4691E",
           soft: "#FDF6E9",
           border: "#EED7AE",
         },

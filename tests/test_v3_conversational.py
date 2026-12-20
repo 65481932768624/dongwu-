@@ -34,25 +34,26 @@ class ConversationalUpgradeTest(unittest.TestCase):
 
     def test_catalog_coverage_and_cross_college_detail(self):
         catalog = self.get("/directions")
-        self.assertEqual(catalog["total"], 30)
-        self.assertEqual(len(catalog["directions"]), 30)
-        self.assertEqual(len(catalog["domain_groups"]), 8)
+        self.assertEqual(catalog["total"], 60)
+        self.assertEqual(len(catalog["directions"]), 60)
+        self.assertEqual(len(catalog["domain_groups"]), 17)
         self.assertEqual(len(self.get("/majors")), 143)
-        self.assertEqual(len(self.get("/outlets")), 120)
+        self.assertEqual(len(self.get("/outlets")), 260)
         labs = self.get("/labs")
-        self.assertEqual(len({row["lab_id"] for row in labs}), 156)
-        self.assertEqual(len({row["college"] for row in labs}), 22)
+        self.assertEqual(len({row["lab_id"] for row in labs}), 210)
+        self.assertEqual(len({row["college"] for row in labs}), 29)
         competitions = self.get("/competitions")
-        self.assertEqual(len({row["comp_id"] for row in competitions}), 65)
+        self.assertEqual(len({row["comp_id"] for row in competitions}), 127)
         self.assertEqual({row["tier"] for row in competitions}, {"T0", "T1", "T2", "T3"})
         self.assertEqual(len(self.get("/competitions/whitelist-84")["items"]), 84)
         filtered = self.get("/directions", params={"domain_group": "游戏与图形", "q": "ＯｐｅｎＧＬ"})
         self.assertEqual(filtered["total"], len(filtered["directions"]))
         self.assertEqual(filtered["directions"][0]["direction_id"], "computer_graphics_rendering")
-        self.assertEqual(len(filtered["domain_groups"]), 8)
+        self.assertEqual(len(filtered["domain_groups"]), 17)
         detail = self.get("/directions/mcu_embedded_hardware")
         self.assertTrue(detail["direction"]["not_limited_to_major"])
-        self.assertTrue(all(detail["direction"]["what_to_learn"].values()))
+        self.assertTrue(all(detail["direction"]["what_to_learn"][field]
+                            for field in ("extracurricular_core", "campus_foundations", "advanced_topics")))
         self.assertEqual(len(detail["direction"]["what_to_do"]), 3)
         self.assertGreaterEqual(len({row["college"] for row in detail["matched_labs"]}), 2)
         self.assertTrue(any("电子设计" in row["name"] for row in detail["matched_competitions"]))
@@ -97,7 +98,7 @@ class ConversationalUpgradeTest(unittest.TestCase):
                 result = self.chat(question)
                 self.assertEqual(result["intent_mode"], "undecided_explore_all")
                 self.assertTrue(result["show_all_directions_picker"])
-                self.assertEqual(len({row["domain_group"] for row in result["recommended_directions"]}), 8)
+                self.assertEqual(len({row["domain_group"] for row in result["recommended_directions"]}), 17)
         result = self.chat("我想深入了解「机器人与具身智能」方向", [{"role": "user", "content": "我很迷茫"}])
         self.assertEqual(result["intent_mode"], "targeted_recommendation")
         self.assertFalse(result["show_all_directions_picker"])
@@ -106,7 +107,7 @@ class ConversationalUpgradeTest(unittest.TestCase):
         bundle = self.get("/policies")
         self.assertEqual(set(bundle["metadata"]), {
             "advancement", "all_advancement", "party_youth_league", "study_abroad", "scholarships", "entrepreneurship",
-            "curriculum_credit_rules",
+            "curriculum_credit_rules", "financial_aid", "campus_calendar",
         })
         self.assertEqual(len(bundle["all_advancement"]["sections"]), 6)
         self.assertEqual(len(bundle["party_youth_league"]["party_membership"]["five_stages"]), 5)
