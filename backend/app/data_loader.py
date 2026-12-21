@@ -13,10 +13,12 @@ from urllib.parse import urlsplit
 from pydantic import ValidationError
 
 from .engines.academic_graph import module_credit_totals
+from .experience_validation import complete_experiences
+from .catalog_privacy import catalog_privacy_issues, is_student_catalog
 from .llm.guardrail import OFFICIAL_AID_FILES, Guardrail
 from .schemas import (
     AllMajorsCatalogResponse, CatalogMajorItem, CompetitionItem, CourseItem, CrossMajorRole,
-    DirectionItem, DirectionsCatalogResponse, LabItem, MajorPlan, ModuleRequirement,
+    DirectionItem, DirectionsCatalogResponse, InterviewQuestionItem, InterviewRoundItem, LabItem, MajorPlan, ModuleRequirement,
     OutletItem, PaperItem, PoliciesBundle, RoadmapStage, TransferEquivalence, TransferRules,
     WhitelistCatalogMeta, WhitelistSummaryItem,
 )
@@ -270,7 +272,8 @@ def load_direction(fields: dict) -> DirectionItem | None:
 def load_outlet(fields: dict) -> OutletItem | None:
     fields = with_aliases(fields, outlet_id=("id",), title=("name",))
     for key in ("related_majors", "jd_core_requirements", "must_have_skills", "bonus_skills",
-                "recommended_projects", "recommended_certs_or_tools", "typical_employers"):
+                "recommended_projects", "recommended_certs_or_tools", "typical_employers",
+                "daily_workflow", "resume_star_examples", "career_ladder", "reality_check_pitfalls", "portfolio_checklist"):
         fields[key] = strings(fields.get(key))
     matrix = fields.get("hard_skills_matrix")
     fields["hard_skills_matrix"] = {key: strings(value) for key, value in matrix.items()} if isinstance(matrix, dict) else {}
@@ -283,6 +286,16 @@ def load_outlet(fields: dict) -> OutletItem | None:
         if (stage := validated(RoadmapStage, {**entry, "topics": strings(entry.get("topics")),
                                              "deliverables": strings(entry.get("deliverables"))}))
     ]
+    rounds = []
+    for entry in items(fields.get("interview_rounds")):
+        questions = [
+            question for raw in items(entry.get("sample_questions"))
+            if (question := validated(InterviewQuestionItem, with_aliases(raw))) and question.q.strip()
+        ]
+        round_item = validated(InterviewRoundItem, {**with_aliases(entry), "sample_questions": questions})
+        if round_item and round_item.round.strip():
+            rounds.append(round_item)
+    fields["interview_rounds"] = rounds
     return validated(OutletItem, fields)
 
 
@@ -337,12 +350,22 @@ class DataLoader:
         self._snapshot = None
         self._outlet_counts: dict[Path, int] = {}
 
-    def _read(self, path: Path):
+    def _read(self, path: Path, *, strict: bool = True):
         raw = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(raw, (dict, list)):
             raise ValueError("Expected a JSON object or array")
+        if path.name == "v6_experiences.json" and not complete_experiences(raw):
+            raise ValueError("Incomplete v7.0 experiences")
+        if is_student_catalog(path):
+            if issues := catalog_privacy_issues(raw):
+                if not strict and path.parent.name == "pathways":
+                    # Preserve live availability for legacy outlet imports after removing the private prose.
+                    return self._guardrail.clean_data(raw, free_text=True, preserve_public_email=True)
+                location, category, _ = issues[0]
+                raise ValueError(f"{path.name}: {category} at {location}")
+            return raw
         return self._guardrail.clean_data(
-            raw, free_text=path.parent.name == "pathways",
+            raw,
             preserve_scholarship=path.name in OFFICIAL_AID_FILES,
         )
 
@@ -374,14 +397,24 @@ class DataLoader:
                 except OSError:
                     logger.warning("Unable to stat data file %s", path.name)
                     failed = True
+            experiences_path = self.data_dir / "interactive/v6_experiences.json"
+            if experiences_path not in signatures:
+                if strict and (major_catalog_path in signatures or self._snapshot and self._snapshot.experiences):
+                    raise ValueError("Missing v7.0 experiences source")
+                if self._snapshot and self._snapshot.experiences:
+                    return self._snapshot
             signature = (today, signatures)
-            if self._snapshot is not None and (failed or (not force and signature == self._signature)):
+            if failed and strict:
+                raise ValueError("Unable to inspect the complete source snapshot")
+            if self._snapshot is not None and (failed or (not strict and not force and signature == self._signature)):
                 return self._snapshot
             loaded = {}
             for path in signatures:
                 try:
-                    loaded[path] = self._read(path)
-                except (OSError, ValueError):
+                    loaded[path] = self._read(path, strict=strict)
+                except (OSError, ValueError) as exc:
+                    if strict:
+                        raise ValueError(f"Invalid source data in {path.name}") from exc
                     logger.warning("Unable to read or parse data file %s", path.name)
                     if self._snapshot is not None:
                         return self._snapshot

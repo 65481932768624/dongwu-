@@ -529,7 +529,7 @@ assert.equal(scrolled, true);
                                             capture_output=True, encoding="utf-8", timeout=60)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             snapshot = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(snapshot["version"], "6.0")
+            self.assertEqual(snapshot["version"], "7.0")
             self.assertEqual(len(snapshot["major_plans"]), 143)
             self.assertEqual(len(snapshot["outlets"]), 260)
             self.assertEqual(len(snapshot["labs"]), 210)

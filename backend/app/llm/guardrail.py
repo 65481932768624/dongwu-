@@ -7,11 +7,23 @@ from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
 PAY_MODIFIER = r"(?:约莫|大约|大概|大致|约为|约|将近|接近|左右|上下|[:=\s])"
 MONEY_START = r"[¥$￥\d零一二两三四五六七八九十百千万]"
 
+DAY_OR_HOUR = r"(?:天|日|小时|钟头|时|h(?:ou)?rs?\b|hours?\b|days?\b)"
+RATE_AMOUNT = r"(?:[¥$]\s*)?(?:\d[\d,.]*|[零一二两三四五六七八九十百千万]+)"
+DAILY_HOURLY_PAY = (
+    rf"(?<![a-z0-9]){RATE_AMOUNT}\s*(?:人民币|元|块钱?|[kw千万元])?\s*[/／]\s*(?:{DAY_OR_HOUR}|月|months?\b)"
+    rf"|(?:日给|时给|日结|月结|每天|每日|每小时|按天给|按小时给|月给)\s*(?:给|发)?{PAY_MODIFIER}*{RATE_AMOUNT}"
+    rf"\s*(?:元|块钱?|人民币|[kw千万元](?![a-z])|(?=$|[，。！？；,!?;）)]))"
+    rf"|{RATE_AMOUNT}\s*(?:元|块钱?|人民币)\s*(?:一|每)\s*(?:{DAY_OR_HOUR}|个?月)"
+    r"|\b(?:day|daily|hourly|monthly)[ -]+(?:pay[ -]+)?rate\b"
+)
+# Currency amounts without a unit may follow an explicit pay verb.
+DAY_PAY_VERB = rf"(?:日给|时给|日结|月结|按天给|按小时给|每天给|每小时给|每日给)\s*{PAY_MODIFIER}*{RATE_AMOUNT}"
+
 COMMERCIAL_SALARY = re.compile(
     r"薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|基本|税前|税后|实习|总)薪"
     r"|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖"
     rf"|(?:月|年|日)(?:收入|入账|入(?={PAY_MODIFIER}*{MONEY_START}))"
-    rf"|每小时{PAY_MODIFIER}*{MONEY_START}"
+    rf"|{DAILY_HOURLY_PAY}|{DAY_PAY_VERB}"
     rf"|(?:到手|税前|税后)(?={PAY_MODIFIER}*{MONEY_START})|\d+\s*薪"
     r"|\b(?:salar(?:y|ies)|wages?|payroll|pay\s*(?:grade|band|range|rate|scale|package)|base\s*pay|"
     r"compensation|remuneration|take[- ]home pay|stipends?|earnings|paid\s+per)\b",
@@ -37,9 +49,17 @@ SEPARATED_STUDENT_ID = re.compile(
 DATE_OR_YEAR_RANGE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{4}[-\s](?:19|20)\d{2}")
 GENERIC_CLASSMATE = r"各位|所有|全体|本科|大[一二三四]|新生|本校|在校|参军|迷茫|优秀|困难|退役|转专业"
 GENERIC_CLASSMATE_SUFFIX = re.compile(rf"(?:{GENERIC_CLASSMATE})$")
+# The surname pattern can start inside a longer academic qualifier.
+ACADEMIC_CLASSMATE_SUFFIX = re.compile(
+    r"(?:理工或经管|高分子|工程管理|冶金与力学|文商背景|英语强背景|文商跨转|非视觉方向|公共卫生)$"
+)
+CLASSMATE_INSTRUCTION = re.compile(r"同学\s*[:=]\s*(?:聚焦|掌握|在虚拟机)")
+COMMON_SURNAME = r"欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶白米岳关康仇涂艾单翟牟冉欧]"
+STANDALONE_NAME = re.compile(rf"(?:{COMMON_SURNAME})[\u3400-\u9fff]{{1,2}}")
+ACADEMIC_LABELS = frozenset("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split())
 CLASSMATE_NAME = re.compile(
     rf"(?:{GENERIC_CLASSMATE})(?=同学)"
-    r"|((?:欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶])"
+    rf"|((?:{COMMON_SURNAME})"
     r"(?:(?!同学)[\u3400-\u9fff]){1,3})(?=同学)"
 )
 CONTACT_NAME = re.compile(
@@ -52,7 +72,7 @@ EMAIL = re.compile(
 )
 NAME = re.compile(
     r"((?:我叫|姓名(?:是|为|(?=\s*[:=])|(?=[\u3400-\u9fff])))[ \t]*[:=]?[ \t]*[「『“\"']?)"
-    r"((?!(?:和|及|与|填写|一栏|字段|信息|加密|脱敏))"
+    r"((?!(?:和|及|与|填写|一栏|字段|信息|加密|脱敏|住院号))"
     r"[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))"
     r"[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)"
 )
@@ -104,18 +124,35 @@ EMAIL_REDACTION = "[已脱敏邮箱]"
 NAME_REDACTION = "[已脱敏姓名]"
 
 
+def is_public_campus_email(address: str) -> bool:
+    return address.rsplit("@", 1)[-1].lower() == "suda.edu.cn"
+
+
 class Guardrail:
     def __init__(self) -> None:
         self._counts: Counter[str] = Counter()
         self._lock = Lock()
 
     def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True,
-                    major_names=(), preserve_scholarship: bool = False) -> tuple[str, bool]:
+                    major_names=(), preserve_scholarship: bool = False,
+                    preserve_public_email: bool = False) -> tuple[str, bool]:
         normalized = normalize("NFKC", text)
         filtered = normalized
         student_ids = emails = names = 0
         if free_text:
-            filtered, emails = EMAIL.subn(EMAIL_REDACTION, filtered)
+            label = filtered.strip().strip("「」『』“”\\\"'").strip()
+            if (STANDALONE_NAME.fullmatch(label) and label not in ACADEMIC_LABELS
+                    and label not in major_names):
+                filtered = NAME_REDACTION
+                names += 1
+            def redact_email(match):
+                nonlocal emails
+                if preserve_public_email and is_public_campus_email(match[0]):
+                    return match[0]
+                emails += 1
+                return EMAIL_REDACTION
+
+            filtered = EMAIL.sub(redact_email, filtered)
             filtered, student_ids = LABELED_STUDENT_ID.subn(r"\g<1>" + STUDENT_ID_REDACTION, filtered)
         filtered, phones = PHONE.subn(PHONE_REDACTION, filtered)
         if free_text:
@@ -130,9 +167,18 @@ class Guardrail:
             filtered = SEPARATED_STUDENT_ID.sub(redact_separated_id, filtered)
             filtered, unlabeled_ids = STUDENT_ID.subn(STUDENT_ID_REDACTION, filtered)
             student_ids += unlabeled_ids
-            filtered, names = NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
-            filtered, contact_names = CONTACT_NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
-            names += contact_names
+            filtered, labeled_names = NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
+            names += labeled_names
+
+            def redact_contact(match):
+                nonlocal names
+                qualifier = filtered[max(0, match.start() - 3):match.start()]
+                if qualifier.endswith(("跨专业", "跨转", "系统的")) and CLASSMATE_INSTRUCTION.match(match[0]):
+                    return match[0]
+                names += 1
+                return match[1] + NAME_REDACTION
+
+            filtered = CONTACT_NAME.sub(redact_contact, filtered)
             intro_names = 0
 
             def redact_intro(match):
@@ -146,7 +192,9 @@ class Guardrail:
             names += intro_names
             def redact_classmate(match):
                 nonlocal names
-                if match.lastindex is None or re.search(r"[的们位名届级]", match[1]) or GENERIC_CLASSMATE_SUFFIX.search(match[1]):
+                if (match.lastindex is None or re.search(r"[的们位名届级]", match[1])
+                        or GENERIC_CLASSMATE_SUFFIX.search(match[1])
+                        or ACADEMIC_CLASSMATE_SUFFIX.search(filtered[max(0, match.end() - 8):match.end()])):
                     return match[0]
                 names += 1
                 return NAME_REDACTION
@@ -228,15 +276,18 @@ class Guardrail:
             return value, True
         return urlunsplit(url._replace(query=url.query if query_passed else "", fragment=url.fragment if fragment_passed else "")), False
 
-    def clean_data(self, value, *, preserve_scholarship: bool = False, free_text: bool = False):
+    def clean_data(self, value, *, preserve_scholarship: bool = False, free_text: bool = False,
+                   preserve_public_email: bool = False):
         """Sanitize source data while preserving catalog IDs, scholarship tiers, and public contact fields."""
         if isinstance(value, str):
             return self.filter_text(value, audit=False, free_text=free_text,
-                                    preserve_scholarship=preserve_scholarship)[0]
+                                    preserve_scholarship=preserve_scholarship,
+                                    preserve_public_email=preserve_public_email)[0]
         if type(value) is int and PHONE.fullmatch(str(value)):
             return PHONE_REDACTION
         if isinstance(value, list):
-            return [self.clean_data(item, preserve_scholarship=preserve_scholarship, free_text=free_text) for item in value]
+            return [self.clean_data(item, preserve_scholarship=preserve_scholarship, free_text=free_text,
+                                    preserve_public_email=preserve_public_email) for item in value]
         if isinstance(value, dict):
             return {
                 self.clean_data(key, free_text=free_text): self.filter_url(item, audit=False)[0]
@@ -244,6 +295,7 @@ class Guardrail:
                     item,
                     preserve_scholarship=preserve_scholarship or not free_text and key in ACADEMIC_FIELDS,
                     free_text=free_text,
+                    preserve_public_email=preserve_public_email,
                 )
                 for key, item in value.items()
                 if not SALARY_TERMS.search(normalize("NFKC", key.replace("_", " ")))

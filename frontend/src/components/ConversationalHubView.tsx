@@ -1,5 +1,7 @@
 "use client";
 
+import { outletRequiredSkills } from "@/lib/matching";
+
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { ArrowRight, Compass, Send, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
@@ -13,16 +15,16 @@ import { BookmarkButton, BulletList, Failure, Loading, MajorPicker, PageHeading,
 
 export type ResourceTarget = { view: "directions" | "outlets" | "labs" | "competitions" | "courses"; id: string; sectionId?: string; mode?: "all" | "skill_match" | "undecided_major_infer" }
   | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string; jargon?: string }
-  | { view: "play"; id: "simulator" | "quiz" | "debates" };
+  | { view: "play"; id: "simulator" | "quiz" | "debates"; debateId?: string; archetypeId?: string };
 export type ChatPrompt = { text: string; send?: boolean };
 
 const starters = [
   "大二想了解当兵入伍政策（转专业/考研加分/学费补偿），顺便看看智能车和电赛什么时候报名",
   "家里条件一般，大一能申请哪些贫困助学金、助学贷款和勤工助学？",
   "我数学不好不想写代码，但喜欢内容策划或视觉设计，有哪些出路？",
-  "想参加码蹄杯、百度之星和蓝桥杯，大一怎么规划算法与项目？",
+  "T0 硬核竞赛怎么选？想对比西门子杯、电赛、智能车、中国机器人大赛、码蹄杯和百度之星。",
   "我还没想好要干什么，按我的专业未来会学的能力能进哪些课题组？",
-  "我想了解大一入团入党五阶段、通识选修10学分（含文化与艺术2学分）和转专业政策。",
+  "苏州园区有哪些本科直通岗位？能按校招面试轮次给我模拟题和准备思路吗？",
 ];
 
 export function directionQuestion(name: string) {
@@ -396,7 +398,8 @@ function Reply({ answer, busy, onAsk, onOpen }: {
       <div className="advisor-cards direction-cards">
         {answer.recommended_outlets.map((row) => <article key={row.outlet_id} className="advisor-card">
           <h4>{safeText(row.title)}</h4>
-          <h5>必备硬技能</h5><Tags items={row.hard_skills_matrix.must_have ?? row.must_have_skills} color="lake" />
+          <Tags items={[row.degree_preference ?? "", row.suzhou_ecosystem_fit ?? ""].filter(Boolean)} color="pine" />
+          <h5>必备硬技能</h5><Tags items={outletRequiredSkills(row)} color="lake" />
           <h5>高频 JD 要点</h5><BulletList items={row.jd_core_requirements.slice(0, 2)} />
           <BookmarkButton item={{ type: "outlet", id: row.outlet_id, title: row.title }} />
           <Source value={row} compact />
@@ -440,8 +443,9 @@ function Reply({ answer, busy, onAsk, onOpen }: {
       <div className="advisor-cards">
         {answer.recommended_competitions.map((row) => <article key={row.comp_id} className="advisor-card">
           <h4><Tier tier={row.tier} /> {safeText(row.name)}</h4>
+          {row.hard_tech_track && <Tags items={[row.hard_tech_track]} color="lake" />}
           <p>企业认可度 {safeText(row.enterprise_recognition)} · 保研认可度 {safeText(row.postgrad_recognition)}</p>
-          <BookmarkButton item={{ type: "competition", id: row.comp_id, title: row.name }} />
+          <BookmarkButton item={{ type: "competition", id: row.comp_id, title: row.name, tier: row.tier, subtitle: row.tier }} />
           <Source value={row} compact />
           <ResourceButton onClick={() => onOpen({ view: "competitions", id: row.comp_id })}>查看竞赛详情</ResourceButton>
         </article>)}

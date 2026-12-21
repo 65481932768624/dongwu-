@@ -1,6 +1,7 @@
 """Deterministic query expansion using the local campus taxonomy."""
 
 import re
+from collections import Counter
 from collections.abc import Sequence
 from functools import lru_cache
 
@@ -38,7 +39,29 @@ COMPETITION_SHORTCUTS = {
     "临床技能": ("临床", "技能"), "蓝桥": ("蓝桥杯",), "电赛": ("电子设计竞赛",),
     "天梯": ("天梯赛",), "码蹄": ("码蹄杯",), "打acm": ("icpc",),
     "工训": ("工训赛",), "无人机": ("无人机", "创新设计"),
+    "西门子杯": ("西门子杯",), "智能车": ("智能汽车竞赛",), "crc": ("中国机器人大赛",),
+    "中国机器人大赛": ("中国机器人大赛",), "码蹄杯": ("码蹄杯",), "百度之星": ("百度之星",),
+    "集创赛": ("集成电路创新创业大赛",), "嵌入式": ("嵌入式芯片与系统设计竞赛",), "工训赛": ("工训赛",),
 }
+COMPETITION_EDITIONS = {
+    "comp_nuedc_even_ti": "comp_nuedc",
+    "comp_smartcar_outdoor": "comp_smartcar",
+}
+T0_COMPETITION_PATTERN = re.compile(r"(?<![a-z0-9])t0(?![a-z0-9])|硬核(?:竞赛|比赛|赛事|国赛)|顶尖硬核")
+CAREER_FILTER_CUES = {
+    "degree_preference": {
+        "本科直通": r"本科直通", "本硕兼收（本科可冲）": r"本硕兼收|本科可冲", "建议读研深造": r"建议读研(?:深造)?",
+    },
+    "cross_major_difficulty": {
+        "跨专业友好": r"跨专业友好|跨专业转入友好", "需补核心基础": r"需补核心基础", "强专业壁垒": r"强专业壁垒",
+    },
+    "suzhou_ecosystem_fit": {
+        "苏州优势集群": r"苏州(?:工业)?园区|苏州优势集群", "长三角高需求": r"长三角高需求", "全国通用岗": r"全国通用岗",
+    },
+}
+CAREER_NEGATION = re.compile(r"(?:不考虑|不要|不想|排除|避开|不选|不推荐)\s*(?:考虑|选择|推荐|要|找|看|推|筛选)?\s*(?:标为|属于|偏向|要求)?\s*[「“\"]?\s*$")
+CAREER_LIST_JOIN = re.compile(r"\s*(?:岗位|方向|类型|职类)?\s*[」”\"]?\s*(?:[、/]|和|或|以及|及)\s*[「“\"]?\s*")
+INTERVIEW_PREP_PATTERN = re.compile(r"面试(?:真题|模拟题|练习题|题)|校招面试")
 EXPLORE_PATTERN = re.compile(r"能(?:干|做)(?:啥|什么)|想做点什么|不知道|没想好|迷茫")
 
 
@@ -61,29 +84,81 @@ def phrase_pattern(phrase: str):
     return ascii_term(phrase) if phrase.isascii() else re.compile(re.escape(phrase))
 
 
-def competition_matches(message: str, data: DataSnapshot, hits=()):
+def competition_matches(message: str, data: DataSnapshot, hits=(), tracks=()):
     ranked = []
+    named = set()
+    top_tier = T0_COMPETITION_PATTERN.search(message)
+    fallback_tracks = Counter()
     for row in data.competitions:
+        if (top_tier and row.tier != "T0") or (tracks and row.hard_tech_track not in tracks):
+            continue
         name = key(row.name)
         fragments = {name, key(re.split(r"[（(]", row.name, maxsplit=1)[0].strip("“”"))}
         fragments.update(key(term) for term in re.findall(r'[（(“]([^）)”]+)[）)”]', row.name))
         aliases = {key(term) for term in (*row.aliases, *COMPETITION_ALIASES.get(row.comp_id, ()))}
         fragments.update(aliases)
-        score = max((20 + min(25, len(term)) for term in fragments
-                     if (len(term) >= 3 or term in aliases and len(term) == 2 and not term.isascii())
-                     and term_in(term, message)), default=0)
+        explicit_score = max((20 + min(25, len(term)) for term in fragments
+                              if (len(term) >= 3 or term in aliases and len(term) == 2 and not term.isascii())
+                              and term_in(term, message)), default=0)
+        # Literal names and aliases outrank catalog terms inferred from a broader nickname.
+        score = 2 * explicit_score
         for trigger, intent in hits:
             canonical = key(intent["canonical"])
             if any(term_in(term, canonical) for term in fragments if len(term) >= 3):
                 score = max(score, 36)
             elif term_in(trigger, name):
                 score = max(score, 32)
-        for alias, terms in COMPETITION_SHORTCUTS.items():
-            if term_in(alias, message) and all(term_in(term, name) for term in terms):
-                score = max(score, 30)
+        shortcut = any(term_in(alias, message) and all(term_in(term, name) for term in terms)
+                       for alias, terms in COMPETITION_SHORTCUTS.items())
+        if shortcut:
+            score = max(score, 30) if row.tier != "T0" else max(score, 44) + 14
+        if explicit_score or shortcut:
+            named.add(row.comp_id)
+        if row.hard_tech_track and term_in(key(row.hard_tech_track), message):
+            score = max(score, 10)
         if score:
-            ranked.append((score, row.comp_id))
-    return [row_id for _, row_id in sorted(ranked, key=lambda pair: -pair[0])[:8]]
+            ranked.append((-score, -explicit_score, row.tier, row.comp_id))
+        elif top_tier:
+            # Spread a general T0 shortlist across tracks while keeping named matches first.
+            ranked.append((fallback_tracks[row.hard_tech_track], 0, row.tier, row.comp_id))
+            fallback_tracks[row.hard_tech_track] += 1
+    ranked_ids = [row_id for _, _, _, row_id in sorted(ranked, key=lambda entry: entry[:3])]
+    family = lambda row_id: COMPETITION_EDITIONS.get(row_id, row_id)
+    families = {family(row_id) for row_id in named}
+    if not families:
+        return ranked_ids[:5]
+    # The limit counts families. Keep qualifying alternate editions with the named family.
+    primary = {}
+    for row_id in ranked_ids:
+        if family(row_id) in families:
+            primary.setdefault(family(row_id), row_id)
+    remaining = [row_id for row_id in ranked_ids if family(row_id) not in families]
+    extra = max(0, max(6, len(families)) - len(primary))
+    return [*primary.values(), *(row_id for row_id in ranked_ids if family(row_id) in primary
+                                 and row_id != primary[family(row_id)]), *remaining[:extra]]
+
+
+def career_preferences(message: str):
+    cues = sorted((match.start(), match.end(), field, value)
+                  for field, options in CAREER_FILTER_CUES.items() for value, pattern in options.items()
+                  for match in re.finditer(pattern, message))
+    included, excluded, positive = {}, {}, []
+    previous_end = 0
+    previous_negative = False
+    for start, end, field, value in cues:
+        gap = message[previous_end:start]
+        negative = bool(CAREER_NEGATION.search(gap) or (previous_negative and CAREER_LIST_JOIN.fullmatch(gap)))
+        if negative:
+            excluded.setdefault(field, [])
+            if value not in excluded[field]:
+                excluded[field].append(value)
+        else:
+            positive.append((field, value))
+        previous_end, previous_negative = end, negative
+    for field, value in positive:
+        if value not in excluded.get(field, ()):
+            included.setdefault(field, value)
+    return included, excluded
 
 
 def understand_query(message: str, data: DataSnapshot, *, major_id: str | None = None,
@@ -149,19 +224,35 @@ def understand_query(message: str, data: DataSnapshot, *, major_id: str | None =
         names = [available[direction_id] for direction_id in alternatives if direction_id in available]
         if names:
             signals.append("匹配替代方向：" + "、".join(names[:3]))
-    competition_ids = competition_matches(masked, data, [(trigger, row) for trigger, row in hits if row["intent"] == "competition"])
+    competition_text = masked
+    for direction in data.directions.directions:
+        label = key(direction.name)
+        for left, right in (("「", "」"), ("“", "”")):
+            competition_text = competition_text.replace(left + label + right, " ")
+    tracks = {row.hard_tech_track for row in data.competitions if term_in(key(row.hard_tech_track), competition_text)}
+    competition_ids = competition_matches(competition_text, data, [
+        (trigger, row) for trigger, row in hits if row["intent"] == "competition" and term_in(trigger, competition_text)
+    ], tracks)
     if competition_ids:
         names = {row.comp_id: row.name for row in data.competitions}
         signals.append("识别到竞赛：" + "、".join(names[comp_id] for comp_id in competition_ids[:3]))
+    career_filters, excluded_career_filters = career_preferences(masked)
+    interview_prep = bool(INTERVIEW_PREP_PATTERN.search(masked))
+    signals.extend(f"岗位筛选：{value}" for value in career_filters.values())
+    signals.extend(f"排除岗位：{value}" for values in excluded_career_filters.values() for value in values)
+    if interview_prep:
+        signals.append("识别到校招面试备考需求")
     canonicals = list(dict.fromkeys(entry["canonical"] for entry in entries if entry["intent"] != "negative"))
     signals.extend(f"识别到：{label}" for label in canonicals[:5])
     return {
         "intents": list(dict.fromkeys([*(entry["intent"] for entry in entries),
                                       *(["competition"] if competition_ids else []),
+                                      *(["career"] if career_filters or excluded_career_filters or interview_prep else []),
                                       *(["exploration"] if EXPLORE_PATTERN.search(text) else [])])),
         "canonical_intents": canonicals, "matched_phrases": [trigger for trigger, _ in hits],
         "keywords": collect(entries, "keywords"), "direction_ids": collect(entries, "direction_ids"),
-        "policy_tabs": tabs, "competition_ids": competition_ids,
+        "policy_tabs": tabs, "competition_ids": competition_ids, "competition_tracks": tracks,
+        "career_filters": career_filters, "excluded_career_filters": excluded_career_filters, "interview_prep": interview_prep,
         "excluded_tags": [row["constraint_id"] for row in constraints],
         "downweight_direction_ids": excluded_ids, "downweight_keywords": collect(constraints, "downweight_keywords"),
         "recommended_direction_ids": alternatives, "gentle_notes": [row["gentle_note"] for row in constraints],

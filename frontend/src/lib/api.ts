@@ -3,7 +3,7 @@ import type {
   AdvisorChatRequest,
   AdvisorChatResponse,
   AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse, MajorCatalogFilters, OutletFilters,
-  CompetitionItem,
+  CompetitionItem, CompetitionFilters, OutletResourcesResponse,
   CounselorOverviewResponse,
   DirectionDetailResponse,
   DirectionsCatalogResponse,
@@ -21,6 +21,7 @@ import type {
   V6Experiences,
 } from "@/types/api";
 
+import { completeExperiences, experienceError } from "./experienceValidation";
 import { staticDemoApi } from "./staticDemo";
 import { sanitizeLabFilters } from "./privacy";
 
@@ -148,15 +149,24 @@ export const api = {
     if (params?.category) qs.set("category", params.category);
     if (params?.industry_sector) qs.set("industry_sector", params.industry_sector);
     if (params?.skill) qs.set("skill", params.skill);
+    for (const field of ["degree_preference", "cross_major_difficulty", "suzhou_ecosystem_fit"] as const) {
+      const value = params?.[field];
+      if (value) qs.set(field, value);
+    }
     if (params?.q) qs.set("q", params.q);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return request<OutletItem[]>(`/outlets${suffix}`);
   },
 
-  listCompetitions: (params?: { tier?: string; major_id?: string; q?: string }) => {
+  getOutletResources: (outletId: string) => USE_STATIC
+    ? staticDemoApi.getOutletResources(outletId)
+    : request<OutletResourcesResponse>(`/outlets/${encodeURIComponent(outletId)}/resources`),
+
+  listCompetitions: (params?: CompetitionFilters) => {
     if (USE_STATIC) return staticDemoApi.listCompetitions(params);
     const qs = new URLSearchParams();
     if (params?.tier) qs.set("tier", params.tier);
+    if (params?.hard_tech_track) qs.set("hard_tech_track", params.hard_tech_track);
     if (params?.major_id) qs.set("major_id", params.major_id);
     if (params?.q) qs.set("q", params.q);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
@@ -251,7 +261,11 @@ export const api = {
     return { ...result, guardrail_passed: inputPassed && result.guardrail_passed };
   },
 
-  getExperiences: () => USE_STATIC ? staticDemoApi.getExperiences() : request<V6Experiences>("/experiences"),
+  getExperiences: async (): Promise<V6Experiences> => {
+    const data = USE_STATIC ? await staticDemoApi.getExperiences() : await request<unknown>("/experiences");
+    if (!completeExperiences(data)) throw new Error(experienceError);
+    return data;
+  },
   getCounselorOverview: (college = "") => USE_STATIC ? staticDemoApi.getCounselorOverview(college)
     : request<CounselorOverviewResponse>(`/counselor/overview${college ? "?" + new URLSearchParams({ college }) : ""}`),
 };

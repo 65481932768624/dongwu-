@@ -15,7 +15,8 @@ const tiers: { id: "" | CompetitionTier; label: string; detail?: string }[] = [
 const tierStyles = { T0: "bg-dongwu text-white border-dongwu", T1: "bg-lake-soft text-lake border-lake-border",
   T2: "bg-pine-soft text-pine border-pine-border", T3: "bg-canvas text-ink-secondary border-stone" };
 
-const quickFilters = ["智能车", "电赛", "西门子杯", "中国机器人大赛", "工训赛", "码蹄杯", "百度之星", "数学建模", "挑战杯", "国创赛", "师范教学", "医学技能", "CCF CSP", "天梯赛", "广告艺术"]
+const tracks = ["算法与程序设计", "硬件电路与智能车", "机器人与智能制造", "芯片与网络安全", "科研双创与数理建模", "医学人文艺体与专业技能"];
+const quickFilters = ["西门子杯", "电赛", "智能车", "中国机器人大赛", "码蹄杯", "百度之星", "嵌入式", "集创赛", "工训赛", "信息安全", "CCF CSP", "数学建模", "挑战杯", "国创赛", "师范教学", "医学技能", "天梯赛", "广告艺术"]
   .map((label) => [label, { "CCF CSP": "CSP", 师范教学: "师范", 医学技能: "医学技术技能" }[label] ?? label] as const);
 
 export function CompetitionsView({ profile, initialId, onContext }: { profile: Profile; initialId?: string; onContext: (title: string) => void }) {
@@ -24,12 +25,24 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
   const compare = useCompare("competitions");
   const { unlockBadge } = useContext(AchievementContext);
   useEffect(() => { if (view === "gantt") unlockBadge("contest_scout"); }, [view, unlockBadge]);
-  const [tier, setTier] = useState<"" | CompetitionTier>(initialId === "freshman" ? "T3" : "");
+  const [tier, setTier] = useState<"" | CompetitionTier>(initialId === "freshman" ? "T3" : initialId === "t0" ? "T0" : "");
   const [major, setMajor] = useState("");
   const [query, setQuery] = useState("");
   const [quick, setQuick] = useState("");
+  const [track, setTrack] = useState("");
+  const [routeOpen, setRouteOpen] = useState(false);
+  const top = useRemote("competition-t0-count", () => api.listCompetitions({ tier: "T0" }));
+  const route = useRemote("competition-route:" + profile.major, () => api.listCompetitions({ major_id: profile.major }), routeOpen);
   const q = useDebounced(query.trim());
-  const result = useRemote(JSON.stringify([tier, major, q]), () => api.listCompetitions({ tier, major_id: major, q }));
+  const result = useRemote(JSON.stringify([tier, major, q, track]), () => api.listCompetitions({ tier, major_id: major, q, hard_tech_track: track }));
+
+  useEffect(() => {
+    if (tier === "T0" && result.data?.some((row) => row.tier === "T0")) unlockBadge("t0_hunter");
+  }, [tier, result.data, unlockBadge]);
+
+  function openRoute(row: CompetitionItem) {
+    setTier(row.tier); setMajor(""); setQuery(""); setTrack(""); setQuick(""); setView("list"); setFocused(row.comp_id);
+  }
 
   return <>
     <PageHeading title="竞赛分档与甘特作战图" description="从校招与保研综测两个维度比较赛事，核对参赛窗口和跨专业组队分工。"
@@ -42,7 +55,7 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
       <div className="tier-tabs" aria-label="竞赛分档">
         {tiers.map((item) => <button key={item.id} type="button" aria-pressed={item.id === tier} onClick={() => setTier(item.id)}>
           {item.id && <span className={`studio-tag ${tierStyles[item.id]}`}>{item.id}</span>} <span>{item.label}</span>
-          {item.detail && <small>{item.detail}</small>}
+          {item.detail && <small>{top.data ? "T0 顶尖硬核 · " + top.data.length + " 项" : item.detail}</small>}
         </button>)}
       </div>
       <div className="flex flex-wrap items-center gap-2 p-3">
@@ -53,11 +66,28 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
           onChange={(event) => { setQuery(event.target.value); setQuick(""); }} /></label>
         {result.data && <span className="ml-auto text-xs text-ink-muted">{result.data.length} 项赛事</span>}
       </div>
+      <div className="flex flex-wrap gap-2 border-t border-stone p-3" role="group" aria-label="硬核赛道">
+        {["", ...tracks].map((value) => <button className="filter-chip" type="button" key={value}
+          aria-pressed={value === track} onClick={() => setTrack(value)}>{value || "全部赛道"}</button>)}
+      </div>
       <div className="flex flex-wrap gap-2 border-t border-stone p-3" aria-label="常见赛事">
         {quickFilters.map(([label, value]) => <button type="button" className="filter-chip" key={label} aria-pressed={quick === label}
           onClick={() => { setQuick(quick === label ? "" : label); setQuery(quick === label ? "" : value); }}>{label}</button>)}
       </div>
     </div>
+    <details className="studio-panel v7-stack" onToggle={(event) => setRouteOpen(event.currentTarget.open)}>
+      <summary className="section-title cursor-pointer">本专业 T3 → T1 → T0 进阶打怪路线</summary>
+      {route.loading && <Loading />}
+      {route.error && <Failure message={route.error} retry={route.retry} />}
+      {route.data && <div className="studio-v7-grid">{([["T3", "新生练手"], ["T1", "国家级核心"], ["T0", "硬核旗舰"]] as const).map(([level, label]) => {
+        const matches = route.data?.filter((row) => row.tier === level).slice(0, 2) ?? [];
+        return <section className="studio-v7-card" key={level}><h3 className="section-title">{level} · {label}</h3>
+          {matches.map((row) => <button className="text-link text-left" type="button" key={row.comp_id}
+            onClick={() => openRoute(row)}>{safeText(row.name)}</button>)}
+          {!matches.length && <p>该档暂无本专业适配条目。</p>}
+        </section>;
+      })}</div>}
+    </details>
     {result.loading && <Loading label="正在检索竞赛…" />}
     {result.error && <Failure message={result.error} retry={result.retry} />}
     {result.data && !result.data.length && <Empty>没有符合条件的赛事，请调整分档、专业或关键词。</Empty>}
@@ -80,17 +110,24 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
 function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionItem; initialOpen: boolean; onContext: (title: string) => void }) {
   const row = useRef<HTMLElement>(null);
   const compare = useCompare("competitions");
+  const { unlockBadge } = useContext(AchievementContext);
+  const [expanded, setExpanded] = useState(initialOpen);
+  useEffect(() => { if ((expanded || initialOpen) && item.tier === "T0") unlockBadge("t0_hunter"); }, [expanded, initialOpen, item.tier, unlockBadge]);
   useEffect(() => {
     if (!initialOpen) return;
     onContext(item.name);
     row.current?.scrollIntoView({ block: "start" });
   }, [initialOpen, item.name, onContext]);
   return <article className="competition-row" ref={row}>
-    <details open={initialOpen} onToggle={(event) => { if (event.currentTarget.open) onContext(item.name); }}>
+    <details open={initialOpen || undefined} onToggle={(event) => {
+      setExpanded(event.currentTarget.open);
+      if (event.currentTarget.open) onContext(item.name);
+    }}>
     <summary className="cursor-pointer px-4 py-4 lg:px-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`studio-tag ${tierStyles[item.tier]}`}>{item.tier}</span>
         <h3 className="mr-auto font-semibold">{safeText(item.name)}</h3>
+        {item.hard_tech_track && <span className="studio-tag studio-tag-lake">{safeText(item.hard_tech_track)}</span>}
         <span className={`studio-tag studio-tag-${(item.in_cahe_whitelist ?? item.in_84_whitelist) ? "pine" : "neutral"}`}>
           {(item.in_cahe_whitelist ?? item.in_84_whitelist) ? "列入 84 项白名单" : "未列入 84 项白名单"}
         </span>
@@ -105,6 +142,8 @@ function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionIte
           ["省赛/初赛", item.preliminary_window, "dongwu"], ["全国决赛", item.final_window, "pine"], ["办赛周期", item.frequency, "neutral"]]
           .map(([label, value, color]) => <span className={`studio-tag studio-tag-${color}`} key={label}>{label} · {value || "核对当年通知"}</span>)}
       </div>
+      {item.tier_reason && <p className={"studio-callout mt-2 text-sm " + (item.tier === "T0" ? "amber" : "lake")}>
+        <strong>定级依据</strong> · {safeText(item.tier_reason)}</p>}
       <p className="mt-2 text-xs leading-5 text-ink-muted">适合年级 {safeText(item.suitable_grades.join("、")) || "未检索到公开信息"}</p>
     </summary>
     <div className="space-y-4 border-t border-stone bg-canvas/50 px-4 py-4 lg:px-5">
@@ -129,7 +168,7 @@ function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionIte
     </div>
     </details>
     <div className="flex flex-wrap gap-2 px-4 pb-3 lg:px-5">
-      <BookmarkButton item={{ type: "competition", id: item.comp_id, title: item.name, subtitle: item.tier }} />
+      <BookmarkButton item={{ type: "competition", id: item.comp_id, title: item.name, tier: item.tier, subtitle: item.tier }} />
       <CompareButton item={competitionCompare(item)} compare={compare} label="竞赛" />
     </div>
     <DataNote target={{ type: "competition", id: item.comp_id }}><Source value={item} /></DataNote>

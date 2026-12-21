@@ -6,11 +6,11 @@ from ..data_loader import PROVENANCE, DataSnapshot, is_http_url
 from ..llm.guardrail import Guardrail
 from ..schemas import (
     AdvisorChatRequest, AdvisorChatResponse, AdvisorIntake, AdvisorInterviewRequest, AdvisorInterviewResponse,
-    CitedSource, DirectionItem, PoliciesBundle,
+    CitedSource, DirectionItem, OutletItem, PoliciesBundle,
 )
 from .intent_nlu import discipline_skill_bucket, understand_query
 from .recommender import (
-    GRADE_LABELS, direction_matches, exclusion_penalty, key, major_match, match_direction_resources,
+    GRADE_LABELS, direction_matches, exclusion_penalty, filter_outlets, key, major_match, match_direction_resources,
     outlet_skills, recommend_labs, skill_tokens, term_in,
 )
 
@@ -334,7 +334,10 @@ def advisor_intent(request: AdvisorChatRequest, data: DataSnapshot, index: list[
                          key(" ".join([*signals["canonical_intents"], *signals["keywords"]])))
             policies.extend(policy_matches(expansion,
                                            index, allowed_tabs={tab})[:1])
-    if signals["competition_ids"] or signals["gentle_notes"]:
+    career_intent = signals["career_filters"] or signals["excluded_career_filters"] or signals["interview_prep"]
+    if career_intent and any(row["policy_tab"] in signals["policy_tabs"] for row in policies):
+        return "policy_guidance", [], [row for row in policies if row["policy_tab"] in signals["policy_tabs"]]
+    if signals["competition_ids"] or signals["competition_tracks"] or signals["gentle_notes"] or career_intent:
         return "targeted_recommendation", directions, policies
     if re.search(UNDECIDED_PATTERN, message) and ("看看所有方向" in message or not policies and not signals["direction_ids"]
                                                 and not any(row.name in message for row in directions)):
@@ -381,7 +384,7 @@ CAREER_CUE_PATTERN = r"就业|工作|实习|岗位|校招|秋招|求职|职业|�
 
 
 def rank_outlets(data, major_id, message, directions=(), *, include_fallback=False, excluded_keywords=(),
-                 preferred_categories=()):
+                 preferred_categories=(), career_filters=None, interview_prep=False, excluded_career_filters=None):
     major = data.majors.get(major_id)
     words = _query_words(message)
     matches = {}
@@ -398,11 +401,15 @@ def rank_outlets(data, major_id, message, directions=(), *, include_fallback=Fal
         related = major and major_match(row.related_majors, major_id, major.major_name)
         return (60 * exact + 12 * bool(related) + matches.get(row.outlet_id, 0)
                 + 8 * (row.category in preferred_categories)
+                + 8 * (interview_prep and bool(row.interview_rounds))
                 + min(20, 4 * len(words & _query_words(title))) + min(10, len(words & _query_words(skills)))
                 - exclusion_penalty(excluded_keywords, row.title, row.role_summary, skills, *row.jd_core_requirements))
 
-    ranked = sorted(data.outlets, key=score, reverse=True)
-    if include_fallback or re.search(CAREER_CUE_PATTERN, message):
+    candidates = filter_outlets(data, **career_filters) if career_filters else data.outlets
+    ranked = sorted((row for row in candidates if not any(
+        getattr(row, field) in values for field, values in (excluded_career_filters or {}).items()
+    )), key=score, reverse=True)
+    if include_fallback or career_filters or excluded_career_filters or interview_prep or re.search(CAREER_CUE_PATTERN, message):
         return ranked[:5]
     return [row for row in ranked if matches.get(row.outlet_id) or score(row) >= 60][:5]
 
@@ -447,9 +454,34 @@ def grounded_takeaways(*, directions=(), labs=(), competitions=(), policies=(), 
 
 def competition_schedule(competitions) -> str:
     return "\n".join(
-        f"「{row.name}」报名：{row.registration_window or '查当年通知'}；决赛：{row.final_window or '查当年通知'}。"
+        f"「{row.name}」{row.tier} {row.hard_tech_track}｜"
+        f"报名：{row.registration_window or '查当年通知'}；决赛：{row.final_window or '查当年通知'}。"
         for row in competitions
     )
+
+
+def competition_citations(competitions):
+    return [CitedSource(title=row.name, url=row.official_url or row.source_url,
+                        status=row.confidence_status, collected_at=row.collected_at)
+            for row in competitions if is_http_url(row.official_url or row.source_url)]
+
+
+def outlet_guidance(outlet: OutletItem, career_filters: dict[str, str], interview_prep: bool) -> str:
+    lines = [f"可以先对照「{outlet.title}」准备。"]
+    if ("degree_preference" in career_filters or interview_prep) and outlet.degree_note:
+        lines.append(f"{outlet.degree_preference}。{outlet.degree_note}")
+    if "cross_major_difficulty" in career_filters and outlet.cross_major_bridge:
+        lines.append(f"{outlet.cross_major_difficulty}。{outlet.cross_major_bridge}")
+    if "suzhou_ecosystem_fit" in career_filters and outlet.suzhou_cluster_note:
+        lines.append(f"{outlet.suzhou_ecosystem_fit}。{outlet.suzhou_cluster_note}")
+    if interview_prep and outlet.interview_rounds:
+        lines.append("校招面试备考")
+        for stage in outlet.interview_rounds:
+            lines.append(f"{stage.round}｜{stage.focus}")
+            if stage.sample_questions:
+                question = stage.sample_questions[0]
+                lines.append(f"模拟题：{question.q}\n答题思路：{question.tip}")
+    return "\n".join(lines)
 
 
 def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> AdvisorChatResponse | None:
@@ -523,7 +555,7 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
             skills = "、".join(lead.recommended_skills[:3])
             reply = (f"可以沿「{lead.name}」来准备进组。先用一个小项目展示{skills}，"
                      f"再对照{labs[0].advisor_name}老师等课题组的公开研究方向和入门技能。")
-        elif re.search(r"参赛|比赛|竞赛", message) and competitions:
+        elif re.search(r"参赛|比赛|竞赛", message) and competitions and not (signals["competition_ids"] or signals["competition_tracks"]):
             reply = f"可以从「{lead.name}」做一个能展示的项目，再核对「{competitions[0].name}」的当年赛程与组队要求。"
         else:
             reply = f"可以先从「{lead.name}」入手。{lead.tagline or lead.summary}。下面可以对照校内基础课、课外练习和相关课题组。"
@@ -559,14 +591,16 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
         citations.extend(CitedSource(title=row.lab_name, url=row.source_url, status=row.confidence_status,
                                      collected_at=row.collected_at) for row in labs[:2])
 
-    direct = []
-    if signals["competition_ids"]:
+    if signals["competition_ids"] or signals["competition_tracks"]:
         comp_by_id = {row.comp_id: row for row in data.competitions}
-        direct = [comp_by_id[comp_id] for comp_id in signals["competition_ids"]]
-        competitions = list({row.comp_id: row for row in [*direct, *competitions]}.values())[:5]
-        reply = competition_schedule(direct[:5]) + "\n核对当年赛程、参赛资格和组队要求。\n" + reply
-        citations.extend(CitedSource(title=row.name, url=row.official_url or row.source_url,
-                                     status=row.confidence_status, collected_at=row.collected_at) for row in direct[:5])
+        competitions = [comp_by_id[comp_id] for comp_id in signals["competition_ids"]]
+        if competitions:
+            reply = competition_schedule(competitions) + "\n核对当年赛程、参赛资格和组队要求。\n" + reply
+            if competitions[0].tier_reason:
+                reply += f"\n「{competitions[0].name}」的定级依据：{competitions[0].tier_reason}"
+        else:
+            reply = "竞赛库暂时没有符合所选赛道与分档的条目。\n" + reply
+    citations.extend(competition_citations(competitions))
     if directions and policies and (signals["gentle_notes"] or {"financial_aid", "military_service"} & set(signals["policy_tabs"])):
         reply += "\n" + "\n".join(f"{row['title']}：{row['summary']}" for row in policies if row["policy_tab"] in signals["policy_tabs"])
 
@@ -574,13 +608,28 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
         title=row["title"], url=row["source_url"], collected_at=row["collected_at"],
         status=row["confidence_status"] + (" · 待复核（采集已超过90天）" if row["stale_warning"] else ""),
     ) for row in policies if is_http_url(row["source_url"]))
-    outlets = rank_outlets(data, request.major_id, signals["positive_text"], directions, excluded_keywords=excluded)
+    career_filters, interview_prep = signals["career_filters"], signals["interview_prep"]
+    excluded_career_filters = signals["excluded_career_filters"]
+    outlets = rank_outlets(data, request.major_id, signals["positive_text"], directions, excluded_keywords=excluded,
+                           career_filters=career_filters, interview_prep=interview_prep,
+                           excluded_career_filters=excluded_career_filters)
+    if career_filters or excluded_career_filters or interview_prep:
+        if outlets:
+            lead = outlets[0]
+            guidance = outlet_guidance(lead, career_filters, interview_prep)
+            reply = reply + "\n" + guidance if signals["competition_ids"] or signals["competition_tracks"] or mode == "policy_guidance" else guidance
+            citations.append(CitedSource(title=lead.title, url=lead.source_url,
+                                         status=lead.confidence_status, collected_at=lead.collected_at))
+            if interview_prep and lead.interview_rounds:
+                actions.insert(0, "按三轮校招面试练习，用自己的项目证据复盘每道题。")
+        elif career_filters or excluded_career_filters:
+            reply += "\n岗位库暂时没有同时符合这些条件的条目，可以先选择一项最重要的条件。"
     return AdvisorChatResponse(
         **response_signals, skill_gap_summary=skill_gap(known, (), labs, request.grade) if known else {},
         reply=reply, intent_mode=mode, recommended_directions=directions, recommended_labs=labs,
         recommended_outlets=outlets,
         recommended_competitions=competitions, suggested_actions=actions, follow_up_questions=questions,
-        top_three_actions=grounded_takeaways(directions=directions, labs=labs, competitions=direct,
+        top_three_actions=grounded_takeaways(directions=directions, labs=labs, competitions=competitions,
                                             policies=policies, outlets=outlets),
         cited_sources=[source for source in citations if is_http_url(source.url)],
         policy_cards=[{field: row[field] for field in ("title", "summary", "policy_tab", "source_url", "confidence_status", "collected_at",
@@ -920,7 +969,9 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
         excluded_keywords=excluded,
     ) or [row for row in directions_by_major if row.direction_id not in signals["downweight_direction_ids"]][:3]
     outlets = rank_outlets(data, chosen.major_id, signals["positive_text"], directions, include_fallback=True,
-                           excluded_keywords=excluded, preferred_categories=preferred_categories)
+                           excluded_keywords=excluded, preferred_categories=preferred_categories,
+                           career_filters=signals["career_filters"], interview_prep=signals["interview_prep"],
+                           excluded_career_filters=signals["excluded_career_filters"])
     details = [match_direction_resources(row, data) for row in directions]
 
     undecided = "undecided" in goals or not goals and bool(re.search(UNDECIDED_PATTERN, focus))
@@ -933,14 +984,18 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
     ), limit=4)
     competitions = {row.comp_id for d in details for row in d.matched_competitions}
     appropriate = sorted(data.competitions, key=lambda row: (
-        row.comp_id not in signals["competition_ids"],
         exclusion_penalty(excluded, row.name, *row.required_skills),
         row.comp_id not in competitions,
         not major_match(row.suitable_majors or row.related_majors, chosen.major_id, chosen.major_name),
         GRADE_LABELS[grade - 1] not in row.suitable_grades,
         row.tier != ("T3" if grade == 1 else "T1"),
     ))
-    selected_competitions = appropriate[:4]
+    competition_intent = signals["competition_ids"] or signals["competition_tracks"]
+    if competition_intent:
+        by_id = {row.comp_id: row for row in data.competitions}
+        selected_competitions = [by_id[comp_id] for comp_id in signals["competition_ids"]]
+    else:
+        selected_competitions = appropriate[:4]
 
     topics = {"credits", *goals}
     topics.update(topic for topic, terms in INTERVIEW_POLICY_TERMS.items() if any(term_in(key(term), focus) for term in terms))
@@ -972,9 +1027,8 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
         summary += "可以从全景方向盘选两项尝试，再根据体验收窄方向。"
     if intake.academic_pace or intake.weekly_hours:
         summary += "按你选择的学业节奏和每周时间预算，先安排一个可完成的小任务。"
-    direct_competitions = [row for row in selected_competitions if row.comp_id in signals["competition_ids"]]
-    if direct_competitions:
-        summary += "\n" + competition_schedule(direct_competitions)
+    if competition_intent and selected_competitions:
+        summary += "\n" + competition_schedule(selected_competitions)
     questions = [f"我的{chosen.major_name}培养方案中，哪些课可以作为下一步的基础？",
                  "怎样把推荐的竞赛或课题组安排到这个学期？"]
     if outlets:
@@ -982,8 +1036,9 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
     summary += "".join(f"\n{card['title']}：{card['official_policy_text']}" for card in cards if card.get("official_policy_text"))
     safe, output_passed = sanitize_advisor_output(guardrail, {
         "reply": summary, "follow_up_questions": questions, "policy_cards": cards,
+        "cited_sources": [source.model_dump() for source in competition_citations(selected_competitions)],
         "top_three_actions": grounded_takeaways(directions=directions, labs=selected_labs,
-                                               competitions=direct_competitions, policies=cards, outlets=outlets),
+                                               competitions=selected_competitions if competition_intent else (), policies=cards, outlets=outlets),
         "understood_signals": signals["understood_signals"], "excluded_notes": signals["gentle_notes"],
         "skill_gap_summary": skill_gap(known, intake.prior_achievements, selected_labs, grade),
     }, major_names=major_names)

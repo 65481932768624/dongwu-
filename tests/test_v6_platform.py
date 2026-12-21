@@ -232,6 +232,7 @@ const render = (component, state, props) => {
 };
 let loaded = false;
 workspace.useRemote = (key, _load, enabled = true) => {
+  if (key === 'majors-catalog') return { data: snapshot.majors_catalog };
   if (key !== 'experiences') return {};
   loaded ||= enabled;
   return { data: enabled ? snapshot.experiences : undefined, previous: loaded ? snapshot.experiences : undefined };
@@ -271,7 +272,7 @@ assert.deepEqual(after.path, before.path);
 assert.equal(after.node.key, before.node.key);
 assert.equal(after.node.type, before.node.type);
 assert.equal(life(after).node.type, life(before).node.type);
-assert.ok(locate(simulate(life(after)), (node) => node.props.children === progress.feedback.choice.outcome_text));
+assert.ok(locate(simulate(life(after)), (node) => node.props.children === progress.feedback.text));
 assert.equal(runState.find((value) => value?.events), progress);
 """)
 
@@ -375,7 +376,7 @@ assert.equal(runState.find((value) => value?.events), progress);
 
     def test_experiences_and_cross_references(self):
         experiences = self.get("/experiences")
-        self.assertEqual(experiences["version"], "6.0")
+        self.assertEqual(experiences["version"], "7.0")
         self.assertTrue(all(experiences[key] for key in EXPERIENCE_MODULES))
         simulator = experiences["life_simulator"]
         events = simulator["semester_decks"]
@@ -471,7 +472,7 @@ assert.equal(runState.find((value) => value?.events), progress);
             output = Path(tmp) / "v6-snapshot.json"
             run("scripts/sync_static_data.py", "--output", str(output))
             snapshot = json.loads(output.read_text(encoding="utf-8"))
-        self.assertEqual(snapshot["version"], "6.0")
+        self.assertEqual(snapshot["version"], "7.0")
         self.assertEqual(len(snapshot["competitions"]), 175)
         self.assertTrue(all(row["campus"] for row in snapshot["labs"]))
         self.assertTrue(EXPERIENCE_MODULES <= snapshot["experiences"].keys())

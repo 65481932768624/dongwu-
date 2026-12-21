@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-v6.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
+v7.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
 Validates:
 - Valid JSON syntax across data/{majors,labs,competitions,pathways,policies}
 - Mandatory provenance fields (source_url, collected_at, confidence_status)
@@ -24,6 +24,8 @@ DATA_DIR = ROOT / "data"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from backend.app.experience_validation import complete_experiences
+from backend.app.catalog_privacy import catalog_privacy_issues, is_student_catalog
 from backend.app.llm.guardrail import OFFICIAL_AID_FILES, Guardrail, PHONE, SALARY_REDACTION
 
 VALID_CONFIDENCE = {"已核实", "待核实", "未检索到"}
@@ -36,6 +38,26 @@ EXPERIENCE_MODULES = {
     "life_simulator": dict, "persona_quiz": dict, "crossroads_debates": list,
     "college_directory_and_campuses": list, "lab_outreach_coach": dict, "achievement_badges": list,
 }
+HARD_TECH_TRACKS = {
+    "算法与程序设计", "硬件电路与智能车", "机器人与智能制造", "芯片与网络安全",
+    "科研双创与数理建模", "医学人文艺体与专业技能",
+}
+REQUIRED_T0 = {
+    "comp_siemens", "comp_nuedc", "comp_nuedc_even_ti", "comp_smartcar", "comp_robocup", "comp_matibei",
+    "comp_baidu_star", "comp_smartcar_outdoor", "comp_robocon", "comp_embedded", "comp_cic", "comp_ciscn",
+    "comp_gcxl", "comp_ccf_csp", "comp_sw_cup",
+}
+OUTLET_SHARDS = {
+    "outlets_stem_med.json", "outlets_eng_med_specialized.json",
+    "outlets_biz_law_arts.json", "outlets_edu_lang_social_arts.json",
+}
+OUTLET_TEXT_FIELDS = (
+    "degree_preference", "degree_note", "cross_major_difficulty", "cross_major_bridge",
+    "suzhou_ecosystem_fit", "suzhou_cluster_note",
+)
+OUTLET_LIST_FIELDS = (
+    "daily_workflow", "resume_star_examples", "career_ladder", "reality_check_pitfalls", "portfolio_checklist",
+)
 CATALOG_MODULES = {
     "通识教育必修", "通识教育选修（含文化与艺术≥2学分）", "新生研讨课与导论",
     "学科基础与专业核心", "专业方向选修", "集中实践与双创（含劳育与毕业论文/设计）",
@@ -44,6 +66,10 @@ CATALOG_MODULES = {
 
 def scan_text_compliance(path: Path, data: Any, errors: List[str]) -> None:
     rel = path.relative_to(ROOT)
+    if is_student_catalog(path):
+        errors.extend(f"[{category}] {rel}.{location}: {message}"
+                      for location, category, message in catalog_privacy_issues(data))
+        return
     guardrail = Guardrail()
     official_aid = path.parent == DATA_DIR / "policies" and path.name in OFFICIAL_AID_FILES
 
@@ -137,16 +163,30 @@ def validate_list_or_wrapped(
     return len(items)
 
 
-def validate_competition_timeline(data: Any, errors: List[str]) -> None:
-    rows = data.get("competitions") if isinstance(data, dict) else None
+def nonempty_text(value) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def has_rows(rows, minimum: int) -> bool:
+    return isinstance(rows, list) and len(rows) >= minimum and all(isinstance(row, dict) and row for row in rows)
+
+
+def validate_competitions(rows: Any, errors: List[str]) -> None:
     if not isinstance(rows, list) or len(rows) != 175:
         errors.append("[COMPETITIONS] 竞赛库必须包含 175 条赛事")
         return
+    top_tier = {row["comp_id"] for row in rows
+                if isinstance(row, dict) and row.get("tier") == "T0" and nonempty_text(row.get("comp_id"))}
+    if len(top_tier) < 26 or not REQUIRED_T0 <= top_tier:
+        errors.append(f"[COMPETITIONS] T0 赛事 {len(top_tier)}/26，缺少 {sorted(REQUIRED_T0 - top_tier)}")
     for index, row in enumerate(rows):
         label = f"core_competitions.json[{index}]"
         if not isinstance(row, dict):
             errors.append(f"[COMPETITIONS] {label}: 无效赛事条目")
             continue
+        track = row.get("hard_tech_track")
+        if not nonempty_text(track) or track not in HARD_TECH_TRACKS or not nonempty_text(row.get("tier_reason")):
+            errors.append(f"[COMPETITIONS] {label}: 缺少有效的硬核赛道或定级依据")
         for window in ("registration_window", "school_selection_window", "preliminary_window", "final_window", "frequency"):
             if not isinstance(row.get(window), str) or not row[window].strip():
                 errors.append(f"[COMPETITIONS] {label}: 缺少 {window}")
@@ -158,9 +198,32 @@ def validate_competition_timeline(data: Any, errors: List[str]) -> None:
             errors.append(f"[COMPETITIONS] {label}: timeline_months 必须为各阶段列出 1–12 的月份")
 
 
-def complete_experiences(data: Any) -> bool:
-    return isinstance(data, dict) and all(isinstance(data.get(key), kind) and data[key]
-                                         for key, kind in EXPERIENCE_MODULES.items())
+def validate_outlet_rows(rows: Any, label: str, errors: List[str]) -> list[str]:
+    if not has_rows(rows, 1):
+        errors.append(f"[OUTLETS] {label}: 缺少有效岗位条目")
+        return []
+    ids = []
+    for row in rows:
+        if nonempty_text(row.get("outlet_id")):
+            ids.append(row["outlet_id"])
+        item = f"{label}/{row.get('outlet_id')}"
+        for field in ("outlet_id", *OUTLET_TEXT_FIELDS):
+            if not nonempty_text(row.get(field)):
+                errors.append(f"[OUTLETS] {item}: 缺少 {field}")
+        for field in OUTLET_LIST_FIELDS:
+            values = row.get(field)
+            if not isinstance(values, list) or not values or not all(map(nonempty_text, values)):
+                errors.append(f"[OUTLETS] {item}: 缺少有效 {field}")
+        rounds = row.get("interview_rounds")
+        if not has_rows(rounds, 3) or len(rounds) != 3 or any(
+            not all(nonempty_text(stage.get(field)) for field in ("round", "focus"))
+            or not has_rows(stage.get("sample_questions"), 2)
+            or any(not all(nonempty_text(question.get(field)) for field in ("q", "tip"))
+                   for question in stage["sample_questions"])
+            for stage in rounds
+        ):
+            errors.append(f"[OUTLETS] {item}: 必须包含 3 轮结构化面试，每轮至少 2 道题及答题思路")
+    return ids
 
 
 def validate_policy_decoders(data: Any, errors: List[str]) -> None:
@@ -181,15 +244,17 @@ def main() -> int:
     stats: List[Tuple[str, int]] = []
     catalog_dags = set()
     detail_dags = set()
+    deep_outlet_ids = []
 
     json_files = sorted(DATA_DIR.rglob("*.json"))
     if not json_files:
         print("[FAIL] E:\\dongwu_xuetu\\data 下未找到任何 JSON 文件。")
         return 1
     for name in ("competitions/core_competitions.json", "policies/military_service_suda.json",
-                 "policies/policy_decoder_guides.json", "interactive/v6_experiences.json"):
+                 "policies/policy_decoder_guides.json", "interactive/v6_experiences.json",
+                 *[f"pathways/{name}" for name in sorted(OUTLET_SHARDS)]):
         if DATA_DIR / name not in json_files:
-            errors.append(f"[SCHEMA] 缺少 v6.0 数据文件 {name}")
+            errors.append(f"[SCHEMA] 缺少 v7.0 数据文件 {name}")
 
     for jf in json_files:
         rel = jf.relative_to(DATA_DIR)
@@ -238,9 +303,12 @@ def main() -> int:
         elif top == "competitions":
             count = validate_list_or_wrapped(jf, parsed, "competitions", errors)
             if jf.name == "core_competitions.json":
-                validate_competition_timeline(parsed, errors)
+                validate_competitions(parsed.get("competitions") if isinstance(parsed, dict) else None, errors)
         elif top == "pathways":
             count = validate_list_or_wrapped(jf, parsed, "outlets", errors)
+            if jf.name in OUTLET_SHARDS:
+                rows = parsed.get("outlets") if isinstance(parsed, dict) else parsed
+                deep_outlet_ids.extend(validate_outlet_rows(rows, jf.name, errors))
         elif top == "directions":
             count = validate_list_or_wrapped(jf, parsed, "directions", errors)
         elif top == "policies":
@@ -250,7 +318,7 @@ def main() -> int:
         elif top == "interactive" and jf.name == "v6_experiences.json":
             count = len(EXPERIENCE_MODULES) if complete_experiences(parsed) else 0
             if not count:
-                errors.append("[EXPERIENCES] v6_experiences.json 必须包含全部 6 个互动模块")
+                errors.append("[EXPERIENCES] v6_experiences.json 缺少完整的 v7.0 互动模块")
             if isinstance(parsed, dict):
                 check_provenance(parsed, jf.name, errors)
         else:
@@ -259,7 +327,9 @@ def main() -> int:
 
     if len(detail_dags - {None}) != 28 or detail_dags != catalog_dags:
         errors.append("[DAG] 目录标记必须与 28 个详细培养方案逐一对应")
-    print("=== 东吴学途参谋 v6.0 数据合规与结构校验报告 ===")
+    if len(deep_outlet_ids) != 260 or len(set(deep_outlet_ids)) != 260:
+        errors.append("[OUTLETS] 四个岗位库分片必须合计包含 260 条唯一岗位")
+    print("=== 东吴学途参谋 v7.0 数据合规与结构校验报告 ===")
     for name, count in stats:
         print(f"  - {name}: {count} 条")
 

@@ -129,7 +129,11 @@ export interface AllMajorsCatalogResponse {
 }
 
 export type MajorCatalogFilters = { college?: string; discipline_category?: string; has_detailed_dag?: boolean; q?: string };
-export type OutletFilters = { major_id?: string; category?: string; industry_sector?: string; skill?: string; q?: string };
+export type OutletFilters = {
+  major_id?: string; category?: string; industry_sector?: string; skill?: string; q?: string;
+  degree_preference?: string; cross_major_difficulty?: string; suzhou_ecosystem_fit?: string;
+};
+export type CompetitionFilters = { tier?: string; major_id?: string; q?: string; hard_tech_track?: string };
 
 export interface PaperItem {
   title: string;
@@ -178,6 +182,8 @@ export interface CrossMajorRole {
 }
 
 export interface CompetitionItem extends Provenance {
+  hard_tech_track?: string;
+  tier_reason?: string;
   aliases?: string[];
   registration_window?: string;
   school_selection_window?: string;
@@ -229,7 +235,28 @@ export interface RoadmapStage {
   deliverables: string[];
 }
 
+export interface InterviewQuestionItem { q: string; tip: string }
+export interface InterviewRoundItem { round: string; focus: string; sample_questions: InterviewQuestionItem[] }
+export interface OutletResourcesResponse {
+  outlet: OutletItem;
+  matched_competitions: CompetitionItem[];
+  matched_labs: LabItem[];
+  matched_directions: DirectionItem[];
+}
+
 export interface OutletItem extends Provenance {
+  degree_preference?: string;
+  degree_note?: string;
+  cross_major_difficulty?: string;
+  cross_major_bridge?: string;
+  suzhou_ecosystem_fit?: string;
+  suzhou_cluster_note?: string;
+  daily_workflow?: string[];
+  interview_rounds?: InterviewRoundItem[];
+  resume_star_examples?: string[];
+  career_ladder?: string[];
+  reality_check_pitfalls?: string[];
+  portfolio_checklist?: string[];
   industry_sector: string;
   hard_skills_matrix: Record<string, string[]>;
   typical_employers: string[];
@@ -586,7 +613,27 @@ export interface PolicyDecoders {
 
 export type LifeStat = "gpa" | "research" | "engineering" | "campus" | "energy";
 export type LifeStats = Record<LifeStat, number>;
+export type Rarity = "SSR" | "SR" | "R";
+export type LifeDiscipline = "stem_hard" | "med_bio" | "biz_law" | "humanities_art";
+export interface LifeOrigin {
+  origin_id: string; name: string; campus: string; badge: string; description: string;
+  stat_bonus: LifeStats; starting_item: string; passive_note: string;
+  passive_key: "freshman_comeback" | "gpa_guard" | "lab_boost" | "hardware_edge" | "ai_cross" | "social_buff";
+}
+export type LifeTalent = { talent_id: string; name: string; rarity: Rarity; description: string } & (
+  | { effect_type: "semester_energy"; effect_payload: { energy: number } }
+  | { effect_type: "stat_multiplier"; effect_payload: { stat: LifeStat; multiplier: number } }
+  | { effect_type: "check_bonus"; effect_payload: { check_bonus: number } }
+  | { effect_type: "burnout_shield"; effect_payload: { burnout_reduction: number } }
+  | { effect_type: "flat_bonus"; effect_payload: Partial<LifeStats> }
+);
+export interface SemesterAction { action_id: string; title: string; location: string; description: string; deltas: LifeStats }
+export interface LifeSkillCheck {
+  stat: LifeStat; threshold: number; success_text: string; success_deltas: LifeStats; fail_text: string; fail_deltas: LifeStats;
+}
 export interface LifeChoice {
+  skill_check?: LifeSkillCheck;
+  grants_item?: string;
   choice_id: string;
   label: string;
   outcome_text: string;
@@ -594,6 +641,10 @@ export interface LifeChoice {
   unlocks_flag?: string;
 }
 export interface LifeEvent {
+  campus_scene: string;
+  discipline_group: LifeDiscipline | "all";
+  require_flag?: string;
+  forbid_flag?: string;
   event_id: string;
   semester: number;
   semester_label: string;
@@ -605,6 +656,8 @@ export interface LifeEvent {
   choices: LifeChoice[];
 }
 export interface LifeEnding {
+  rarity: Rarity;
+  unlock_hint: string;
   ending_id: string;
   title: string;
   badge_color: string;
@@ -615,19 +668,41 @@ export interface LifeEnding {
 }
 export type PersonaDimension = "builder" | "thinker" | "storyteller" | "guardian" | "strategist" | "leader";
 export interface PersonaArchetype {
+  campus_landmark: string;
+  rarity_tag: string;
+  superpowers: string[];
+  blind_spots: string[];
+  best_partner_ids: string[];
+  partner_synergy_note: string;
+  first_week_micro_actions: string[];
+  career_fit_summary: string;
   archetype_id: string;
   name: string;
   tagline: string;
   traits: string[];
   primary_dimension: PersonaDimension;
   secondary_dimension: PersonaDimension;
+  dimension_weights?: Record<PersonaDimension, number>;
   recommended_direction_ids: string[];
   recommended_comp_ids: string[];
   recommended_outlet_keywords: string[];
   recommended_lab_keywords: string[];
   senior_message: string;
 }
+export type DebateCategory = "升学博弈" | "竞赛与科研" | "求职与地域" | "转专业与体制" | "军旅与留学";
+export type DebatePoint = { id: string; claim: string; evidence: string };
+export type DebateRound = { round_no: number; round_title: string; point_a: DebatePoint; point_b: DebatePoint };
+export type DebateAxis = { axis_id: string; label: string; low_label: string; high_label: string; favors_when_high: "a" | "b" };
+export type DebateStory = { persona: string; story: string; takeaway: string };
 export interface CrossroadsDebateData {
+  category: DebateCategory;
+  hook_question: string;
+  debater_a: { name: string; stance: string };
+  debater_b: { name: string; stance: string };
+  rounds: DebateRound[];
+  weight_axes: DebateAxis[];
+  senior_stories: { chose_a: DebateStory; chose_b: DebateStory; pitfall_warning: string };
+  experiment_checklist: Array<{ phase: string; task: string; criterion: string }>;
   debate_id: string;
   title: string;
   option_a: string;
@@ -672,6 +747,9 @@ export interface V6Experiences extends Provenance {
     initial_stats: LifeStats;
     stat_meta: Record<LifeStat, { label: string; hint: string }>;
     energy_penalty_rule: { threshold: number; title: string; description: string; deltas: LifeStats };
+    origins: LifeOrigin[];
+    talents: LifeTalent[];
+    semester_actions: SemesterAction[];
     semester_decks: LifeEvent[];
     endings: LifeEnding[];
   };
@@ -679,7 +757,7 @@ export interface V6Experiences extends Provenance {
     title: string;
     subtitle: string;
     dimensions: Record<PersonaDimension, string>;
-    questions: Array<{ question_id: string; prompt: string; options: Array<{ option_id: string; label: string; weights: Partial<Record<PersonaDimension, number>> }> }>;
+    questions: Array<{ question_id: string; prompt: string; mode: "quick" | "deep"; scene_tag: string; options: Array<{ option_id: string; label: string; micro_reaction: string; weights: Partial<Record<PersonaDimension, number>> }> }>;
     archetypes: PersonaArchetype[];
   };
   crossroads_debates: CrossroadsDebateData[];

@@ -1,7 +1,7 @@
 import type {
   AcademicEvaluateResponse,
   AdvisorChatRequest,
-  AdvisorInterviewRequest, MajorCatalogFilters, OutletFilters, LabFilters,
+  AdvisorInterviewRequest, MajorCatalogFilters, OutletFilters, LabFilters, CompetitionFilters,
   CounselorOverviewResponse,
   CourseTreeNode,
   EmailDraftResponse,
@@ -15,13 +15,15 @@ import type {
   V6Experiences,
 } from "@/types/api";
 
+import { completeExperiences } from "./experienceValidation";
 import { safeStudentText, sanitizeCorrection, sanitizeLabFilters, type CorrectionPayload } from "./privacy";
-import { chatFromSnapshot, interviewFromSnapshot, directionDetail, filterDirections, matchesMajor, outletSkills, searchKey, type AdvisorCatalog } from "./staticAdvisor";
-import { contains, matchLabs } from "./matching";
+import { chatFromSnapshot, interviewFromSnapshot, directionDetail, filterDirections, type AdvisorCatalog } from "./staticAdvisor";
+import { contains, matchLabs, matchOutletResources, matchesMajor, outletMatchesFilters, outletSkills, searchKey } from "./matching";
 import { moduleCredits, orderCourses } from "./academicCredits";
 import { staticTransferDiff, type TransferCandidate } from "./staticTransfer";
 
 interface DemoSnapshot extends AdvisorCatalog {
+  version: string;
   health: { status: string; llm_mode: string; models: string[] };
   majors: MajorSummary[];
   whitelist_84: WhitelistCatalogMeta;
@@ -47,8 +49,14 @@ function completeSnapshot(data: DemoSnapshot) {
     !hasRows(data.labs, 210) || !hasRows(data.competitions, 175) || !hasRows(data.whitelist_84?.items, 84) ||
     !Array.isArray(data.directions.domain_groups) || !isRecord(data.direction_matches) ||
     !isRecord(data.major_plans) || !isRecord(data.transfer_candidates) || !isRecord(data.health) || !isRecord(data.counselor)) return false;
-  if (!hasRows(data.experiences?.life_simulator?.semester_decks, 24) || !hasRows(data.experiences?.achievement_badges, 8) ||
-    !isRecord(data.policies?.military_service) || Object.keys(data.policies?.policy_decoders?.guides ?? {}).length !== 13) return false;
+  if (!isRecord(data.policies?.military_service) ||
+    Object.keys(data.policies?.policy_decoders?.guides ?? {}).length !== 13) return false;
+  if (data.version !== "7.0" || !completeExperiences(data.experiences) || data.outlets.length < 260 ||
+    data.competitions.filter((row) => row.tier === "T0").length < 26 ||
+    !data.competitions.every((row) => row.hard_tech_track && row.tier_reason) ||
+    !data.outlets.every((row) => row.degree_preference && row.cross_major_difficulty && row.suzhou_ecosystem_fit &&
+      hasRows(row.interview_rounds, 3) && Array.isArray(row.daily_workflow) && Array.isArray(row.career_ladder) &&
+      Array.isArray(row.portfolio_checklist))) return false;
   const advisor = data.advisor;
   const interview = advisor?.interview;
   if (!hasRows(advisor?.policies, 1) || !Array.isArray(advisor.word_stop) || !isRecord(advisor.policy_terms) ||
@@ -318,20 +326,30 @@ export const staticDemoApi = {
     return data.outlets.filter((row) =>
       matchesMajor(row.related_majors, major?.major_id ?? id, major?.major_name) &&
       has(params.category, [row.category]) && has(params.industry_sector, [row.industry_sector]) &&
-      has(params.skill, outletSkills(row)) &&
-      has(q, [row.title, row.outlet_id, row.role_summary, row.category, row.industry_sector, ...outletSkills(row),
+      has(params.skill, outletSkills(row)) && outletMatchesFilters(row, params) &&
+      has(q, [row.title, row.outlet_id, row.role_summary, row.category, row.industry_sector, row.degree_note ?? "", row.suzhou_cluster_note ?? "",
+        ...(row.daily_workflow ?? []), ...(row.career_ladder ?? []), ...outletSkills(row),
         ...row.related_majors, ...row.jd_core_requirements, ...row.recommended_projects, ...row.typical_employers])
     ).sort((a, b) => Number(searchKey(b.title).includes(q)) - Number(searchKey(a.title).includes(q)));
   },
 
-  async listCompetitions(params?: { tier?: string; major_id?: string; q?: string }) {
+  async getOutletResources(outletId: string) {
+    const data = await loadSnapshot();
+    const outlet = data.outlets.find((row) => row.outlet_id === outletId);
+    if (!outlet) throw new Error("未找到该岗位");
+    return matchOutletResources(outlet, data);
+  },
+
+  async listCompetitions(params?: CompetitionFilters) {
     const data = await loadSnapshot();
     const majorId = params?.major_id ?? "";
     const q = searchKey(params?.q ?? "");
     return data.competitions.filter((item) => (!params?.tier || searchKey(item.tier) === searchKey(params.tier)) &&
+      (!searchKey(params?.hard_tech_track ?? "") || searchKey(item.hard_tech_track ?? "") === searchKey(params?.hard_tech_track ?? "")) &&
       matchesMajor([...item.related_majors, ...(item.suitable_majors ?? [])], majorId, data.major_plans[majorId]?.major_name) &&
       contains(q, item.name, item.organizer, ...item.required_skills, ...(item.suitable_majors ?? []),
-        item.tier_label, item.suda_prep_tips, item.registration_window ?? "", item.preliminary_window ?? "",
+        item.tier_label, item.suda_prep_tips, item.hard_tech_track ?? "", item.tier_reason ?? "",
+        item.registration_window ?? "", item.school_selection_window ?? "", item.preliminary_window ?? "",
         item.final_window ?? "", item.frequency ?? "", ...(item.aliases ?? []), ...(data.advisor.competition_aliases?.[item.comp_id] ?? [])));
   },
 

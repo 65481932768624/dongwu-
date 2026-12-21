@@ -1,0 +1,273 @@
+SooPath Advisor v7.0 verification
+
+> python -X utf8 scripts/validate_data.py
+=== 东吴学途参谋 v7.0 数据合规与结构校验报告 ===
+  - competitions\core_competitions.json: 175 条
+  - competitions\whitelist_catalog_84.json: 84 条
+  - directions\directions_catalog.json: 60 条
+  - interactive\v6_experiences.json: 6 条
+  - labs\labs_suda.json: 210 条
+  - majors\accounting_2025.json: 35 条
+  - majors\admin_mgmt_2025.json: 33 条
+  - majors\ai_2025.json: 38 条
+  - majors\architecture_2025.json: 38 条
+  - majors\bio_tech_2025.json: 35 条
+  - majors\chem_2025.json: 38 条
+  - majors\chinese_2025.json: 32 条
+  - majors\clinical_med_2025.json: 38 条
+  - majors\cs_2025.json: 38 条
+  - majors\education_2025.json: 32 条
+  - majors\eie_2025.json: 37 条
+  - majors\english_2025.json: 37 条
+  - majors\finance_2025.json: 34 条
+  - majors\history_norm_2025.json: 33 条
+  - majors\journalism_2025.json: 33 条
+  - majors\law_2025.json: 33 条
+  - majors\math_2025.json: 33 条
+  - majors\me_2025.json: 37 条
+  - majors\nursing_2025.json: 36 条
+  - majors\oe_2025.json: 38 条
+  - majors\pe_norm_2025.json: 35 条
+  - majors\pharmacy_2025.json: 36 条
+  - majors\physics_2025.json: 34 条
+  - majors\rail_signal_2025.json: 37 条
+  - majors\se_2025.json: 37 条
+  - majors\sociology_2025.json: 32 条
+  - majors\suda_all_majors_catalog.json: 143 条
+  - majors\textile_eng_2025.json: 37 条
+  - majors\visual_comm_2025.json: 32 条
+  - nlu\intent_taxonomy.json: 1 条
+  - pathways\outlets.json: 33 条
+  - pathways\outlets_biz_law_arts.json: 55 条
+  - pathways\outlets_edu_lang_social_arts.json: 72 条
+  - pathways\outlets_eng_med_specialized.json: 68 条
+  - pathways\outlets_stem_med.json: 65 条
+  - policies\advancement_policies.json: 1 条
+  - policies\all_advancement_policies_suda.json: 1 条
+  - policies\campus_calendar_suda.json: 1 条
+  - policies\curriculum_credit_rules_suda.json: 1 条
+  - policies\entrepreneurship_suda.json: 1 条
+  - policies\financial_aid_suda.json: 1 条
+  - policies\military_service_suda.json: 1 条
+  - policies\party_youth_league_suda.json: 1 条
+  - policies\policy_decoder_guides.json: 1 条
+  - policies\scholarships_suda.json: 7 条
+  - policies\study_abroad_suda.json: 1 条
+
+[PASS] 共校验 51 个 JSON 文件，0 个错误。
+Exit code 0
+
+> python -X utf8 scripts/security_scan.py
+SECURITY SCAN PASSED: 0 leaked secrets, 0 personal phones in data.
+Exit code 0
+
+> python -X utf8 scripts/sync_static_data.py
+C:\Users\33802\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Wrote E:\dongwu_xuetu\frontend\public\demo-snapshot.json (9,050,064 bytes)
+Exit code 0
+
+> python -m unittest discover -s tests -p "test_*.py" -v
+C:\Users\33802\AppData\Local\Programs\Python\Python311\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+test_academic_dag_credit_gaps_and_transfer (test_backend_api.BackendApiTest.test_academic_dag_credit_gaps_and_transfer) ... Skipping invalid data record for CourseItem
+ok
+test_competition_outlet_and_policy_recommendations (test_backend_api.BackendApiTest.test_competition_outlet_and_policy_recommendations) ... Skipping invalid data record for CourseItem
+ok
+test_correction_persists_redacted_record (test_backend_api.BackendApiTest.test_correction_persists_redacted_record) ... Skipping invalid data record for CourseItem
+ok
+test_entrepreneurship_root_and_chat_sources_use_real_provenance (test_backend_api.BackendApiTest.test_entrepreneurship_root_and_chat_sources_use_real_provenance) ... Skipping invalid data record for CourseItem
+Skipping invalid data record for CourseItem
+ok
+test_health_cors_and_major_contract (test_backend_api.BackendApiTest.test_health_cors_and_major_contract) ... Skipping invalid data record for CourseItem
+ok
+test_lab_filters_and_email (test_backend_api.BackendApiTest.test_lab_filters_and_email) ... Skipping invalid data record for CourseItem
+ok
+test_missing_data_and_hot_reload (test_backend_api.BackendApiTest.test_missing_data_and_hot_reload) ... Unable to read or parse data file labs_suda.json
+Skipping invalid data record for CourseItem
+ok
+test_offline_chat_guardrails_and_dashboard (test_backend_api.BackendApiTest.test_offline_chat_guardrails_and_dashboard) ... Skipping invalid data record for CourseItem
+ok
+test_online_model_grounding_guardrails_and_failover (test_backend_api.BackendApiTest.test_online_model_grounding_guardrails_and_failover) ... Skipping invalid data record for CourseItem
+ok
+test_outlet_title_match_precedes_skill_match (test_backend_api.BackendApiTest.test_outlet_title_match_precedes_skill_match) ... Skipping invalid data record for CourseItem
+ok
+test_pay_is_redacted_across_routes_without_hiding_academic_numbers (test_backend_api.BackendApiTest.test_pay_is_redacted_across_routes_without_hiding_academic_numbers) ... Skipping invalid data record for CourseItem
+ok
+test_reload_preserves_snapshot_on_parse_or_read_failure_and_retries (test_backend_api.BackendApiTest.test_reload_preserves_snapshot_on_parse_or_read_failure_and_retries) ... Skipping invalid data record for CourseItem
+ok
+test_required_text_targets_and_correction_url_validation (test_backend_api.BackendApiTest.test_required_text_targets_and_correction_url_validation) ... Skipping invalid data record for CourseItem
+ok
+test_student_privacy_at_model_response_and_correction_boundaries (test_backend_api.BackendApiTest.test_student_privacy_at_model_response_and_correction_boundaries) ... Skipping invalid data record for CourseItem
+ok
+test_textual_transfer_rule_recognizes_programming_variants (test_backend_api.BackendApiTest.test_textual_transfer_rule_recognizes_programming_variants) ... Skipping invalid data record for CourseItem
+ok
+test_three_horizons_and_multiple_adjustments (test_backend_api.BackendApiTest.test_three_horizons_and_multiple_adjustments) ... Skipping invalid data record for CourseItem
+ok
+test_visible_adjustment_examples_change_tasks (test_backend_api.BackendApiTest.test_visible_adjustment_examples_change_tasks) ... Skipping invalid data record for CourseItem
+ok
+test_all_directions_are_selectable_through_chat (test_v3_conversational.ConversationalUpgradeTest.test_all_directions_are_selectable_through_chat) ... ok
+test_catalog_coverage_and_cross_college_detail (test_v3_conversational.ConversationalUpgradeTest.test_catalog_coverage_and_cross_college_detail) ... ok
+test_game_graphics_robotics_and_sensitive_follow_up (test_v3_conversational.ConversationalUpgradeTest.test_game_graphics_robotics_and_sensitive_follow_up) ... ok
+test_nested_policy_provenance_inherits_and_expires (test_v3_conversational.ConversationalUpgradeTest.test_nested_policy_provenance_inherits_and_expires) ... ok
+test_policy_bundles_and_specific_questions (test_v3_conversational.ConversationalUpgradeTest.test_policy_bundles_and_specific_questions) ... ok
+test_undecided_picker_representatives_and_transition (test_v3_conversational.ConversationalUpgradeTest.test_undecided_picker_representatives_and_transition) ... ok
+test_catalog_academic_evaluation_and_transfer_guidance (test_v4_full_platform.FullPlatformTest.test_catalog_academic_evaluation_and_transfer_guidance) ... ok
+test_correction_sanitizes_every_field_and_structured_source (test_v4_full_platform.FullPlatformTest.test_correction_sanitizes_every_field_and_structured_source) ... ok
+test_credit_rules_and_scholarships (test_v4_full_platform.FullPlatformTest.test_credit_rules_and_scholarships) ... ok
+test_deep_outlet_shape_failure_keeps_previous_snapshot (test_v4_full_platform.FullPlatformTest.test_deep_outlet_shape_failure_keeps_previous_snapshot) ... Invalid structure in major catalog, outlet catalog, or credit rules
+ok
+test_deep_outlets_filters_and_chat (test_v4_full_platform.FullPlatformTest.test_deep_outlets_filters_and_chat) ... ok
+test_four_step_interview_and_personalized_report (test_v4_full_platform.FullPlatformTest.test_four_step_interview_and_personalized_report) ... ok
+test_generate_early_undecided_and_guardrails (test_v4_full_platform.FullPlatformTest.test_generate_early_undecided_and_guardrails) ... ok
+test_interview_draft_length_revision_and_five_year_profiles (test_v4_full_platform.FullPlatformTest.test_interview_draft_length_revision_and_five_year_profiles) ... ok
+test_interview_privacy_and_major_names (test_v4_full_platform.FullPlatformTest.test_interview_privacy_and_major_names) ... ok
+test_interview_ui_preserves_draft_and_discards_restarted_chat (test_v4_full_platform.FullPlatformTest.test_interview_ui_preserves_draft_and_discards_restarted_chat) ... ok
+test_joint_master_and_hk_macau_tw_policy_destinations (test_v4_full_platform.FullPlatformTest.test_joint_master_and_hk_macau_tw_policy_destinations) ... ok
+test_major_catalog_filters_and_all_plans (test_v4_full_platform.FullPlatformTest.test_major_catalog_filters_and_all_plans) ... ok
+test_outlet_import_and_full_snapshot_reload_validation (test_v4_full_platform.FullPlatformTest.test_outlet_import_and_full_snapshot_reload_validation) ... Unable to read or parse data file outlets_stem_med.json
+Invalid structure in major catalog, outlet catalog, or credit rules
+Invalid structure in major catalog, outlet catalog, or credit rules
+Invalid structure in major catalog, outlet catalog, or credit rules
+Invalid structure in major catalog, outlet catalog, or credit rules
+Invalid structure in major catalog, outlet catalog, or credit rules
+Invalid structure in major catalog, outlet catalog, or credit rules
+ok
+test_policy_and_curriculum_rendering_from_snapshot (test_v4_full_platform.FullPlatformTest.test_policy_and_curriculum_rendering_from_snapshot) ... ok
+test_static_interview_guardrails_and_correction_storage (test_v4_full_platform.FullPlatformTest.test_static_interview_guardrails_and_correction_storage) ... ok
+test_static_transfer_and_snapshot_gate (test_v4_full_platform.FullPlatformTest.test_static_transfer_and_snapshot_gate) ... ok
+test_competition_search_chat_and_direction_switch (test_v5_platform.V5PlatformTest.test_competition_search_chat_and_direction_switch) ... ok
+test_credit_tables_and_outlet_coverage_for_every_major (test_v5_platform.V5PlatformTest.test_credit_tables_and_outlet_coverage_for_every_major) ... ok
+test_dual_mode_labs_and_all_skill_dimensions (test_v5_platform.V5PlatformTest.test_dual_mode_labs_and_all_skill_dimensions) ... ok
+test_financial_aid_amounts_and_privacy_boundaries (test_v5_platform.V5PlatformTest.test_financial_aid_amounts_and_privacy_boundaries) ... ok
+test_p1_coverage_reconciles_for_all_28_detailed_plans (test_v5_platform.V5PlatformTest.test_p1_coverage_reconciles_for_all_28_detailed_plans) ... ok
+test_p1_credit_caps_art_subsets_and_innovation_allocation (test_v5_platform.V5PlatformTest.test_p1_credit_caps_art_subsets_and_innovation_allocation) ... ok
+test_p1_eligibility_distinguishes_unknowns_and_failed_requirements (test_v5_platform.V5PlatformTest.test_p1_eligibility_distinguishes_unknowns_and_failed_requirements) ... ok
+test_p1_policy_index_matches_rendered_sections_and_expands_ancestors (test_v5_platform.V5PlatformTest.test_p1_policy_index_matches_rendered_sections_and_expands_ancestors) ... ok
+test_p1_privacy_persistence_and_post_matching (test_v5_platform.V5PlatformTest.test_p1_privacy_persistence_and_post_matching) ... ok
+test_p1_quadratic_gpa_and_grade_only_credits (test_v5_platform.V5PlatformTest.test_p1_quadratic_gpa_and_grade_only_credits) ... ok
+test_p1_recruitment_pay_and_official_aid_in_both_advisors (test_v5_platform.V5PlatformTest.test_p1_recruitment_pay_and_official_aid_in_both_advisors) ... ok
+test_p1_v5_freetext_steps_and_stale_profile_response (test_v5_platform.V5PlatformTest.test_p1_v5_freetext_steps_and_stale_profile_response) ... ok
+test_release_scripts (test_v5_platform.V5PlatformTest.test_release_scripts) ... ok
+test_six_step_adaptive_interview (test_v5_platform.V5PlatformTest.test_six_step_adaptive_interview) ... ok
+test_taxonomy_colloquialisms_and_constraints (test_v5_platform.V5PlatformTest.test_taxonomy_colloquialisms_and_constraints) ... ok
+test_campus_filters_on_both_lab_routes (test_v6_platform.V6PlatformTest.test_campus_filters_on_both_lab_routes) ... ok
+test_competition_windows_and_alias_search (test_v6_platform.V6PlatformTest.test_competition_windows_and_alias_search) ... ok
+test_counselor_college_filter_and_review_timing (test_v6_platform.V6PlatformTest.test_counselor_college_filter_and_review_timing) ... ok
+test_decoder_layers (test_v6_platform.V6PlatformTest.test_decoder_layers) ... ok
+test_experiences_and_cross_references (test_v6_platform.V6PlatformTest.test_experiences_and_cross_references) ... ok
+test_guardrail_preserves_aid_without_exempting_salary_or_pii (test_v6_platform.V6PlatformTest.test_guardrail_preserves_aid_without_exempting_salary_or_pii) ... ok
+test_military_policy_index_and_statutory_amounts (test_v6_platform.V6PlatformTest.test_military_policy_index_and_statutory_amounts) ... ok
+test_p1_aid_exemption_stops_at_clause_boundary (test_v6_platform.V6PlatformTest.test_p1_aid_exemption_stops_at_clause_boundary) ... ok
+test_p1_direct_aid_answers_and_completed_interviews (test_v6_platform.V6PlatformTest.test_p1_direct_aid_answers_and_completed_interviews) ... ok
+test_p1_gantt_registration_uses_target_year (test_v6_platform.V6PlatformTest.test_p1_gantt_registration_uses_target_year) ... ok
+test_p1_simulator_keeps_active_run_across_policy_navigation (test_v6_platform.V6PlatformTest.test_p1_simulator_keeps_active_run_across_policy_navigation) ... ok
+test_p1_student_ids_and_classmate_names_are_removed_from_profiles (test_v6_platform.V6PlatformTest.test_p1_student_ids_and_classmate_names_are_removed_from_profiles) ... ok
+test_release_scripts_and_export (test_v6_platform.V6PlatformTest.test_release_scripts_and_export) ... ok
+test_three_actions_for_chat_fallbacks_and_completed_interview (test_v6_platform.V6PlatformTest.test_three_actions_for_chat_fallbacks_and_completed_interview) ... ok
+test_advisor_career_queries (test_v7_platform.V7PlatformTests.test_advisor_career_queries) ... ok
+test_advisor_competition_queries (test_v7_platform.V7PlatformTests.test_advisor_competition_queries) ... ok
+test_all_outlets_survive_guardrails_and_loading (test_v7_platform.V7PlatformTests.test_all_outlets_survive_guardrails_and_loading) ... ok
+test_experiences_contract (test_v7_platform.V7PlatformTests.test_experiences_contract) ... ok
+test_outlet_filters_and_career_text_search (test_v7_platform.V7PlatformTests.test_outlet_filters_and_career_text_search) ... ok
+test_outlet_loader_handles_legacy_rows_and_malformed_questions (test_v7_platform.V7PlatformTests.test_outlet_loader_handles_legacy_rows_and_malformed_questions) ... Skipping invalid data record for InterviewQuestionItem
+Skipping invalid data record for InterviewQuestionItem
+Skipping invalid data record for InterviewRoundItem
+ok
+test_outlet_resources_and_competition_tiebreak (test_v7_platform.V7PlatformTests.test_outlet_resources_and_competition_tiebreak) ... ok
+test_p0_1_compensation_and_custom_debate_privacy (test_v7_platform.V7PlatformTests.test_p0_1_compensation_and_custom_debate_privacy) ... ok
+test_p0_2_catalog_privacy_blocks_release_and_load (test_v7_platform.V7PlatformTests.test_p0_2_catalog_privacy_blocks_release_and_load) ... ok
+test_p1_10_mixed_policy_and_career_sections_have_exact_reply_parity (test_v7_platform.V7PlatformTests.test_p1_10_mixed_policy_and_career_sections_have_exact_reply_parity) ... ok
+test_p1_11_nested_experience_gate_and_reload_recovery (test_v7_platform.V7PlatformTests.test_p1_11_nested_experience_gate_and_reload_recovery) ... Unable to read or parse data file v6_experiences.json
+ok
+test_p1_1_simulator_decks_and_endings_are_reachable (test_v7_platform.V7PlatformTests.test_p1_1_simulator_decks_and_endings_are_reachable) ... ok
+test_p1_2_simulator_waits_for_major_with_retry_and_explicit_fallback (test_v7_platform.V7PlatformTests.test_p1_2_simulator_waits_for_major_with_retry_and_explicit_fallback) ... ok
+test_p1_3_all_personas_reachable_in_both_quiz_modes (test_v7_platform.V7PlatformTests.test_p1_3_all_personas_reachable_in_both_quiz_modes) ... ok
+test_p1_4_storage_updates_merge_and_read_only_subscribers_do_not_write (test_v7_platform.V7PlatformTests.test_p1_4_storage_updates_merge_and_read_only_subscribers_do_not_write) ... ok
+test_p1_5_debate_rounds_and_weights_required_for_same_debate (test_v7_platform.V7PlatformTests.test_p1_5_debate_rounds_and_weights_required_for_same_debate) ... ok
+test_p1_6_career_and_t0_badges_follow_published_milestones (test_v7_platform.V7PlatformTests.test_p1_6_career_and_t0_badges_follow_published_milestones) ... ok
+test_p1_7_required_skills_and_aliases_across_surfaces (test_v7_platform.V7PlatformTests.test_p1_7_required_skills_and_aliases_across_surfaces) ... ok
+test_p1_8_competition_families_and_strict_tracks_match_in_live_and_static (test_v7_platform.V7PlatformTests.test_p1_8_competition_families_and_strict_tracks_match_in_live_and_static) ... ok
+test_p1_9_career_negation_and_conflicts_match_in_both_engines (test_v7_platform.V7PlatformTests.test_p1_9_career_negation_and_conflicts_match_in_both_engines) ... ok
+test_static_snapshot_matches_live_v7_catalogs (test_v7_platform.V7PlatformTests.test_static_snapshot_matches_live_v7_catalogs) ... ok
+test_t0_competitions_and_search (test_v7_platform.V7PlatformTests.test_t0_competitions_and_search) ... ok
+
+----------------------------------------------------------------------
+Ran 90 tests in 186.210s
+
+OK
+Exit code 0
+
+> npm run typecheck
+
+> dongwu-xuetu-frontend@2.0.0 typecheck
+> tsc --noEmit
+
+Exit code 0
+
+> npm run build
+
+> dongwu-xuetu-frontend@2.0.0 build
+> next build
+
+  ▲ Next.js 14.2.21
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/4) ...
+   Generating static pages (1/4) 
+   Generating static pages (2/4) 
+   Generating static pages (3/4) 
+ ✓ Generating static pages (4/4)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    255 kB          343 kB
+└ ○ /_not-found                          876 B          88.5 kB
++ First Load JS shared by all            87.6 kB
+  ├ chunks/117-ec30aeb9d696840c.js       31.8 kB
+  ├ chunks/fd9d1056-4e28a2a70457f395.js  53.6 kB
+  └ other shared chunks (total)          2.21 kB
+
+
+○  (Static)  prerendered as static content
+
+Exit code 0
+
+> STATIC_EXPORT=1 NEXT_PUBLIC_STATIC_DEMO=1 npm run build
+
+> dongwu-xuetu-frontend@2.0.0 build
+> next build
+
+  ▲ Next.js 14.2.21
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/4) ...
+   Generating static pages (1/4) 
+   Generating static pages (2/4) 
+   Generating static pages (3/4) 
+ ✓ Generating static pages (4/4)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    254 kB          342 kB
+└ ○ /_not-found                          876 B          88.6 kB
++ First Load JS shared by all            87.7 kB
+  ├ chunks/117-7cb7e43ee6365fc0.js       31.9 kB
+  ├ chunks/fd9d1056-4e28a2a70457f395.js  53.6 kB
+  └ other shared chunks (total)          2.21 kB
+
+
+○  (Static)  prerendered as static content
+
+Exit code 0
+
+Additional check
+Live/Static outlet-resource ranking parity: 260/260.

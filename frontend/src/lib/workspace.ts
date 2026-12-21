@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
-import type { GoalType, PlannerResponse } from "@/types/api";
+import type { CompetitionTier, GoalType, PlannerResponse } from "@/types/api";
 import { safeStudentText } from "./privacy";
 
 export const majors = [
@@ -102,30 +102,90 @@ export function httpUrl(value?: string) {
 
 export { safeStudentText, safeText } from "./privacy";
 
-export function useStoredState<T>(key: string, initial: T, normalize?: (stored: T) => T) {
-  const [value, setValue] = useState(initial);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
+export function mutateStoredValue<T>(key: string, initial: T, fallback: T, updater: (prior: T) => T,
+  publish: (value: T) => void, normalize?: (stored: T) => T) {
+  const mutate = () => {
+    let prior = fallback;
+    let raw: string | null = null;
     try {
-      const stored = localStorage.getItem(key);
-      if (stored) {
-        const parsed = JSON.parse(stored) as T;
-        setValue(normalize ? normalize(parsed) : parsed);
+      raw = window.localStorage.getItem(key);
+      prior = raw === null ? initial : JSON.parse(raw) as T;
+      if (normalize) prior = normalize(prior);
+    } catch {
+      // Preserve session progress if storage is unavailable or corrupt.
+    }
+    const next = updater(prior);
+    if (Object.is(next, prior)) {
+      publish(next);
+      return;
+    }
+    try {
+      const serialized = JSON.stringify(next);
+      if (serialized !== raw) {
+        window.localStorage.setItem(key, serialized);
+        window.dispatchEvent(new CustomEvent("soopath-storage", { detail: key }));
       }
     } catch {
-      // Storage can be unavailable in private browsing.
+      // The caller still receives the updated session value.
     }
-    setReady(true);
-  }, [key, normalize]);
+    publish(next);
+  };
+
+  // Origin-wide Web Locks serialize the read-modify-write across tabs.
+  const locks = window.navigator?.locks;
+  if (locks) {
+    let entered = false;
+    void locks.request("soopath-storage:" + key, () => {
+      entered = true;
+      mutate();
+    }).catch(() => {
+      if (!entered) mutate();
+    });
+  } else mutate();
+}
+
+export function useStoredState<T>(key: string, initial: T, normalize?: (stored: T) => T) {
+  const defaults = useRef(initial);
+  const current = useRef(initial);
+  const [value, setValue] = useState(initial);
+  const [ready, setReady] = useState(false);
+  const publish = useCallback((next: T) => {
+    current.current = next;
+    setValue(next);
+  }, []);
+
   useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      // Keep the current session usable when storage is unavailable.
-    }
-  }, [key, ready, value]);
-  return [value, setValue, ready] as const;
+    const read = () => {
+      try {
+        const stored = window.localStorage.getItem(key);
+        const parsed = stored === null ? defaults.current : JSON.parse(stored) as T;
+        const next = normalize ? normalize(parsed) : parsed;
+        if (JSON.stringify(next) !== JSON.stringify(current.current)) publish(next);
+      } catch {
+        // Storage can be unavailable in private browsing.
+      }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === key || event.key === null) read();
+    };
+    const onLocal = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === key) read();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("soopath-storage", onLocal);
+    read();
+    setReady(true);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("soopath-storage", onLocal);
+    };
+  }, [key, normalize, publish]);
+
+  const update = useCallback((next: T | ((prior: T) => T)) => {
+    mutateStoredValue(key, defaults.current, current.current,
+      typeof next === "function" ? next as (prior: T) => T : () => next, publish, normalize);
+  }, [key, normalize, publish]);
+  return [value, update, ready] as const;
 }
 
 export function useDebounced(value: string, delay = 280) {
@@ -174,7 +234,27 @@ export function useRemote<T>(key: string, load: () => Promise<T>, enabled = true
 }
 
 function storedIds(value: string[]) {
-  return Array.isArray(value) ? Array.from(new Set(value.filter((id) => typeof id === "string" && /^[a-z_]+$/.test(id)))) : [];
+  return Array.isArray(value) ? Array.from(new Set(value.filter((id) => typeof id === "string" && /^[a-z0-9_]+$/.test(id)))) : [];
+}
+
+function storedChecks(value: Record<string, string[]>) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([id, checks]) =>
+    /^[a-z0-9_]+$/.test(id) && Array.isArray(checks)).map(([id, checks]) => [id, storedIds(checks)]));
+}
+
+export const useUnlockedEndings = () => useStoredState<string[]>("soopath-unlocked-endings", [], storedIds);
+export const usePortfolioChecks = () => useStoredState<Record<string, string[]>>("soopath-portfolio-checks", {}, storedChecks);
+export const useInterviewMastery = () => useStoredState<Record<string, string[]>>("soopath-interview-mastery", {}, storedChecks);
+export const useDebateExperiments = () => useStoredState<Record<string, string[]>>("soopath-debate-experiments", {}, storedChecks);
+
+export function toggleStoredCheck(previous: Record<string, string[]>, group: string, id: string) {
+  const checks = previous[group] ?? [];
+  return { ...previous, [group]: checks.includes(id) ? checks.filter((value) => value !== id) : [...checks, id] };
+}
+
+export async function copyStudentCard(text: string) {
+  await navigator.clipboard.writeText(safeStudentText(text));
 }
 
 export function useAchievements() {
@@ -195,6 +275,7 @@ export interface BookmarkItem {
   id: string;
   title: string;
   subtitle?: string;
+  tier?: CompetitionTier;
   policyView?: "grad_paths" | "public_party" | "awards_academies";
   policySectionId?: string;
 }

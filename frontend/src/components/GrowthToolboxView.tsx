@@ -4,7 +4,7 @@ import { useContext, useState } from "react";
 import { ArrowRight, Award, Plus, Trash2 } from "lucide-react";
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from "recharts";
 import { api } from "@/lib/api";
-import { grades, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
+import { grades, undergraduateYears, useInterviewMastery, useRemote, useStoredState, useUnlockedEndings, type Profile } from "@/lib/workspace";
 import type { CourseItem, MajorPlan, Provenance } from "@/types/api";
 import type { ResourceTarget } from "./ConversationalHubView";
 import { StudyPlanList, type StudyPlanProps } from "./StudyPlanList";
@@ -29,6 +29,7 @@ export function GrowthToolboxView({ plan, courses, onOpen, onAdvisor, ...studyPl
     <nav className="section-tabs studio-panel" aria-label="成长工具">{toolboxTabs.map(([id, label]) =>
       <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
     <div hidden={tab !== "radar"} className="space-y-4">
+      {tab === "radar" && <ProgressOverview totalCredits={studyPlan.totalCredits} requiredCredits={plan?.total_credits_required} />}
       {tab === "radar" && <AbilityRadar profile={studyPlan.profile} courses={courses} plan={plan} onOpen={onOpen} />}
       <AchievementWall onOpen={onOpen} onAdvisor={onAdvisor} onPlan={() => setTab("plan")} />
     </div>
@@ -54,17 +55,38 @@ const toolboxTabs = [
 ] as const;
 type ToolboxTab = (typeof toolboxTabs)[number][0];
 
+function ProgressOverview({ totalCredits, requiredCredits }: { totalCredits: number; requiredCredits?: number }) {
+  const [roadmap] = useStoredState<Record<string, string[]>>("soopath-roadmap-progress", {});
+  const [mastery] = useInterviewMastery();
+  const [endings] = useUnlockedEndings();
+  const { unlocked } = useContext(AchievementContext);
+  const count = (groups: Record<string, string[]>) => Object.values(groups).reduce((sum, checks) => sum + (Array.isArray(checks) ? checks.length : 0), 0);
+  const stats = [
+    ["已修学分进度", Number(totalCredits.toFixed(2)) + (requiredCredits ? " / " + requiredCredits : " 学分")],
+    ["已掌握岗位知识点 + 面试模拟题", count(roadmap) + " + " + count(mastery)],
+    ["已解锁人生结局", endings.length + " / 16"],
+    ["已获得东吴勋章", unlocked.length + " / 12"],
+  ];
+  return <section className="studio-panel v7-stack">
+    <h2 className="section-title">东吴学途全景成就总览</h2>
+    <dl className="achievement-overview">{stats.map(([label, value]) => <div className="studio-v7-card" key={label}>
+      <dt>{label}</dt><dd className="text-xl font-semibold tabular-nums text-lake">{value}</dd>
+    </div>)}</dl>
+  </section>;
+}
+
 function AchievementWall({ onOpen, onAdvisor, onPlan }: {
   onOpen: (target: ResourceTarget) => void; onAdvisor: () => void; onPlan: () => void;
 }) {
   const experiences = useRemote("experiences", api.getExperiences);
   const { unlocked, visitedCount } = useContext(AchievementContext);
-  function jump(target: string) {
+  function jump(target: string, badgeId: string) {
     switch (target) {
       case "advisor": onAdvisor(); break;
       case "courses": onOpen({ view: "courses", id: "credits" }); break;
       case "policies": onOpen({ view: "public_party", id: "military_service" }); break;
-      case "competitions": onOpen({ view: "competitions", id: "gantt" }); break;
+      case "competitions": onOpen({ view: "competitions", id: badgeId === "t0_hunter" ? "t0" : "gantt" }); break;
+      case "outlets": onOpen({ view: "outlets", id: "" }); break;
       case "labs": onOpen({ view: "labs", id: "" }); break;
       case "simulator": onOpen({ view: "play", id: "simulator" }); break;
       case "debates": onOpen({ view: "play", id: "debates" }); break;
@@ -87,7 +109,7 @@ function AchievementWall({ onOpen, onAdvisor, onPlan }: {
         </div>
         <h3 className="text-sm font-semibold">{badge.title}</h3><p className="text-xs leading-5 text-ink-secondary">{badge.subtitle}</p>
         {badge.badge_id === "policy_decoder" && !earned && <p className="text-xs tabular-nums text-ink-muted">已浏览 {Math.min(3, visitedCount)} / 3 个专题</p>}
-        <button className="text-link mt-auto self-start text-sm" type="button" onClick={() => jump(badge.target_view)}>
+        <button className="text-link mt-auto self-start text-sm" type="button" onClick={() => jump(badge.target_view, badge.badge_id)}>
           {earned ? "查看入口" : "前往解锁"} →
         </button>
       </article>;

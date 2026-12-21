@@ -8,6 +8,7 @@ import { Check, GitFork, LockKeyhole, Mouse, Plus, Route } from "lucide-react";
 import { accounting, getCourseType, roundCredits, safeCredit } from "@/lib/academicCredits";
 import type { ManualCredits } from "@/lib/workspace";
 import { api } from "@/lib/api";
+import { outletRequiredSkills, skillTokens } from "@/lib/matching";
 import { grades, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "./ConversationalHubView";
 import type { CourseNodeStatus, CourseTreeNode, PoliciesBundle } from "@/types/api";
@@ -131,6 +132,14 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
   };
   const academic = useRemote(JSON.stringify(query), () => api.evaluateAcademic(query));
   const outlets = useRemote(profile.major, () => api.listOutlets({ major_id: profile.major }));
+  const outletSkills = new Set([...(profile.knownSkills ?? []),
+    ...(plan.data?.courses.filter((course) => completed.includes(course.course_id)).flatMap((course) => course.skills_gained) ?? [])]
+    .flatMap((skill) => skillTokens(skill)));
+  const topOutlets = (outlets.data ?? []).map((row) => {
+    const required = outletRequiredSkills(row);
+    const matched = required.filter((skill) => skillTokens(skill).some((token) => outletSkills.has(token)));
+    return { row, similarity: matched.length / Math.max(1, required.length) };
+  }).sort((a, b) => b.similarity - a.similarity).slice(0, 4);
   const transferSource = useRemote(target, () => api.getMajorPlan(target), Boolean(target));
   const data = academic.data ?? (academic.previous?.major_id === profile.major ? academic.previous : undefined);
   const courses = data?.course_nodes;
@@ -401,8 +410,11 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
         </div>
           {outlets.error && <Failure message={outlets.error} retry={outlets.retry} />}
           {outlets.loading && <Loading />}
-          {Boolean(outlets.data?.length) ? outlets.data?.slice(0, 5).map((row) =>
-            <button key={row.outlet_id} type="button" className="resource-link block" onClick={() => onOpen({ view: "outlets", id: row.outlet_id })}>{safeText(row.title)}</button>)
+          {topOutlets.length ? topOutlets.map(({ row }) =>
+            <button key={row.outlet_id} type="button" className="studio-v7-card w-full text-left"
+              onClick={() => onOpen({ view: "outlets", id: row.outlet_id })}>
+              <strong>{safeText(row.title)}</strong><Tags items={[row.degree_preference ?? "", row.suzhou_ecosystem_fit ?? ""].filter(Boolean)} color="pine" />
+            </button>)
             : <Tags items={plan.data?.recommended_career_keywords ?? []} />}
           <Source value={plan.data} compact />
         </section>

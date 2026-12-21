@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
-import { searchKey, unique } from "@/lib/matching";
+import { outletRequiredSkills, searchKey, unique } from "@/lib/matching";
 import { safeText } from "@/lib/workspace";
 import type { CompetitionItem, DirectionItem, LabItem, OutletItem } from "@/types/api";
 import { BulletList, Modal, Tags } from "./WorkspaceUI";
@@ -15,12 +15,16 @@ interface CompareItem {
   projects: string[];
   majors: string[];
   destinations: string[];
+  degree?: string;
+  crossMajor?: string;
+  ecosystem?: string;
 }
 
 export function outletCompare(row: OutletItem): CompareItem {
   return { id: row.outlet_id, title: row.title, summary: row.role_summary,
-    skills: row.hard_skills_matrix.must_have ?? row.must_have_skills,
-    projects: row.recommended_projects, majors: row.related_majors, destinations: row.typical_employers };
+    skills: outletRequiredSkills(row),
+    projects: row.recommended_projects, majors: row.related_majors, destinations: row.typical_employers,
+    degree: row.degree_preference, crossMajor: row.cross_major_difficulty, ecosystem: row.suzhou_ecosystem_fit };
 }
 
 export function directionCompare(row: DirectionItem): CompareItem {
@@ -96,6 +100,9 @@ export function CompareTray({ compare, kind }: { compare: CompareState; kind: "o
           <thead><tr><th scope="col">对比项目</th>{items.map((row) => <th scope="col" key={row.id}>{row.title}</th>)}</tr></thead>
           <tbody>
             <tr><th scope="row">核心简介</th>{items.map((row) => <td key={row.id}>{safeText(row.summary)}</td>)}</tr>
+            {kind === "outlet" && ([["学历门槛", "degree"], ["跨专业难度", "crossMajor"], ["苏州生态", "ecosystem"]] as const)
+              .map(([label, field]) => <tr key={field}><th scope="row">{label}</th>{items.map((row) =>
+                <td key={row.id}>{safeText(row[field] || "待核实")}</td>)}</tr>)}
             <tr><th scope="row">重合必备技能</th><td colSpan={items.length}>{common.length ? <Tags items={common} color="pine" />
               : items.length === 1 ? "选入第二项后查看重合技能" : "暂无重合技能"}</td></tr>
             <tr><th scope="row">{items.length === 1 ? "必备技能" : "各自独有技能"}</th>{items.map((row, i) =>

@@ -213,6 +213,8 @@ class CompetitionItem(ProvenanceMixin):
     cross_major_team_blueprint: list[str] = Field(default_factory=list)
     tier: CompetitionTier = "T1"
     tier_label: str = "国家级高含金量"
+    hard_tech_track: str = ""
+    tier_reason: str = ""
     in_84_whitelist: bool = True
     in_cahe_whitelist: bool = False
     suitable_majors: list[str] = Field(default_factory=list)
@@ -257,6 +259,17 @@ class RoadmapStage(BaseModel):
     deliverables: List[str] = Field(default_factory=list)
 
 
+class InterviewQuestionItem(BaseModel):
+    q: str
+    tip: str = ""
+
+
+class InterviewRoundItem(BaseModel):
+    round: str
+    focus: str = ""
+    sample_questions: List[InterviewQuestionItem] = Field(default_factory=list)
+
+
 class OutletItem(ProvenanceMixin):
     outlet_id: str
     title: str
@@ -273,6 +286,18 @@ class OutletItem(ProvenanceMixin):
     recommended_projects: List[str] = Field(default_factory=list)
     recommended_certs_or_tools: List[str] = Field(default_factory=list)
     internship_timeline: str = ""
+    degree_preference: str = ""
+    degree_note: str = ""
+    cross_major_difficulty: str = ""
+    cross_major_bridge: str = ""
+    suzhou_ecosystem_fit: str = ""
+    suzhou_cluster_note: str = ""
+    daily_workflow: List[str] = Field(default_factory=list)
+    interview_rounds: List[InterviewRoundItem] = Field(default_factory=list)
+    resume_star_examples: List[str] = Field(default_factory=list)
+    career_ladder: List[str] = Field(default_factory=list)
+    reality_check_pitfalls: List[str] = Field(default_factory=list)
+    portfolio_checklist: List[str] = Field(default_factory=list)
 
 
 class DirectionWhatToLearn(BaseModel):
@@ -315,6 +340,13 @@ class DirectionDetailResponse(BaseModel):
     matched_labs: List[LabItem] = Field(default_factory=list)
     matched_competitions: List[CompetitionItem] = Field(default_factory=list)
     matched_outlets: List[OutletItem] = Field(default_factory=list)
+
+
+class OutletResourcesResponse(BaseModel):
+    outlet: OutletItem
+    matched_competitions: List[CompetitionItem] = Field(default_factory=list)
+    matched_labs: List[LabItem] = Field(default_factory=list)
+    matched_directions: List[DirectionItem] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------

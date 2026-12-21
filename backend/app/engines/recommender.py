@@ -4,8 +4,8 @@ from unicodedata import normalize
 
 from ..data_loader import DataSnapshot, LAB_SKILL_FIELDS, UNKNOWN, normalized_college, strings
 from ..schemas import (
-    DirectionDetailResponse, DirectionItem, DirectionsCatalogResponse, EmailDraftRequest, EmailDraftResponse,
-    LabItem, PathwayRecommendRequest, PathwayRecommendResponse,
+    CompetitionItem, DirectionDetailResponse, DirectionItem, DirectionsCatalogResponse, EmailDraftRequest, EmailDraftResponse,
+    LabItem, OutletItem, OutletResourcesResponse, PathwayRecommendRequest, PathwayRecommendResponse,
     PoliciesBundle, RecommendedCompetition, RecommendedLab, SkillGapItem,
 )
 
@@ -185,11 +185,24 @@ GENERIC_SKILL_STOP = {
 }
 
 
+SKILL_ALIASES = {
+    "typescript": ("ts",), "javascript": ("js", "ecmascript"), "c++": ("cpp", "c/c++"),
+    "python": ("py",), "机器学习": ("ml", "machine learning"), "深度学习": ("dl", "deep learning"),
+    "react": ("react.js", "reactjs"), "vue": ("vue.js", "vuejs", "vue2", "vue3"),
+    "node.js": ("nodejs",),
+}
+
+
 @lru_cache(maxsize=8192)
 def skill_tokens(value: str) -> frozenset[str]:
     text = key(value)
     aliases = {group for group, terms in LAB_SKILL_ALIASES.items() if any(term_in(term, text) for term in terms)}
-    tokens = set(re.findall(r"[a-z][a-z0-9+#.]*|[\u3400-\u9fff]{2,}", text))
+    canonical = text
+    for name, terms in SKILL_ALIASES.items():
+        for term in terms:
+            canonical = ascii_term(term).sub(lambda _: name, canonical)
+    tokens = set(re.findall(r"[a-z][a-z0-9+#.]*|[\u3400-\u9fff]{2,}", canonical))
+    tokens.update(name for name in SKILL_ALIASES if term_in(name, canonical))
     for token in tuple(tokens):
         if not token.isascii():
             tokens.update(token[i:i + 3] for i in range(len(token) - 2))
@@ -265,13 +278,14 @@ def filter_labs(data: DataSnapshot, college: str = "", major_id: str = "", skill
                    for value in LAB_SKILL_ALIASES.get(key(skill), (skill,)))]
 
 
-def outlet_skills(outlet):
+def outlet_skills(outlet: OutletItem) -> list[str]:
     return [*outlet.must_have_skills, *outlet.bonus_skills,
             *(skill for skills in outlet.hard_skills_matrix.values() for skill in skills)]
 
 
 def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q: str = "",
-                   industry_sector: str = "", skill: str = ""):
+                   industry_sector: str = "", skill: str = "", degree_preference: str = "",
+                   cross_major_difficulty: str = "", suzhou_ecosystem_fit: str = "") -> list[OutletItem]:
     major = next((row for row in data.majors_catalog.majors
                   if key(major_id) in (key(row.major_id), key(row.major_name))), None) or data.majors.get(major_id)
     matches = [outlet for outlet in data.outlets
@@ -279,7 +293,11 @@ def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q
                and contains(category, outlet.category)
                and contains(industry_sector, outlet.industry_sector)
                and contains(skill, *outlet_skills(outlet))
+               and (not key(degree_preference) or key(degree_preference) == key(outlet.degree_preference))
+               and (not key(cross_major_difficulty) or key(cross_major_difficulty) == key(outlet.cross_major_difficulty))
+               and (not key(suzhou_ecosystem_fit) or key(suzhou_ecosystem_fit) == key(outlet.suzhou_ecosystem_fit))
                and contains(q, outlet.title, outlet.outlet_id, outlet.role_summary, outlet.category, outlet.industry_sector,
+                            outlet.degree_note, outlet.suzhou_cluster_note, *outlet.daily_workflow, *outlet.career_ladder,
                             *outlet_skills(outlet), *outlet.related_majors, *outlet.jd_core_requirements,
                             *outlet.recommended_projects, *outlet.typical_employers)]
     return sorted(matches, key=lambda outlet: not contains(q, outlet.title))
@@ -291,17 +309,59 @@ COMPETITION_ALIASES = {
 }
 
 
-def filter_competitions(data: DataSnapshot, tier: str = "", major_id: str = "", q: str = ""):
+def filter_competitions(data: DataSnapshot, tier: str = "", major_id: str = "", q: str = "",
+                        hard_tech_track: str = "") -> list[CompetitionItem]:
     major = next((row for row in data.majors_catalog.majors if row.major_id == major_id), None) or data.majors.get(major_id)
     return [competition for competition in data.competitions
             if (not tier or key(tier) == key(competition.tier))
+            and (not key(hard_tech_track) or key(hard_tech_track) == key(competition.hard_tech_track))
             and major_match([*competition.related_majors, *competition.suitable_majors], major_id,
                             major.major_name if major else major_id)
             and contains(q, competition.name, competition.organizer, *competition.required_skills,
                          *competition.suitable_majors, competition.tier_label, competition.suda_prep_tips,
-                         *competition.aliases, competition.registration_window, competition.school_selection_window,
+                         competition.hard_tech_track, competition.tier_reason, *competition.aliases,
+                         competition.registration_window, competition.school_selection_window,
                          competition.preliminary_window, competition.final_window, competition.frequency,
                          *COMPETITION_ALIASES.get(competition.comp_id, ()))]
+
+
+def match_outlet_resources(outlet: OutletItem, data: DataSnapshot) -> OutletResourcesResponse:
+    def tokens(fields):
+        return set().union(*(skill_tokens(field) for field in fields)) - BROAD_TERMS
+
+    topic = tokens((outlet.title, outlet.category))
+    core = tokens(outlet.must_have_skills) - topic
+    supporting = tokens(outlet_skills(outlet)) - topic - core
+    majors = {key(major) for major in outlet.related_majors if key(major)} - {"全专业", "全学科", "不限"}
+
+    def rank(rows, fields, limit, *, tiebreak=lambda row: 0):
+        scored = []
+        for row in rows:
+            names, skills, related = fields(row)
+            subject = tokens(names)
+            evidence = subject | tokens(skills)
+            major_overlap = majors & {key(major) for major in related}
+            score = (5 * len(topic & subject) + 2 * len(topic & evidence) + 3 * len(core & evidence)
+                     + len(supporting & evidence) + 2 * min(3, len(major_overlap)))
+            if score:
+                scored.append((score, tiebreak(row), row))
+        return [row for _, _, row in sorted(scored, key=lambda entry: (-entry[0], entry[1]))[:limit]]
+
+    return OutletResourcesResponse(
+        outlet=outlet,
+        matched_competitions=rank(data.competitions, lambda row: (
+            (row.name, row.hard_tech_track, *row.aliases), row.required_skills,
+            (*row.related_majors, *row.suitable_majors),
+        ), 6, tiebreak=lambda row: {"T0": 0, "T1": 1}.get(row.tier, 2)),
+        matched_labs=rank(data.labs, lambda row: (
+            (row.lab_name, *row.research_directions), all_lab_skills(row), row.related_majors,
+        ), 6),
+        matched_directions=rank(data.directions.directions, lambda row: (
+            (row.name, row.domain_group, *row.related_outlet_keywords),
+            (*row.recommended_skills, *row.languages_and_tools, *DIRECTION_ALIASES.get(row.direction_id, ())),
+            row.suitable_majors,
+        ), 4),
+    )
 
 
 def generate_lab_email_draft(request: EmailDraftRequest, lab: LabItem) -> EmailDraftResponse:

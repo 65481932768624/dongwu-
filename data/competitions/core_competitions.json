@@ -1,20 +1,20 @@
 {
-  "version": "6.0",
-  "collected_at": "2026-12-20",
+  "version": "7.0",
+  "collected_at": "2026-12-21",
   "total": 175,
   "tier_definitions": {
-    "T0": "顶尖硬核（企业与保研双王牌）",
+    "T0": "顶尖硬核（企业与保研王牌）",
     "T1": "国家级高含金量（白名单核心）",
     "T2": "省部级与专业进阶（含高认可度专业非白名单赛）",
     "T3": "校级入门与新生练手"
   },
-  "notes": "v6.0 全面升级：完整保留原有127个竞赛comp_id不变，新增48项高含金量全学科竞赛与苏大校内品牌选拔赛，共计175项。100%补齐 aliases（常用简称/别名）、registration_window（精确报名月份）、school_selection_window（苏大校内选拔/培训周期）、preliminary_window（初赛/省赛）、final_window（决赛）、frequency（办赛周期）、timeline_months（12个月甘特作战图数据）、cross_major_team_blueprint（跨学院/跨专业组队蓝图）；并重点强化智能车（恩智浦/飞思卡尔）、中国机器人大赛（CRC，独立于CRAIC）、西门子杯（CIMC）、电赛（奇数年国赛+偶数年TI杯省赛双循环）、工训赛、CADC/无人机、交通科技、CMC（区分数学类/非数学类）与苏大校赛直通车。未查到确切单日日期者均诚实标明通常月份并以当年官方通知为准。",
+  "notes": "v7.0 硬核提档升级：完整保留175个竞赛comp_id不变，将西门子杯（CIMC）、智能车（含室外专项）、中国机器人大赛（CRC）、RoboCon、码蹄杯（本科赛道）、百度之星（Astar）、嵌入式芯片赛、集创赛、信息安全竞赛（CISCN）、工训赛（工创大赛）、CCF CSP与“中国软件杯”13项强硬技术赛事由T1提档至T0，与既有13项王牌赛事共同组成26项T0顶尖硬核矩阵。全部175项赛事100%补齐硬核赛道标签（hard_tech_track，严格6类枚举）与定制化定级依据（tier_reason），并维持全量溯源、零隐私泄露与完整12个月时间线。",
   "competitions": [
     {
       "comp_id": "comp_cisc",
       "name": "中国国际大学生创新大赛（原“互联网+”）",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "教育部等部委",
       "related_majors": [
@@ -42,7 +42,7 @@
       },
       "suda_prep_tips": "苏大校内高度重视双创，可优先联动大创项目及“苏大天宫”等孵化平台打磨项目",
       "source_url": "https://cy.ncss.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://cy.ncss.cn",
       "in_cahe_whitelist": true,
@@ -96,13 +96,15 @@
         "技术研发与MVP搭建（计算机学院/未来科学与工程学院/电子信息学院）",
         "商业模式与财务测算（东吴商学院金融/会计/工商管理）",
         "政策合规、专利布局与路演叙事（王健法学院/文学院/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "教育部牵头白名单头号双创赛事，技术原型与商业落地双壁垒极高，苏大保研综测顶格认定且大厂与投资方高度青睐。"
     },
     {
       "comp_id": "comp_tzb_xue",
       "name": "“挑战杯”全国大学生课外学术科技作品竞赛（大挑）",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "共青团中央、教育部等",
       "related_majors": [
@@ -128,7 +130,7 @@
       },
       "suda_prep_tips": "苏大校内对应品牌赛事为“苏大天宫杯”，尽早进导师课题组绑定科研成果冲击省国奖",
       "source_url": "https://www.tiaozhanbei.net",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.tiaozhanbei.net",
       "in_cahe_whitelist": true,
@@ -182,13 +184,15 @@
         "核心科研攻关与论文/专利产出（理学院/材料与化学化工学部/机电/生医等对口学院）",
         "社会调查与量化实证（政治与公共管理学院/东吴商学院/社会学院）",
         "展板视觉、答辩PPT与成果汇报（艺术学院/传媒学院/文学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "共青团中央主办学术科技旗舰赛，论文专利与田野实证含金量顶尖，为苏大“天宫杯”晋级国赛与保研夏令营硬通货。"
     },
     {
       "comp_id": "comp_icpc",
       "name": "ACM-ICPC国际大学生程序设计竞赛",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "ICPC基金会",
       "related_majors": [
@@ -213,7 +217,7 @@
       },
       "suda_prep_tips": "苏大计算机学院有程序设计竞赛集训氛围，大一即可刷Codeforces/洛谷选拔入队",
       "source_url": "https://icpc.global",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://icpc.global",
       "in_cahe_whitelist": true,
@@ -267,13 +271,15 @@
         "图论/动态规划/数据结构主力手（计算机科学与技术学院/软件工程）",
         "数学建模/数论/计算几何主力手（数学科学学院/人工智能）",
         "工程实现与快速Debug/模板维护（计算机/未来科学与工程学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "全球公认难度最高的团队算法编程赛，高强度图论数论与临场编码壁垒极强，头部科技企业直通面试与顶尖高校推免王牌。"
     },
     {
       "comp_id": "comp_cumcm",
       "name": "全国大学生数学建模竞赛（高教社杯）",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "中国工业与应用数学学会",
       "related_majors": [
@@ -299,7 +305,7 @@
       },
       "suda_prep_tips": "苏大数学与理工科传统强项，建议跨专业“数学+编程+写作”铁三角提前暑期集训",
       "source_url": "https://www.mcm.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.mcm.edu.cn",
       "in_cahe_whitelist": true,
@@ -349,13 +355,15 @@
         "数学建模与机理分析（数学科学学院/物理科学与技术学院/金融工程）",
         "Python/MATLAB 编程求解与可视化（计算机学院/未来科学与工程学院/人工智能）",
         "科技论文写作、LaTeX排版与摘要打磨（全学科擅长逻辑表达者）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "连续72小时高强度建模求解与论文写作考验，覆盖数学编程写作铁三角，是苏大理工经管保研综测与算法岗简历标配。"
     },
     {
       "comp_id": "comp_nuedc",
       "name": "全国大学生电子设计竞赛（电赛—奇数年全国综合赛）",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "教育部高等教育司、工信部",
       "related_majors": [
@@ -378,9 +386,9 @@
         "软件控制手": "PID/视觉/通信程序",
         "文档手": "测试报告与调试记录"
       },
-      "suda_prep_tips": "与偶数年 TI 杯江苏省赛/专题赛形成“两年一循环”：3—5月务必参加苏大电赛校内选拔培训营，6月完成正式报名，7月留校集中调试，8月迎战四天三夜国赛。重点打磨电源、高频信号、测控与视觉追踪四大方向。",
+      "suda_prep_tips": "与偶数年江苏TI杯构成“奇偶双年无间断硬核循环”：3—5月必进苏大电赛校内选拔培训营攻克开关电源、低噪声模拟前端、FPGA高速信号采集与视觉追踪四大母题，6月完成正式报名，7月留校全天焊板联调，8月迎战四天三夜全封闭国赛实测。",
       "source_url": "https://www.nuedc-training.com.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.nuedc-training.com.cn",
       "in_cahe_whitelist": true,
@@ -389,7 +397,7 @@
         "计算机科学与技术"
       ],
       "schedule": "报名：通常奇数年 5 月—6 月通过全国电赛报名系统及高校教务处正式报名（以当年官方通知为准）｜校选：通常每年 3 月—5 月开展苏州大学电子设计竞赛校内选拔培训营、模块焊接与模拟拉练｜初赛/省赛：通常奇数年 8 月上旬（四天三夜全封闭/半封闭赛题实测，各省赛区测评）｜决赛：通常奇数年 8 月下旬—9 月初全国复测及最高奖“TI杯”总决赛评审",
-      "prep_strategy": "与偶数年 TI 杯江苏省赛/专题赛形成“两年一循环”：3—5月务必参加苏大电赛校内选拔培训营，6月完成正式报名，7月留校集中调试，8月迎战四天三夜国赛。重点打磨电源、高频信号、测控与视觉追踪四大方向。",
+      "prep_strategy": "奇数年全国综合赛硬核备战：围绕电源类（DCDC/逆变/MPPT）、高频/信号类（DDS/锁相/频谱分析）、控制类（PID/云台激光追踪）三大主线搭建模块化PCB板库；重点训练示波器/逻辑分析仪排障、EMI抗干扰设计与规范测试报告书写，冲刺全国一等奖及最高奖“TI杯”。",
       "suda_bonus_reference": "高教学会84项白名单顶尖赛事，属于苏大校内及各学院综测、保研推荐重点认定级别（具体分值与等级折算以苏州大学教务处及所在学院当年文件为准）",
       "aliases": [
         "电赛",
@@ -428,13 +436,15 @@
         "模拟/数字电路设计、电源与PCB绘制（电子信息学院/集成电路/物理学院）",
         "MCU/FPGA/DSP 嵌入式控制与信号处理算法（未来科学与工程学院/机电/电子信息）",
         "结构装调、视觉传感器融合与设计报告撰写（机电工程学院/光电科学与工程学院）"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "奇数年全国综合电赛四天三夜全封闭实战，电源射频测控与PCB硬核联调壁垒突出，芯片车企硬件研发与保研双王牌。"
     },
     {
       "comp_id": "comp_robomaster",
       "name": "全国大学生机器人大赛—RoboMaster机甲大师赛",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "共青团中央、全国学联等",
       "related_majors": [
@@ -458,7 +468,7 @@
       },
       "suda_prep_tips": "工程强度极大但企业认可度爆表，大一入队从校内新人赛练起",
       "source_url": "https://www.robomaster.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.robomaster.com",
       "in_cahe_whitelist": true,
@@ -511,7 +521,9 @@
         "电控嵌入式/STM32/ROS2导航（电子信息学院/未来科学与工程学院）",
         "自瞄视觉识别/深度学习（计算机学院/人工智能）",
         "项目管理、供应链、宣发与财务运营（东吴商学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "大疆生态全栈机甲对抗赛，集机械加工、STM32电控与视觉自瞄于一体，具身智能与自动驾驶名企校招免筛级履历。"
     },
     {
       "comp_id": "comp_tzb_chuang",
@@ -545,7 +557,7 @@
       },
       "suda_prep_tips": "与“互联网+”赛道高度互补，可复用同一成熟项目迭代打磨",
       "source_url": "https://www.tiaozhanbei.net",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.tiaozhanbei.net",
       "in_cahe_whitelist": true,
@@ -599,7 +611,9 @@
         "核心产品研发与原型验证（理工农医各学院实验室团队）",
         "市场调研、商业模式与财税测算（东吴商学院/政治与公共管理学院）",
         "社会价值叙事、合规审查与路演呈现（王健法学院/文学院/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单“小挑”侧重创业计划与社会价值转化，商业闭环与产业落地要求高，偶数年为苏大保研综测核心国家级赛事。"
     },
     {
       "comp_id": "comp_lanqiao",
@@ -626,7 +640,7 @@
       },
       "suda_prep_tips": "大一大二算法竞赛最友好敲门砖，冲刺省一/国奖性价比极高",
       "source_url": "https://dasai.lanqiao.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://dasai.lanqiao.cn",
       "in_cahe_whitelist": true,
@@ -673,7 +687,9 @@
         "个人赛，无需组队，建议加入苏大算法/开发刷题群互助",
         "C/C++/Java/Python 组侧重算法与数据结构高频题型训练",
         "Web/软件测试组建议按真题模拟完整工程开发流程"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "全国规模最大的白名单软件个人赛，门槛清晰、省赛覆盖广，适合大一至大三检验数据结构与编码功底并夯实算法简历。"
     },
     {
       "comp_id": "comp_cs_design",
@@ -703,7 +719,7 @@
       },
       "suda_prep_tips": "特别适合“AI+人文/软件作品”团队，苏大作品落地与答辩展示氛围好",
       "source_url": "https://jsjds.blcu.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://jsjds.blcu.edu.cn",
       "in_cahe_whitelist": true,
@@ -753,7 +769,9 @@
         "软件开发/AI算法/大数据分析（计算机学院/未来科学与工程学院）",
         "UI交互、数字媒体与音视频制作（艺术学院/传媒学院）",
         "中华优秀传统文化考据与文档答辩（文学院/人文学院/教育学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "覆盖软件应用、人工智能、数媒与微课等多元赛道的白名单国赛，重在作品完整性与跨学科融合，综合院校认可度稳固。"
     },
     {
       "comp_id": "comp_c4_ai",
@@ -782,7 +800,7 @@
       },
       "suda_prep_tips": "AI专业核心赛道，聚焦真实产业场景更容易拿高分",
       "source_url": "https://www.c4best.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.c4best.cn",
       "in_cahe_whitelist": true,
@@ -829,7 +847,9 @@
         "深度学习建模、推理优化与实验评估（人工智能/计算机学院）",
         "前后端原型与端侧部署工程化（软件工程/电子信息学院）",
         "行业场景挖掘、用户调研与PPT呈现（东吴商学院/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "高校计算机大赛系列白名单赛事，聚焦深度学习模型创新与场景落地，适合AI与计算机学子积累端到端项目经历。"
     },
     {
       "comp_id": "comp_c4_gplt",
@@ -856,7 +876,7 @@
       },
       "suda_prep_tips": "团体赛（10人一队，取校内梯队总分），题型分基础级L1、进阶级L2、登顶级L3三个难度梯度，对大一新生极为友好，能稳拿L1题分数即可为苏大代表队贡献核心得分。",
       "source_url": "https://gplt.patest.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://gplt.patest.cn",
       "prep_strategy": "大一上掌握C++/Python语法与基础STL、模拟、字符串即可参赛拿L1满分；大二突破DFS/BFS、并查集、最短路与背包DP冲击L2；主力队员专攻图论/树/高级DP挑战L3。",
@@ -902,7 +922,9 @@
         "L1/L2 基础与模拟稳分队员（计算机/软件/未来科学与工程学院大一至大二）",
         "L3 难题冲锋手（数学科学学院/计算机学院 ACM 校队主力）",
         "赛前分工模拟与提交节奏控制（10人团体协同）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "十人团体阶梯赛制考察个人与高校整体代码实力，题型从基础到图论分层清晰，是衔接ICPC梯队的白名单高口碑团队赛。"
     },
     {
       "comp_id": "comp_c4_bd",
@@ -932,7 +954,7 @@
       },
       "suda_prep_tips": "数据科学与机器学习工程师极佳简历背书",
       "source_url": "https://www.c4best.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.c4best.cn",
       "in_cahe_whitelist": true,
@@ -982,13 +1004,15 @@
         "特征工程与集成学习/时序建模（统计/数据科学/人工智能）",
         "分布式计算与高效训练管线（计算机学院/软件工程）",
         "业务机理分析与消融实验报告（数学/金融工程）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "高校计算机大赛大数据赛道依托真实海量数据集评测算法指标，工程与特征工程含金量高，适合数据与算法岗简历加分。"
     },
     {
       "comp_id": "comp_ciscn",
       "name": "全国大学生信息安全竞赛",
-      "tier": "T1",
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier": "T0",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "教育部高等学校网络空间安全专指委",
       "related_majors": [
@@ -1011,7 +1035,7 @@
       },
       "suda_prep_tips": "网络安全与数据合规方向王牌赛事，可与法学同学联队做安全合规作品",
       "source_url": "https://www.ciscn.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.ciscn.cn",
       "in_cahe_whitelist": true,
@@ -1021,7 +1045,7 @@
       ],
       "schedule": "报名：通常每年 3 月—4 月官网报名（作品赛与创新实践能力赛分通道，以当年官方通知为准）｜校选：通常每年 3 月—4 月依托信息安全社团/网络安全实验室进行校内预选与推荐｜初赛/省赛：通常每年 5 月—6 月分区赛（华东赛区等线上初赛+线下半决赛）｜决赛：通常每年 7 月—8 月全国总决赛",
       "prep_strategy": "网络安全与数据合规方向王牌赛事，可与法学同学联队做安全合规作品",
-      "suda_bonus_reference": "列入高教学会84项竞赛目录，普遍受苏大各学院综测与创新学分体系参考（具体定级与加分比例以当年教务处/学院通知为准）",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "aliases": [
         "信安赛",
         "CISCN",
@@ -1060,7 +1084,9 @@
         "Web/Pwn/Reverse/Crypto 分工攻防（网络空间安全/计算机学院）",
         "安全系统原型与密码学方案设计（计算机/数学科学学院）",
         "技术报告编写、合规评估与演示答辩（未来科学与工程学院/法学院）"
-      ]
+      ],
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "网安专指委主办白名单旗舰赛，作品研发与CTF攻防双通道检验漏洞分析与密码工程能力，头部安全大厂与推免双重硬牌。"
     },
     {
       "comp_id": "comp_stat_model",
@@ -1091,7 +1117,7 @@
       },
       "suda_prep_tips": "数学与金融专业双料利器，比纯理论赛更贴近数据科学与风控岗位",
       "source_url": "https://tjjmds.ai-learning.net",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://tjjmds.ai-learning.net",
       "in_cahe_whitelist": true,
@@ -1139,7 +1165,9 @@
         "统计理论建模与假设检验（数学科学学院/统计学专业）",
         "数据采集清洗、Python/R 可视化分析（数据科学/人工智能）",
         "经济与社会政策解读、论文润色（东吴商学院/政治与公共管理学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单统计应用赛事，强调真实经济民生数据采集、因果推断与稳健检验，深受金融、咨询与数据科学方向推免认可。"
     },
     {
       "comp_id": "comp_market",
@@ -1169,7 +1197,7 @@
       },
       "suda_prep_tips": "大一新生商科/跨专业入门极佳选择，全程锻炼闭环研究能力",
       "source_url": "https://www.china-cssc.org",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.china-cssc.org",
       "in_cahe_whitelist": true,
@@ -1217,7 +1245,9 @@
         "问卷设计与抽样/多元统计分析（统计学/数学科学学院/社会学院）",
         "商业洞察、行业访谈与市场策略（东吴商学院市场营销/金融/工商管理）",
         "可视化图表、报告排版与现场路演（传媒学院/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "正大杯覆盖问卷抽样、SPSS/Python实证与商业洞察报告，是白名单内经管与社科学生锻炼量化研究的核心实战赛。"
     },
     {
       "comp_id": "comp_icbc",
@@ -1248,7 +1278,7 @@
       },
       "suda_prep_tips": "商学院与未来/计科跨学院组队拿奖率高，对银行科技/金融科技岗位直通加成大",
       "source_url": "https://www.gonghangbei.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.gonghangbei.com",
       "in_cahe_whitelist": true,
@@ -1298,13 +1328,15 @@
         "金融产品设计、风控与商业估值（东吴商学院金融学/经济学）",
         "AI大模型/区块链/风控原型演示（计算机学院/未来科学与工程学院）",
         "视觉交互、视频宣传与合规论证（艺术学院/王健法学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单金融科技产学研赛，紧扣银行业务与AI风控场景，作品兼具技术方案与商业价值，金融科技校招辨识度突出。"
     },
     {
       "comp_id": "comp_embedded",
       "name": "全国大学生嵌入式芯片与系统设计竞赛",
-      "tier": "T1",
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier": "T0",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "中国电子教育学会",
       "related_majors": [
@@ -1328,7 +1360,7 @@
       },
       "suda_prep_tips": "苏大未来科学与工程学院具身智能、嵌入式方向高度契合的赛事",
       "source_url": "https://www.socchina.net",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.socchina.net",
       "in_cahe_whitelist": true,
@@ -1338,7 +1370,7 @@
       ],
       "schedule": "报名：通常每年 3 月—4 月在官网完成选题与报名（以当年官方通知为准）｜校选：自由组队网上报名，建议联动苏大电子信息/机电实验室申请免费开发板｜初赛/省赛：通常每年 6 月—7 月作品提交与分赛区评审（华东分赛区等）｜决赛：通常每年 8 月全国总决赛（应用赛道/FPGA赛道/芯片设计赛道）",
       "prep_strategy": "苏大未来科学与工程学院具身智能、嵌入式方向高度契合的赛事",
-      "suda_bonus_reference": "列入高教学会84项竞赛目录，普遍受苏大各学院综测与创新学分体系参考（具体定级与加分比例以当年教务处/学院通知为准）",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "aliases": [
         "嵌赛",
         "嵌入式芯片大赛",
@@ -1373,13 +1405,15 @@
         "硬件电路与驱动/板级联调（电子信息学院/集成电路学院）",
         "Verilog/HLS 或嵌入式 Linux/端侧 AI 移植（未来科学与工程学院/计算机）",
         "结构外壳、功耗测试与答辩文档（机电工程学院/光电科学与工程学院）"
-      ]
+      ],
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "覆盖MCU应用、FPGA与芯片设计三大硬核赛道，企业命题直通端侧AI部署与板级验证，半导体及智能硬件校招极高认可。"
     },
     {
       "comp_id": "comp_sw_cup",
       "name": "“中国软件杯”大学生软件设计大赛",
-      "tier": "T1",
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier": "T0",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "工业和信息化部、教育部等",
       "related_majors": [
@@ -1401,7 +1435,7 @@
       },
       "suda_prep_tips": "全部赛题来自企业真实业务痛点，做出来的项目直接写进大厂简历",
       "source_url": "https://www.cnsoftbei.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.cnsoftbei.com",
       "in_cahe_whitelist": true,
@@ -1411,7 +1445,7 @@
       ],
       "schedule": "报名：通常每年 3 月—6 月在官网选定企业赛题并报名组队（以当年官方通知为准）｜校选：自由组队网上报名，建议结合实验室课题或大创项目选赛题｜初赛/省赛：通常每年 7 月提交源码文档并进行全国初赛线上评审｜决赛：通常每年 8 月全国总决赛现场演示与答辩",
       "prep_strategy": "全部赛题来自企业真实业务痛点，做出来的项目直接写进大厂简历",
-      "suda_bonus_reference": "列入高教学会84项竞赛目录，普遍受苏大各学院综测与创新学分体系参考（具体定级与加分比例以当年教务处/学院通知为准）",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "aliases": [
         "软件杯",
         "中国软件杯",
@@ -1446,7 +1480,9 @@
         "后端架构、数据库与接口工程化（计算机学院/软件工程）",
         "前端交互、UI设计与演示视频（艺术学院/传媒学院）",
         "AI/大数据核心算法与测试文档（人工智能/未来科学与工程学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "工信部教育部联办企业真实命题软件赛，要求从架构设计到源码部署完整交付，项目可直接转化为互联网与云原生校招作品。"
     },
     {
       "comp_id": "comp_craic",
@@ -1475,7 +1511,7 @@
       },
       "suda_prep_tips": "赛道多且涵盖创新赛与竞技赛，对AI大一新生进阶友好",
       "source_url": "https://www.caairobot.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.caairobot.com",
       "in_cahe_whitelist": true,
@@ -1522,7 +1558,9 @@
         "机械结构与运动执行机构（机电工程学院）",
         "ROS/SLAM/控制嵌入式实现（电子信息学院/未来科学与工程学院）",
         "视觉感知与大模型交互应用（计算机学院/人工智能）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "独立于CRC的白名单综合AI与机器人赛事，覆盖智能无人系统与大模型应用赛项，适合跨学院团队快速落地原型参赛。"
     },
     {
       "comp_id": "comp_service_out",
@@ -1551,7 +1589,7 @@
       },
       "suda_prep_tips": "发源与决赛氛围在苏州/无锡等长三角活跃，苏大团队参赛便利",
       "source_url": "https://www.fwwb.org.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.fwwb.org.cn",
       "in_cahe_whitelist": true,
@@ -1601,7 +1639,9 @@
         "软件全栈研发与算法原型（计算机学院/软件工程/人工智能）",
         "商业方案、服务流程与成本分析（东吴商学院）",
         "界面原型设计、答辩PPT与视频剪辑（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "白名单企业真实外包命题赛，聚焦软件工程交付、前后端联调与文档规范，在长三角软件园区企业校招中颇具实用价值。"
     },
     {
       "comp_id": "comp_fltrp",
@@ -1630,7 +1670,7 @@
       },
       "suda_prep_tips": "人文与法学同学保研夏令营面试加分神器，也是涉外法治与海外汉学方向强背书",
       "source_url": "https://ucc.fltrp.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://ucc.fltrp.com",
       "in_cahe_whitelist": true,
@@ -1684,7 +1724,9 @@
         "个人赛为主，无需组队，建议加入苏大外国语学院赛前训练营互助",
         "演讲/口译赛道注重即兴表达与时政词汇积累",
         "笔译/写作赛道建议与多语种同学结伴互评润色"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "外语学科权威白名单旗舰赛，多语种笔译演讲与思辨全面考核综合素养，是师范、外语及涉外法学保研的标志性奖项。"
     },
     {
       "comp_id": "comp_energy_econ",
@@ -1712,7 +1754,7 @@
       },
       "suda_prep_tips": "与商学院绿色金融、ESG方向研究高度契合",
       "source_url": "https://energy.qibebt.ac.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://energy.qibebt.ac.cn",
       "in_cahe_whitelist": true,
@@ -1757,7 +1799,9 @@
         "能源经济与双碳政策定量建模（东吴商学院经济学/金融学）",
         "统计计量、机器学习预测与GIS可视化（数学/计算机/地理相关）",
         "实证报告撰写与调研访谈（政治与公共管理学院/社会学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "聚焦双碳转型与能源经济测算的白名单赛事，融合计量建模与政策分析，契合经管、数学与新能源交叉方向科研积累。"
     },
     {
       "comp_id": "comp_mcm_icm",
@@ -1789,7 +1833,7 @@
       },
       "suda_prep_tips": "虽不在国内84项白名单内，但保研夏令营与出国申请认可度极高；注意核实各学院具体加分细则",
       "source_url": "https://www.comap.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.comap.com",
       "in_cahe_whitelist": false,
@@ -1838,7 +1882,9 @@
         "数学建模与灵敏度分析（数学科学学院/物理/金融工程）",
         "Python/MATLAB 仿真求解与高颜值图表绘制（计算机/未来科学/数据科学）",
         "全英文 LaTeX 论文撰写与摘要打磨（外国语学院/全学科高英语水平者）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "国际知名度极高的四天全英文建模赛，虽不在84项国内名单，但英文论文与科研规范在保研面试及出国申请中极具加分。"
     },
     {
       "comp_id": "comp_cmc",
@@ -1866,7 +1912,7 @@
       },
       "suda_prep_tips": "报名务必确认组别：数学类（数学/统计等）选数学A/B类；计算机/AI/工科选非数学A类；金融/经管等选非数学B类。每年9—10月报名，11月初赛，次年3—4月决赛。高数底子扎实的大二同学冲省一非常划算。",
       "source_url": "https://www.cmathc.org.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.cmathc.org.cn",
       "in_cahe_whitelist": false,
@@ -1916,7 +1962,9 @@
         "个人赛，无需组队，建议加入苏大数科院历年真题刷题群互助",
         "明确区分赛道：数学专业类（A/B类）考数学分析、高等代数、解析几何；非数学类（理工A/经管文科B）考高等数学",
         "非数学类是跨专业保研/考研加分性价比极高的数理背书赛事"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "中国数学会主办高难个人数学竞赛，区分数学与非数学组别，获奖者数理基础扎实，对考研保研和量化笔试助益显著。"
     },
     {
       "comp_id": "comp_global_ai",
@@ -1944,7 +1992,7 @@
       },
       "suda_prep_tips": "江苏省重点培育赛事之一，苏大学子参与度高、拿奖机会丰富",
       "source_url": "https://www.aicomp.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.aicomp.cn",
       "in_cahe_whitelist": true,
@@ -1994,7 +2042,9 @@
         "算法建模、CV/NLP/大模型微调（人工智能/计算机学院）",
         "数据清洗与工程推理加速（软件工程/未来科学与工程学院）",
         "应用场景包装与答辩呈现（东吴商学院/相关交叉专业）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "已入高教学会观察/相关目录的AI专项赛，赛项涵盖算法挑战与机器视觉，难度较T0适中，适合作为人工智能进阶跳板。"
     },
     {
       "comp_id": "comp_moot_jessup",
@@ -2022,7 +2072,7 @@
       },
       "suda_prep_tips": "全球历史最悠久、规模最大的全英文国际法模拟法庭赛事，王健法学院与红圈涉外律所/涉外保研极为看重该经历；中文顶尖模拟法庭可同步关注“理律杯”。",
       "source_url": "https://www.ilsa.org",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实",
       "official_url": "https://www.ilsa.org",
       "in_cahe_whitelist": false,
@@ -2067,7 +2117,9 @@
         "国际公法检索与英文诉状撰写（王健法学院）",
         "口头庭辩陈词与法官提问应变（法学院/外国语学院英语辩手）",
         "案例库整理与引注核验（法学低年级梯队研究员）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "国际法模拟法庭界最高殿堂，全英文书状与庭辩训练强度极高，虽非国内白名单，却是涉外法学申请与律所招聘金字招牌。"
     },
     {
       "comp_id": "comp_huawei_ict",
@@ -2093,7 +2145,7 @@
       },
       "suda_prep_tips": "对接国产算力与ICT生态，适合打算走工程运维、云原生和国产AI部署的同学",
       "source_url": "https://e.huawei.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://e.huawei.com",
       "in_cahe_whitelist": true,
@@ -2141,7 +2193,9 @@
         "数通/云/计算/昇腾AI实验操作（计算机学院/电子信息学院）",
         "行业解决方案创新原型设计（未来科学与工程学院/人工智能）",
         "技术方案文档与英文答辩（跨学院/外国语学院支持）"
-      ]
+      ],
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "依托华为云、数通与昇腾AI生态的白名单产教赛，实验环境贴近产业认证，对网络工程、云原生与政企研发校招实用性强。"
     },
     {
       "comp_id": "comp_suda_dajiang",
@@ -2171,7 +2225,7 @@
       },
       "suda_prep_tips": "汉语言文学与内容运营/品牌公关方向的绝佳作品集赛事",
       "source_url": "https://www.sun-ada.net",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.sun-ada.net",
       "in_cahe_whitelist": true,
@@ -2218,7 +2272,9 @@
         "视觉平面/交互UI/动画创作（艺术学院）",
         "品牌策划案与传播文案创意（传媒学院/文学院/东吴商学院）",
         "影视广告拍摄剪辑与配音（传媒学院/数字媒体专业）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "覆盖全国高校的白名单创意传播赛事，企业真题打磨文案、视频与视觉设计，是传媒、广告及人文专业积累作品集主战场。"
     },
     {
       "comp_id": "comp_zhonghua",
@@ -2244,7 +2300,7 @@
       },
       "suda_prep_tips": "师范方向、语文教培与文化传播学生推荐参加，能丰富德育美育履历",
       "source_url": "https://www.jingdiansxj.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.jingdiansxj.cn",
       "in_cahe_whitelist": true,
@@ -2291,7 +2347,9 @@
         "经典诵读/诗词讲解主体（文学院/教育学院/传媒学院）",
         "书法篆刻/美学视觉指导（艺术学院）",
         "高清音视频摄制与后期字幕封装（传媒学院/数字媒体）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "教育部语用司指导的白名单人文素质赛，涵盖诵读书写与讲解，适合师范与汉语言学生提升表达基本功与综测加分。"
     },
     {
       "comp_id": "comp_commercial_elite",
@@ -2320,7 +2378,7 @@
       },
       "suda_prep_tips": "适合商科与人文跨专业合作积累实战案例报告",
       "source_url": "https://www.cubec.org.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.cubec.org.cn",
       "in_cahe_whitelist": true,
@@ -2371,7 +2429,9 @@
         "品牌战略/市场分析与商业策划（东吴商学院工商管理/市场营销）",
         "财务报表与风险量化建模（会计学/金融学/数学）",
         "品牌视觉VI与展演路演（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单商科系列赛事覆盖品牌策划、会计案例与会展创新，流程完整且实操性强，是商学院低中年级积攒团队荣誉的主力赛。"
     },
     {
       "comp_id": "comp_xuechuang",
@@ -2397,7 +2457,7 @@
       },
       "suda_prep_tips": "大一大二金融/经管学生快速理解企业经营闭环的高效练手赛",
       "source_url": "https://www.xuechuangbei.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.xuechuangbei.cn",
       "in_cahe_whitelist": true,
@@ -2444,7 +2504,9 @@
         "财务与现金流决策总监（东吴商学院会计/金融学）",
         "市场营销与定价广告策略（市场营销/工商管理）",
         "生产排产、HR与供应链数据复盘（工业工程/信息管理）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "基于商业沙盘的白名单创业模拟赛，锻炼财务核算、市场投放与现金流博弈思维，适合经管学生快速理解企业经营全貌。"
     },
     {
       "comp_id": "comp_kaggle",
@@ -2475,7 +2537,7 @@
       },
       "suda_prep_tips": "虽不在国内84项白名单内，但互联网大厂算法岗与量化投研面试极其看重Kaggle银牌/金牌；国内高含金量数据算法赛可同步参与阿里云天池与飞桨AI Studio。",
       "source_url": "https://www.kaggle.com/competitions",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.kaggle.com/competitions",
       "in_cahe_whitelist": false,
@@ -2532,7 +2594,9 @@
         "数据清洗与特征工程主力（统计学/数据科学/人工智能）",
         "深度学习与模型融合工程（计算机学院/未来科学与工程学院）",
         "开源复现与英文 Discussion 方案总结（全学科数据爱好者）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "全球最活跃的数据科学实盘竞技平台，虽无国内高校白名单属性，但金银牌代码与特征工程能力在算法大厂极具说服力。"
     },
     {
       "comp_id": "comp_suda_tiangong",
@@ -2563,7 +2627,7 @@
       },
       "suda_prep_tips": "苏大校内王牌入门赛道，拿校奖即可晋级挑战杯省赛并冲刺双创学分",
       "source_url": "https://tw.suda.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://tw.suda.edu.cn",
       "in_cahe_whitelist": false,
@@ -2619,7 +2683,9 @@
         "依托导师实验室完成科技发明/学术论文（理工医农各学院）",
         "社会调查与乡村振兴实地走访（社科/商科/法政/文学院）",
         "专利撰写、实物原型与答辩PPT美化（艺术/传媒/法学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "苏州大学“挑战杯”大挑校内核心选拔赛，全学科孵化科研与调研作品，是本科生叩开省赛国赛与进驻课题组的校级第一站。"
     },
     {
       "comp_id": "comp_suda_ai_app",
@@ -2652,7 +2718,7 @@
       },
       "suda_prep_tips": "大一新生零门槛AI实践闭环，最容易实现跨学院组队并沉淀作品集",
       "source_url": "https://jwb.suda.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://jwb.suda.edu.cn",
       "in_cahe_whitelist": false,
@@ -2704,7 +2770,9 @@
         "大模型/Agent/CV 原型开发（计算机/人工智能/未来科学与工程学院）",
         "专业痛点场景定义与数据集构建（文史哲法医经管等各专业）",
         "交互界面设计与路演汇报（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "苏大校内AI应用与课程路演练手赛，零门槛鼓励跨专业组建原型团队，适合大一新生把课堂创意快速转化为可演示作品。"
     },
     {
       "comp_id": "comp_suda_acm_fresh",
@@ -2731,7 +2799,7 @@
       },
       "suda_prep_tips": "大一第一学期或第二学期必打的练手赛，是加入苏大ACM集训队的绝佳通道",
       "source_url": "https://cs.suda.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实",
       "official_url": "https://cs.suda.edu.cn",
       "in_cahe_whitelist": false,
@@ -2776,7 +2844,9 @@
         "个人赛为主（新生赛），无需组队，建议加入苏大算法社团互助刷题",
         "建议赛前掌握 C/C++/Python 基本语法、排序与简单模拟贪心",
         "赛后可衔接 SUDA CPC 正式校赛与天梯赛/蓝桥杯"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "苏大计算机学院面向本科新生的算法入门校赛，衔接ACM校队招新与蓝桥备赛，是零基础检验编程思维与结识队友的良机。"
     },
     {
       "comp_id": "comp_suda_moot_fresh",
@@ -2804,7 +2874,7 @@
       },
       "suda_prep_tips": "人文社科大一新生锻炼表达、认识高年级学长姐和提前积累综测分数的最佳入口",
       "source_url": "https://law.suda.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实",
       "official_url": "https://law.suda.edu.cn",
       "in_cahe_whitelist": false,
@@ -2853,7 +2923,9 @@
         "立论检索、法理拆解与案情梳理（王健法学院/文学院）",
         "质询反驳、节奏把控与现场陈词（全校辩论爱好者）",
         "案例文书校对与场控记录（低年级梯队成员）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "苏大校内法学辩论与人文写作启蒙舞台，低成本锤炼逻辑检索、口头陈词与文本规范，为冲击省国级人文法学赛事铺路。"
     },
     {
       "comp_id": "comp_tencent_game",
@@ -2887,7 +2959,7 @@
       },
       "suda_prep_tips": "非84项白名单但游戏大厂校招含金量天花板！跨学院“计科+艺术+文院/传媒”铁三角最佳练兵场",
       "source_url": "https://gameinstitute.qq.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实",
       "official_url": "https://gameinstitute.qq.com",
       "in_cahe_whitelist": false,
@@ -2940,7 +3012,9 @@
         "Unity/UE 游戏程序与图形渲染（计算机/软件工程）",
         "游戏策划、数值系统与关卡设计（全专业创意/人文/数学背景）",
         "原画/3D建模/特效与音效配乐（艺术学院/音乐学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "腾讯主办高校游戏研发名赛，重度考核引擎编程、美术叙事与可玩性Demo，虽非84项白名单却是游戏大厂校招直通王牌。"
     },
     {
       "comp_id": "comp_cusga",
@@ -2973,7 +3047,7 @@
       },
       "suda_prep_tips": "国内独立游戏与大厂引擎岗非常认可的作品集赛事，注意提前半年打磨可玩Demo",
       "source_url": "https://www.cusga.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实",
       "official_url": "https://www.cusga.cn",
       "in_cahe_whitelist": false,
@@ -3023,7 +3097,9 @@
         "核心玩法程序开发与引擎优化（计算机/未来科学与工程学院）",
         "叙事世界观、关卡与数值平衡（文学院/传媒学院/数学）",
         "美术风格、UI动效与音频制作（艺术学院/音乐学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "全国高校开发者自发凝聚的独立游戏创作赛，注重玩法创新与团队完整落地，适合计科与数媒学生打磨求职核心作品集。"
     },
     {
       "comp_id": "comp_ncda",
@@ -3056,7 +3132,7 @@
       },
       "suda_prep_tips": "高教学会84项白名单内艺术与数字媒体核心赛事，苏大艺术学院与传媒学院参与度高",
       "source_url": "https://www.ncda.org.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.ncda.org.cn",
       "in_cahe_whitelist": true,
@@ -3105,7 +3181,9 @@
         "视觉传达/数字插画/交互UI设计（艺术学院）",
         "AIGC辅助创作与动态视频/游戏美术（传媒学院/数字媒体）",
         "非遗/乡村/绿色主题调研与说明文档（文学院/教育学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "艺术设计类核心白名单国赛，覆盖视觉传达、交互与AIGC创意，投稿规模大、行业评审规范，设计类学生保研求职常备。"
     },
     {
       "comp_id": "comp_lanqiao_embedded",
@@ -3136,7 +3214,7 @@
       },
       "suda_prep_tips": "硬件/嵌入式入门最具性价比国赛，与电赛高度互补，大一寒假买官方板练习即可上手",
       "source_url": "https://dasai.lanqiao.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://dasai.lanqiao.cn",
       "in_cahe_whitelist": true,
@@ -3185,13 +3263,15 @@
         "个人赛，无需组队，建议加入苏大电赛/嵌入式备赛群交流外设驱动",
         "嵌入式组基于 STM32 平台考核定时/PWM/ADC/串口/LCD 综合编程",
         "单片机/EDA组适合作为大一至大二参加国赛电赛与智能车前的实战跳板"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "蓝桥杯白名单下设的嵌入式专项赛道，聚焦STM32板级驱动与定时控制实操，难度可控，是低年级进军电赛的理想练兵场。"
     },
     {
       "comp_id": "comp_cic",
       "name": "全国大学生集成电路创新创业大赛（集创赛）",
-      "tier": "T1",
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier": "T0",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "工业和信息化部人才交流中心等",
       "related_majors": [
@@ -3216,7 +3296,7 @@
       },
       "suda_prep_tips": "苏州半导体/芯片企业林立，集创赛获奖对IC设计与FPGA校招加成极大",
       "source_url": "https://univ.ciciec.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://univ.ciciec.com",
       "in_cahe_whitelist": true,
@@ -3228,7 +3308,7 @@
       ],
       "schedule": "报名：通常每年 1 月—3 月在官网完成企业杯赛报名（部分赛道冬末预报名，以当年官方通知为准）｜校选：通常每年 3 月由集成电路相关学院/电子信息学院实验室组织指导组队｜初赛/省赛：通常每年 5 月—6 月提交报告/仿真文件，7 月各分赛区决赛｜决赛：通常每年 8 月全国总决赛答辩与颁奖",
       "prep_strategy": "苏州半导体/芯片企业林立，集创赛获奖对IC设计与FPGA校招加成极大",
-      "suda_bonus_reference": "列入高教学会84项竞赛目录，普遍受苏大各学院综测与创新学分体系参考（具体定级与加分比例以当年教务处/学院通知为准）",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "aliases": [
         "集创赛",
         "集成电路大赛",
@@ -3265,13 +3345,15 @@
         "数字/模拟 IC 设计与版图验证（集成电路/电子信息学院/物理学院）",
         "FPGA 原型验证与嵌入式软件接口（未来科学与工程学院/计算机）",
         "测试报告与芯片技术路演（光电科学与工程学院/材料学部）"
-      ]
+      ],
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "工信部体系集成电路王牌国赛，RTL编码、验证及EDA全流程紧贴企业真实流片需求，苏州半导体集群校招直通加分极重。"
     },
     {
       "comp_id": "comp_smartcar",
       "name": "全国大学生智能汽车竞赛（原“飞思卡尔”/“恩智浦”杯）",
-      "tier": "T1",
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier": "T0",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "中国自动化学会",
       "related_majors": [
@@ -3297,7 +3379,7 @@
       },
       "suda_prep_tips": "全周期跨学年：10—12月完成招新预报名与基础培训，1—4月校内实验室搭车与校赛选拔，3—5月官网正式报名，7月华东分赛区现场跑道比拼，8月全国总决赛。极受车企、机器人与嵌入式大厂认可，强烈建议大一进实验室跟车练手。",
       "source_url": "https://www.smartcarrace.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.smartcarrace.com",
       "in_cahe_whitelist": true,
@@ -3310,7 +3392,7 @@
       ],
       "schedule": "报名：通常前一年 10 月—12 月预报名组队，当年 3 月—5 月官网正式报名确认（以当年官方通知为准）｜校选：通常前一年 11 月—次年 4 月依托苏大机电/电子信息/未来科学实验室开展校内培训、焊板调试与校赛选拔｜初赛/省赛：通常每年 7 月中下旬华东等各分赛区线下竞速/创意预赛｜决赛：通常每年 8 月中旬全国总决赛现场竞速与技术评审",
       "prep_strategy": "全周期跨学年：10—12月完成招新预报名与基础培训，1—4月校内实验室搭车与校赛选拔，3—5月官网正式报名，7月华东分赛区现场跑道比拼，8月全国总决赛。极受车企、机器人与嵌入式大厂认可，强烈建议大一进实验室跟车练手。",
-      "suda_bonus_reference": "列入高教学会84项竞赛目录，普遍受苏大各学院综测与创新学分体系参考（具体定级与加分比例以当年教务处/学院通知为准）",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "aliases": [
         "智能车",
         "智能车大赛",
@@ -3356,7 +3438,9 @@
         "硬件电路、驱动板/电源 PCB 与传感器布线（电子信息学院/集成电路）",
         "底层控制算法（PID/电感/陀螺仪/路径规划）（未来科学与工程学院/机电）",
         "视觉识别/电磁信号/车模机械调校与技术报告（计算机/人工智能/物理）"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "恩智浦/飞思卡尔传承白名单硬核老牌赛，从焊板PCB到PID闭环高速寻迹全链路实战，车企智驾与嵌入式校招王牌。"
     },
     {
       "comp_id": "comp_opto",
@@ -3388,7 +3472,7 @@
       },
       "suda_prep_tips": "苏大光电学院优势王牌赛事！奇数年主打实物赛（指定题目，拼光-机-电-算落地精度），偶数年主打创意赛（开放题目，结合创业与技术壁垒），另设光学设计专项赛道。1—3月务必完成组队报名，暑假8月决赛。",
       "source_url": "https://gd.moocollege.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://gd.moocollege.com",
       "in_cahe_whitelist": true,
@@ -3439,7 +3523,9 @@
         "光学系统设计、Zemax仿真与光路搭建（光电科学与工程学院/物理学院）",
         "嵌入式光电探测电路与信号处理（电子信息学院/未来科学与工程学院）",
         "计算机视觉算法与商业/创意计划书（计算机/东吴商学院）"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "白名单光电学科旗舰赛事，奇数年实物竞技与偶数年创意方案双轨并行，精准对应光电、物理与激光检测领域研发能力。"
     },
     {
       "comp_id": "comp_mech_innov",
@@ -3471,7 +3557,7 @@
       },
       "suda_prep_tips": "机电学院传统强项，强调真实可运行机械样机与工程创新",
       "source_url": "https://umic.ckcest.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://umic.ckcest.cn",
       "in_cahe_whitelist": true,
@@ -3523,7 +3609,9 @@
         "机构创新设计、三维建模与力学仿真（机电工程学院）",
         "单片机/PLC控制与电机驱动（电子信息学院/未来科学与工程学院）",
         "外观工业设计、加工装配与答辩视频（艺术学院/材料学部）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "教育部机械类权威白名单国赛，围绕特定工程主题完成创新机构设计加工与答辩，是苏大机电工程学子科研实践重头戏。"
     },
     {
       "comp_id": "comp_c4_mobile",
@@ -3554,7 +3642,7 @@
       },
       "suda_prep_tips": "极重产品体验与设计完成度，非常鼓励CS与艺术/产品同学联合组队",
       "source_url": "https://www.appcontest.net",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.appcontest.net",
       "in_cahe_whitelist": true,
@@ -3604,7 +3692,9 @@
         "Swift/iOS 客户端开发与端侧 CoreML（计算机学院/软件工程）",
         "UI/UX 交互与苹果生态设计规范（艺术学院）",
         "产品定位、无障碍/社会痛点调研（东吴商学院/教育/医学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "苹果与高校联办白名单移动应用创新赛，重度考察端侧交互体验、Swift工程与社会痛点洞察，产品研发双方向口碑出众。"
     },
     {
       "comp_id": "comp_c4_net",
@@ -3635,7 +3725,7 @@
       },
       "suda_prep_tips": "与苏大计科院/电信院网络与智算研究方向契合度高",
       "source_url": "https://www.netcontest.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.netcontest.cn",
       "in_cahe_whitelist": true,
@@ -3685,7 +3775,9 @@
         "网络协议/SDN/算力网络原型开发（计算机学院/未来科学与工程学院）",
         "云原生部署、网络安全与压测评估（软件工程/电子信息学院）",
         "架构可视化与技术方案汇报（全专业工程表达能手）"
-      ]
+      ],
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "白名单网络技术专项赛事，围绕新型网络协议、物联网安全与算力调度开展研发验证，高度契合通信及网安专业深造方向。"
     },
     {
       "comp_id": "comp_sw_innov",
@@ -3715,7 +3807,7 @@
       },
       "suda_prep_tips": "苏大为示范性软件学院，对口度高、作品可直接沉淀为秋招高质量项目",
       "source_url": "https://www.swcontest.com.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实",
       "official_url": "https://www.swcontest.com.cn",
       "in_cahe_whitelist": false,
@@ -3762,7 +3854,9 @@
         "操作系统/云原生/AI应用核心研发（计算机/软件工程）",
         "端云协同测试与性能调优（未来科学与工程学院）",
         "产品设计与技术汇报视频（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "依托名校联盟与企业命题的软件研发赛事，强调创新架构与演示质量，虽非84项名单但在软件工程圈层具备稳固认可度。"
     },
     {
       "comp_id": "comp_ospp",
@@ -3791,7 +3885,7 @@
       },
       "suda_prep_tips": "虽不在84项榜单内，但字节/腾讯/华为/阿里等研发与AI Infra校招极度认可开源之夏结项经历",
       "source_url": "https://summer-ospp.ac.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://summer-ospp.ac.cn",
       "in_cahe_whitelist": false,
@@ -3839,13 +3933,15 @@
         "个人参与，无需组队，建议加入 GitHub 开源社群提前提交 PR 熟悉仓库",
         "计算机/软件/AI背景同学优先关注 AI框架、系统工具、数据库及前沿社区",
         "结项 PR 合并记录是互联网大厂与海外/国内保研极具说服力的工程履历"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "中科院软件所发起的真实开源社区研发计划，提交代码合并进主流开源仓，虽属非传统竞赛但工程师履历含金量极高。"
     },
     {
       "comp_id": "comp_baidu_star",
       "name": "“百度之星”程序设计大赛（Astar）",
-      "tier": "T1",
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier": "T0",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "organizer": "百度在线网络技术（北京）有限公司（百度公司）",
       "related_majors": [
@@ -3868,11 +3964,11 @@
       },
       "suda_prep_tips": "国内创办超20年的老牌个人算法名赛，已入选高教学会84项白名单（常见第58/59项），互联网大厂算法与研发校招认可度极高，也是大一至大四打通算法竞赛梯队的黄金赛道。建议提前刷历年真题与Codeforces/洛谷。",
       "source_url": "https://star.baidu.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "in_cahe_whitelist": true,
       "prep_strategy": "算法梯队定位：与码蹄杯、蓝桥杯形成“个人练手→进阶国赛→冲击ICPC/CCPC”路径。前期聚焦基础模拟、贪心、二分与常规DP（力争初赛晋级）；进阶阶段强化线段树、树形DP、图论与数论模板，暑期冲刺决赛拿奖。",
-      "suda_bonus_reference": "列入高教学会84项竞赛白名单（常见第58/59项），且为大厂高度认可算法名赛；具体苏大保研/综测加分等级以教务处与计算机/未来学院当年认定文件为准。",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "official_url": "https://star.baidu.com",
       "suitable_majors": [
         "计算机科学与技术",
@@ -3917,7 +4013,9 @@
         "个人赛，无需组队，建议加入苏大算法刷题群交流题解",
         "高含金量白名单老牌算法赛，考察数论、图论、DP、数据结构实战",
         "大一至大四均可报名，适合与蓝桥杯、码蹄杯、CCPC 联训打通"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "创办逾二十年的白名单个人算法名赛，题型贴近高级数据结构与动态规划实战，互联网大厂算法岗简历筛选与免笔试利器。"
     },
     {
       "comp_id": "comp_cupt_exp",
@@ -3949,7 +4047,7 @@
       },
       "suda_prep_tips": "物理与光电本科生保研核心硬通货，创新命题赛道亦欢迎理工交叉",
       "source_url": "https://wlsycx.moocollege.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://wlsycx.moocollege.com",
       "in_cahe_whitelist": true,
@@ -4002,7 +4100,9 @@
         "实验装置搭建、误差分析与理论推导（物理科学与技术学院）",
         "微弱信号采集与数据仿真处理（电子信息/光电科学与工程学院）",
         "微课录制、讲稿撰写与PPT可视化（教育学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单物理实验核心国赛，通过自制装置或改进实验方法验证物理规律，对物理、光电与精密仪器方向推免加成明显。"
     },
     {
       "comp_id": "comp_chem_exp",
@@ -4032,7 +4132,7 @@
       },
       "suda_prep_tips": "苏大材化部优势赛事，注重创新性与教学/科普可推广性",
       "source_url": "https://hxsy.nju.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://hxsy.nju.edu.cn",
       "in_cahe_whitelist": true,
@@ -4081,7 +4181,9 @@
         "新创/改进实验方案与绿色化验证（材料与化学化工学部）",
         "科普实验脚本与安全规范审核（化学师范/教育学院）",
         "实验演示视频拍摄与后期呈现（传媒学院/数字媒体）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单化学实验创新权威赛，涵盖新创实验与跨学科科普设计，严谨考察合成表征规范，是材化学部本科科研高频奖项。"
     },
     {
       "comp_id": "comp_chem_design",
@@ -4112,7 +4214,7 @@
       },
       "suda_prep_tips": "化工学子公认“硬仗王牌”，团队5人高强度协作，企业校招认可度极高",
       "source_url": "https://ichec.zju.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://ichec.zju.edu.cn",
       "in_cahe_whitelist": true,
@@ -4159,7 +4261,9 @@
         "工艺流程模拟与物料/能量衡算（Aspen Plus）（化学工程与工艺）",
         "三维工厂建模与PID图纸绘制（机电/工程设计协同）",
         "安全环保评价与经济效益核算（环境/东吴商学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "化工领域白名单标杆赛事，要求完成全流程Aspen模拟、工艺PID与厂区三维设计，工程文档量庞大且行业校招极认。"
     },
     {
       "comp_id": "comp_culsc",
@@ -4191,7 +4295,7 @@
       },
       "suda_prep_tips": "生物、医学与药学本科生保研最重要的国家级白名单赛事之一",
       "source_url": "https://www.culsc.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.culsc.cn",
       "in_cahe_whitelist": true,
@@ -4246,7 +4350,9 @@
         "湿实验设计与分子/细胞/生态验证（生命科学/医学部）",
         "生信数据分析与统计学检验（生物信息/统计学/人工智能）",
         "论文综述撰写与实验记录规范存档（药学院/公共卫生）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "生命科学领域权威白名单国赛，分为科学探究与创新创业双轨，硬性考核实验记录与数据分析，生医农学推免核心支撑。"
     },
     {
       "comp_id": "comp_basic_med",
@@ -4277,7 +4383,7 @@
       },
       "suda_prep_tips": "苏大医学院保研核心指标赛，建议大二尽早进课题组准备实验设计与预实验数据",
       "source_url": "https://www.jcyxds.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.jcyxds.com",
       "in_cahe_whitelist": true,
@@ -4329,7 +4435,9 @@
         "实验设计与机制验证（基础医学/临床医学/药学院）",
         "多组学生信挖掘与AI辅助诊断（计算机/生物信息）",
         "英文汇报答辩与图表规范美化（外国语学院/艺术设计支持）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "白名单基础医学学术研究旗舰论坛，以实验设计与机制探究为核心，对苏大医学院本科生科研启蒙与直博申请分量极重。"
     },
     {
       "comp_id": "comp_metallography",
@@ -4357,7 +4465,7 @@
       },
       "suda_prep_tips": "材料学子实操基本功国赛，集训周期清晰、获奖反馈快",
       "source_url": "https://www.jinxiang.org.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.jinxiang.org.cn",
       "in_cahe_whitelist": true,
@@ -4405,7 +4513,9 @@
         "个人实操赛，无需组队，建议加入学院金相实验室集体打磨手感",
         "考核砂纸磨制、抛光、腐蚀与金相显微镜组织识别精准度",
         "苏大沙钢钢铁学院与材料专业学子拿国奖的传统优势项目"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "材料学科白名单经典实操国赛，考核金相试样磨抛浸蚀与显微组织识别基本功，标准统一、备赛清晰，材料专业认可度高。"
     },
     {
       "comp_id": "comp_3chuang",
@@ -4439,7 +4549,7 @@
       },
       "suda_prep_tips": "跨专业组队极为友好，对大一新生探索“商业+内容+技术”闭环非常合适",
       "source_url": "https://www.3chuang.net",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.3chuang.net",
       "in_cahe_whitelist": true,
@@ -4491,7 +4601,9 @@
         "电商运营/跨境直播/商业模式（东吴商学院/市场营销/国贸）",
         "小程序/选品数据分析与AI客服原型（计算机/数据科学）",
         "视觉包装、短视频脚本与路演呈现（传媒学院/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单电子商务三创赛事，覆盖跨境电商、乡村振兴与AI应用，赛制完整且兼顾技术与运营，经管跨学科组队参与率极高。"
     },
     {
       "comp_id": "comp_energy_saving",
@@ -4524,7 +4636,7 @@
       },
       "suda_prep_tips": "苏大能源学院、机电、建筑及文理交叉团队都很适合冲刺的顶级双碳赛道",
       "source_url": "https://www.jienengjianpai.org",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.jienengjianpai.org",
       "in_cahe_whitelist": true,
@@ -4577,7 +4689,9 @@
         "绿色能源/低碳材料/环保工艺研发（能源学院/材料学部/机电）",
         "热工/流体/电气系统控制与仿真（物理/电子信息/未来科学）",
         "社会调查数据与双碳效益测算（东吴商学院/政治与公共管理学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "教育部指导的白名单双碳科技国赛，鼓励实物节能装置与社会调研并行，跨能动、材料与环境专业合作冲击国奖优势突出。"
     },
     {
       "comp_id": "comp_struct_design",
@@ -4608,7 +4722,7 @@
       },
       "suda_prep_tips": "土木与建筑类公认最高含金量专业学科竞赛之一",
       "source_url": "https://www.structurecontest.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.structurecontest.com",
       "in_cahe_whitelist": true,
@@ -4659,7 +4773,9 @@
         "有限元力学建模与结构优化（轨道交通学院/土木工程/力学）",
         "竹材/胶结精细加工与现场制作（高动手能力工科生）",
         "加载方案验证、计算书编写与答辩（建筑/工程管理）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "土木建筑领域白名单硬核国赛，现场竹木/模型搭建并承受静动载极限加载，计算书与手工力学精度要求严苛，行业极具威望。"
     },
     {
       "comp_id": "comp_mpa_case",
@@ -4692,7 +4808,7 @@
       },
       "suda_prep_tips": "注：传统主赛道面向MPA研究生，本科生请关注“全国大学生城市管理竞赛/高校本科公共管理案例赛”当年官方口径",
       "source_url": "https://www.mpacase.org",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实",
       "official_url": "https://www.mpacase.org",
       "in_cahe_whitelist": false,
@@ -4741,7 +4857,9 @@
         "基层调研访谈与公共政策分析（政治与公共管理学院/社会学院）",
         "量化实证与问卷统计检验（统计学/数据科学）",
         "案例正文撰写与对抗辩论陈述（法学院/文学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "公共管理领域最具影响力的全国性案例分析赛，深度检验田野调研与治理框架构建，是行政管理与社科保研高质量经历。"
     },
     {
       "comp_id": "comp_cietac",
@@ -4770,7 +4888,7 @@
       },
       "suda_prep_tips": "国内涉外法学顶尖名片！王健法学院与红圈涉外所/LL.M.申请高度看重",
       "source_url": "https://www.cietac.org",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.cietac.org",
       "in_cahe_whitelist": false,
@@ -4818,7 +4936,9 @@
         "CISG/国际商事仲裁规则检索与书状（王健法学院）",
         "全英文庭辩陈述与仲裁员追问应对（法学院/外国语学院英语辩手）",
         "证据索引、引注格式与时间控制（法学低年级研究员）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "贸仲主办的国内顶级英文商事仲裁辩论赛，模拟真实国际仲裁庭质询，虽不在白名单却为涉外商法与红圈所招聘核心名片。"
     },
     {
       "comp_id": "comp_sflep",
@@ -4849,7 +4969,7 @@
       },
       "suda_prep_tips": "外国语学院与中文/法学/商科跨专业组队极易出彩，锻炼临场英语思辨",
       "source_url": "https://www.sflep.com",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.sflep.com",
       "in_cahe_whitelist": true,
@@ -4898,7 +5018,9 @@
         "跨文化理论拆解与全英文问答（外国语学院）",
         "真实商务/校园跨文化案例编剧（东吴商学院/文学院/传媒学院）",
         "舞台情景表现与多模态道具制作（艺术学院/音乐学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "外教社主办白名单跨文化交际赛事，结合案例情景剧与英文评析，适合外语、中文与国际业务方向锤炼多元文化沟通力。"
     },
     {
       "comp_id": "comp_21century",
@@ -4928,7 +5050,7 @@
       },
       "suda_prep_tips": "全校不限专业个人口语与逻辑王牌赛事，对保研面试和外企群面均很有帮助",
       "source_url": "https://contest.i21st.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://contest.i21st.cn",
       "in_cahe_whitelist": true,
@@ -4979,7 +5101,9 @@
         "个人赛，无需组队，建议加入苏大英语演讲/辩论社团互助模拟问答",
         "考核定题演讲、即兴演讲与外教/专家深度即席提问能力",
         "不限专业，非英语专业高分选手同样具备极强冲刺国奖潜力"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "国内历史悠久的白名单英语演讲盛事，即兴问答与定题立意双重考核思辨表达，全学科学生均可通过此赛提升语言背书。"
     },
     {
       "comp_id": "comp_good_creative",
@@ -5010,7 +5134,7 @@
       },
       "suda_prep_tips": "高教学会84项白名单核心赛事，赛道覆盖极广（含数字媒体、XR、AIGC等）",
       "source_url": "https://www.cdec.org.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.cdec.org.cn",
       "in_cahe_whitelist": true,
@@ -5059,7 +5183,9 @@
         "数字视觉/动画/空间/产品设计（艺术学院）",
         "AIGC/互动媒体/短视频创作（传媒学院/数字媒体专业）",
         "品牌策略与国潮文化考据（文学院/东吴商学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "聚焦数字艺术与AIGC影像创意的白名单赛事，赛道细分且与数媒、动画及视觉传达课程衔接紧密，适合打造个人作品集。"
     },
     {
       "comp_id": "comp_biz_sim",
@@ -5087,7 +5213,7 @@
       },
       "suda_prep_tips": "商学院学生零成本理解企业经营全貌与现金流博弈的高效白名单赛",
       "source_url": "https://www.ibizsim.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.ibizsim.cn",
       "in_cahe_whitelist": true,
@@ -5131,7 +5257,9 @@
         "财务预测与现金流风控（会计学/金融学）",
         "生产排程、库存与运筹优化（工业工程/数学/信息管理）",
         "市场营销投放与竞品博弈（工商管理/经济学）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单企业决策模拟经典赛事，围绕多期产销财博弈检验定量运筹能力，适合商科与数学学子协同提升商业系统思维。"
     },
     {
       "comp_id": "comp_logistics",
@@ -5163,7 +5291,7 @@
       },
       "suda_prep_tips": "高度贴近京东/顺丰/菜鸟/制造业供应链真实业务，含金量扎实",
       "source_url": "https://www.clpp.org.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "official_url": "https://www.clpp.org.cn",
       "in_cahe_whitelist": true,
@@ -5212,12 +5340,14 @@
         "供应链网络规划与运筹算法（轨道交通/数学/信息管理）",
         "物流成本核算与企业运营方案（东吴商学院）",
         "仿真动画、图表可视化与答辩汇报（计算机/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "企业真题驱动的白名单物流与供应链规划赛，兼顾运筹算法与园区仓配方案，高度契合长三角现代制造业供应链岗位。"
     },
     {
       "comp_id": "comp_matibei",
       "name": "“码蹄杯”全国大学生程序设计大赛（本科院校赛道）",
-      "tier": "T1",
+      "tier": "T0",
       "in_84_whitelist": true,
       "organizer": "全国高等学校计算机教育研究会",
       "related_majors": [
@@ -5230,7 +5360,7 @@
         "物联网工程",
         "电子信息工程"
       ],
-      "enterprise_recognition": "高",
+      "enterprise_recognition": "极高",
       "postgrad_recognition": "高",
       "suitable_grades": "大一至大四（对大一大二新生极为友好）",
       "typical_schedule": "报名：通常每年 3 月—6 月在码蹄集官网个人报名（本科院校赛道独立评奖，以当年官方通知为准）｜校选：个人自由网上报名，可参与校内算法群联合模拟练习｜初赛/省赛：通常每年 4 月—7 月多场线上初赛（省赛），取最好成绩晋级｜决赛：通常每年 8 月全国总决赛（本科组与职业院校组分开评奖）",
@@ -5246,12 +5376,12 @@
       },
       "suda_prep_tips": "高教学会84项白名单目录第84项关联赛事（注：白名单原条目以职业院校程序设计大赛列示，本科赛道具体保研/综测认定请务必核实苏大教务处及学院当年文件）。采用国际通用ACM赛制，难度梯度清晰、支持多语言且大一大二友好度极高，常与百度之星联合开展人才专项合作。",
       "prep_strategy": "梯队定位：大一大二算法竞赛极佳敲门砖与热身赛，可与蓝桥杯、天梯赛、百度之星形成年度赛历组合。备赛建议在码蹄集平台刷历年省赛/国赛真题，夯实基础数据结构、STL、搜索与经典DP，争取省一并冲击全国总决赛。",
-      "suda_bonus_reference": "已纳入高教学会84项竞赛目录关联体系（第84项口径）；由于目录文字涉及职业院校赛道，苏州大学本科院校赛道具体加分及A/B/C定级请以教务处/计科院/未来学院当年正式认定文件为准。",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "official_url": "https://www.matiji.net",
       "source_url": "https://www.matiji.net",
       "confidence_status": "已核实",
       "in_cahe_whitelist": true,
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "计算机科学与技术",
         "软件工程",
@@ -5263,7 +5393,7 @@
         "电子信息工程"
       ],
       "schedule": "报名：通常每年 3 月—6 月在码蹄集官网个人报名（本科院校赛道独立评奖，以当年官方通知为准）｜校选：个人自由网上报名，可参与校内算法群联合模拟练习｜初赛/省赛：通常每年 4 月—7 月多场线上初赛（省赛），取最好成绩晋级｜决赛：通常每年 8 月全国总决赛（本科组与职业院校组分开评奖）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "码蹄杯",
         "码蹄集",
@@ -5303,7 +5433,9 @@
         "个人赛，无需组队，建议加入苏大算法刷题群交流题解",
         "难度衔接蓝桥杯与天梯赛，适合大一至大三检验数据结构与算法实战水平",
         "关注官方当年赛道分组，苏大本科生报名“本科院校赛道”"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "全国计算机教育研究会主办ACM赛制编程大赛，本科赛道难度梯度扎实，衔接蓝桥与ICPC，是大厂研发笔试黄金跳板。"
     },
     {
       "comp_id": "comp_ccpc",
@@ -5340,7 +5472,7 @@
       "source_url": "https://ccpc.io",
       "confidence_status": "已核实",
       "in_cahe_whitelist": false,
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "计算机科学与技术",
         "软件工程",
@@ -5349,7 +5481,7 @@
         "信息与计算科学"
       ],
       "schedule": "报名：通常每年 4 月—5 月报名省赛、8 月—9 月报名网络预选赛及各分站赛（以当年官方通知为准）｜校选：通常每年 3 月—5 月通过苏州大学程序设计校赛（SUDA CPC）选拔校队主力｜初赛/省赛：通常每年 4 月—5 月省赛，9 月网络赛，10 月—11 月全国多站分站赛｜决赛：通常次年 4 月—5 月年度全国总决赛（CCPC Final）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "CCPC",
         "中国大学生程序设计竞赛",
@@ -5391,12 +5523,14 @@
         "算法与数据结构主力手（计算机科学与技术学院/软件工程）",
         "数学/计算几何/博弈论选手（数学科学学院/人工智能）",
         "工程模板整理与罚时策略协同（未来科学与工程学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "国内与ICPC齐名的顶尖三人算法赛，题面硬核、强队云集，虽不在狭义84项目录但顶尖高校推免与大厂算法岗视同T0。"
     },
     {
       "comp_id": "comp_ccf_csp",
       "name": "CCF CSP 计算机软件能力认证",
-      "tier": "T1",
+      "tier": "T0",
       "in_84_whitelist": false,
       "organizer": "中国计算机学会（CCF）",
       "related_majors": [
@@ -5423,12 +5557,12 @@
       },
       "suda_prep_tips": "虽不在84项学科竞赛白名单，但却是计算机保研夏令营（清北浙南中科等多校机试豁免或加分）与大厂免笔试通道的硬通货，同时也是晋级CCF CCSP全国决赛的唯一资格凭证！",
       "prep_strategy": "冲刺目标分档：200+稳过CCSP报名门槛，300+具有强保研/免机试竞争力，400+属全国顶尖梯队。刷近10年CSP真题，重点练好第3题复杂字符串/大模拟（防超时防WA）与第4题图论/DP。",
-      "suda_bonus_reference": "非高教学会84项白名单赛事，但属CCF权威计算机能力认证，广泛被高校推免机试替代及企业校招参考（具体是否抵扣苏大创新学分以当年学院政策为准）。",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "official_url": "https://www.cspro.org",
       "source_url": "https://www.cspro.org",
       "confidence_status": "已核实",
       "in_cahe_whitelist": false,
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "计算机科学与技术",
         "软件工程",
@@ -5439,7 +5573,7 @@
         "数学与应用数学"
       ],
       "schedule": "报名：通常每场考前约 1 个月（2 月、5 月、8 月、11 月）在 CCF CSP 官网报名（以当年官方通知为准）｜校选：苏州大学计算机学院设有官方考点/团报通道，个人自愿报名参加｜初赛/省赛：全年举办 4 次（3 月、6 月、9 月、12 月周末 4 小时统一上机考试）｜决赛：单场即出官方全国百分位成绩单，可凭高分晋级 CCF CCSP 竞赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "CSP",
         "CCF CSP",
@@ -5485,7 +5619,9 @@
         "个人认证考试，无需组队，建议加入苏大 CSP 刷题交流群复盘历年 T3 大模拟",
         "300+ 分在计算机/AI 保研夏令营及部分名校机试免考中极具认可度",
         "大二起建议考取 1—2 次稳分，亦可衔接 CCSP 决赛"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "CCF权威4小时500分机考能力认证，300+高分获多所名校夏令营免机试与大厂免笔试认可，更是晋级CCSP的唯一门票。"
     },
     {
       "comp_id": "comp_ccf_ccsp",
@@ -5519,7 +5655,7 @@
       "source_url": "https://www.cspro.org",
       "confidence_status": "已核实",
       "in_cahe_whitelist": false,
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "计算机科学与技术",
         "软件工程",
@@ -5527,7 +5663,7 @@
         "网络空间安全"
       ],
       "schedule": "报名：通常每年 9 月上旬—10 月上旬按历史 CCF CSP 高分排名开放官网报名（以当年官方通知为准）｜校选：无需校赛，按个人过往 CSP 认证成绩及高校名额由官方邀约/选拔｜初赛/省赛：以历次 CCF CSP 认证成绩作为资格选拔依据｜决赛：通常每年 10 月中下旬与中国计算机大会（CNCC）同期举办 12 小时线下总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "CCSP",
         "CCF CCSP",
@@ -5563,7 +5699,9 @@
         "个人赛，无需组队，建议赛前与苏大系统方向实验室同学交流性能调优经验",
         "不同于纯算法竞赛，极度考察底层系统工程优化（C/C++、OS、缓存与并发）",
         "保研清北华五计算机系统/体系结构方向的硬核敲门砖"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "12小时连续机考同时硬核检验OS底层优化与复杂算法，是清北华五系统方向夏令营与基础架构研发岗的顶级试金石。"
     },
     {
       "comp_id": "comp_pat",
@@ -5605,7 +5743,7 @@
         "数据科学与大数据技术"
       ],
       "schedule": "报名：通常每季考前 1—2 个月（2 月、8 月、11 月）在 PAT 官网开放报名（以当年官方通知为准）｜校选：个人自愿网上报名，无需校赛｜初赛/省赛：每年春、秋、冬三季（通常 3 月、9 月、12 月统一线上/考点机考）｜决赛：单场即出官方甲/乙/顶级成绩单与证书",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "PAT",
         "浙大PAT",
@@ -5646,7 +5784,9 @@
         "个人考试，无需组队，建议搭配 PTA 平台刷甲级真题",
         "跨考计算机/备战浙大等名校考研复试机试的黄金练手证书",
         "大三准备考研/求职机试前 3 个月刷甲级最见效"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "浙大发起的计算机编程能力分级考试，侧重基础工程编码与限时AC速度，非白名单但在考研机试和部分企业面试中参考度高。"
     },
     {
       "comp_id": "comp_raicom",
@@ -5696,7 +5836,7 @@
         "数字媒体艺术"
       ],
       "schedule": "报名：通常每年 3 月—5 月在睿抗官网报名各赛道（CAIA/CAIP/CAIR/CAIM，以当年官方通知为准）｜校选：自由组队或由苏大机电/计算机/电子学院指导报名推荐｜初赛/省赛：通常每年 6 月—7 月分省赛/区域赛（含编程技能赛、机器人竞技等）｜决赛：通常每年 8 月—10 月全国总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "RAICOM",
         "睿抗",
@@ -5737,12 +5877,14 @@
         "机器人控制、ROS 导航与机械装配（机电/电子信息/未来科学）",
         "算法编程技能/AI应用开发（计算机学院/人工智能）",
         "数字创意交互与视觉呈现（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "工信部人才交流中心主办的白名单机器人开发赛，囊括编程技能与实景应用赛道，梯队清晰，适合高校团队拓展多线战绩。"
     },
     {
       "comp_id": "comp_robocup",
       "name": "中国机器人大赛暨 RoboCup 机器人世界杯中国赛（CRC）",
-      "tier": "T1",
+      "tier": "T0",
       "in_84_whitelist": true,
       "organizer": "中国自动化学会等",
       "related_majors": [
@@ -5753,7 +5895,7 @@
         "电子信息工程",
         "机械工程"
       ],
-      "enterprise_recognition": "高",
+      "enterprise_recognition": "极高",
       "postgrad_recognition": "极高",
       "suitable_grades": "大二至大四",
       "typical_schedule": "报名：通常每年 2 月—3 月报名 RoboCup 赛区，夏季 6 月—8 月报名中国机器人大赛赛区/专项赛（以当年官方通知为准）｜校选：通常每年秋季招新培训，春季通过苏州大学机器人实验室校内联调确定出征战队｜初赛/省赛：通常每年 5 月举办 RoboCup 赛区（北京等），8 月举办专项赛｜决赛：通常每年 10 月举办中国机器人大赛全国总决赛（石家庄/杭州等地轮办）",
@@ -5769,12 +5911,12 @@
       },
       "suda_prep_tips": "国内机器人领域最具权威性的白名单核心赛事（中国自动化学会主办），注意与“中国机器人及人工智能大赛（CRAIC）”明确区分！分上半年 RoboCup 赛区（5月）、夏季专项赛（8月）和秋季中国机器人大赛总决赛（10月），覆盖足球、救援、家庭服务、医疗机器人等。",
       "prep_strategy": "国内机器人领域最具权威性的白名单核心赛事（中国自动化学会主办），注意与“中国机器人及人工智能大赛（CRAIC）”明确区分！分上半年 RoboCup 赛区（5月）、夏季专项赛（8月）和秋季中国机器人大赛总决赛（10月），覆盖足球、救援、家庭服务、医疗机器人等。",
-      "suda_bonus_reference": "明确列入高教学会84项白名单（第38项），属机器人核心国赛（具体加分以苏大当年认定文件为准）。",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "official_url": "https://robotreg.drct-caa.org.cn",
       "source_url": "https://crc.drct-caa.org.cn",
       "confidence_status": "已核实",
       "in_cahe_whitelist": true,
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "人工智能",
         "机器人工程",
@@ -5784,7 +5926,7 @@
         "机械工程"
       ],
       "schedule": "报名：通常每年 2 月—3 月报名 RoboCup 赛区，夏季 6 月—8 月报名中国机器人大赛赛区/专项赛（以当年官方通知为准）｜校选：通常每年秋季招新培训，春季通过苏州大学机器人实验室校内联调确定出征战队｜初赛/省赛：通常每年 5 月举办 RoboCup 赛区（北京等），8 月举办专项赛｜决赛：通常每年 10 月举办中国机器人大赛全国总决赛（石家庄/杭州等地轮办）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "中国机器人大赛",
         "CRC",
@@ -5827,12 +5969,14 @@
         "机器人运动学/结构设计与加工（机电工程学院）",
         "嵌入式主控、传感器融合与电控（电子信息学院/未来科学与工程学院）",
         "SLAM建图、多智能体策略与视觉识别（计算机学院/人工智能）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "自动化学会主办机器人世界杯中国赛，融合SLAM建图、视觉抓取与多机协作，属白名单内具身智能与机器人科研强背书。"
     },
     {
       "comp_id": "comp_robocon",
       "name": "全国大学生机器人大赛—RoboCon",
-      "tier": "T1",
+      "tier": "T0",
       "in_84_whitelist": true,
       "organizer": "共青团中央、全国学联等（亚太大学生机器人大赛国内选拔）",
       "related_majors": [
@@ -5861,12 +6005,12 @@
       },
       "suda_prep_tips": "与RoboMaster共同组成白名单第20项“全国大学生机器人大赛”双雄，偏硬核机械+自主导航工程竞技，企业校招口碑极佳。",
       "prep_strategy": "建议大一入队从机械加工/焊接/电控基础打起，严格跟进赛季节点进行整车联调与抗干扰测试。",
-      "suda_bonus_reference": "明确列入高教学会84项白名单（第20项系列），苏大机电/未来院硬核工程背书（具体加分以当年文件为准）。",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "official_url": "https://www.cnrobocon.net",
       "source_url": "https://www.cnrobocon.net",
       "confidence_status": "已核实",
       "in_cahe_whitelist": true,
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "机械工程",
         "机器人工程",
@@ -5876,7 +6020,7 @@
         "计算机科学与技术"
       ],
       "schedule": "报名：通常前一年 10 月—12 月发布年度新规则后由高校在官网注册报名（以当年官方通知为准）｜校选：通常前一年秋季开展校内战队招新、机械/电控培训与全年整机研发｜初赛/省赛：通常次年 5 月—6 月视频审查及全国分区技术检查｜决赛：通常次年 7 月全国总决赛（冠军代表中国出战亚太总决赛 ABU Robocon）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "RoboCon",
         "ROBOCON",
@@ -5918,7 +6062,9 @@
         "高速底盘控制与STM32/ROS嵌入式（电子信息/未来科学与工程学院）",
         "三维视觉定位与场地自动规划（计算机学院/人工智能）",
         "资金物资管理与赛事宣发（东吴商学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "亚太机器人大赛国内选拔正赛，重型机构设计与全自主导航对抗强度极高，机电与控制方向龙头企业校招抢手硬通货。"
     },
     {
       "comp_id": "comp_robotac",
@@ -5963,7 +6109,7 @@
         "电子信息工程"
       ],
       "schedule": "报名：通常每年 3 月—5 月在官网完成高校战队注册报名（以当年官方通知为准）｜校选：通常前一年冬至当年春依托机器人俱乐部/机电实验室调试样机｜初赛/省赛：通常每年 6 月—7 月资格审查与分区/线上技术评审｜决赛：通常每年 8 月—10 月全国总决赛现场对抗",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "RoboTac",
         "robotac",
@@ -6002,7 +6148,9 @@
         "对抗机器人机械防护与机构设计（机电工程学院）",
         "遥操作/半自动电控与通信（电子信息学院/未来科学与工程学院）",
         "战术配合、视觉辅助瞄准（计算机学院/人工智能）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "全国大学生机器人大赛旗下轻量化格斗对抗赛项，强调快节奏机构迭代与遥控协同，入队门槛较RoboCon更友好适合练手。"
     },
     {
       "comp_id": "comp_c4_aigc",
@@ -6049,7 +6197,7 @@
         "新闻传播学"
       ],
       "schedule": "报名：通常每年 3 月—6 月在中国高校计算机大赛官网报名并提交作品（以当年官方通知为准）｜校选：自由组队网上报名，无需校赛选拔｜初赛/省赛：通常每年 7 月—8 月初赛评审与复赛答辩｜决赛：通常每年 9 月—10 月全国总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "C4 AIGC",
         "AIGC创新赛",
@@ -6087,7 +6235,9 @@
         "大模型/文生图/视频微调与 Agent 编排（人工智能/计算机学院）",
         "创意交互产品与全栈开发（软件工程/未来科学与工程学院）",
         "艺术美学控制、分镜叙事与版权合规（艺术学院/传媒/王健法学院）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "紧跟生成式AI浪潮的高校计算机白名单新赛道，强调提示工程、工作流编排与创意应用，适合技术与艺术学生跨界联手。"
     },
     {
       "comp_id": "comp_cs_sys",
@@ -6130,7 +6280,7 @@
         "微电子科学与工程"
       ],
       "schedule": "报名：通常每年 1 月—4 月在各子赛项官网（CPU/OS/编译/数据库）完成报名（以当年官方通知为准）｜校选：通常每年春季依托计算机学院体系结构/系统课题组自由组队｜初赛/省赛：通常每年 5 月—7 月初赛工程提交与线上功能性能评测｜决赛：通常每年 8 月全国总决赛线下现场答辩与评测",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "系统能力大赛",
         "龙芯杯",
@@ -6172,7 +6322,9 @@
         "Verilog/FPGA CPU或内核模块开发（计算机学院/集成电路学院）",
         "编译器/数据库存储引擎C++或Rust研发（软件工程/计算机）",
         "基准测试、文档撰写与技术演示（未来科学与工程学院）"
-      ]
+      ],
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "覆盖OS内核、编译系统、CPU设计与数据库四大赛道的硬核白名单赛，含金量直逼T0，是系统软件与芯片方向顶尖跳板。"
     },
     {
       "comp_id": "comp_iot_design",
@@ -6218,7 +6370,7 @@
         "自动化"
       ],
       "schedule": "报名：通常每年 3 月—5 月在物联网竞赛官网完成选题注册与报名（以当年官方通知为准）｜校选：自由组队网上报名，可联动苏大物联网/电子信息实验室借用硬件平台｜初赛/省赛：通常每年 6 月—7 月初赛网评，7 月下旬—8 月初分赛区决赛｜决赛：通常每年 8 月下旬全国总决赛现场演示与答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "物联网大赛",
         "物联网设计竞赛",
@@ -6255,7 +6407,9 @@
         "传感终端硬件、低功耗电路与射频通信（电子信息/光电学院）",
         "边缘计算网关、云平台后端与小程序前端（计算机/软件工程）",
         "行业场景落地价值与演示视频（机电/东吴商学院/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "华为等龙头协办的白名单物联网国赛，打通感知节点、无线通信与云端看板全链路，高度契合智能硬件与工业物联网校招。"
     },
     {
       "comp_id": "comp_iscc",
@@ -6297,7 +6451,7 @@
         "软件工程"
       ],
       "schedule": "报名：通常每年 3 月—4 月在 ISCC 官网个人/团队报名（以当年官方通知为准）｜校选：自由报名参加，可联动苏大网安社团组队攻防｜初赛/省赛：通常每年 5 月线上个人 CTF 挑战赛与区域对抗赛｜决赛：通常每年 7 月—8 月北京线下总决赛（擂台赛/对抗赛）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "ISCC",
         "信息安全与对抗",
@@ -6332,7 +6486,9 @@
         "Web 漏洞挖掘与内网渗透（网络空间安全/计算机学院）",
         "二进制逆向/Pwn 利用（软件工程/未来科学与工程学院）",
         "密码学/取证与 Misc 题解（数学科学学院/电子信息学院）"
-      ]
+      ],
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "信息安全与对抗领域白名单传统赛事，包含个人线上解题与线下分组对抗，适合大一大二系统构建网安基础能力矩阵。"
     },
     {
       "comp_id": "comp_ai_robot_innov",
@@ -6380,7 +6536,7 @@
         "工业设计"
       ],
       "schedule": "报名：通常每年 3 月—5 月在官网报名选定主题赛/创意赛/竞技赛（以当年官方通知为准）｜校选：通常每年 4 月—5 月机电/电子/未来学院开展校内初赛评审｜初赛/省赛：通常每年 5 月—6 月江苏省赛/区域赛｜决赛：通常每年 7 月—8 月全国总决赛现场演示与答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "智能机器人创意大赛",
         "中国高校智能机器人创意大赛"
@@ -6416,7 +6572,9 @@
         "机器人本体设计、3D打印与装调（机电工程学院）",
         "电控电路与智能交互编程（电子信息/未来科学与工程学院）",
         "AI视觉识别、产品工业外观与答辩（人工智能/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "聚焦智能机器人创意与原型实现的白名单国赛，兼顾机械结构与智能感知，适合多学院跨专业项目在研发中期参赛检验。"
     },
     {
       "comp_id": "comp_tianchi",
@@ -6461,7 +6619,7 @@
         "金融学"
       ],
       "schedule": "报名：全年按不同企业赛题开放官网报名（通常开赛后 1—2 个月内可报名，以官网通知为准）｜校选：自由组队网上报名，无需校赛选拔｜初赛/省赛：通常赛题期 2—3 个月，A/B榜线上代码评测与排名｜决赛：通常季末或赛事截止后进行线上/杭州线下决赛答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "天池",
         "阿里云天池",
@@ -6507,7 +6665,9 @@
         "数据挖掘/CV/NLP/推荐系统建模（人工智能/计算机学院）",
         "大规模工程推理与算力调度优化（软件工程/数据科学）",
         "行业业务逻辑洞察与复盘报告（金融工程/统计学）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "阿里云主办的产业级AI与大数据打榜平台，虽非传统白名单，但实战赛题紧贴推荐、风控与视觉业务，算法校招认可度高。"
     },
     {
       "comp_id": "comp_paddle_aistudio",
@@ -6551,7 +6711,7 @@
         "电子信息工程"
       ],
       "schedule": "报名：通常每年 1 月—12 月全年滚动发布常规学习赛与大模型赛题，官网随时报名参赛（以平台当年通知为准）｜校选：个人或自由组队网上报名，无需校赛，免费云端 GPU 非常适合零成本起步｜初赛/省赛：通常按月/按季榜单滚动评比｜决赛：通常赛题截止后复核代码并颁发官方电子/纸质奖项",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "飞桨",
         "AI Studio",
@@ -6600,7 +6760,9 @@
         "深度学习/LLM 微调与 RAG 应用实现（人工智能/计算机学院）",
         "基线代码复现与数据集清洗（大一至大二跨专业新手友好）",
         "开源 Notebook 总结与场景创意展示（全学科可参与）"
-      ]
+      ],
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "百度飞桨社区面向开发者的常规算法与大模型微调赛，算力门槛低、教程完善，适合低年级快速完成首个AI模型实战闭环。"
     },
     {
       "comp_id": "comp_datang",
@@ -6645,7 +6807,7 @@
         "人工智能"
       ],
       "schedule": "报名：通常每年 1 月—3 月在官网完成个人/双人组队报名（以当年官方通知为准）｜校选：通常每年 2 月—3 月电子信息学院组织赛前线上平台仿真培训｜初赛/省赛：通常每年 4 月江苏省赛/省区赛（5G工程实践+理论考核）｜决赛：通常每年 6 月—7 月全国总决赛现场实操与答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "大唐杯",
         "新一代信息通信",
@@ -6682,7 +6844,9 @@
         "5G/6G无线通信原理与网络优化（电子信息学院/通信工程）",
         "产教融合AI+通信创新设计（计算机/未来科学与工程学院）",
         "仿真测试报告与现场操作协同（双人搭档分工）"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "白名单信息通信技术旗舰赛，涵盖5G网络规划优化与基站仿真配置，直通运营商、设备商与通信研发核心岗位认证。"
     },
     {
       "comp_id": "comp_dm_tech",
@@ -6729,7 +6893,7 @@
         "汉语言文学"
       ],
       "schedule": "报名：通常每年 4 月—7 月在官网报名并提交作品（以当年官方通知为准）｜校选：通常每年 6 月—7 月传媒学院/艺术学院/计算机学院汇总指导上报｜初赛/省赛：通常每年 8 月—9 月省赛/分赛区评审｜决赛：通常每年 10 月—11 月全国总决赛现场展示答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "数媒竞赛",
         "数字媒体科技",
@@ -6769,7 +6933,9 @@
         "数字交互/XR/Unity工程开发（计算机/软件工程/数字媒体）",
         "视觉设计、动画分镜与虚拟制片（艺术学院/传媒学院）",
         "文化叙事文案与产品演示汇报（文学院/教育学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "注重数字媒体交互技术与创意视觉结合的白名单赛事，跨VR/AR与游戏前端方向，适合数媒艺术与软件学子联队拿奖。"
     },
     {
       "comp_id": "comp_chengtu",
@@ -6813,7 +6979,7 @@
         "工业设计"
       ],
       "schedule": "报名：通常每年 3 月—4 月校内选拔，5 月前由高校统一在官网报名（以当年官方通知为准）｜校选：通常每年 3 月—4 月机电工程学院/轨道交通学院组织 SolidWorks/AutoCAD 校赛选拔｜初赛/省赛：通常每年 5 月江苏省赛/省级预选赛｜决赛：通常每年 7 月下旬全国总决赛（机械/建筑/道桥/水利/电子）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "成图大赛",
         "高教杯",
@@ -6851,12 +7017,14 @@
         "二维工程制图与公差标注（机电工程学院/轨道交通学院）",
         "三维装配建模与渲染轻量化（机械/工业设计/材料）",
         "成图技能赛段注重个人限时精度，团队赛协同分工制图"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "白名单高教杯成图建模核心国赛，严考CAD/SolidWorks二维绘图与三维参数化建模精度，机械与土木本科生硬核基本功赛。"
     },
     {
       "comp_id": "comp_gcxl",
       "name": "中国大学生工程实践与创新能力大赛（原工训赛 / 工创大赛）",
-      "tier": "T1",
+      "tier": "T0",
       "in_84_whitelist": true,
       "organizer": "教育部高等教育司指导、工程训练教学指导委员会主办",
       "related_majors": [
@@ -6884,12 +7052,12 @@
       },
       "suda_prep_tips": "原“全国大学生工程训练综合能力竞赛”，两年一届（奇数年国赛），现设新能源车（太阳能/温差电动车）、智能+（物流搬运/垃圾分类/巡线）、虚拟仿真（企业运营/工程场景）三大赛道。务必关注苏大工程训练中心校赛选拔通知。",
       "prep_strategy": "原“全国大学生工程训练综合能力竞赛”，两年一届（奇数年国赛），现设新能源车（太阳能/温差电动车）、智能+（物流搬运/垃圾分类/巡线）、虚拟仿真（企业运营/工程场景）三大赛道。务必关注苏大工程训练中心校赛选拔通知。",
-      "suda_bonus_reference": "明确列入高教学会84项白名单（第14项），教育部重点支持顶尖工程赛。",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "official_url": "https://www.gcxl.edu.cn",
       "source_url": "https://www.gcxl.edu.cn",
       "confidence_status": "已核实",
       "in_cahe_whitelist": true,
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "机械工程",
         "机械电子工程",
@@ -6900,7 +7068,7 @@
         "金融学"
       ],
       "schedule": "报名：通常奇数年 1 月—5 月在官网完成省赛/国赛系统报名（部分高校前一年秋冬预报名，以当年官方通知为准）｜校选：通常偶数年秋—奇数年春季由苏州大学工程训练中心/机电学院组织校内加工制作与校赛选拔｜初赛/省赛：通常奇数年 3 月—5 月江苏省大学生工程实践与创新能力大赛（新能源车/智能+/虚拟仿真）｜决赛：通常奇数年 7 月—10 月全国总决赛现场实车/仿真综合竞技",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "工训赛",
         "工创大赛",
@@ -6949,7 +7117,9 @@
         "机械结构、激光切割/3D打印与能量转换（机电工程学院/材料学部）",
         "智能+/智能物流/视觉识别与电控（电子信息/未来科学/计算机）",
         "虚拟仿真工程管理与企业运营模拟（东吴商学院/工业工程）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "教育部重点指导的奇数年工创国赛，新能源车、智能搬运与工业仿真高度融合制造实操，苏大工训与保研综测分量极重。"
     },
     {
       "comp_id": "comp_3d_digital",
@@ -6997,7 +7167,7 @@
         "人工智能"
       ],
       "schedule": "报名：通常每年 3 月—6 月在官网注册报名并提交数字作品（以当年官方通知为准）｜校选：通常每年 5 月—6 月机电/艺术学院校内组织初评推荐｜初赛/省赛：通常每年 9 月—10 月省赛/复赛评审｜决赛：通常每年 11 月—12 月全国总决赛答辩展示",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "3D大赛",
         "全国三维数字化",
@@ -7037,12 +7207,14 @@
         "工业数字样机与结构仿真（机电工程学院/轨道交通学院）",
         "数字化人居/数字文旅3D可视化（艺术学院/建筑学院）",
         "数字孪生前端交互与答辩汇报（计算机/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "覆盖数字化设计与增材制造的白名单综合性赛项，融合逆向扫描、结构优化与数字孪生，工业设计与机械专业参与度高。"
     },
     {
       "comp_id": "comp_siemens",
       "name": "“西门子杯”中国智能制造挑战赛（CIMC）",
-      "tier": "T1",
+      "tier": "T0",
       "in_84_whitelist": true,
       "organizer": "中国仿真学会、西门子（中国）有限公司",
       "related_majors": [
@@ -7069,12 +7241,12 @@
       },
       "suda_prep_tips": "自动化、机电、测控、工业软件领域最硬核的企业背书白名单赛事之一。每年3—5月报名，6月提交方案，7月中下旬分赛区初赛，8月中旬全国总决赛。极受西门子、汇川、华为、新能源车企与智能制造龙头校招青睐。",
       "prep_strategy": "自动化、机电、测控、工业软件领域最硬核的企业背书白名单赛事之一。每年3—5月报名，6月提交方案，7月中下旬分赛区初赛，8月中旬全国总决赛。极受西门子、汇川、华为、新能源车企与智能制造龙头校招青睐。",
-      "suda_bonus_reference": "明确列入高教学会84项白名单（第24项），智能制造方向高含金量背书。",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "official_url": "https://www.siemenscup-cimc.org.cn",
       "source_url": "https://www.siemenscup-cimc.org.cn",
       "confidence_status": "已核实",
       "in_cahe_whitelist": true,
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "自动化",
         "机械电子工程",
@@ -7084,7 +7256,7 @@
         "计算机科学与技术"
       ],
       "schedule": "报名：通常每年 3 月 1 日—5 月 31 日在官网完成注册、组队与报名确认（以当年官方通知为准）｜校选：通常每年 3 月—5 月依托苏大机电/电子信息/自动化实验室组队并参加导师培训与方案审核｜初赛/省赛：通常每年 7 月中旬各分赛区全国初赛（华东等赛区线下/线上考核）｜决赛：通常每年 8 月中旬全国总决赛现场实机/仿真决战",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "西门子杯",
         "西门子",
@@ -7121,7 +7293,9 @@
         "PLC 逻辑控制与过程自动化调试（电子信息/自动化/机电工程学院）",
         "离散行业/数字化工厂建模仿真（工业工程/未来科学与工程学院）",
         "工业互联网、视觉质检与方案文档（计算机/人工智能/光电）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "白名单智能制造硬核标杆，PLC工业网络与离散产线仿真直击工厂痛点，获汇川、西门子及新能源龙头校招高度认可。"
     },
     {
       "comp_id": "comp_cmee_innov",
@@ -7166,7 +7340,7 @@
         "人工智能"
       ],
       "schedule": "报名：通常每年 3 月—5 月按各专业分赛项（智能制造/物流技术/增材制造等）官网报名（以当年官方通知为准）｜校选：通常每年 3 月—5 月机电工程学院按分赛项汇总推荐｜初赛/省赛：通常每年 5 月—7 月各分赛项区域赛/初赛｜决赛：通常每年 7 月—10 月各分赛项全国总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "机械工程创新创意",
         "CMEE",
@@ -7206,7 +7380,9 @@
         "机械结构、工艺仿真与增材制造（机电工程学院/材料学部）",
         "PLC/数控编程与产线控制（电子信息/未来科学与工程学院）",
         "工程图册、成本核算与汇报答辩（工业工程/东吴商学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "机械工程学会统筹的多赛道白名单国赛，细分过程装备、智能制造与材料工艺，体系权威且专业对口度与行业口碑兼优。"
     },
     {
       "comp_id": "comp_chem_eng_exp",
@@ -7248,7 +7424,7 @@
         "高分子材料与工程"
       ],
       "schedule": "报名：通常每年 3 月—5 月通过学校教务处及大赛系统统一报名（每校限额，以当年官方通知为准）｜校选：通常每年 3 月—5 月材料与化学化工学部选拔化工原理理论与实验强手｜初赛/省赛：通常每年 7 月华东等六大赛区初赛（理论+仿真+真实单元实验）｜决赛：通常每年 8 月全国总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "化工实验大赛",
         "全国大学生化工实验大赛"
@@ -7282,7 +7458,9 @@
         "化工原理理论计算笔试主力（化学工程与工艺）",
         "化工单元仿真软件熟练操作（化工/过程装备相关）",
         "精馏/传热/流体阻力真实装置现场实操协同（3人分工配合）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单化工实验技能竞赛，以仿真与现场单元操作双考核著称，夯实传热精馏工程素养，化工能源方向高校与国企均看重。"
     },
     {
       "comp_id": "comp_pmc_polymer",
@@ -7327,7 +7505,7 @@
         "纳米材料与技术"
       ],
       "schedule": "报名：通常每年 3 月—5 月在官网报名并提交项目书（以当年官方通知为准）｜校选：通常每年 4 月材料与化学化工学部组织导师辅导推荐｜初赛/省赛：通常每年 6 月—7 月线上初赛与复赛盲审｜决赛：通常每年 9 月—10 月全国决赛答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "PMC",
         "高分子大赛",
@@ -7365,7 +7543,9 @@
         "高分子合成改性与性能表征（材料与化学化工学部）",
         "产品应用工艺与中试可行性（化工/机电工程协同）",
         "商业转化模式与市场财务测算（东吴商学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "专注高分子材料创新的全国行业特色赛事，贴近膜材料、生物医用与环保新材研发，适合苏大材化学部低中年级学术练兵。"
     },
     {
       "comp_id": "comp_zhou_mechanics",
@@ -7409,7 +7589,7 @@
         "数学与应用数学"
       ],
       "schedule": "报名：通常奇数年 3 月—4 月由学校统一组织在官网报名（以当年官方通知为准）｜校选：通常奇数年 3 月—4 月物理/轨道/机电院组织力学刷题辅导｜初赛/省赛：通常奇数年 5 月下旬全国统一个人闭卷笔试（理论力学+材料力学）｜决赛：通常奇数年 7 月—8 月全国团体赛（实验/设计/对抗）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "周培源力学",
         "力学竞赛",
@@ -7445,7 +7625,9 @@
         "个人笔试赛，无需组队，建议加入苏大机电/物理力学刷题互助群",
         "团体赛建议由理论力学、材料力学与实验动手能力互补同学组队",
         "跨考土木/航空航天/机械/力学的硬核基础学科加分赛事"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单基础力学经典笔试赛事，理论力学与材料力学推导硬核，成绩优异者可直接冲击力学、航空航天及机电名校推免。"
     },
     {
       "comp_id": "comp_bim_grad",
@@ -7490,7 +7672,7 @@
         "风景园林"
       ],
       "schedule": "报名：通常前一年 10 月—次年 1 月在官网报名组队（以当年官方通知为准）｜校选：自由组队或由建筑/土木/工程管理指导教师带队报名｜初赛/省赛：通常次年 3 月—4 月提交成果作品并参加区域评审｜决赛：通常次年 5 月—6 月全国总决赛答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "BIM大赛",
         "BIM毕业设计",
@@ -7529,7 +7711,9 @@
         "Revit 建筑/结构/机电三维建模（金螳螂建筑学院/轨道交通学院）",
         "BIM 造价算量、进度模拟与施工组织（工程管理/土木）",
         "漫游动画渲染与答辩PPT呈现（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "白名单建筑信息模型综合实践赛，覆盖结构、机电协同与施工模拟，助力建筑土木与工程管理学生对接智能建造产业升级。"
     },
     {
       "comp_id": "comp_digital_arch",
@@ -7571,7 +7755,7 @@
         "城乡规划"
       ],
       "schedule": "报名：通常每年 3 月—6 月在官网报名参加选拔（以当年官方通知为准）｜校选：通常每年 4 月—5 月金螳螂建筑学院/土木专业组织校内指导｜初赛/省赛：通常每年 7 月—9 月全国初赛与复赛｜决赛：通常每年 10 月—11 月全国总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "数字建筑",
         "数字建筑创新应用大赛"
@@ -7610,7 +7794,9 @@
         "BIM/数字孪生建筑信息建模（建筑学院/轨道交通学院）",
         "智能施工造价与绿色节能测算（工程管理/能源）",
         "数据可视化与工程方案汇报（计算机/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "白名单数字建筑专项赛，侧重造价算量、绿色能耗仿真与智慧工地管理，贴近工程管理与智能建造企业实操能力标准。"
     },
     {
       "comp_id": "comp_garden_design",
@@ -7653,7 +7839,7 @@
         "环境设计"
       ],
       "schedule": "报名：通常每年 3 月—5 月发布年度主题后提交初赛设计方案报名（以当年官方通知为准）｜校选：通常每年 3 月—4 月金螳螂建筑学院风景园林专业组织方案筛选｜初赛/省赛：通常每年 5 月—6 月专家评审遴选入围营建团队｜决赛：通常每年 7 月—10 月现场真实花园营建与评审颁奖",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "花园建造",
         "花园设计建造竞赛",
@@ -7691,7 +7877,9 @@
         "植物配置与生态微景观设计（风景园林/园艺专业）",
         "构筑物结构安全与施工图深化（建筑学/土木/机电）",
         "材料预算、施工营建与摄影记录（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "白名单风景园林实体建造赛事，从概念图纸到现场竹木植物落地全周期打磨，是园林建筑学生展现空间营造力的王牌平台。"
     },
     {
       "comp_id": "comp_yuanye",
@@ -7736,7 +7924,7 @@
         "艺术设计"
       ],
       "schedule": "报名：通常每年 3 月—9 月在园冶杯官网注册报名并提交毕业/课程设计作品（以当年官方通知为准）｜校选：无需校赛，学生或指导老师直接在线投稿｜初赛/省赛：通常每年 9 月—10 月初审评阅｜决赛：通常每年 11 月—12 月终评颁奖与年鉴收录",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "园冶杯",
         "园冶杯国际竞赛",
@@ -7778,7 +7966,9 @@
         "规划/风景园林/环艺方案主创（金螳螂建筑学院/艺术学院）",
         "GIS生态分析与参数化建模（地理/计算机协同）",
         "排版美学与英文摘要撰写（数字媒体/外国语学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "面向风景园林与城乡规划的知名国际设计评奖，虽不在国内84项目录，但在设计院求职与境外硕博作品集申请中认可度高。"
     },
     {
       "comp_id": "comp_textile_design",
@@ -7823,7 +8013,7 @@
         "服装与服饰设计"
       ],
       "schedule": "报名：通常每年 3 月—6 月按各分赛项（纺织品设计/绿色染整/智能设计）官网报名（以当年官方通知为准）｜校选：通常每年 4 月—6 月苏大纺织与服装工程学院组织作品打磨推荐｜初赛/省赛：通常每年 7 月—8 月初赛评审与样品复评｜决赛：通常每年 9 月—10 月全国总决赛展演答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "纺织大赛",
         "纺织品设计",
@@ -7863,7 +8053,9 @@
         "面料组织结构/绿色染整工艺研发（纺织与服装工程学院）",
         "智能穿戴传感与功能性纤维（材料学部/电子信息学院）",
         "美学花型设计、视觉陈列与答辩（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "结合纺织材料与绿色染整特色的行业竞赛，契合苏州纺织丝绸产业底蕴与苏大传统学科优势，专业对口实习求职助益良多。"
     },
     {
       "comp_id": "comp_draping_design",
@@ -7906,7 +8098,7 @@
         "艺术设计"
       ],
       "schedule": "报名：通常前一年 12 月—次年 2 月官网报名并提交创意稿（以当年官方通知为准）｜校选：通常前一年冬季苏大纺织与服装工程学院组织打版初选｜初赛/省赛：通常次年 3 月专家评选入围决赛名单｜决赛：通常次年 4 月上海环东华时尚周期间现场立裁与成衣走秀决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "立体裁剪",
         "服装立裁",
@@ -7940,7 +8132,9 @@
         "服装立体裁剪与结构版型制作（服装设计与工程）",
         "数字化3D虚拟打版（CLO3D）与面料创意（纺织与服装工程学院）",
         "秀场造型、妆发与摄影宣传（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "聚焦服装立体裁剪与CLO3D数字化打版的行业专项赛，重在工艺版型精细度，适合服装设计与工程学生夯实专业作品集。"
     },
     {
       "comp_id": "comp_cupt_phys",
@@ -7986,7 +8180,7 @@
         "机械工程"
       ],
       "schedule": "报名：通常前一年 10 月—12 月由高校统一报名新赛季（每年秋季发布 17 道开放题，以当年官方通知为准）｜校选：通常前一年 10 月—次年 3 月物理科学与技术学院组织校内学术辩论选拔与实验攻关｜初赛/省赛：通常次年 5 月—6 月华东地区赛对抗辩论｜决赛：通常次年 8 月全国总决赛（正/反/评论三方学术辩论）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "CUPT",
         "物理学术竞赛",
@@ -8027,7 +8221,9 @@
         "理论解析建模与数值仿真（物理科学与技术学院/数学科学学院）",
         "桌面实验搭建与高速摄影测量（光电学院/物理实验强手）",
         "全英文/中文辩论逻辑与临场反驳（优秀学术表达者）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "借鉴国际IYPT全开放辩论赛制，全年攻关17道前沿物理题并开展正反评论对抗，虽非白名单却是物理学拔尖人才试金石。"
     },
     {
       "comp_id": "comp_surveying",
@@ -8072,7 +8268,7 @@
         "人工智能"
       ],
       "schedule": "报名：通常每年 3 月—5 月校内选拔，6 月前由高校统一在官网报名（以当年官方通知为准）｜校选：通常每年 3 月—5 月组织虚拟仿真数字测图与 GIS 开发校内选拔｜初赛/省赛：通常每年 6 月—7 月省赛/区域预选赛｜决赛：通常每年 7 月—8 月全国总决赛（测绘技能/GIS开发/科技论文）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "测绘大赛",
         "测绘学科创新创业",
@@ -8110,7 +8306,9 @@
         "测绘仿真与无人机航测建模（土木/轨道交通/地理信息）",
         "WebGIS/Python 空间数据分析开发（计算机/数据科学）",
         "科技论文写作与答辩汇报（全学科协同）"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "白名单测绘地理信息核心国赛，融合无人机航测、数字摄影测量与GIS开发，服务智慧城市与时空大数据行业研发需求。"
     },
     {
       "comp_id": "comp_industrial_design",
@@ -8155,7 +8353,7 @@
         "数字媒体艺术"
       ],
       "schedule": "报名：通常偶数年 3 月—6 月在官网注册报名并上传设计展板（以当年官方通知为准）｜校选：通常偶数年 4 月—6 月苏州大学艺术学院工业设计/产品设计系组织校内推荐｜初赛/省赛：通常偶数年 7 月—8 月江苏省赛区评审｜决赛：通常偶数年 9 月—11 月全国总评审与优秀作品展览",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "工业设计大赛",
         "全工赛",
@@ -8194,7 +8392,9 @@
         "工业造型、CMFP材质与人机工学（艺术学院产品设计）",
         "机械结构可行性与功能原型验证（机电工程学院）",
         "用户研究、交互演示与展板叙事（传媒/东吴商学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "教育部体系工业设计权威白名单国赛，紧扣人机工学、产品原型与智能制造美学，是产品与工业设计方向最高规格荣誉之一。"
     },
     {
       "comp_id": "comp_ican",
@@ -8241,7 +8441,7 @@
         "金融学"
       ],
       "schedule": "报名：通常每年 3 月—6 月在 iCAN 官网完成团队注册与项目报名（以当年官方通知为准）｜校选：通常每年 5 月—6 月组织校内初审培育与重点项目辅导｜初赛/省赛：通常每年 9 月—10 月江浙沪/华东等分赛区选拔赛｜决赛：通常每年 11 月—12 月全国总决赛线下路演",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "iCAN",
         "iCAN创新创业",
@@ -8281,7 +8481,9 @@
         "传感器/硬件样机与嵌入式开发（电子信息/光电/未来科学）",
         "AI算法与云端/APP交互系统（计算机/软件工程）",
         "商业计划、工业设计与路演答辩（东吴商学院/艺术学院）"
-      ]
+      ],
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "白名单硬科技与传感创新旗舰赛，强调从创意构想到可演示智能硬件原型转化，跨学院组队孵化科技创业项目土壤肥沃。"
     },
     {
       "comp_id": "comp_us_china_maker",
@@ -8330,7 +8532,7 @@
         "机械工程"
       ],
       "schedule": "报名：通常每年 4 月—6 月在官网报名并选择上海/南京等分赛区（以当年官方通知为准）｜校选：自由组队网上报名，无需校赛选拔｜初赛/省赛：通常每年 6 月—7 月区域分赛区初赛与现场路演｜决赛：通常每年 8 月北京总决赛（含 48 小时创客马拉松环节）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "中美创客",
         "中美青年创客大赛"
@@ -8364,7 +8566,9 @@
         "硬件原型、开源电子与 3D 打印（未来科学/机电/电子信息）",
         "软件/AI交互与传感器可视化（计算机/人工智能）",
         "可持续发展主题叙事与英文答辩（艺术/外国语/东吴商学院）"
-      ]
+      ],
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "教育部主办的国际青年硬创白名单赛事，鼓励开源硬件、绿色低碳与社会关怀原型快速打样，国际视野与动手能力并重。"
     },
     {
       "comp_id": "comp_med_skills",
@@ -8400,7 +8604,7 @@
       "source_url": "https://www.cmesd.org.cn",
       "confidence_status": "已核实",
       "in_cahe_whitelist": true,
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "临床医学",
         "预防医学",
@@ -8410,7 +8614,7 @@
         "医学影像学"
       ],
       "schedule": "报名：通常每年 1 月—3 月由医学院按教育部规定统一报名推荐（以当年官方通知为准）｜校选：通常前一年秋—次年 3 月苏州大学附属医院临床教学基地进行高强度选拔培训｜初赛/省赛：通常每年 4 月华东分区赛（多站式赛道考核）｜决赛：通常每年 5 月—6 月全国总决赛（临床/预防/护理/中医分赛道）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "医学技术技能",
         "临床技能大赛",
@@ -8449,7 +8653,9 @@
         "临床思维、内外科/妇儿急危重症规范操作（临床医学四年/五年制）",
         "医患沟通、无菌观念与团队抢救配合（4人制协同）",
         "理论知识快答与病例整合分析（附属医院带教指导）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "教育部主办医学临床教育最高规格国赛，多站式急危重症实操与无菌规范门槛极严，附属医院与医学推免顶尖荣誉。"
     },
     {
       "comp_id": "comp_nursing_skills",
@@ -8487,7 +8693,7 @@
         "临床医学"
       ],
       "schedule": "报名：通常每年 1 月—3 月由苏州大学护理学院统一遴选报名（以当年官方通知为准）｜校选：通常前一年冬—次年 3 月开展校内多轮操作考核与情景模拟｜初赛/省赛：通常每年 4 月华东区赛｜决赛：通常每年 5 月—6 月全国总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "护理技能大赛",
         "护理专业赛道",
@@ -8525,7 +8731,9 @@
         "急救/围术期/基础护理精细操作（护理学院）",
         "人文关怀、健康宣教与医患沟通（团队情景配合）",
         "临床病案评估与应急处置协同（附属医院联合指导）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "教育部医学技术技能大赛护理专项白名单赛道，全面考验无菌护理、急症配合与人文关怀，是护理本科生高含金量全国荣誉。"
     },
     {
       "comp_id": "comp_pharmacy_exp",
@@ -8567,7 +8775,7 @@
         "生物制药"
       ],
       "schedule": "报名：通常每年 4 月—6 月由药学院按承办高校通知统一报名（每校限额，以当年官方通知为准）｜校选：通常前一年秋—次年 5 月苏大药学院组织药物化学/药剂/药分/药理实验校内选拔｜初赛/省赛：校内考核推荐产生全国展示正式代表选手｜决赛：通常每年 7 月—10 月全国医药院校现场理论+实验技能展示",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "药学实验技能",
         "中药学实验技能",
@@ -8607,7 +8815,9 @@
         "个人实操与笔试考核，无需组队，建议加入药学院技能集训营互助",
         "重点涵盖有机合成、药物分析滴定/仪器、药剂制备与药理规范",
         "药学/中药学保研本院与头部药企研发岗极佳背书"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "医药院校药学实验操作国家级权威展示活动，严考药物化学、药理与制剂分析规范，对药学实验技能与复试优势极为明显。"
     },
     {
       "comp_id": "comp_cisc_red",
@@ -8661,7 +8871,7 @@
         "临床医学"
       ],
       "schedule": "报名：通常每年 5 月—7 月由高校教务处从结项国家级大创项目中遴选推荐报名（以当年官方通知为准）｜校选：前一年至当年春季依托苏州大学国家级/省级大创项目培育打磨论文与实物成果｜初赛/省赛：通常每年 8 月—9 月教育部专家函评遴选入选全国年会作品｜决赛：通常每年 10 月—11 月全国大学生创新创业训练计划年会现场展示",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "国创年会",
         "大创年会",
@@ -8699,7 +8909,9 @@
         "核心科研攻关与高水平期刊论文产出（大创项目负责人/全学科）",
         "改革成果展板与可演示实物样机制作（理工医相关学院）",
         "创业推介路演与商业策划书（东吴商学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "教育部大创计划年度最高展示舞台，从国家级大创优秀结题中优中选优，学术海报与实物展示对推免履历认可度极高。"
     },
     {
       "comp_id": "comp_eastmoney",
@@ -8749,7 +8961,7 @@
         "全学科"
       ],
       "schedule": "报名：通常每年 3 月—5 月在东方财富官方平台/小程序个人报名（以当年官方通知为准）｜校选：通常每年 5 月—6 月校赛个人 A 股模拟交易排名晋级｜初赛/省赛：通常每年 6 月—7 月省赛（3人团队赛），按收益率与回撤综合评分｜决赛：通常每年 7 月—8 月全国总决赛团队模拟操盘与答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "东方财富杯",
         "东财杯",
@@ -8785,7 +8997,9 @@
         "宏观与行业基本面选股研究（东吴商学院金融/经济学）",
         "量化因子择时与仓位风控回测（数学/金融工程/计算机）",
         "交易纪律执行与每日复盘记录（跨专业投资爱好者）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "依托真实A股行情的全国大学生金融模拟挑战赛，参赛门槛低、覆盖广，适合低年级经管学生快速理解交易机制与风控常识。"
     },
     {
       "comp_id": "comp_supply_chain",
@@ -8832,7 +9046,7 @@
         "计算机科学与技术"
       ],
       "schedule": "报名：通常每年 3 月—5 月在官网完成高校组队报名（以当年官方通知为准）｜校选：通常每年 4 月—5 月校内选拔及商学院实训仿真演练｜初赛/省赛：通常每年 6 月—7 月初赛仿真对抗与复赛方案设计｜决赛：通常每年 9 月—10 月全国总决赛答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "供应链大赛",
         "全国大学生供应链大赛"
@@ -8868,7 +9082,9 @@
         "需求预测、库存策略与成本模型（东吴商学院/信息管理）",
         "物流路径规划与数据可视化（轨道交通/数学/计算机）",
         "汇报陈述与商业场景推演（工商管理/市场营销）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "以供应链协同仿真软件为核心的全国行业赛事，训练需求预测、库存调度与物流成本优化，适合商科学生补充实操履历。"
     },
     {
       "comp_id": "comp_tax_risk",
@@ -8913,7 +9129,7 @@
         "财务管理"
       ],
       "schedule": "报名：通常每年 8 月—9 月由学院在官网统一组织报名（以当年官方通知为准）｜校选：通常每年 9 月东吴商学院财政/税务/会计系校内选拔｜初赛/省赛：通常每年 10 月—11 月分区赛案例分析撰写｜决赛：通常每年 11 月底—12 月全国总决赛现场汇报与答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "税收风险管控",
         "税控大赛",
@@ -8948,7 +9164,9 @@
         "税法条文检索与涉税风险识别（财政学/税务/会计学）",
         "企业财报勾稽与数据建模测算（审计/金融/统计学）",
         "合规方案答辩与法律风险论证（王健法学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单财税合规案例权威赛事，直击企业税务筹划与涉税风险识别痛点，是财政、会计及审计学子对口四大与税务岗的利器。"
     },
     {
       "comp_id": "comp_sandtable_biz",
@@ -8992,7 +9210,7 @@
         "市场营销"
       ],
       "schedule": "报名：通常每年 3 月—4 月在官网完成高校注册报名（以当年官方通知为准）｜校选：通常每年 3 月—4 月东吴商学院依托 ERP 沙盘实验室开展校赛选拔｜初赛/省赛：通常每年 5 月—6 月江苏省赛/区域赛线下/线上经营对抗｜决赛：通常每年 7 月—8 月全国总决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "企业经营沙盘",
         "数智化沙盘",
@@ -9029,7 +9247,9 @@
         "财务总监与资金预算融资（会计学/金融学）",
         "生产/供应链总监与设备产能排产（信息管理/工业工程）",
         "市场营销总监与竞标广告数据分析（工商管理/市场营销）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "用友体系白名单数智企业经营沙盘国赛，全面考核产供销协同与财务报表分析，经管类本科生锻炼全局经营观的主流选择。"
     },
     {
       "comp_id": "comp_keyun_acct",
@@ -9073,7 +9293,7 @@
         "金融学"
       ],
       "schedule": "报名：通常每年 8 月—9 月在官网注册并由高校统一报名确认（以当年官方通知为准）｜校选：通常每年 9 月东吴商学院会计系校内打分选拔｜初赛/省赛：通常每年 10 月—11 月省赛（网络赛财务实操）｜决赛：通常每年 11 月底—12 月全国总决赛（智能财会与案例分析）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "科云杯",
         "财会职业能力",
@@ -9108,7 +9328,9 @@
         "财务会计/纳税申报/报表编制实操（会计学/财务管理）",
         "智能财会机器人/RPA 与财务数据分析（会计学/数据科学）",
         "内控风控与案例汇报协同（审计学/金融学）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单财会职业能力高标准赛事，聚焦智能财税、管理会计与业财融合实操，贴合企业财务数字化转型的人才能力画像。"
     },
     {
       "comp_id": "comp_intl_trade",
@@ -9155,7 +9377,7 @@
         "商务英语"
       ],
       "schedule": "报名：通常每年 1 月—3 月在商业精英挑战赛官网完成报名（以当年官方通知为准）｜校选：通常每年 2 月—3 月东吴商学院国际经济与贸易系校内遴选｜初赛/省赛：通常每年 4 月—5 月省赛/全国预选赛｜决赛：通常每年 5 月—6 月（及秋季国际赛）全国总决赛全英文参展磋商",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "国贸大赛",
         "国际贸易与会展",
@@ -9192,7 +9414,9 @@
         "国际贸易合同、报价单与外贸核算（国际经济与贸易/金融）",
         "全英文产品发布会与模拟商务谈判（外国语学院/英语能力强手）",
         "展位空间设计与品牌宣传册制作（艺术学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单国贸会展特色赛事，结合模拟谈判、全英文产品发布与跨境营销方案，非常适合外贸与国际商务方向积累实战感。"
     },
     {
       "comp_id": "comp_lilv",
@@ -9231,7 +9455,7 @@
         "知识产权"
       ],
       "schedule": "报名：通常每年 8 月—9 月在清华大学法学院官网公布赛题并接受高校报名（以当年官方通知为准）｜校选：通常每年 6 月—9 月王健法学院组织校内代表队考核遴选｜初赛/省赛：通常每年 10 月—11 月提交民商法/综合实务正反方起诉/答辩书状｜决赛：通常次年 1 月前后清华大学线下模拟法庭现场辩论决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "理律杯",
         "理律杯模拟法庭",
@@ -9265,7 +9489,9 @@
         "民商法/诉讼法检索与书状起草（王健法学院）",
         "庭辩口才与法官追问应对（法学高年级辩手主力）",
         "证据链梳理与司法判例库核查（法学低年级梯队成员）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "清华大学主办的国内顶级中文模拟法庭赛事，虽非白名单，但以极其严苛的法理检索与庭辩口碑成为法学保研红圈所强背书。"
     },
     {
       "comp_id": "comp_neccs",
@@ -9311,7 +9537,7 @@
         "金融学"
       ],
       "schedule": "报名：通常每年 1 月—3 月通过所在高校教务处/官网统一报名（C类非英语专业/B类英语专业，以当年官方通知为准）｜校选：个人校内统一报名参加全国统一闭卷笔试，无需预先校赛｜初赛/省赛：通常每年 4 月中旬全国统一初赛（闭卷笔试含听力）｜决赛：通常每年 5 月中旬省级决赛（特等奖/一等奖角逐）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "NECCS",
         "大英赛",
@@ -9345,7 +9571,9 @@
         "个人笔试赛，无需组队，建议加入苏大英语真题打卡群刷历年听力与阅读",
         "题型覆盖听力、完形、阅读、翻译、改错、智力题与写作",
         "非英语专业（C类）性价比极高，是评优与基础英语证明常见加分项"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "全国规模最大的综合性英语能力竞赛，涵盖听读写译全维度，非白名单但在评奖评优与校内综测中广受高校用作外语佐证。"
     },
     {
       "comp_id": "comp_hansuyin",
@@ -9393,7 +9621,7 @@
         "法学"
       ],
       "schedule": "报名：通常每年 3 月—6 月在官方通道报名并下载多语种原文投稿（以当年官方通知为准）｜校选：个人线上直接投稿，无需校赛选拔｜初赛/省赛：通常每年 6 月截稿后进入专家匿名初审｜决赛：通常每年 9 月—10 月复审/终审揭晓获奖名单并举办研讨会",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "韩素音",
         "韩素音翻译",
@@ -9430,7 +9658,9 @@
         "个人翻译赛，无需组队，建议与外国语学院同学互评译文信达雅",
         "覆盖英汉互译及多语种互译，极度考验母语文学功底与跨文化理解",
         "外语、翻译硕士保研与外交/涉外机构高度认可的顶级翻译赛事"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "中国译协主办的国内最高水准文学与社科翻译大赛，非84项白名单却代表笔译最高专业认可度，翻译硕士与外交口译硬牌。"
     },
     {
       "comp_id": "comp_milan_design",
@@ -9478,7 +9708,7 @@
         "建筑学"
       ],
       "schedule": "报名：通常前一年 10 月—次年 2 月在官网注册报名上传设计作品（以当年官方通知为准）｜校选：通常前一年秋冬—次年 2 月苏大艺术学院/金螳螂建筑学院组织指导投稿｜初赛/省赛：通常次年 3 月各分赛区省赛评审｜决赛：通常次年 4 月全国终评并于意大利米兰设计周期间国际巡展",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "米兰设计周",
         "米兰展",
@@ -9514,7 +9744,9 @@
         "视觉/工业/环境/服装主创设计（艺术学院/纺织与服装工程学院）",
         "建筑/景观空间概念与建模渲染（金螳螂建筑学院）",
         "中英文概念陈述与展板视觉包装（外国语学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "对接国际顶级设计周舞台的白名单学科展赛，评审严格且作品展示规格高，极大赋能环艺、视传与产品设计深造及求职。"
     },
     {
       "comp_id": "comp_huacan",
@@ -9563,7 +9795,7 @@
         "新闻传播学"
       ],
       "schedule": "报名：通常每年 4 月—7 月在官网报名并提交定向主题或非命题设计作品（以当年官方通知为准）｜校选：自由组队或由苏大艺术学院指导上传推荐｜初赛/省赛：通常每年 8 月—9 月赛区评审与两岸初评｜决赛：通常每年 10 月—11 月全国总决赛评奖与展览",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "华灿奖",
         "两岸新锐设计",
@@ -9601,7 +9833,9 @@
         "视觉设计/文创产品/数字媒体主创（艺术学院/传媒学院）",
         "非遗与苏州文化符号挖掘（文学院/人文学科）",
         "产品打样、商业转化方案与路演（东吴商学院/机电学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "海峡两岸新锐设计白名单知名赛事，重视文化IP与产业落地对接，设计、文创与数媒学子可借此斩获高规格国家级证书。"
     },
     {
       "comp_id": "comp_qiyue",
@@ -9648,7 +9882,7 @@
         "教育学"
       ],
       "schedule": "报名：通常每年 9 月—10 月由苏州大学传媒学院/校团委选送报名提交视频（以当年官方通知为准）｜校选：通常每年 9 月苏大传媒学院播音与主持艺术专业开展校内初选录制｜初赛/省赛：通常每年 10 月—11 月全国复选评审｜决赛：通常每年 11 月底—12 月中国传媒大学现场展演决选",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "齐越节",
         "齐越朗诵",
@@ -9682,7 +9916,9 @@
         "朗诵主讲/合诵表演（传媒学院播音主持/文学院）",
         "原声配乐、音效编排与舞美视觉（音乐学院/艺术学院）",
         "摄像摄制与灯光剪辑包装（数字媒体/广电专业）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "中国传媒大学主办的全国大学生朗诵最高品牌盛会，虽非白名单，却是播音主持与中文表达领域最具含金量的权威舞台。"
     },
     {
       "comp_id": "comp_news_commentary",
@@ -9728,7 +9964,7 @@
         "政治学与行政学"
       ],
       "schedule": "报名：通常每年 4 月—10 月按各主流党媒联办赛题滚动开放投稿报名（以当年官方通知为准）｜校选：个人自由网上投稿，无需校赛选拔｜初赛/省赛：通常按月/按季初审并择优在客户端专栏刊发｜决赛：通常年底专家终评并公布年度奖项",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "潮评",
         "新闻评论大赛",
@@ -9769,7 +10005,9 @@
         "个人参赛为主，无需组队，建议加入苏大传媒学院评论写作工作坊互评",
         "注重时事敏锐度、逻辑锋芒与政策/法治视角切入",
         "公开发表作品可直接丰富新闻传播保研与央媒/头部媒体实习作品集"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "依托主流党媒联办的新闻评论赛事，训练热点研判与深度政论写作，为传媒学院学生积累发表级代表作与实习敲门砖。"
     },
     {
       "comp_id": "comp_history_teaching",
@@ -9811,7 +10049,7 @@
         "哲学"
       ],
       "schedule": "报名：通常每年 4 月—6 月按各承办名校（华东师大/北师大/北大等）征稿公告邮箱投稿报名（以当年官方通知为准）｜校选：个人提交原创学术论文，无需校赛选拔｜初赛/省赛：通常每年 6 月—7 月专家匿名审稿遴选入围参会论文｜决赛：通常每年 7 月—10 月赴承办高校现场汇报论文并接受名师评议",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "史学论坛",
         "历史学本科生论坛",
@@ -9849,7 +10087,9 @@
         "个人学术论文参赛，无需组队，建议提前联系苏大社会学院历史系导师审阅",
         "注重一手史料挖掘、学术史梳理与规范引注",
         "保研人文社科名校夏令营及科研潜力的核心学术展示舞台"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "多所顶尖高校联合主办的历史学本科生学术论坛，严审史料考证与原创论文，虽非赛事白名单却是人文直博保研黄金名片。"
     },
     {
       "comp_id": "comp_tianjiabing",
@@ -9903,7 +10143,7 @@
         "地理科学"
       ],
       "schedule": "报名：通常每年 5 月—6 月校内选拔推荐，8 月—9 月线上报名提交初赛录像（以当年官方通知为准）｜校选：通常每年 5 月—6 月苏州大学师范生教学基本功校内选拔赛统筹推优｜初赛/省赛：通常每年 9 月—10 月线上初赛评审（教学设计+模拟授课视频）｜决赛：通常每年 11 月—12 月浙江师范大学现场决赛（即席讲演+模拟上课+板书）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "田家炳杯",
         "田家炳",
@@ -9943,7 +10183,9 @@
         "个人赛，无需组队，建议加入苏大教育学院/学科师范生导师打磨小组",
         "覆盖语文/数学/英语/物理/化学/生物/历史/地理/政治等多学科",
         "拿奖基本直通长三角名校教师编校招与学科教学保研优先圈"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "全国师范院校公认最具权威性的教学技能国赛，覆盖说课、板书与片段教学，苏大师范生冲刺重点中学教师编的核心王牌。"
     },
     {
       "comp_id": "comp_yangtze_teacher",
@@ -10001,7 +10243,7 @@
         "美术学"
       ],
       "schedule": "报名：通常每年 7 月—9 月经学校与江苏省教育厅遴选推荐报名（以当年官方通知为准）｜校选：通常每年 5 月—6 月苏州大学师范生教学基本功校内选拔赛产生种子选手｜初赛/省赛：通常每年 9 月—10 月江苏省师范生教学基本功大赛选拔｜决赛：通常每年 11 月—12 月沪苏浙皖一市三省联合决赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "长三角师范生",
         "长三角教学基本功",
@@ -10040,7 +10282,9 @@
         "个人赛，无需组队，建议与同专业师范生互听试讲、互评板书教态",
         "重点考核三笔字、教学设计、课件制作、模拟上课与即席答辩",
         "长三角（尤其江苏、上海、浙江）公立名校招聘的金牌敲门砖"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "沪苏浙皖教育厅联办的区域顶尖师范生赛事，紧贴新课标素养导向，在长三角名校校招与师范生综测中认可度极其突出。"
     },
     {
       "comp_id": "comp_psy_counseling",
@@ -10084,7 +10328,7 @@
         "社会工作"
       ],
       "schedule": "报名：通常每年 5 月—8 月通过官方通道报名提交教案与授课录像（以当年官方通知为准）｜校选：通常每年 5 月—6 月教育学院应用心理学系组织校内磨课遴选｜初赛/省赛：通常每年 9 月—10 月专家视频与文本评审｜决赛：通常每年 11 月—12 月现场展示与交流评审",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "心理辅导课",
         "心理课教学创新",
@@ -10123,7 +10367,9 @@
         "个人主讲赛，可组建课程打磨后援小组协同拍摄剪辑与剧本编排",
         "注重学生发展心理痛点切入、课堂活动设计与即时生成能力",
         "非常适合教育学、心理学师范方向冲刺名校心理教师岗"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "面向心理学与教育学的全国性辅导课教学展示会，考察团体辅导设计与临场共情能力，是心理健康教育求职的高价值荣誉。"
     },
     {
       "comp_id": "comp_psy_experiment",
@@ -10171,7 +10417,7 @@
         "社会工作"
       ],
       "schedule": "报名：通常每年 3 月—5 月在官方平台注册报名组队（以当年官方通知为准）｜校选：自由组队网上报名，教育学院心理学实验室可提供技术辅导｜初赛/省赛：通常每年 6 月—9 月完成在线行为实验设计与分赛区赛评审｜决赛：通常每年 10 月—11 月全国总决赛答辩",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "心理实验精英赛",
         "在线实验精英赛",
@@ -10209,7 +10455,9 @@
         "实验范式设计与心理学理论推导（教育学院心理学）",
         "PsychoPy/JS 实验程序与数据统计分析（统计学/计算机）",
         "实验报告撰写与答辩PPT呈现（社会学院/传媒学院）"
-      ]
+      ],
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "聚焦心理学在线实验设计与范式编程的全国专业赛，适合心理学本科生将统计与实验课知识转化为可量化的科研作品。"
     },
     {
       "comp_id": "comp_cuba_cufa",
@@ -10251,7 +10499,7 @@
         "全学科（高水平与阳光组）"
       ],
       "schedule": "报名：通常按项目于每年 9 月—10 月或 3 月—4 月通过苏大体育学院及大体协官网注册报名（以当年官方通知为准）｜校选：通过苏州大学高水平/阳光组校队日常考核入选｜初赛/省赛：通常全年按季节开展江苏省赛与华东/东南分区赛｜决赛：通常每年 5 月—8 月全国总决赛及单项锦标赛",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "CUBAL",
         "CUFA",
@@ -10300,7 +10548,9 @@
         "校队主力竞技与战术执行（体育学院/全校高水平与阳光组运动员）",
         "运动康复防护与体能监测（运动康复专业）",
         "赛事摄影宣传与数据统计支持（传媒学院/数据分析爱好者）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "教育部大运会体系最高级别高校体育联赛，赛场竞技水平与团队凝聚力顶尖，是体育教育与运动训练专业高水平荣誉标杆。"
     },
     {
       "comp_id": "comp_sports_rehab",
@@ -10344,7 +10594,7 @@
         "临床医学"
       ],
       "schedule": "报名：通常每年 6 月—9 月由苏大体育学院按承办高校通知统一报名（以当年官方通知为准）｜校选：通常每年春季—夏季学院开展校内理论与实操集训选拔｜初赛/省赛：校内考核推荐组成校代表队参赛｜决赛：通常每年 10 月—11 月全国现场技能决赛（评估/手法/运动疗法）",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "运动康复技能",
         "体育康复大赛",
@@ -10383,7 +10633,9 @@
         "损伤评估与康复处方制定（运动康复/体育科学）",
         "物理治疗手法与肌内效贴扎实操（团队分工协作）",
         "基础医学解剖与运动生理理论支撑（医学部交叉互助）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "面向运动康复本科生的全国专业实操技能赛，涵盖功能评估、贴扎与康复处方制定，助力学生巩固医院及体科所就业底气。"
     },
     {
       "comp_id": "comp_art_showcase",
@@ -10400,7 +10652,7 @@
         "播音与主持艺术",
         "全学科（甲组非专业与乙组专业分轨）"
       ],
-      "enterprise_recognition": "高",
+      "enterprise_recognition": "极高",
       "postgrad_recognition": "极高",
       "suitable_grades": "大一至大四",
       "typical_schedule": "报名：通常每三年一届，展演前年 10 月—次年 3 月按校内通知报名（以当年教育部及江苏省教育厅通知为准）｜校选：通常先开展苏州大学校内艺术展演选拔，择优推荐江苏省展演｜初赛/省赛：通常展演前一年 6 月—11 月江苏省大学生艺术展演评选｜决赛：通常每三年一届的次年 4 月—5 月教育部全国现场展演",
@@ -10421,7 +10673,7 @@
       "source_url": "https://www.moe.gov.cn",
       "confidence_status": "已核实",
       "in_cahe_whitelist": false,
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "suitable_majors": [
         "音乐学",
         "音乐表演",
@@ -10432,7 +10684,7 @@
         "全学科（甲组非专业与乙组专业分轨）"
       ],
       "schedule": "报名：通常每三年一届，展演前年 10 月—次年 3 月按校内通知报名（以当年教育部及江苏省教育厅通知为准）｜校选：通常先开展苏州大学校内艺术展演选拔，择优推荐江苏省展演｜初赛/省赛：通常展演前一年 6 月—11 月江苏省大学生艺术展演评选｜决赛：通常每三年一届的次年 4 月—5 月教育部全国现场展演",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "aliases": [
         "大艺展",
         "全国大学生艺术展演",
@@ -10481,13 +10733,15 @@
         "声乐/器乐/舞蹈/戏剧主表演（音乐学院/艺术团主力）",
         "美术/书法/摄影/设计/微电影创作（艺术学院/传媒学院）",
         "朗诵脚本编创与艺术实践工作坊策划（文学院/教育学院）"
-      ]
+      ],
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "教育部每三年一届最高规格美育国展，专业乙组与全校甲组同台角逐，获全国奖为教育与高校系统顶格艺术荣誉。"
     },
     {
       "comp_id": "comp_nuedc_even_ti",
       "name": "全国大学生电子设计竞赛（偶数年专题赛 / TI杯江苏省大学生电子设计竞赛）",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "in_cahe_whitelist": true,
       "organizer": "全国大学生电子设计竞赛组委会 / 江苏省教育厅 / 东南大学承办",
@@ -10561,17 +10815,19 @@
         "四天三夜联调"
       ],
       "cross_major_roles": {
-        "角色1": "模拟/电源/低噪声前端电路设计与PCB（电子信息学院/集成电路/物理学院）",
-        "角色2": "STM32/DSP/FPGA信号采集与实时控制（未来科学与工程学院/机电工程学院）",
-        "角色3": "仪器测量、外壳调试与设计报告撰写（光电科学与工程学院/测控方向）"
+        "模拟/电源硬件手": "模拟前端、低噪声放大、开关电源设计及PCB绘制焊接（电子信息/物理/集成电路）",
+        "嵌入式与信号控制手": "STM32/DSP/FPGA高速采集、FFT/滤波与闭环控制（未来科学/机电/自动化）",
+        "系统联调与报告手": "仪表标定、抗干扰屏蔽、极限工况压测与规范设计报告撰写（光电/测控方向）"
       },
-      "suda_prep_tips": "与奇数年全国综合赛互补构成“每年一场电赛”节奏：偶数年省赛（江苏TI杯）与模拟电子系统设计专题赛选拔赛合并举行。务必于 3—5 月参加苏大校内选拔培训营、5—6 月正式报名、7 月底—8 月初四天三夜实测。",
-      "prep_strategy": "与奇数年全国综合赛互补构成“每年一场电赛”节奏：偶数年省赛（江苏TI杯）与模拟电子系统设计专题赛选拔赛合并举行。务必于 3—5 月参加苏大校内选拔培训营、5—6 月正式报名、7 月底—8 月初四天三夜实测。",
+      "suda_prep_tips": "与奇数年全国综合赛无缝衔接形成“每年一场硬核电赛”：偶数年举办江苏省TI杯（四天三夜半封闭实测）并直通全国模拟电子系统设计专题赛（全封闭）。聚焦运放前端、高速ADC/DAC、低功耗传感器链与精密仪器设计，务必在3—5月通过苏大校内培训营锁定搭档与板卡资源。",
+      "prep_strategy": "偶数年专题赛硬核备战：重点吃透TI/ADI典型模拟信号链、仪用放大、有源滤波、微弱信号提取与闭环稳控；赛前备齐常用运放/电源/STM32/FPGA评估板与焊接耗材，模拟四天三夜极限分工与指标实测验收流程。",
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.nuedc-training.com.cn",
       "official_url": "https://www.nuedc-training.com.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "偶数年江苏TI杯及模电专题赛紧扣模拟前端与信号链实测，与奇数年国赛双年接力，硬件研发校招与苏大综测认可度极高。"
     },
     {
       "comp_id": "comp_cadc",
@@ -10659,8 +10915,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.sport.gov.cn/hgzx/n15154/index.html",
       "official_url": "https://www.sport.gov.cn/hgzx/n15154/index.html",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "科研类全国航模飞行器设计挑战赛，融合气动仿真、飞控调参及高强度外场试飞，航空航天与机电交叉方向极具行业威望。"
     },
     {
       "comp_id": "comp_cuadc_uav",
@@ -10749,8 +11007,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.cuadc.cn",
       "official_url": "https://www.cuadc.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "聚焦无人机整机设计与自主飞行任务的全国专项赛，涵盖感知避障与载荷投放，适合低空经济及具身飞控方向打磨实战项目。"
     },
     {
       "comp_id": "comp_nactrans",
@@ -10840,8 +11100,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.nactrans.net",
       "official_url": "https://www.nactrans.net",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "交通工程领域权威全国科创大赛，覆盖车路协同、轨道信号优化与低碳出行模型，对智能交通与车辆研发校招适配度极高。"
     },
     {
       "comp_id": "comp_process_equip",
@@ -10921,8 +11183,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.gczbds.org",
       "official_url": "https://www.gczbds.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "机械工程白名单细分赛道，围绕压力容器、流体机械与低碳化工装备开展创新设计与实验验证，过程装备专业核心背书。"
     },
     {
       "comp_id": "comp_heat_treatment",
@@ -11007,8 +11271,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.cmes.org",
       "official_url": "https://www.cmes.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "机械工程白名单材料工艺赛，深入考察金属热处理组织调控、工艺优化与失效分析，材料与冶金行业头部企业认可度高。"
     },
     {
       "comp_id": "comp_welding_innov",
@@ -11091,8 +11357,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.cmes.org",
       "official_url": "https://www.cmes.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "面向焊接工程与材料成型的全国技术赛，涵盖智能焊接工艺与接头力学评估，虽非白名单但在高端制造研发领域颇具口碑。"
     },
     {
       "comp_id": "comp_foundry_design",
@@ -11172,8 +11440,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.foundrynations.com",
       "official_url": "https://www.foundrynations.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "机械工程白名单铸造工艺设计专项，考核凝固模拟、浇冒口设计与缺陷控制，精密制造与车企底盘铸件研发岗位极为看重。"
     },
     {
       "comp_id": "comp_bme_design",
@@ -11258,8 +11528,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.bmedesign.cn",
       "official_url": "https://www.bmedesign.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "医工交叉领域最具权威性的全国创新赛，融合生物传感、医学影像AI与临床需求，精准契合苏州医疗器械产业集群人才要求。"
     },
     {
       "comp_id": "comp_water_innov",
@@ -11341,8 +11613,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://sljzw.hhu.edu.cn",
       "official_url": "https://sljzw.hhu.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "白名单水利与环境交叉科创国赛，聚焦智慧水务、防洪调度与节水装置设计，在水利市政设计院与工科推免中具备稳固分量。"
     },
     {
       "comp_id": "comp_marine_vehicle",
@@ -11426,8 +11700,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.csname.org.cn",
       "official_url": "https://www.csname.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "海洋装备领域国内标杆设计制作赛，融合水动力仿真、推进控制与水下导航，适合机电、自动化与声学交叉团队挑战。"
     },
     {
       "comp_id": "comp_geology_skills",
@@ -11509,8 +11785,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.geosociety.org.cn",
       "official_url": "https://www.geosociety.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "白名单地学野外与室内综合技能国赛，严考岩矿鉴定、地质编图与构造解析，对地质地理资源方向深造和野外科研意义重大。"
     },
     {
       "comp_id": "comp_smart_agri",
@@ -11594,8 +11872,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.ujs.edu.cn",
       "official_url": "https://www.ujs.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "机器人与智能制造",
+      "tier_reason": "白名单智能农机装备创新国赛，结合视觉采摘、北斗导航与绿色农艺机械，适合机器人与自动化团队切入智慧农业赛道。"
     },
     {
       "comp_id": "comp_opto_design_sim",
@@ -11676,14 +11956,16 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://gd.moocollege.com",
       "official_url": "https://gd.moocollege.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "依托白名单光电赛体系的光学设计仿真专项，精练Zemax/CodeV镜头像差优化，对光学工程与精密成像行业校招针对性极强。"
     },
     {
       "comp_id": "comp_smartcar_outdoor",
       "name": "全国大学生智能汽车竞赛—室外专项赛",
-      "tier": "T1",
-      "tier_label": "国家级高含金量（白名单核心）",
+      "tier": "T0",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": true,
       "in_cahe_whitelist": true,
       "organizer": "中国自动化学会 / 全国大学生智能汽车竞赛组委会",
@@ -11703,7 +11985,7 @@
         "车辆工程",
         "机器人工程"
       ],
-      "enterprise_recognition": "高",
+      "enterprise_recognition": "极高",
       "postgrad_recognition": "高",
       "suitable_grades": "大一至大四",
       "aliases": [
@@ -11757,17 +12039,19 @@
         "室外底盘控制"
       ],
       "cross_major_roles": {
-        "角色1": "ROS2 建图定位（LIO-SAM/RTK）与路径规划（未来科学与工程学院/计算机）",
-        "角色2": "激光雷达/深度相机感知融合与目标检测（人工智能/光电学院）",
-        "角色3": "室外减震底盘、电源管理与 CAN 通信（机电/电子信息学院）"
+        "定位与规划算法手": "ROS2环境下LIO-SAM建图、RTK融合定位与全局/局部路径规划",
+        "多传感器感知手": "激光雷达与深度相机标定、室外障碍物目标检测与光照鲁棒优化",
+        "底盘电控与硬件手": "室外减震底盘装配、CAN总线通信、电池电源管理与防水散热保护"
       },
       "suda_prep_tips": "区别于室内赛道，室外专项赛聚焦真实校园/园区无人配送、室外寻迹、视觉障碍穿越与高阶无人驾驶场景，与自动驾驶与具身智能求职高度契合。",
       "prep_strategy": "区别于室内赛道，室外专项赛聚焦真实校园/园区无人配送、室外寻迹、视觉障碍穿越与高阶无人驾驶场景，与自动驾驶与具身智能求职高度契合。",
-      "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
+      "suda_bonus_reference": "v7.0 提档为 T0 顶尖硬核（企业与保研王牌）赛事，在头部科技企业校招与工程技术岗位具备极强辨识度；具体苏大保研/综测认定级别与折算分值以苏州大学教务处及所在学院当年正式文件为准。",
       "source_url": "https://www.smartcar.zone",
       "official_url": "https://www.smartcar.zone",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "智能汽车室外专项聚焦激光雷达、RTK与ROS2无人驾驶实景穿越，工程复杂度直追量产方案，具身智能与智驾大厂极重。"
     },
     {
       "comp_id": "comp_brics_skills",
@@ -11856,14 +12140,16 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.bricsacademy.org.cn",
       "official_url": "https://www.bricsacademy.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "覆盖AI、物联网与大数据应用技能的白名单赛事，赛项实用且难度平滑，适合跨专业本科生快速获取国家级技术认证。"
     },
     {
       "comp_id": "comp_yau_math",
       "name": "丘成桐大学生数学竞赛（Yau Mathematical Sciences Contest）",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": false,
       "in_cahe_whitelist": false,
       "organizer": "清华大学丘成桐数学科学中心",
@@ -11930,17 +12216,18 @@
         "应用与计算数学"
       ],
       "cross_major_roles": {
-        "角色1": "个人单项赛可独立备考，建议依托苏大数科院拔尖班/数学讨论班研读经典教材",
-        "角色2": "团体赛建议覆盖分析、代数、几何、概率统计与应用数学五大方向强手",
-        "角色3": "同时适用于纯数学、理论物理及量化金融直博申请"
+        "个人单项攻坚": "专攻分析、代数、几何、概率统计或应用计算任一模块，对标经典研究生教材深度推演",
+        "五维团体协作": "集齐五大科目强手分工冲刺闭卷笔试与全英文口头答辩，冲击全能及团体奖"
       },
       "suda_prep_tips": "全球华人本科生数学领域的“天花板”级学术竞赛，获奖者在申请清北、海外 Top20 博士直博与顶级量化对冲基金中具备极强硬实力。",
       "prep_strategy": "全球华人本科生数学领域的“天花板”级学术竞赛，获奖者在申请清北、海外 Top20 博士直博与顶级量化对冲基金中具备极强硬实力。",
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://yau-contest.com",
       "official_url": "https://yau-contest.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "全球华人本科数学难度天花板，五大学科笔试加全英文答辩直击科研前沿，国内外直博与量化研究岗顶级背书。"
     },
     {
       "comp_id": "comp_ncccu",
@@ -12022,8 +12309,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.ncccu.org.cn",
       "official_url": "https://www.ncccu.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "全国高校计算机通识与编程能力挑战赛，涵盖Office、数据分析与基础程序设计，门槛友好，适合新生检验阶段性学习成果。"
     },
     {
       "comp_id": "comp_sw_testing",
@@ -12103,8 +12392,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.mooctest.org",
       "official_url": "https://www.mooctest.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "聚焦开发者测试、Web自动化与移动端缺陷定位的全国专业赛，工程规范清晰，为软件测试与质量保障方向校招直接加分。"
     },
     {
       "comp_id": "comp_crypto_math",
@@ -12189,8 +12480,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.cacrnet.org.cn",
       "official_url": "https://www.cacrnet.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "待核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "待核实",
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "融合数论代数与现代密码破译的高难交叉赛事，虽不在白名单目录，却受到密码学院、网安实验室及科研院所高度推崇。"
     },
     {
       "comp_id": "comp_bigdata_skill",
@@ -12277,14 +12570,16 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.zlbbda.com.cn",
       "official_url": "https://www.zlbbda.com.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "聚焦Hadoop/Spark生态与数据清洗可视化的技能型全国赛，实用导向清晰，适合数据科学与大数据专业中年级巩固工程栈。"
     },
     {
       "comp_id": "comp_qiangwang",
       "name": "“强网杯”全国网络安全挑战赛",
       "tier": "T0",
-      "tier_label": "顶尖硬核（企业与保研双王牌）",
+      "tier_label": "顶尖硬核（企业与保研王牌）",
       "in_84_whitelist": false,
       "in_cahe_whitelist": false,
       "organizer": "中央网信办等部门指导 / 河南省及信息工程大学等联合主办",
@@ -12349,17 +12644,19 @@
         "人工智能安全"
       ],
       "cross_major_roles": {
-        "角色1": "二进制逆向与 Pwn 漏洞利用主力（网络空间安全/计算机学院）",
-        "角色2": "Web 渗透测试与代码审计主力（软件工程/未来科学）",
-        "角色3": "密码学、Misc 取证与 AI 安全对抗（数学科学学院/人工智能）"
+        "二进制攻防手(Pwn/Reverse)": "负责逆向工程分析、堆栈/内核漏洞挖掘与EXP编写",
+        "Web与代码审计手": "负责Web渗透测试、中间件漏洞排查与AWD防守加固脚本",
+        "密码与AI安全手": "负责密码学破译、Misc取证分析与人工智能对抗样本攻防"
       },
       "suda_prep_tips": "国内网络安全领域知名度与规格最高、奖金池及企业/国家队关注度顶尖的旗舰赛之一，强网拟态与线上赛均极受安全大厂与政企单位青睐。",
       "prep_strategy": "国内网络安全领域知名度与规格最高、奖金池及企业/国家队关注度顶尖的旗舰赛之一，强网拟态与线上赛均极受安全大厂与政企单位青睐。",
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.qiangwangbei.com",
       "official_url": "https://www.qiangwangbei.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "芯片与网络安全",
+      "tier_reason": "网信体系高规格48小时攻防与拟态挑战赛，二进制漏洞挖掘与AWD对抗强度顶尖，安全龙头与政企核心岗位强背书。"
     },
     {
       "comp_id": "comp_mathorcup",
@@ -12449,8 +12746,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.mathorcup.org",
       "official_url": "https://www.mathorcup.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "覆盖数模与大数据双赛道的知名全国性赛事，虽非白名单，但赛题贴近供应链与工业优化，非常适合作为CUMCM前哨热身。"
     },
     {
       "comp_id": "comp_tipdm",
@@ -12530,8 +12829,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.tipdm.org",
       "official_url": "https://www.tipdm.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "面向工业与医疗真实数据的数据挖掘经典赛，周期充裕、题面接地气，适合统计与AI新手完整跑通建模及报告交付流程。"
     },
     {
       "comp_id": "comp_game_ai_chess",
@@ -12611,8 +12912,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.caai.cn",
       "official_url": "https://www.caai.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "待核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "待核实",
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "聚焦棋类搜索剪枝与博弈树优化的AI专业赛事，能深度锻炼启发式评估与状态压缩编程思维，科研趣味性与技术性俱佳。"
     },
     {
       "comp_id": "comp_fin_innov_nat",
@@ -12700,8 +13003,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.gonghangbei.com",
       "official_url": "https://www.gonghangbei.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "待核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "待核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "面向金融产品设计与量化策略创新的全国赛事，侧重方案可行性与风险测算，助力商科学生从理论走向产业金融研究实践。"
     },
     {
       "comp_id": "comp_stock_sim",
@@ -12791,8 +13096,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://act.eastmoney.com",
       "official_url": "https://act.eastmoney.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "待核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "待核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "以组合管理与宏观择时为核心的证券模拟实训赛，适合低年级经管学子建立市场风险意识并积累早期团队协作记录。"
     },
     {
       "comp_id": "comp_audit_elite",
@@ -12872,8 +13179,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.nau.edu.cn",
       "official_url": "https://www.nau.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "面向审计学与财会专业的高水平全国挑战赛，融合内控案例与信息化审计实务，为冲刺事务所与企事业单位财务审计加分。"
     },
     {
       "comp_id": "comp_evc",
@@ -12957,8 +13266,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.chinacaa.org.cn",
       "official_url": "https://www.chinacaa.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "围绕企业全生命周期价值评估与投融资决策的实战沙盘赛，综合考察财务建模与路演答辩，是财管与商科学子热门进阶赛。"
     },
     {
       "comp_id": "comp_cma_biz",
@@ -13045,8 +13356,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.cfainstitute.org",
       "official_url": "https://www.cfainstitute.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "CFA及IMA国际金融管理会计案例赛事，全英文研报撰写与估值模型贴近买方投行标准，商科名企求职与海外申请含金量极高。"
     },
     {
       "comp_id": "comp_med_prev_skills",
@@ -13130,8 +13443,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.cmesd.org.cn",
       "official_url": "https://www.cmesd.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "教育部医学技术技能大赛预防医学专项白名单赛道，强化流行病流调、环境卫生检测与应急处置，公卫领域国家级硬荣誉。"
     },
     {
       "comp_id": "comp_med_innov_intl",
@@ -13219,8 +13534,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://www.jcyxds.com",
       "official_url": "https://www.jcyxds.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "白名单医学创新国际化赛事，覆盖基础、交叉与药学实验设计，鼓励医工结合与原创科研，医学院推免与出国深造重磅背书。"
     },
     {
       "comp_id": "comp_yaoyuan",
@@ -13306,8 +13623,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://pharm.suda.edu.cn",
       "official_url": "https://pharm.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "药学教指委主办的全国药学本科生最高学术交流平台，重度考察实验课题完整性与答辩深度，药学推免与科研界口碑顶尖。"
     },
     {
       "comp_id": "comp_fltrp_debate",
@@ -13397,8 +13716,10 @@
       "suda_bonus_reference": "高教学会84项白名单目录体系赛事/核心专项，属于苏大及各学院综测、保研推荐重点参考级别（具体折算以苏州大学教务处及所在学院当年文件为准）",
       "source_url": "https://ucc.fltrp.com",
       "official_url": "https://ucc.fltrp.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "外研社旗下白名单BP议会制英语辩论旗帜赛事，高强度即兴逻辑攻防与政策知识积累，为涉外法商及外交深造强力背书。"
     },
     {
       "comp_id": "comp_catti_interp",
@@ -13486,8 +13807,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.tac-online.org.cn",
       "official_url": "https://www.tac-online.org.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "全国权威英语口译竞技舞台，模拟交传笔记与现场快速转译，虽非白名单却是翻译硕士推免及高翻职业启蒙的硬实力试金石。"
     },
     {
       "comp_id": "comp_literature_nat",
@@ -13572,8 +13895,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.zuel.edu.cn",
       "official_url": "https://www.zuel.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "待核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "待核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "聚焦诗歌散文与短篇小说的全国校园文学赛事，适合文学院及爱好写作的同学打磨文本表达、沉淀公开发表前的原创佳作。"
     },
     {
       "comp_id": "comp_cnmun",
@@ -13657,8 +13982,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.unachina.org",
       "official_url": "https://www.unachina.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "全国高校模拟联合国标杆会议，锻炼多边外交磋商、全英文立场文件写作与议事规则运用，提升国际组织实习竞争力。"
     },
     {
       "comp_id": "comp_law_debate",
@@ -13743,8 +14070,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://law.suda.edu.cn",
       "official_url": "https://law.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "待核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "待核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "聚焦前沿法治议题的全国高校辩论赛事，强化法条援引与价值权衡表达，适合法学低中年级衔接理律杯与模拟法庭选拔。"
     },
     {
       "comp_id": "comp_intl_build",
@@ -13832,8 +14161,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://caup.tongji.edu.cn",
       "official_url": "https://caup.tongji.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "国内外名校云集的实体建造节赛事，要求短周期内完成结构推敲、节点加工与真实搭建，为建筑城规作品集注入强视觉亮点。"
     },
     {
       "comp_id": "comp_ceramic_design",
@@ -13919,8 +14250,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.jci.edu.cn",
       "official_url": "https://www.jci.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "待核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "待核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "立足传统工艺与现代生活美学的特色设计赛，强调器型材质与文创转化，适合产品及视传学生在非遗主题领域突围获奖。"
     },
     {
       "comp_id": "comp_fashion_newcomer",
@@ -14001,8 +14334,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.chinafashionweek.org",
       "official_url": "https://www.chinafashionweek.org",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "国内服装设计院校最高权威新人评选舞台，聚焦成衣系列创意与走秀呈现，是服装专业学生打入头部时尚品牌的黄金荣誉。"
     },
     {
       "comp_id": "comp_zijin_design",
@@ -14088,8 +14423,10 @@
       "suda_bonus_reference": "行业/专业协会高认可度赛事，常用于专业能力证明、企业校招简历与保研经历补充（具体学院加分认定以当年文件为准）",
       "source_url": "https://www.zijinaward.com",
       "official_url": "https://www.zijinaward.com",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "江苏省级最具影响力的文化创意品牌赛事，深度融合江南文化与设计落地，苏大学生参赛区位便利且易对接省内产业资源。"
     },
     {
       "comp_id": "comp_suda_dongwu_cisc",
@@ -14174,8 +14511,10 @@
       "suda_bonus_reference": "苏州大学校级品牌选拔赛事，用于衔接省国赛直通车及校内综合素质/第二课堂记录（具体认定以当年校内通知为准）",
       "source_url": "https://cxcy.suda.edu.cn",
       "official_url": "https://cxcy.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "苏州大学“国创赛/互联网+”官方校内选拔主通道，专家打磨商业计划与路演，是苏大学子冲刺省金国金的必经校级阶梯。"
     },
     {
       "comp_id": "comp_suda_cpc_team",
@@ -14257,8 +14596,10 @@
       "suda_bonus_reference": "苏州大学校级品牌选拔赛事，用于衔接省国赛直通车及校内综合素质/第二课堂记录（具体认定以当年校内通知为准）",
       "source_url": "https://cs.suda.edu.cn",
       "official_url": "https://cs.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "算法与程序设计",
+      "tier_reason": "苏州大学ACM/CCPC校队官方选拔校赛，全真还原三人一机ICPC赛制，是计算机与数学本科生进入校队集训的直通入口。"
     },
     {
       "comp_id": "comp_suda_nuedc_smartcar_camp",
@@ -14348,8 +14689,10 @@
       "suda_bonus_reference": "苏州大学校级品牌选拔赛事，用于衔接省国赛直通车及校内综合素质/第二课堂记录（具体认定以当年校内通知为准）",
       "source_url": "https://eie.suda.edu.cn",
       "official_url": "https://eie.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "硬件电路与智能车",
+      "tier_reason": "苏大电赛与智能车联合校内培训选拔营，手把手训练焊板、单片机与调车，是新手安全过渡至T0硬核硬件国赛的最佳跳板。"
     },
     {
       "comp_id": "comp_suda_cumcm_camp",
@@ -14433,8 +14776,10 @@
       "suda_bonus_reference": "苏州大学校级品牌选拔赛事，用于衔接省国赛直通车及校内综合素质/第二课堂记录（具体认定以当年校内通知为准）",
       "source_url": "https://math.suda.edu.cn",
       "official_url": "https://math.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "科研双创与数理建模",
+      "tier_reason": "苏大数模校内模拟与暑期高强度集训营，配对建模编程写作铁三角并获指导教师点拨，是冲刺高教社杯国奖的关键孵化期。"
     },
     {
       "comp_id": "comp_suda_teacher_skills",
@@ -14518,8 +14863,10 @@
       "suda_bonus_reference": "苏州大学校级品牌选拔赛事，用于衔接省国赛直通车及校内综合素质/第二课堂记录（具体认定以当年校内通知为准）",
       "source_url": "https://jwb.suda.edu.cn",
       "official_url": "https://jwb.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "苏大师范生教学基本功校内选拔舞台，对标长三角与田家炳杯评分标准，帮助师范生在大二大三提前打磨粉笔字与说课。"
     },
     {
       "comp_id": "comp_suda_fltrp_select",
@@ -14602,8 +14949,10 @@
       "suda_bonus_reference": "苏州大学校级品牌选拔赛事，用于衔接省国赛直通车及校内综合素质/第二课堂记录（具体认定以当年校内通知为准）",
       "source_url": "https://sfl.suda.edu.cn",
       "official_url": "https://sfl.suda.edu.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "hard_tech_track": "医学人文艺体与专业技能",
+      "tier_reason": "苏大“外研社·国才杯”校内选拔直通车，提供演讲写作辩论多赛道实操检验，零成本积累表达经历并争取省赛推荐名额。"
     }
   ]
 }

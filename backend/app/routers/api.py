@@ -15,14 +15,15 @@ from ..engines.advisor import conduct_interview
 from ..engines.planner import UnknownPlanTarget, adjust_plan, generate_plan
 from ..engines.recommender import (
     GOAL_LABELS, contains, key, filter_competitions, filter_labs, filter_outlets, generate_lab_email_draft, list_directions,
-    match_direction_resources, recommend_pathways,
+    match_direction_resources, match_outlet_resources, recommend_pathways,
 )
 from ..schemas import (
     AcademicEvaluateRequest, AcademicEvaluateResponse, AdvisorChatRequest, AdvisorChatResponse, CompetitionItem,
     AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse,
     CorrectionRequest, CorrectionResponse, CounselorOverviewResponse, DirectionDetailResponse, DirectionsCatalogResponse,
     EmailDraftRequest, EmailDraftResponse,
-    LabItem, LabMatchRequest, MajorPlan, MajorSummary, OutletItem, PathwayRecommendRequest, PathwayRecommendResponse,
+    LabItem, LabMatchRequest, MajorPlan, MajorSummary, OutletItem, OutletResourcesResponse,
+    PathwayRecommendRequest, PathwayRecommendResponse,
     PlannerAdjustRequest, PlannerGenerateRequest, PlannerResponse, PoliciesBundle, TaskItem, WhitelistCatalogMeta,
 )
 
@@ -128,13 +129,23 @@ def lab_email(payload: EmailDraftRequest, request: Request, data: Data):
 
 
 @router.get("/outlets", response_model=list[OutletItem])
-def list_outlets(data: Data, major_id: str = "", category: str = "", q: str = "", industry_sector: str = "", skill: str = ""):
-    return filter_outlets(data, major_id, category, q, industry_sector, skill)
+def list_outlets(data: Data, major_id: str = "", category: str = "", q: str = "", industry_sector: str = "", skill: str = "",
+                 degree_preference: str = "", cross_major_difficulty: str = "", suzhou_ecosystem_fit: str = ""):
+    return filter_outlets(data, major_id, category, q, industry_sector, skill,
+                          degree_preference, cross_major_difficulty, suzhou_ecosystem_fit)
+
+
+@router.get("/outlets/{outlet_id}/resources", response_model=OutletResourcesResponse)
+def outlet_resources(outlet_id: str, data: Data):
+    outlet = next((row for row in data.outlets if row.outlet_id == outlet_id), None)
+    if outlet is None:
+        raise HTTPException(status_code=404, detail="未找到该岗位")
+    return match_outlet_resources(outlet, data)
 
 
 @router.get("/competitions", response_model=list[CompetitionItem])
-def list_competitions(data: Data, tier: str = "", major_id: str = "", q: str = ""):
-    return filter_competitions(data, tier, major_id, q)
+def list_competitions(data: Data, tier: str = "", major_id: str = "", q: str = "", hard_tech_track: str = ""):
+    return filter_competitions(data, tier, major_id, q, hard_tech_track)
 
 
 @router.get("/competitions/whitelist-84", response_model=WhitelistCatalogMeta)

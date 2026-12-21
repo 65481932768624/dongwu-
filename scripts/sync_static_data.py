@@ -19,6 +19,7 @@ if str(ROOT) not in sys.path:
 
 from fastapi.testclient import TestClient
 
+from backend.app.catalog_privacy import catalog_privacy_issues
 from backend.app.config import OFFICIAL_MODELS, OFFLINE_MODEL, Settings
 from backend.app.data_loader import complete_credit_rules
 from backend.app.engines.academic_graph import transfer_candidates
@@ -30,24 +31,29 @@ from backend.app.engines.advisor import (
     POLICY_CUE_PATTERN, POLICY_TERMS, PROFILE_INTRO_PATTERN, UNDECIDED_PATTERN,
     WORD_STOP, interview_policy_cards, policy_index,
 )
-from backend.app.engines.intent_nlu import COMPETITION_SHORTCUTS, POLICY_PATTERNS, discipline_skill_bucket
+from backend.app.engines.intent_nlu import COMPETITION_EDITIONS, COMPETITION_SHORTCUTS, POLICY_PATTERNS, discipline_skill_bucket
 from backend.app.engines.recommender import COMPETITION_ALIASES, DIRECTION_ALIASES, LAB_SKILL_ALIASES, match_direction_resources
 from backend.app.main import create_app
 from backend.app.routers.api import get_data
-from scripts.validate_data import complete_experiences
+from backend.app.experience_validation import complete_experiences
+from scripts.validate_data import validate_competitions, validate_outlet_rows
 
 
 def validate_release(data) -> None:
     sizes = {
         "majors_catalog": (len(data.majors_catalog.majors), 143),
         "detailed_dags": (sum(plan.has_detailed_dag for plan in data.majors.values()), 28),
-        "outlets": (len(data.outlets), 240), "labs": (len(data.labs), 200),
+        "labs": (len(data.labs), 200),
         "directions": (len(data.directions.directions), 60),
-        "competitions": (len(data.competitions), 175), "whitelist": (len(data.whitelist.items), 84),
+        "whitelist": (len(data.whitelist.items), 84),
         "scholarships": (len(data.policies.scholarships), 7),
         "policies.metadata": (len(data.policies.metadata), 11),
     }
     missing = [f"{name} {actual}/{minimum}" for name, (actual, minimum) in sizes.items() if actual < minimum]
+    validate_competitions([row.model_dump() for row in data.competitions], missing)
+    outlet_ids = validate_outlet_rows([row.model_dump() for row in data.outlets], "outlets", missing)
+    if len(outlet_ids) != 260 or len(set(outlet_ids)) != 260:
+        missing.append(f"unique outlets {len(set(outlet_ids))}/260")
     if (set(data.majors) != {row.major_id for row in data.majors_catalog.majors}
             or any(not (plan.modules and plan.courses) for plan in data.majors.values())):
         missing.append("major plans")
@@ -62,6 +68,12 @@ def validate_release(data) -> None:
         missing.append("lab campuses")
     if not data.intent_taxonomy.get("colloquial_synonyms"):
         missing.append("intent taxonomy")
+    for section, payload in (
+        ("competitions", [row.model_dump() for row in data.competitions]),
+        ("outlets", [row.model_dump() for row in data.outlets]),
+        ("experiences", data.experiences),
+    ):
+        missing.extend(f"{section}.{path}: {message}" for path, _, message in catalog_privacy_issues(payload))
     if missing:
         raise ValueError("Incomplete static snapshot: " + ", ".join(missing))
 
@@ -96,7 +108,7 @@ def main() -> int:
     detailed = [plan for plan in data.majors.values() if plan.has_detailed_dag]
     indexed_policies = policy_index(data.policies)
     snapshot = {
-        "version": "6.0",
+        "version": "7.0",
         "health": {
             "status": "ok",
             "llm_mode": "offline",
@@ -130,6 +142,7 @@ def main() -> int:
             "lab_skill_aliases": LAB_SKILL_ALIASES,
             "competition_aliases": COMPETITION_ALIASES,
             "competition_shortcuts": COMPETITION_SHORTCUTS,
+            "competition_editions": COMPETITION_EDITIONS,
             "policy_patterns": POLICY_PATTERNS,
             "policies": indexed_policies,
             "policy_terms": POLICY_TERMS,

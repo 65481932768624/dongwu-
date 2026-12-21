@@ -22,7 +22,7 @@ export function CareerAndSkillsHubView({ profile, skills, target, onContext, onO
       <button type="button" aria-pressed={tab === "directions"} onClick={() => setTab("directions")}>跨专业课外技能方向（60 方向）</button>
     </nav>
     {tab === "outlets"
-      ? <CareerRoadmapsView profile={profile} skills={skills} compare={comparedOutlets} initialId={target?.view === "outlets" ? target.id : undefined} onContext={onContext} onAsk={onAsk} />
+      ? <CareerRoadmapsView profile={profile} skills={skills} compare={comparedOutlets} initialId={target?.view === "outlets" ? target.id : undefined} onContext={onContext} onAsk={onAsk} onOpen={onOpen} />
       : <DirectionsCatalogView profile={profile} compare={comparedDirections} initialId={target?.view === "directions" ? target.id : undefined}
           onContext={onContext} onOpen={onOpen} onAsk={onAsk} />}
   </>;

@@ -5,7 +5,7 @@ import { ChevronRight, Copy, FlaskConical, Mail, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { grades, requestError, safeStudentText, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { CollegeDirectoryEntry, EmailDraftResponse, LabItem, LabMode, LabOutreachCoach } from "@/types/api";
-import { labSkillFields, searchKey, unique } from "@/lib/matching";
+import { contains, labSkillFields, searchKey, unique } from "@/lib/matching";
 import { LabMatchInsight } from "./LabMatchInsight";
 import { CompareButton, CompareTray, labCompare, useCompare } from "./CompareTray";
 import { AchievementContext, BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source, Tags } from "./WorkspaceUI";
@@ -14,6 +14,7 @@ const labModes = [
   ["all", "全校 29 学院浏览"], ["skill_match", "按我已会技能精准匹配"],
   ["undecided_major_infer", "我比较迷茫 · 按本专业将学能力推荐"],
 ] as const;
+const campuses = ["天赐庄校区", "独墅湖校区", "阳澄湖校区", "未来校区"];
 const quickSkills = ["Python", "深度学习", "C/C++", "单片机", "STM32", "FPGA", "Unity", "图形学", "ROS", "量化", "法条", "材料", "生物医药"];
 
 interface LabProfile {
@@ -85,13 +86,19 @@ export function ResearchLabsView({ profile, profileMajorName, profileCollege, sk
       </form>
     </section>}
     <div className="studio-panel space-y-3 p-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="校区课题组快筛">
+        {campuses.map((name) => <button className="filter-chip" type="button" key={name} aria-pressed={campus === name}
+          onClick={() => setCampus(campus === name ? "" : name)}>{name}
+          {directory.data ? " · " + directory.data.filter((row) => contains(name, row.campus ?? "", ...(row.secondary_campuses ?? []))).length : ""}
+        </button>)}
+      </div>
       <div className="flex flex-wrap gap-2">
         <select className="studio-input" aria-label="学院筛选" value={college} onChange={(event) => setCollege(event.target.value)}>
           <option value="">全部学院</option>
           {colleges.map((item) => <option key={item}>{safeText(item)}</option>)}
         </select>
         <select className="studio-input" aria-label="校区筛选" value={campus} onChange={(event) => setCampus(event.target.value)}>
-          <option value="">全部校区</option>{["天赐庄校区", "独墅湖校区", "阳澄湖校区", "未来校区"].map((value) => <option key={value}>{value}</option>)}
+          <option value="">全部校区</option>{campuses.map((value) => <option key={value}>{value}</option>)}
         </select>
         {mode === "all" && <label className="flex items-center gap-2 px-2 text-sm"><input type="checkbox" checked={ownMajor}
           onChange={(event) => setOwnMajor(event.target.checked)} />仅看本专业</label>}

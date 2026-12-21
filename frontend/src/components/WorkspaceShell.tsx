@@ -113,9 +113,14 @@ export function WorkspaceShell() {
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
 
+  useEffect(() => {
+    const competitions = bookmarks.filter((item) => item.type === "competition");
+    if (competitions.length) unlockBadge("contest_scout");
+    if (competitions.some((item) => (item.tier ?? item.subtitle) === "T0")) unlockBadge("t0_hunter");
+  }, [bookmarks, unlockBadge]);
+
   function toggleBookmark(item: BookmarkItem) {
     if (!bookmarksReady) return;
-    if (item.type === "competition" && !bookmarks.some((row) => bookmarkKey(row) === bookmarkKey(item))) unlockBadge("contest_scout");
     setBookmarks((previous) => previous.some((row) => bookmarkKey(row) === bookmarkKey(item))
       ? previous.filter((row) => bookmarkKey(row) !== bookmarkKey(item)) : [...previous, sanitizeBookmark(item)]);
   }
@@ -245,7 +250,8 @@ export function WorkspaceShell() {
           interviewLabel="6 步深度诊断访谈" onDiagnosis={completeDiagnosis} />
         <InteractivePlayHubView active={!counselor && view === "play"} profile={profile}
           initialTab={target?.view === "play" ? target.id : undefined} navigationVersion={navigationVersion}
-          onOpen={openResource} onPersona={syncPersona} />
+          debateId={target?.view === "play" ? target.debateId : undefined} archetypeId={target?.view === "play" ? target.archetypeId : undefined}
+          onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />
         {counselor ? <CounselorDashboardView /> : <>
           {view === "career" && <CareerAndSkillsHubView profile={profile} skills={skills} target={targetId ? target : undefined} key={navigationVersion}
             onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} />}

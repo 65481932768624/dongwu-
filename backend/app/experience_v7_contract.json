@@ -1,0 +1,538 @@
+{
+  "Experience": {
+    "version": {
+      "$enum": [
+        "7.0"
+      ]
+    },
+    "life_simulator": "Simulator",
+    "persona_quiz": "Quiz",
+    "crossroads_debates": [
+      "Debate",
+      14
+    ],
+    "achievement_badges": [
+      "Badge",
+      12
+    ],
+    "college_directory_and_campuses": [
+      "Campus",
+      1
+    ],
+    "lab_outreach_coach": "Outreach"
+  },
+  "Simulator": {
+    "title": "text",
+    "subtitle": "text",
+    "play_mode_note": "text",
+    "recommended_cards_per_semester": "number",
+    "initial_stats": "Stats",
+    "stat_meta": {
+      "gpa": "StatLabel",
+      "research": "StatLabel",
+      "engineering": "StatLabel",
+      "campus": "StatLabel",
+      "energy": "StatLabel"
+    },
+    "energy_penalty_rule": {
+      "title": "text",
+      "description": "text",
+      "threshold": "number",
+      "deltas": "Stats"
+    },
+    "origins": [
+      "Origin",
+      6
+    ],
+    "talents": [
+      "Talent",
+      12
+    ],
+    "semester_actions": [
+      "Action",
+      4
+    ],
+    "semester_decks": [
+      "Event",
+      40
+    ],
+    "endings": [
+      "Ending",
+      16
+    ]
+  },
+  "StatLabel": {
+    "label": "text",
+    "hint": "text"
+  },
+  "Stats": {
+    "$closed": true,
+    "gpa": "number",
+    "research": "number",
+    "engineering": "number",
+    "campus": "number",
+    "energy": "number"
+  },
+  "PartialStats": {
+    "$closed": true,
+    "gpa?": "number",
+    "research?": "number",
+    "engineering?": "number",
+    "campus?": "number",
+    "energy?": "number"
+  },
+  "Stat": {
+    "$enum": [
+      "gpa",
+      "research",
+      "engineering",
+      "campus",
+      "energy"
+    ]
+  },
+  "Dimension": {
+    "$enum": [
+      "builder",
+      "thinker",
+      "storyteller",
+      "guardian",
+      "strategist",
+      "leader"
+    ]
+  },
+  "Rarity": {
+    "$enum": [
+      "SSR",
+      "SR",
+      "R"
+    ]
+  },
+  "Origin": {
+    "origin_id": "text",
+    "name": "text",
+    "campus": "text",
+    "badge": "text",
+    "description": "text",
+    "starting_item": "text",
+    "passive_note": "text",
+    "stat_bonus": "Stats",
+    "passive_key": {
+      "$enum": [
+        "freshman_comeback",
+        "gpa_guard",
+        "lab_boost",
+        "hardware_edge",
+        "ai_cross",
+        "social_buff"
+      ]
+    }
+  },
+  "Talent": {
+    "talent_id": "text",
+    "name": "text",
+    "description": "text",
+    "rarity": "Rarity",
+    "$oneOf": [
+      "EnergyTalent",
+      "MultiplierTalent",
+      "CheckTalent",
+      "ShieldTalent",
+      "FlatTalent"
+    ]
+  },
+  "EnergyTalent": {
+    "effect_type": {
+      "$enum": [
+        "semester_energy"
+      ]
+    },
+    "effect_payload": {
+      "energy": "number"
+    }
+  },
+  "MultiplierTalent": {
+    "effect_type": {
+      "$enum": [
+        "stat_multiplier"
+      ]
+    },
+    "effect_payload": {
+      "stat": "Stat",
+      "multiplier": "number"
+    }
+  },
+  "CheckTalent": {
+    "effect_type": {
+      "$enum": [
+        "check_bonus"
+      ]
+    },
+    "effect_payload": {
+      "check_bonus": "number"
+    }
+  },
+  "ShieldTalent": {
+    "effect_type": {
+      "$enum": [
+        "burnout_shield"
+      ]
+    },
+    "effect_payload": {
+      "burnout_reduction": "number"
+    }
+  },
+  "FlatTalent": {
+    "effect_type": {
+      "$enum": [
+        "flat_bonus"
+      ]
+    },
+    "effect_payload": "PartialStats"
+  },
+  "Action": {
+    "action_id": "text",
+    "title": "text",
+    "location": "text",
+    "description": "text",
+    "deltas": "Stats"
+  },
+  "Event": {
+    "event_id": "text",
+    "semester_label": "text",
+    "tag": "text",
+    "title": "text",
+    "story": "text",
+    "campus_scene": "text",
+    "policy_hook": "text",
+    "policy_tip": "text",
+    "require_flag?": "text",
+    "forbid_flag?": "text",
+    "semester": {
+      "$enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "discipline_group": {
+      "$enum": [
+        "all",
+        "stem_hard",
+        "med_bio",
+        "biz_law",
+        "humanities_art"
+      ]
+    },
+    "choices": [
+      "Choice",
+      1
+    ]
+  },
+  "Choice": {
+    "choice_id": "text",
+    "label": "text",
+    "outcome_text": "text",
+    "grants_item?": "text",
+    "unlocks_flag?": "text",
+    "deltas": "Stats",
+    "skill_check?": "Check"
+  },
+  "Check": {
+    "success_text": "text",
+    "fail_text": "text",
+    "stat": "Stat",
+    "threshold": "number",
+    "success_deltas": "Stats",
+    "fail_deltas": "Stats"
+  },
+  "Ending": {
+    "ending_id": "text",
+    "title": "text",
+    "badge_color": "text",
+    "subtitle": "text",
+    "summary": "text",
+    "unlock_hint": "text",
+    "real_world_advice": "text",
+    "rarity": "Rarity",
+    "conditions": {
+      "$closed": true,
+      "required_flag?": "text",
+      "min_gpa?": "number",
+      "max_gpa?": "number",
+      "min_research?": "number",
+      "max_research?": "number",
+      "min_engineering?": "number",
+      "max_engineering?": "number",
+      "min_campus?": "number",
+      "max_campus?": "number",
+      "min_energy?": "number",
+      "max_energy?": "number"
+    }
+  },
+  "Quiz": {
+    "title": "text",
+    "subtitle": "text",
+    "dimensions": {
+      "builder": "text",
+      "thinker": "text",
+      "storyteller": "text",
+      "guardian": "text",
+      "strategist": "text",
+      "leader": "text"
+    },
+    "questions": [
+      "Question",
+      12,
+      12
+    ],
+    "archetypes": [
+      "Archetype",
+      16
+    ]
+  },
+  "Question": {
+    "question_id": "text",
+    "prompt": "text",
+    "scene_tag": "text",
+    "mode": {
+      "$enum": [
+        "quick",
+        "deep"
+      ]
+    },
+    "options": [
+      "QuizOption",
+      2
+    ]
+  },
+  "QuizOption": {
+    "option_id": "text",
+    "label": "text",
+    "micro_reaction": "text",
+    "weights": {
+      "$closed": true,
+      "builder?": "number",
+      "thinker?": "number",
+      "storyteller?": "number",
+      "guardian?": "number",
+      "strategist?": "number",
+      "leader?": "number"
+    }
+  },
+  "Archetype": {
+    "archetype_id": "text",
+    "name": "text",
+    "tagline": "text",
+    "campus_landmark": "text",
+    "rarity_tag": "text",
+    "partner_synergy_note": "text",
+    "career_fit_summary": "text",
+    "senior_message": "text",
+    "primary_dimension": "Dimension",
+    "secondary_dimension": "Dimension",
+    "dimension_weights?": {
+      "$closed": true,
+      "builder": "number",
+      "thinker": "number",
+      "storyteller": "number",
+      "guardian": "number",
+      "strategist": "number",
+      "leader": "number"
+    },
+    "traits": [
+      "text",
+      0
+    ],
+    "superpowers": [
+      "text",
+      0
+    ],
+    "blind_spots": [
+      "text",
+      0
+    ],
+    "best_partner_ids": [
+      "text",
+      0
+    ],
+    "first_week_micro_actions": [
+      "text",
+      0
+    ],
+    "recommended_direction_ids": [
+      "text",
+      0
+    ],
+    "recommended_comp_ids": [
+      "text",
+      0
+    ],
+    "recommended_outlet_keywords": [
+      "text",
+      0
+    ],
+    "recommended_lab_keywords": [
+      "text",
+      0
+    ]
+  },
+  "Debate": {
+    "debate_id": "text",
+    "title": "text",
+    "category": "text",
+    "hook_question": "text",
+    "option_a": "text",
+    "option_b": "text",
+    "two_week_experiment": "text",
+    "debater_a": "Speaker",
+    "debater_b": "Speaker",
+    "rounds": [
+      "Round",
+      3,
+      3
+    ],
+    "weight_axes": [
+      "Axis",
+      4,
+      4
+    ],
+    "senior_stories": {
+      "chose_a": "Story",
+      "chose_b": "Story",
+      "pitfall_warning": "text"
+    },
+    "experiment_checklist": [
+      {
+        "phase": "text",
+        "task": "text",
+        "criterion": "text"
+      },
+      3
+    ],
+    "decision_matrix": [
+      {
+        "dimension": "text",
+        "prefer_a": "text",
+        "prefer_b": "text"
+      },
+      1
+    ],
+    "pro_a": [
+      "text",
+      0
+    ],
+    "cost_a_and_pro_b": [
+      "text",
+      0
+    ],
+    "related_policy_tabs": [
+      "text",
+      0
+    ]
+  },
+  "Speaker": {
+    "name": "text",
+    "stance": "text"
+  },
+  "Round": {
+    "round_no": {
+      "$enum": [
+        1,
+        2,
+        3
+      ]
+    },
+    "round_title": "text",
+    "point_a": "Point",
+    "point_b": "Point"
+  },
+  "Point": {
+    "id": "text",
+    "claim": "text",
+    "evidence": "text"
+  },
+  "Axis": {
+    "axis_id": "text",
+    "label": "text",
+    "low_label": "text",
+    "high_label": "text",
+    "favors_when_high": {
+      "$enum": [
+        "a",
+        "b"
+      ]
+    }
+  },
+  "Story": {
+    "persona": "text",
+    "story": "text",
+    "takeaway": "text"
+  },
+  "Badge": {
+    "badge_id": "text",
+    "title": "text",
+    "subtitle": "text",
+    "condition_key": "text",
+    "target_view": "text",
+    "icon": "text"
+  },
+  "Campus": {
+    "college": "text",
+    "primary_campus": "text",
+    "official_site_url": "text",
+    "faculty_directory_url": "text",
+    "confidence_status": "text",
+    "undergrad_research_tip": "text",
+    "secondary_campuses": [
+      "text",
+      0
+    ]
+  },
+  "Outreach": {
+    "title": "text",
+    "subtitle": "text",
+    "personas": [
+      {
+        "persona_id": "text",
+        "label": "text",
+        "target_note": "text",
+        "subject_template": "text",
+        "opening_hook": "text",
+        "body_framework": "text",
+        "tone_tips": [
+          "text",
+          0
+        ]
+      },
+      1
+    ],
+    "interview_questions": [
+      {
+        "domain": "text",
+        "questions": [
+          {
+            "q": "text",
+            "mentor_intent": "text",
+            "framework": "text"
+          },
+          1
+        ]
+      },
+      1
+    ],
+    "pre_send_red_flags": [
+      {
+        "red_flag_id": "text",
+        "title": "text",
+        "why_bad": "text",
+        "fix": "text"
+      },
+      1
+    ]
+  }
+}

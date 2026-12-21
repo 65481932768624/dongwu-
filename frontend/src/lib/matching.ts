@@ -1,10 +1,10 @@
-import type { CatalogMajorItem, DirectionItem, LabFilters, LabItem } from "@/types/api";
+import type { CatalogMajorItem, DirectionItem, LabFilters, LabItem, OutletItem, OutletFilters, OutletResourcesResponse } from "@/types/api";
 import type { AdvisorCatalog } from "./staticAdvisor";
 
 export function unique<T>(items: Iterable<T>): T[] {
   return Array.from(new Set(items));
 }
-export const searchKey = (value: string) => value.normalize("NFKC").trim().toLowerCase();
+export const searchKey = (value: string) => value.normalize("NFKC").trim().toLowerCase().replace(/ß/g, "ss").replace(/ς/g, "σ");
 
 export function termPattern(term: string, flags = "") {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -47,9 +47,21 @@ function baseCollege(value = "") {
 function isGeneralCourse(module = "") {
   return /通识|新生研讨|general/i.test(module);
 }
+const skillAliases: Record<string, string[]> = {
+  typescript: ["ts"], javascript: ["js", "ecmascript"], "c++": ["cpp", "c/c++"],
+  python: ["py"], 机器学习: ["ml", "machine learning"], 深度学习: ["dl", "deep learning"],
+  react: ["react.js", "reactjs"], vue: ["vue.js", "vuejs", "vue2", "vue3"],
+  "node.js": ["nodejs"],
+};
+
 export function skillTokens(value: string, aliases: Record<string, string[]> = {}) {
   const text = searchKey(value);
-  const tokens = new Set(text.match(/[a-z][a-z0-9+#.]*|[\u3400-\u9fff]{2,}/g) ?? []);
+  let canonical = text;
+  for (const [name, terms] of Object.entries(skillAliases)) {
+    for (const term of terms) canonical = canonical.replace(termPattern(term, "g"), name);
+  }
+  const tokens = new Set(canonical.match(/[a-z][a-z0-9+#.]*|[\u3400-\u9fff]{2,}/g) ?? []);
+  for (const name of Object.keys(skillAliases)) if (includesTerm(name, canonical)) tokens.add(name);
   for (const token of Array.from(tokens)) {
     if (/^[a-z]/.test(token)) continue;
     for (let i = 0; i < token.length - 2; i++) tokens.add(token.slice(i, i + 3));
@@ -133,4 +145,66 @@ export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, exclud
       missing_skills: gaps.slice(0, 6), match_reason: reason, match_mode: mode }];
   });
   return mode === "all" ? results : results.sort((a, b) => (b.match_score ?? 0) - (a.match_score ?? 0));
+}
+
+export function outletMatchesFilters(outlet: OutletItem, filters: OutletFilters) {
+  return (["degree_preference", "cross_major_difficulty", "suzhou_ecosystem_fit"] as const)
+    .every((field) => !searchKey(filters[field] ?? "") || searchKey(filters[field] ?? "") === searchKey(outlet[field] ?? ""));
+}
+
+const broadResourceTerms = new Set([
+  "人工智能", "软件", "网络", "数据", "视觉", "电子", "控制", "设计", "工程", "创新", "应用", "交叉",
+  "科研", "前沿", "挑战杯", "国创赛", "互联网+", "统计", "技术", "python", "c++", "linux", "git",
+]);
+
+export function outletRequiredSkills(row: OutletItem) {
+  const requirements = new Map<string, string>();
+  for (const skill of [...(row.hard_skills_matrix?.must_have ?? []), ...row.must_have_skills]) {
+    const key = skillTokens(skill).sort().join(" ") || searchKey(skill);
+    if (key && !requirements.has(key)) requirements.set(key, skill);
+  }
+  return Array.from(requirements.values());
+}
+
+export function outletSkills(row: OutletItem) {
+  return [...row.must_have_skills, ...row.bonus_skills, ...Object.values(row.hard_skills_matrix).flat()];
+}
+
+export function matchOutletResources(outlet: OutletItem, data: AdvisorCatalog): OutletResourcesResponse {
+  const cache = new Map<string, string[]>();
+  const tokens = (fields: string[]) => new Set(fields.flatMap((field) => {
+    if (!cache.has(field)) cache.set(field, skillTokens(field, data.advisor.lab_skill_aliases));
+    return cache.get(field)!.filter((token) => !broadResourceTerms.has(token));
+  }));
+  const topic = tokens([outlet.title, outlet.category]);
+  const core = new Set(Array.from(tokens(outlet.must_have_skills)).filter((term) => !topic.has(term)));
+  const supporting = new Set(Array.from(tokens(outletSkills(outlet))).filter((term) => !topic.has(term) && !core.has(term)));
+  const majors = new Set(outlet.related_majors.map(searchKey).filter((term) => term && !["全专业", "全学科", "不限"].includes(term)));
+  const overlap = (a: Set<string>, b: Set<string>) => Array.from(a).filter((term) => b.has(term)).length;
+
+  function rank<T>(rows: T[], fields: (row: T) => [string[], string[], string[]], limit: number, tie = (_row: T) => 0) {
+    return rows.map((row) => {
+      const [names, skills, related] = fields(row);
+      const subject = tokens(names);
+      const evidence = new Set(Array.from(subject).concat(Array.from(tokens(skills))));
+      const score = 5 * overlap(topic, subject) + 2 * overlap(topic, evidence) + 3 * overlap(core, evidence)
+        + overlap(supporting, evidence) + 2 * Math.min(3, overlap(majors, new Set(related.map(searchKey))));
+      return { row, score };
+    }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score || tie(a.row) - tie(b.row))
+      .slice(0, limit).map(({ row }) => row);
+  }
+
+  return {
+    outlet,
+    matched_competitions: rank(data.competitions, (row) => [
+      [row.name, row.hard_tech_track ?? "", ...(row.aliases ?? [])], row.required_skills,
+      [...row.related_majors, ...(row.suitable_majors ?? [])],
+    ], 6, (row) => row.tier === "T0" ? 0 : row.tier === "T1" ? 1 : 2),
+    matched_labs: rank(data.labs, (row) => [[row.lab_name, ...row.research_directions], allLabSkills(row), row.related_majors], 6),
+    matched_directions: rank(data.directions.directions, (row) => [
+      [row.name, row.domain_group, ...(row.related_outlet_keywords ?? [])],
+      [...row.recommended_skills, ...row.languages_and_tools, ...(data.advisor.direction_aliases[row.direction_id] ?? [])],
+      row.suitable_majors ?? [],
+    ], 4),
+  };
 }

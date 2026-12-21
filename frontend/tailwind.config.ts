@@ -10,7 +10,7 @@ const config: Config = {
     extend: {
       colors: {
         // 「东吴钟楼 · 姑苏清砚」Architectural Academic Studio Tokens
-        canvas: "#F6F7F9",
+        canvas: "#F7F6F2",
         surface: "#FFFFFF",
         stone: "#E2E6EC",
         "stone-strong": "#CBD2DC",
@@ -26,7 +26,7 @@ const config: Config = {
           muted: "#647285",
         },
         pine: {
-          DEFAULT: "#1F6E5C",
+          DEFAULT: "#1E6B52",
           soft: "#EEF7F4",
           border: "#C3E3D8",
         },
@@ -36,7 +36,7 @@ const config: Config = {
           border: "#C6DAEE",
         },
         ginkgo: {
-          DEFAULT: "#B4691E",
+          DEFAULT: "#B47B1E",
           soft: "#FDF6E9",
           border: "#EED7AE",
         },
