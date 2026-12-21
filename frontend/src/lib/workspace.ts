@@ -247,6 +247,119 @@ export const useUnlockedEndings = () => useStoredState<string[]>("soopath-unlock
 export const usePortfolioChecks = () => useStoredState<Record<string, string[]>>("soopath-portfolio-checks", {}, storedChecks);
 export const useInterviewMastery = () => useStoredState<Record<string, string[]>>("soopath-interview-mastery", {}, storedChecks);
 export const useDebateExperiments = () => useStoredState<Record<string, string[]>>("soopath-debate-experiments", {}, storedChecks);
+export function checklistItemKey(text: string) {
+  return encodeURIComponent(safeStudentText(text, undefined, true).normalize("NFKC").trim().replace(/\s+/g, " "));
+}
+
+export function writeStoredCheck(storage: Storage, key: string, checked: boolean) {
+  // Each checkbox has its own atomic storage entry, even on browsers without Web Locks.
+  const saved = storage.getItem(key) === "1";
+  if (checked === saved) return;
+  if (checked) storage.setItem(key, "1");
+  else storage.removeItem(key);
+}
+
+function useIndependentChecks(namespace: string) {
+  const prefix = namespace + ":";
+  const [checks, setChecks] = useState<Record<string, boolean>>({});
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      try {
+        const storage = window.localStorage;
+        const next: Record<string, boolean> = {};
+        for (let i = 0; i < storage.length; i++) {
+          const key = storage.key(i);
+          if (key?.startsWith(prefix) && storage.getItem(key) === "1") next[key.slice(prefix.length)] = true;
+        }
+        setChecks(next);
+      } catch {
+        // Keep session state when storage is unavailable.
+      }
+    };
+    const receive = (event: StorageEvent) => {
+      if (event.key === null) read();
+      else if (event.key.startsWith(prefix)) {
+        const key = event.key;
+        setChecks((prior) => ({ ...prior, [key.slice(prefix.length)]: window.localStorage.getItem(key) === "1" }));
+      }
+    };
+    const local = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === namespace) read();
+    };
+    window.addEventListener("storage", receive);
+    window.addEventListener("soopath-storage", local);
+    read();
+    setReady(true);
+    return () => {
+      window.removeEventListener("storage", receive);
+      window.removeEventListener("soopath-storage", local);
+    };
+  }, [namespace, prefix]);
+  const update = (id: string, checked: boolean) => {
+    try {
+      writeStoredCheck(window.localStorage, prefix + id, checked);
+      window.dispatchEvent(new CustomEvent("soopath-storage", { detail: namespace }));
+    } catch {
+      setChecks((prior) => ({ ...prior, [id]: checked }));
+    }
+  };
+  return [checks, update, ready] as const;
+}
+
+export const usePolicyMaterials = () => useIndependentChecks("soopath-policy-materials");
+export const useCalendarChecks = () => useIndependentChecks("soopath-calendar-checks");
+
+export interface GpaGradeRow {
+  id: number;
+  courseId?: string;
+  name: string;
+  credits: string;
+  score: string;
+  gradeOnly?: boolean;
+}
+
+export interface GpaStudioState {
+  rows: GpaGradeRow[];
+  historicalCredits: string;
+  historicalGpa: string;
+}
+
+const emptyGpaStudio: GpaStudioState = {
+  rows: [{ id: 0, name: "", credits: "", score: "" }], historicalCredits: "", historicalGpa: "",
+};
+
+function storedGpaStudios(value: Record<string, GpaStudioState>) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return Object.fromEntries(Object.entries(value).filter(([major, state]) => /^[a-z0-9_]+(?::(?:[1-9]|10))?$/i.test(major) && state && Array.isArray(state.rows))
+    .map(([major, state]) => [major, {
+      historicalCredits: typeof state.historicalCredits === "string" ? state.historicalCredits : "",
+      historicalGpa: typeof state.historicalGpa === "string" ? state.historicalGpa : "",
+      rows: state.rows.filter((row) => row && Number.isSafeInteger(row.id) &&
+        typeof row.name === "string" && typeof row.credits === "string" && typeof row.score === "string"),
+    }]));
+}
+
+export function updateGpaTerm(studios: Record<string, GpaStudioState>, major: string, term: number,
+  change: (state: GpaStudioState) => GpaStudioState = (state) => state) {
+  const key = major + ":" + term;
+  const previous = studios[key] ?? studios[major] ?? emptyGpaStudio;
+  const next = change(previous);
+  if (!studios[major] && next === previous) return studios;
+  const migrated = { ...studios, [key]: next };
+  delete migrated[major];
+  return migrated;
+}
+
+export function useGpaStudio(major: string, term: number) {
+  const [studios, update, ready] = useStoredState<Record<string, GpaStudioState>>("soopath-gpa-studio", {}, storedGpaStudios);
+  const legacy = studios[major];
+  useEffect(() => {
+    if (ready && legacy) update((prior) => updateGpaTerm(prior, major, term));
+  }, [ready, legacy, update, major, term]);
+  return [studios[major + ":" + term] ?? legacy ?? emptyGpaStudio, (change: (state: GpaStudioState) => GpaStudioState) =>
+    update((prior) => updateGpaTerm(prior, major, term, change)), ready] as const;
+}
 
 export function toggleStoredCheck(previous: Record<string, string[]>, group: string, id: string) {
   const checks = previous[group] ?? [];

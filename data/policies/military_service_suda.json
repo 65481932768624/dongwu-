@@ -1,9 +1,9 @@
 {
-  "version": "6.0",
+  "version": "8.0",
   "policy_id": "military_service_suda",
   "title": "苏州大学大学生应征入伍（当兵）与退役优待全景政策",
   "institution": "苏州大学人民武装部 / 全国征兵网",
-  "collected_at": "2026-12-20",
+  "collected_at": "2026-12-21",
   "source_url": "https://www.gfbzb.gov.cn",
   "confidence_status": "已核实",
   "system_boundary_note": "本平台仅提供全国征兵网、教育部/财政部、江苏省/苏州市及苏州大学公开征兵与退役优待政策的梳理解读、条件自查与办理清单，不收集个人敏感政审材料，不代办任何报名审批。正式兵役登记与应征报名请前往全国征兵网（https://www.gfbzb.gov.cn），并咨询苏州大学人民武装部（https://szdxrwb.suda.edu.cn，十梓街1号15号楼）及所在学院辅导员。",
@@ -99,8 +99,62 @@
         "务必在“学校所在地”还是“户籍所在地”应征之间提前算清两地优待金政策差异与往返体检时间成本，一旦定兵不可更改。"
       ],
       "source_url": "https://www.gfbzb.gov.cn",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "medical_exam_standards_matrix": [
+        {
+          "item": "身高标准",
+          "requirement": "男兵 ≥ 160cm，女兵 ≥ 158cm（特殊条件兵种按国家专门标准执行）。",
+          "prep_tip": "提前自然站立测量确认，无须焦虑极端要求。"
+        },
+        {
+          "item": "体重（BMI）标准",
+          "requirement": "BMI = 体重(kg) ÷ 身高(m)²。男兵 17.5 ≤ BMI < 30（条件兵 17.5 ≤ BMI < 27）；女兵 17 ≤ BMI < 24。男兵 BMI ≥ 28 须加查糖化血红蛋白 < 6.5%，空腹血糖 < 7.0mmol/L。",
+          "prep_tip": "切忌体检前一周极端节食或高强度猛练，易引起肝功能转氨酶或尿检异常。"
+        },
+        {
+          "item": "视力与近视手术",
+          "requirement": "任何一眼裸眼视力不低于4.5；低于4.8须测矫正视力，任何一眼矫正视力不低于4.8且矫正度数不超过600度。屈光不正经准分子激光手术（不含ICL等有晶体眼人工晶体植入术）后满半年以上、无并发症、裸眼达4.8且眼底正常，除条件兵外合格。",
+          "prep_tip": "有参军意向且近视者至少提前6—8个月完成正规医院准分子手术并留存全部病历复查单。"
+        },
+        {
+          "item": "纹身与瘢痕",
+          "requirement": "面颈部有纹身不合格；着军队制式体能训练服其他裸露部位长径超过3cm的纹身，或其他部位长径超过10cm的纹身，以及男性纹眉/纹眼线/纹唇或有涉黄涉黑涉暴图案均不合格。",
+          "prep_tip": "入伍打算确定后切勿新增任何纹身，已有小纹身务必提前对照国家标准预检。"
+        },
+        {
+          "item": "血压、肝功与心理",
+          "requirement": "血压与心电图须在法定区间，抽血查血常规、肝肾功能、空腹血糖及传染病筛查；同步须通过军队统一心理检测。",
+          "prep_tip": "体检前2—4周规律作息、禁熬夜饮酒与清淡饮食，体检当天空腹到场。"
+        }
+      ],
+      "two_season_timeline_table": [
+        {
+          "phase": "兵役登记（男）",
+          "spring": "1月1日起完成年度登记",
+          "autumn": "持续至9月30日/10月31日前"
+        },
+        {
+          "phase": "网上应征报名",
+          "spring": "男前一年12月起至2月10日；女1月1日—2月10日",
+          "autumn": "男前一年12月起至8月10日；女7月1日—8月10日"
+        },
+        {
+          "phase": "初检初审与正式体检",
+          "spring": "1月—2月",
+          "autumn": "7月—8月"
+        },
+        {
+          "phase": "政治考核与役前教育",
+          "spring": "2月—3月上旬（7—14天封闭适应）",
+          "autumn": "8月—9月上旬（7—14天封闭适应）"
+        },
+        {
+          "phase": "审批定兵与起运入营",
+          "spring": "3月中旬起运，办理保留学籍与学费资助",
+          "autumn": "9月中旬起运，办理保留学籍与学费资助"
+        }
+      ]
     },
     "academic_and_transfer_benefits": {
       "module_title": "二、保留学籍、退役复学转专业与课程免修学分认定",
@@ -141,7 +195,7 @@
         "部分特殊招生类型（如艺术类、定向培养等）或转入医学等严管控专业对退役转专业存在特殊限制，入伍前建议先向人武部与目标学院教务口确认口径。"
       ],
       "source_url": "https://szdxrwb.suda.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     "postgrad_and_baoyan_benefits": {
@@ -184,7 +238,7 @@
         "务必提前复印并妥善保管档案内的《入伍批准书》！很多退役同学网报确认时只有退伍证找不到入伍批准书，导致资格复核卡壳。"
       ],
       "source_url": "https://yz.chsi.com.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     "financial_and_tuition_benefits": {
@@ -232,7 +286,7 @@
         "在校期间服役两年若中途违纪被除名或拒服兵役，不仅取消所有优待金并追回补偿资助，还将依法纳入信用惩戒，严禁抱有“只为补贴混日子”心态。"
       ],
       "source_url": "https://www.moe.gov.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     "career_and_civil_service_benefits": {
@@ -278,7 +332,7 @@
         "若同时具备党员身份+班委履历+本科毕业应届身份，切勿浪费江苏选调窗口——如大四毕业入伍，退役后需第一时间核对当年江苏省委组织部公告对退役毕业生报考选调的具体放宽条款。"
       ],
       "source_url": "https://www.81rc.mil.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     "student_vs_graduate_routes": {
@@ -314,7 +368,7 @@
         "毕业生如果想冲刺“直接选拔招录军官（直招军官）”或“直接招收军士（直招军士）”，一定要提前盯紧全国征兵网对应独立报名入口（与普通义务兵不同）以及目标部队急需专业清单。"
       ],
       "source_url": "https://www.gfbzb.gov.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     "female_student_enlistment": {
@@ -356,7 +410,7 @@
         "高度推荐“双轨B计划”：在等待女兵初选期间照常备战四六级、暑期实习、考研或军队文职（军队人才网文职岗位对女生开放度高且稳定，不拼高考相对分）。"
       ],
       "source_url": "https://www.gfbzb.gov.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     "official_portals": {
@@ -399,7 +453,7 @@
         "苏大校内具体年份的体检大巴安排、退役复学转专业报名截止日与免修表提交窗口，每学期由苏州大学人民武装部与教务部同步下发，请保持关注所在学院通知群与人武部官网。"
       ],
       "source_url": "https://szdxrwb.suda.edu.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     }
   }

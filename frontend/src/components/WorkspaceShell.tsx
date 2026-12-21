@@ -253,7 +253,7 @@ export function WorkspaceShell() {
           debateId={target?.view === "play" ? target.debateId : undefined} archetypeId={target?.view === "play" ? target.archetypeId : undefined}
           onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />
         {counselor ? <CounselorDashboardView /> : <>
-          {view === "career" && <CareerAndSkillsHubView profile={profile} skills={skills} target={targetId ? target : undefined} key={navigationVersion}
+          {view === "career" && <CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={targetId ? target : undefined} key={navigationVersion}
             onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} />}
           {view === "toolbox" && <>
             {majorPlan.error && <Failure message={majorPlan.error} retry={majorPlan.retry} />}

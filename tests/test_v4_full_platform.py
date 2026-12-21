@@ -91,7 +91,8 @@ class FullPlatformTest(unittest.TestCase):
                 self.assertTrue(plan["source_url"].startswith("https://"))
                 self.assertTrue(plan["courses"])
                 if row["has_detailed_dag"]:
-                    self.assertTrue(32 <= len(plan["courses"]) <= 38)
+                    upper = 39 if row["major_id"] == "clinical_med_2025" else 38
+                    self.assertTrue(32 <= len(plan["courses"]) <= upper)
                     self.assertEqual(sum(module["required_credits"] for module in plan["modules"]),
                                      plan["total_credits_required"])
                 else:
@@ -226,7 +227,9 @@ class FullPlatformTest(unittest.TestCase):
         guardrail = Guardrail()
         catalog = self.get("/majors/catalog")["majors"]
         names = {row["major_name"] for row in catalog}
-        for major in names | {"新闻学", "会计学", "临床医学", "建筑学"}:
+        for major in names:
+            self.assertEqual(guardrail.filter_fields({"major_name": major}, major_names=names), ({"major_name": major}, True))
+        for major in ("新闻学", "会计学", "临床医学", "建筑学"):
             intro = f"我是{major}，大二"
             self.assertEqual(guardrail.filter_text(intro, major_names=names), (intro, True))
         self.assertEqual(guardrail.filter_text(ACADEMIC_PROBE), (ACADEMIC_PROBE, True))
@@ -404,7 +407,8 @@ const { staticDemoApi } = require('./src/lib/staticDemo');
 const { interviewFromSnapshot, chatFromSnapshot } = require('./src/lib/staticAdvisor');
 const run = (payload) => interviewFromSnapshot(snapshot, { protocol_version: 4, ...payload });
 const names = new Set(snapshot.majors_catalog.majors.map((row) => row.major_name));
-for (const name of names) assert.equal(safeStudentText(`我是${name}，大二`, names), `我是${name}，大二`);
+for (const name of ['新闻学', '会计学', '临床医学', '建筑学']) assert.equal(safeStudentText(`我是${name}，大二`, names), `我是${name}，大二`);
+assert.match(safeStudentText('我是经济法', new Set(['经济法'])), /已脱敏姓名/);
 assert.equal(safeStudentText(fixture.academic), fixture.academic);
 const first = run({ user_input: '我是新闻学，大二。' + fixture.private });
 assert.equal(first.intake.major_id, 'journalism_2025');

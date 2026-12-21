@@ -18,7 +18,7 @@ import type {
 import { completeExperiences } from "./experienceValidation";
 import { safeStudentText, sanitizeCorrection, sanitizeLabFilters, type CorrectionPayload } from "./privacy";
 import { chatFromSnapshot, interviewFromSnapshot, directionDetail, filterDirections, type AdvisorCatalog } from "./staticAdvisor";
-import { contains, matchLabs, matchOutletResources, matchesMajor, outletMatchesFilters, outletSkills, searchKey } from "./matching";
+import { contains, freshGradSearchFields, matchLabs, matchOutletResources, matchesMajor, outletMatchesFilters, outletSkills, searchKey, skillMatches } from "./matching";
 import { moduleCredits, orderCourses } from "./academicCredits";
 import { staticTransferDiff, type TransferCandidate } from "./staticTransfer";
 
@@ -51,12 +51,37 @@ function completeSnapshot(data: DemoSnapshot) {
     !isRecord(data.major_plans) || !isRecord(data.transfer_candidates) || !isRecord(data.health) || !isRecord(data.counselor)) return false;
   if (!isRecord(data.policies?.military_service) ||
     Object.keys(data.policies?.policy_decoders?.guides ?? {}).length !== 13) return false;
-  if (data.version !== "7.0" || !completeExperiences(data.experiences) || data.outlets.length < 260 ||
+  if (data.version !== "8.0" || !completeExperiences(data.experiences) || data.outlets.length !== 260 ||
     data.competitions.filter((row) => row.tier === "T0").length < 26 ||
     !data.competitions.every((row) => row.hard_tech_track && row.tier_reason) ||
     !data.outlets.every((row) => row.degree_preference && row.cross_major_difficulty && row.suzhou_ecosystem_fit &&
       hasRows(row.interview_rounds, 3) && Array.isArray(row.daily_workflow) && Array.isArray(row.career_ladder) &&
       Array.isArray(row.portfolio_checklist))) return false;
+  const textList = (value: unknown, minimum = 1) => Array.isArray(value) &&
+    value.length >= minimum && value.every((item) => typeof item === "string" && item.trim());
+  const calendar = data.policies.campus_calendar;
+  if (data.policies.policy_decoders.version !== "8.0" ||
+    !Object.values(data.policies.policy_decoders.guides).every((guide) => {
+      const table = guide?.comparison_table;
+      return guide && hasRows(guide.kpi_cards, 3) &&
+        guide.kpi_cards!.every((card) => [card.label, card.value, card.note].every((value) => typeof value === "string" && value.trim()) &&
+          ["dongwu", "lake", "pine", "ginkgo"].includes(card.tone)) &&
+        table && typeof table.title === "string" && textList(table.columns, 2) &&
+        Array.isArray(table.rows) && table.rows.length > 0 &&
+        table.rows.every((row) => textList(row, table.columns.length) && row.length === table.columns.length);
+    }) ||
+    !hasRows(calendar?.events, 96) || !textList(calendar?.categories, 9) ||
+    new Set(calendar.events!.map((event) => event.category)).size !== 9 ||
+    new Set(calendar.events!.map((event) => event.event_id)).size !== calendar.events!.length ||
+    new Set(calendar.categories).size !== 9 ||
+    !calendar.events!.every((event) => calendar.categories!.includes(event.category) &&
+      typeof event.event_id === "string" && event.event_id && Number.isInteger(event.month) && event.month >= 1 && event.month <= 12) ||
+    !data.outlets.every(({ fresh_grad_requirements: row }) => row &&
+      typeof row.target_grad_profile === "string" && row.target_grad_profile.trim() &&
+      typeof row.campus_exam_format === "string" && row.campus_exam_format.trim() &&
+      [row.must_pass_core, row.resume_plus_points, row.not_required_for_fresh_grad, row.recruitment_sources].every((field) => textList(field)) &&
+      Array.isArray(row.recruitment_source_links) && row.recruitment_source_links.length > 0 &&
+      row.recruitment_source_links.every((link) => typeof link?.name === "string" && Boolean(link.name.trim()) && /^https:\/\//.test(link.url)))) return false;
   const advisor = data.advisor;
   const interview = advisor?.interview;
   if (!hasRows(advisor?.policies, 1) || !Array.isArray(advisor.word_stop) || !isRecord(advisor.policy_terms) ||
@@ -326,10 +351,10 @@ export const staticDemoApi = {
     return data.outlets.filter((row) =>
       matchesMajor(row.related_majors, major?.major_id ?? id, major?.major_name) &&
       has(params.category, [row.category]) && has(params.industry_sector, [row.industry_sector]) &&
-      has(params.skill, outletSkills(row)) && outletMatchesFilters(row, params) &&
+      (!params.skill?.trim() || skillMatches(params.skill, outletSkills(row))) && outletMatchesFilters(row, params) &&
       has(q, [row.title, row.outlet_id, row.role_summary, row.category, row.industry_sector, row.degree_note ?? "", row.suzhou_cluster_note ?? "",
         ...(row.daily_workflow ?? []), ...(row.career_ladder ?? []), ...outletSkills(row),
-        ...row.related_majors, ...row.jd_core_requirements, ...row.recommended_projects, ...row.typical_employers])
+        ...row.related_majors, ...row.jd_core_requirements, ...row.recommended_projects, ...row.typical_employers, ...freshGradSearchFields(row)])
     ).sort((a, b) => Number(searchKey(b.title).includes(q)) - Number(searchKey(a.title).includes(q)));
   },
 

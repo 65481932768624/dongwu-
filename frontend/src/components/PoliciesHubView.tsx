@@ -13,6 +13,21 @@ import { policySections, type PolicySection } from "@/lib/policyNavigation";
 
 export type { PolicySection } from "@/lib/policyNavigation";
 const labels: Record<string, string> = {
+  academic_vs_professional_choice: "学硕与专硕选择", adjustment_tactics: "复试调剂策略", anti_disconnect_checklist: "防组织关系失联核对清单",
+  application_operations_guide: "海外申请实操指南", aps_note: "APS 审核说明", autumn: "秋季征兵",
+  conflict_management: "时间与课程冲突应对", content_focus: "内容重点", core_rule: "核心规则", count_and_mix: "推荐信数量与组合",
+  cross_major_red_lines: "跨考专业红线", deposit_and_offer_decision: "留位费与 Offer 决策", edge_case_dual_track: "保研边缘双线策略",
+  exam_and_adjustment_strategy: "初试与调剂策略", execution_details: "实施细则", format_requirements: "格式规范",
+  frequency: "提交频率", fresh_grad_identity_and_social_insurance_redline: "应届生身份与社保红线", grade_and_gpa_handling: "成绩与绩点折算",
+  item: "核查项目", lead_time: "建议提前周期", medical_exam_standards_matrix: "征兵体检核心标准表",
+  national_408_vs_self_proposition: "全国统考 408 与自命题对比", national_tm_system: "全国推免服务系统（九推）",
+  phase: "阶段", post_return_deadline: "返校后办理截止", pre_recommendation: "预推免阶段", prep_timing: "筹备节点",
+  prep_tip: "实操建议", recommendation_letters: "推荐信准备", red_line: "红线警示", reexam_weight_and_prep: "复试权重与准备",
+  requirement: "标准要求", social_insurance_warning: "社保缴纳红线提示", spring: "春季征兵", submission_rule: "递交规范",
+  summer_camp: "夏令营阶段", syllabus_matching_standard: "课程大纲匹配标准", thought_report_guidelines: "思想汇报写作与提交规范",
+  three_stage_execution_guide: "推免三阶段实操指南", transcript_and_wes_authentication: "成绩单与 WES 认证",
+  two_season_timeline_table: "春秋两季征兵时间表", wes_scope: "WES 适用范围", xuandiao_preparation_note: "选调准备提示",
+  checklist_items: "办理清单", policy_tab: "政策专题", policy_view: "政策入口", prep_lead_days: "筹备天数", urgency: "紧迫度",
   registration_and_schedule: "征兵报名与春秋时间表", academic_and_transfer_benefits: "保留学籍与退役复学转专业",
   postgrad_and_baoyan_benefits: "考研专项、加分与推免优待", financial_and_tuition_benefits: "学费补偿与退役资助",
   career_and_civil_service_benefits: "就业与定向招录", student_vs_graduate_routes: "在校生与毕业生入伍路线",
@@ -130,7 +145,10 @@ const metadata = new Set(["policy_highlights", "module_title", "version", "sourc
 const timelines = new Set(["process_steps", "timeline", "prep_timeline", "party_membership_timeline", "workflow", "five_stages", "milestones",
   "prep_timeline_by_grade", "national_timeline_rules", "application_process", "key_process", "steps"]);
 const tables = new Set(["subjects_by_major", "college_reference_ranges", "cadre_role_comparison", "overseas_grad_tracks",
-  "career_and_campus_impact", "official_portals"]);
+  "career_and_campus_impact", "official_portals", "medical_exam_standards_matrix",
+  "two_season_timeline_table", "stacking_matrix", "anti_disconnect_checklist"]);
+const warningTones: Record<string, string> = { red_line: "crimson", red_lines: "crimson", cross_major_red_lines: "crimson",
+  social_insurance_warning: "amber", warning: "amber", key_warnings: "amber" };
 type PolicyObject = Record<string, unknown>;
 type PolicySource = Parameters<typeof Source>[0]["value"];
 
@@ -149,7 +167,7 @@ function policySource(value: PolicyObject, parent?: PolicySource): PolicySource 
 }
 
 function fieldLabel(key: string) {
-  return labels[key] ?? (/^[a-z][a-z0-9_]*$/i.test(key) ? "其他政策条目" : redactPhone(key));
+  return labels[key] ?? redactPhone(key);
 }
 
 function values(record: PolicyObject) {
@@ -158,7 +176,8 @@ function values(record: PolicyObject) {
 
 export function RecordFields({ record, source, omit, sectionIds }: { record: PolicyObject; source: PolicySource; omit?: string; sectionIds?: boolean }) {
   return <dl className="policy-fields">{values(record).filter(([key]) => key !== omit).map(([key, value]) =>
-    <div className={typeof value === "object" ? "policy-complex" : "policy-line"} key={key} id={sectionIds ? `policy-${key}` : undefined}>
+    <div className={warningTones[key] ? "policy-complex policy-warning studio-callout " + warningTones[key]
+      : typeof value === "object" ? "policy-complex" : "policy-line"} key={key} id={sectionIds ? `policy-${key}` : undefined}>
       <dt>{fieldLabel(key)}</dt><dd><PolicyValue value={value} source={source} field={key} /></dd>
     </div>)}</dl>;
 }
@@ -206,6 +225,16 @@ function PolicyValue({ value, source, field }: { value: unknown; source: PolicyS
   }
   if (Array.isArray(value)) {
     if (!value.length) return <span className="text-ink-muted">暂无记录</span>;
+    if (field === "anti_disconnect_checklist" && value.every((item) => typeof item === "string")) {
+      return <div className="table-scroll v8-table-wrap" role="region" aria-label={fieldLabel(field)} tabIndex={0}>
+        <table className="studio-table v8-table" aria-label={fieldLabel(field)}>
+          <thead><tr><th scope="col">序号</th><th scope="col">核对动作</th></tr></thead>
+          <tbody>{value.map((item, index) => <tr key={item}>
+            <th scope="row">{index + 1}</th><td>{safeText(item)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>;
+    }
     if (value.every((item) => typeof item === "string")) return timelines.has(field)
       ? <ol className="vertical-timeline">{value.map((item, index) => <li key={index}>{safeText(item)}</li>)}</ol>
       : <BulletList items={value} />;
@@ -231,10 +260,16 @@ function PolicyValue({ value, source, field }: { value: unknown; source: PolicyS
         </article>;
       })}</div>;
       const columns = Array.from(new Set(rows.flatMap((row) => values(row).map(([key]) => key))));
-      return <div className="table-scroll"><table className="studio-table policy-table">
-        <thead><tr>{columns.map((key) => <th key={key}>{fieldLabel(key)}</th>)}<th>资料来源</th></tr></thead>
+      return <div className="table-scroll v8-table-wrap" role="region" tabIndex={0} aria-label={fieldLabel(field)}>
+        <table className="studio-table policy-table v8-table" aria-label={fieldLabel(field)}>
+        <thead><tr>{columns.map((key) => <th scope="col" key={key}>{fieldLabel(key)}</th>)}<th scope="col">资料来源</th></tr></thead>
         <tbody>{rows.map((row, index) => <tr key={index}>
-          {columns.map((key) => <td key={key}><PolicyValue value={row[key]} source={policySource(row, source)} field={key} /></td>)}
+          {columns.map((key, column) => {
+            const Cell = column === 0 ? "th" : "td";
+            return <Cell key={key} scope={column === 0 ? "row" : undefined} className={warningTones[key] ? "v8-warning-cell" : undefined}>
+              <PolicyValue value={row[key]} source={policySource(row, source)} field={key} />
+            </Cell>;
+          })}
           <td className="min-w-32"><Source value={policySource(row, source)} /></td>
         </tr>)}</tbody>
       </table></div>;
@@ -358,25 +393,32 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, initial
   const tabRoot = bundle && (tab === "scholarships" ? bundle.scholarships_meta : bundle[bundleKey]);
   const topHighlights = asRecord(tabRoot)?.policy_highlights;
 
-  return <>
+  return <div className="space-y-4">
     <PageHeading title={sectionTitle} description="对照各通道的申请条件、材料与时间节点，查阅官方来源。" />
     <nav className="section-tabs studio-panel" aria-label="政策主题">
       {tabs.map(([key, name]) => <button type="button" aria-pressed={tab === key} key={key} onClick={() => { setTab(key); setExpansion(undefined); }}>{name}</button>)}
     </nav>
     {result.loading && <Loading label="正在加载苏大政策手册…" />}
     {result.error && <Failure message={result.error} retry={result.retry} />}
-    {decoder && <PolicyDecoder key={tab} guide={decoder} grade={grade} initialTerm={tab === initialTab ? initialJargon : undefined} />}
-    {bundle && <section className="studio-panel space-y-3 border-t-2 border-t-lake p-4">
-      <h2 className="section-title">官方政策原始依据与完整细则</h2>
-      <h3 className="text-sm font-semibold text-ink-muted">政策重点速览</h3>
-      <PolicyHighlights value={topHighlights} source={parent} />
+    {decoder && <PolicyDecoder key={"decoder-" + tab} guide={decoder} grade={grade} initialTerm={tab === initialTab ? initialJargon : undefined}
+      overviewHighlights={tab === "financial_aid" && <section className="studio-panel v8-panel space-y-3">
+        <h3 className="section-title">资助对象与办理节点</h3>
+        <PolicyHighlights value={topHighlights} source={parent} />
+      </section>} />}
+    {bundle && <details key={"official-" + tab} id="policy-official-details" className="studio-panel policy-official v8-anchor v8-details">
+      <summary><BookOpenCheck size={19} aria-hidden="true" /><strong className="flex-1">官方政策完整细则与溯源依据</strong></summary>
+      <div className="space-y-4 p-3 sm:p-5"><section className="space-y-3">
+      {(tab !== "financial_aid" || !decoder) && <>
+        <h3 className="text-sm font-semibold text-ink-muted">政策重点速览</h3>
+        <PolicyHighlights value={topHighlights} source={parent} />
+      </>}
       {tab === "military_service" && <p className="studio-callout lake text-sm">{redactPhone(String(bundle.military_service.system_boundary_note ?? ""))}</p>}
       {tab === "financial_aid" && <div className="studio-callout lake">
         <p className="text-sm leading-6">{redactPhone(String(bundle.financial_aid.system_boundary_note ?? ""))}</p>
         <div className="mt-2 flex flex-wrap gap-3"><External url="https://scc.suda.edu.cn">苏大学生资助管理中心</External>
           <External url="https://aff.suda.edu.cn">苏大智慧资助办事入口</External></div>
       </div>}
-    </section>}
+    </section>
     {tab === "domestic_kaoyan" && <details className="studio-panel policy-section">
       <summary>全校专业考研科目与方向参考</summary>
       <div className="space-y-3 px-4 pb-4">
@@ -391,7 +433,7 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, initial
         </table></div>
       </div>
     </details>}
-    {bundle && <section className="studio-panel divide-y divide-stone">
+    <section className="studio-panel divide-y divide-stone">
       <div className="section-bar flex-wrap"><h2 className="section-title flex items-center gap-2"><BookOpenCheck size={18} className="text-lake" />政策详细总结</h2>
         <div className="flex flex-wrap gap-2">
           {[true, false].map((open) => <button key={String(open)} type="button" className="studio-button"
@@ -401,9 +443,9 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, initial
       </div>
       {tab === "scholarships" ? <>
         {bundle.scholarships_note && <p className="px-4 py-3 text-sm text-ink-muted">{safeText(bundle.scholarships_note)}</p>}
-        {bundle.scholarships.length ? <ScholarshipList key={expansion?.revision ?? 0} items={bundle.scholarships} source={parent} sectionId={focusId} expanded={expansion?.open} />
+        {bundle.scholarships.length ? <ScholarshipList key={"scholarships-list-" + (expansion?.revision ?? 0)} items={bundle.scholarships} source={parent} sectionId={focusId} expanded={expansion?.open} />
           : <div className="p-4"><Empty>暂无奖学金政策条目。</Empty></div>}
-        {asRecord(bundle.scholarships_meta?.detailed_summary) && <details id="policy-detailed_summary" key={expansion?.revision ?? 0} open={expansion?.open ?? false} className="policy-section">
+        {asRecord(bundle.scholarships_meta?.detailed_summary) && <details id="policy-detailed_summary" key={"scholarships-meta-" + (expansion?.revision ?? 0)} open={expansion?.open ?? false} className="policy-section">
           <summary>校级与国家奖学金共通规则</summary>
           <div className="p-4"><RecordFields record={asRecord(bundle.scholarships_meta?.detailed_summary)!} source={parent} sectionIds /></div>
         </details>}
@@ -425,7 +467,7 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, initial
         })}</div>
       ) : <div className="p-4"><Empty>当前专题暂无公开条目。</Empty></div>}
       <DataNote target={{ type: "policy", id: tab }} />
-    </section>}
+    </section></div></details>}
     {!bundle && <DataNote target={{ type: "policy", id: tab }} />}
-  </>;
+  </div>;
 }

@@ -3,7 +3,7 @@ from uuid import uuid4
 
 from ..data_loader import DataSnapshot
 from ..schemas import PlannerAdjustRequest, PlannerGenerateRequest, PlannerResponse, TaskItem
-from .recommender import GOAL_LABELS, GRADE_LABELS, skill_matches
+from .recommender import GOAL_LABELS, GRADE_LABELS, outlet_required_skills, skill_matches
 
 COURSEWORK = "课程与绩点"
 RESEARCH = "科研进组"
@@ -96,7 +96,7 @@ def generate_plan(request: PlannerGenerateRequest, data: DataSnapshot) -> Planne
             gap = [skill for skill in lab.required_skills.core_tech if not skill_matches(skill, request.current_skills)]
             detail = f"参考{lab.lab_name}公开资料。" + (f"优先补齐{gap[0]}。" if gap else "整理已有训练成果。")
         if goal == "direct_employment" and outlet:
-            gap = [skill for skill in outlet.must_have_skills if not skill_matches(skill, request.current_skills)]
+            gap = [skill for skill in outlet_required_skills(outlet) if not skill_matches(skill, request.current_skills)]
             detail = f"对照「{outlet.title}」的岗位要求。" + (f"先练习{gap[0]}。" if gap else "用项目展示已有技能。")
         tasks.extend((new_task("semester", category, semester, hours, detail),
                       new_task("month", category, month, hours, detail),

@@ -1,8 +1,8 @@
 {
-  "version": "5.0",
+  "version": "8.0",
   "title": "苏州大学入团、入党全流程政策指南",
   "institution": "苏州大学",
-  "collected_at": "2026-12-20",
+  "collected_at": "2026-12-21",
   "policy_highlights": [
     {
       "tag": "大一必做",
@@ -104,7 +104,7 @@
       "detail_note": "各学院团推优的具体绩点、志愿时长及青年大学习等细化考核权重以学院当年通知为准。"
     },
     "source_url": "https://www.gqt.org.cn/",
-    "collected_at": "2026-12-20",
+    "collected_at": "2026-12-21",
     "confidence_status": "已核实"
   },
   "party_membership": {
@@ -147,7 +147,7 @@
         ],
         "typical_duration": "递交后1个月内完成谈话",
         "source_url": "https://www.12371.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       },
       {
@@ -172,7 +172,7 @@
         ],
         "typical_duration": "确定后需培养考察1年以上",
         "source_url": "https://www.12371.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       },
       {
@@ -199,7 +199,7 @@
         ],
         "typical_duration": "通常为1个学期左右（视政审、培训批次与发展名额而定）",
         "source_url": "https://www.12371.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       },
       {
@@ -224,7 +224,7 @@
         ],
         "typical_duration": "审批期一般不超过3个月",
         "source_url": "https://www.12371.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       },
       {
@@ -249,15 +249,21 @@
         ],
         "typical_duration": "预备期1年",
         "source_url": "https://www.12371.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       }
     ],
     "suda_specific_note": "苏州大学各学院（部）每学期的推优时间、党校开班日期及发展指标分配比例属于院系内部动态安排，公开网页未统一公布固定名额比例。",
     "source_url": "https://www.suda.edu.cn/",
-    "collected_at": "2026-12-20",
+    "collected_at": "2026-12-21",
     "confidence_status": "已核实",
-    "college_quota_status": "待核实"
+    "college_quota_status": "待核实",
+    "thought_report_guidelines": {
+      "frequency": "入党积极分子考察期（至少1年）与预备党员预备期（1年）期间，一般须每季度（每3个月）至少递交1份亲笔手写思想汇报，每个阶段至少完整4份，时间须连续衔接不断档。",
+      "format_requirements": "统一使用黑色签字笔工整书写在规范信笺纸或方格纸上，常见篇幅约1500—2000字，抬头规范（如“敬爱的党支部：”），末尾落款实名与实际递交年月日。",
+      "content_focus": "切忌空洞摘抄时政新闻或模板化套话，应紧密结合当季度理论学习心得、专业课程/科研攻关、学生工作服务、志愿公益实践以及自身不足和具体改进措施。",
+      "red_line": "严禁临近发展对象预审或转正前“一次性突击补写多篇”，严禁网上直接抄袭，预审抽查日期逻辑与笔迹不符将直接退回延期。"
+    }
   },
   "freshman_timeline": {
     "why_apply_in_freshman_fall": "从递交入党申请书到成为预备党员至少需要1.5至2年（团推优、积极分子培养考察满1年、发展对象培训政审、支部表决与党委审批），再到正式转正还需额外1年预备期。江苏名校优生选调等项目在大四上学期10月左右报名时，硬性要求报名截止前已成为中共党员（含预备党员）。若拖到大三才递交申请，大概率赶不上本科毕业前的关键报名窗口。",
@@ -300,7 +306,7 @@
       }
     ],
     "source_url": "https://www.12371.cn/",
-    "collected_at": "2026-12-20",
+    "collected_at": "2026-12-21",
     "confidence_status": "已核实"
   },
   "career_and_campus_impact": [
@@ -308,28 +314,28 @@
       "scenario": "江苏省名校优生选调（第一批，县级以上机关）",
       "impact": "硬性门槛：报名截止前须为中共党员（含中共预备党员）。同时要求应届全日制毕业（不含委培/定向/专升本/独立学院），本科生学习成绩一般须班级排名前50%，担任班级（党团组织）委员或院系学生会（研究生会）中层副职及以上职务满1学年，并获得校级及以上综合性表彰奖励（苏大作为“双一流”范围高校部分特定职位可按公告放宽至院系级）。",
       "source_url": "https://www.jszzb.gov.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     {
       "scenario": "江苏省乡镇（街道）职位选调（第二批）",
       "impact": "同样硬性要求中共党员（含中共预备党员），并要求相应学生干部任职经历与院系级及以上表彰奖励。",
       "source_url": "https://www.jszzb.gov.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     {
       "scenario": "国考与各省公务员考试特定岗位",
       "impact": "党务机关、纪委监委、组织部、部分中央部委及综合管理岗位明确限定“中共党员”报考，具备党员身份可显著扩大可选岗位范围并降低部分岗位竞争维度。",
       "source_url": "https://www.scs.gov.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     {
       "scenario": "校内学生骨干、研支团与辅导员/奖优评定",
       "impact": "担任党支部委员、主要学生干部及参评优秀党（团）员、优秀党（团）干部时，党团身份与表现是重要考核依据；部分研究生支教团或思政骨干专项也高度看重政治素质与党团履历。",
       "source_url": "https://www.suda.edu.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "待核实"
     }
   ],
@@ -345,7 +351,14 @@
     "graduation_transfer_guide": {
       "party_relation": "毕业离校前通过学院党委办理党员组织关系转接（省内多为线上“全国党员管理信息系统”直接流转，跨省视接收地要求线上转接或开具纸质介绍信），务必在规定有效期内至升学高校或就业单位完成回执反馈。",
       "league_relation": "登录智慧团建（https://zhtj.youth.cn/zhtj）发起“升学”“已落实工作单位”或“学社衔接”关系转出，及时联系接收支部审批。",
-      "warning": "切忌成为“口袋党员”或失联团员；纸质党员档案必须密封并随人事档案通过机要/EMS档案通道寄送，严禁学生私自拆封。"
+      "warning": "切忌成为“口袋党员”或失联团员；纸质党员档案必须密封并随人事档案通过机要/EMS档案通道寄送，严禁学生私自拆封。",
+      "anti_disconnect_checklist": [
+        "离校前2—4周向接收方党组织（升学高校院系/就业单位/户籍地社区）逐字核实准确的党组织全称、接收方式（全国党员管理信息系统线上直转或纸质介绍信）及抬头。",
+        "跨省转接开具纸质介绍信者，务必在有效期内（通常30—90天）本人办理报到并把回执联寄回或拍照反馈给苏大原学院党委，形成闭环。",
+        "如毕业时仍在预备期，务必主动告知接收党支部预备期满准确日期、交齐已写思想汇报和党费交纳凭证，防止超期未转正。",
+        "毕业离校同步在“智慧团建”系统发起“升学/已落实工作单位/学社衔接”转出，并及时主动联系接收团支部管理员点击审批通过。",
+        "纸质入党材料袋须经党组织加贴封条并随人事档案通过正规机要/EMS档案通道寄送，严禁学生本人私自拆封或长期滞留手中。"
+      ]
     },
     "common_pitfalls": [
       "大一没注意年龄：未满18周岁就递交入党申请书，导致日期无效重新开始。",
@@ -358,7 +371,7 @@
       "youth_league_portal": "https://zhtj.youth.cn/zhtj",
       "jiangsu_xuandiao_source": "https://www.jszzb.gov.cn/",
       "suda_portal": "https://www.suda.edu.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     }
   }

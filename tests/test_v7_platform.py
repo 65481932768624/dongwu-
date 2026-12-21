@@ -383,7 +383,7 @@ class V7PlatformTests(unittest.TestCase):
 
     def test_static_snapshot_matches_live_v7_catalogs(self):
         snapshot = read_json(ROOT / "frontend/public/demo-snapshot.json")
-        self.assertEqual(snapshot["version"], "7.0")
+        self.assertEqual(snapshot["version"], "8.0")
         for section in ("competitions", "outlets", "experiences"):
             with self.subTest(section=section):
                 self.assertEqual(snapshot[section], self.get(f"/{section}"))
@@ -448,12 +448,14 @@ assert.deepEqual(validateCustomOptions('Ｐｙｔｈｏｎ ', '保研', undefine
                 with self.assertRaises(ValueError):
                     self.loader.reload(strict=True)
             raw[section][0][field] = "校方公开联系 help@SUDA.EDU.CN"
-            raw[section][0]["source_url"] = "https://example.org/2026123456"
+            raw[section][0]["source_url"] = "https://example.org/notice/2026"
             errors = []
             scan_text_compliance(path, raw, errors)
-            self.assertEqual(errors, [])
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("疑似私人邮箱", errors[0])
             with self.source_override(path, raw):
-                self.assertEqual(self.loader._read(path), raw)
+                with self.assertRaisesRegex(ValueError, "PRIVACY"):
+                    self.loader._read(path)
         for field, value in (
             ("competitions", [self.data.competitions[0].model_copy(update={"name": variants[0]}), *self.data.competitions[1:]]),
             ("outlets", [self.data.outlets[0].model_copy(update={"role_summary": variants[1]}), *self.data.outlets[1:]]),
@@ -726,15 +728,16 @@ const { outletRequiredSkills, skillTokens } = require('./src/lib/matching');
 const { outletCompare } = require('./src/components/CompareTray');
 const outlet = snapshot.outlets.find(row => row.outlet_id === 'stem_frontend_eng');
 const required = outletRequiredSkills(outlet);
-assert.ok(required.includes('TypeScript'));
-assert.ok(required.includes('JavaScript/TS'));
+assert.ok(outlet.must_have_skills.includes('TypeScript类型系统'));
+assert.ok(outlet.must_have_skills.includes('JavaScript/ES6+'));
+assert.deepEqual(required, outlet.must_have_skills);
 assert.deepEqual(outletCompare(outlet).skills, required);
 for (const [a, b] of [
   ['TS', 'TypeScript'], ['JS', 'JavaScript'], ['cpp', 'C/C++'], ['py', 'Python'],
   ['ML', '机器学习'], ['DL', '深度学习'], ['React.js', 'React'], ['Vue3', 'Vue'],
 ]) assert.ok(skillTokens(a).some(token => skillTokens(b).includes(token)), a);
 for (const name of ['CareerRoadmapsView', 'CourseDagView']) {
-  assert.match(fs.readFileSync('src/components/' + name + '.tsx', 'utf8'), /outletRequiredSkills\\(row\\)/);
+  assert.ok(fs.readFileSync('src/components/' + name + '.tsx', 'utf8').includes('explainOutletSkillMatches(row,'), name);
 }
 """)
 

@@ -199,10 +199,10 @@ class V5PlatformTest(unittest.TestCase):
     def test_financial_aid_amounts_and_privacy_boundaries(self):
         bundle = self.get("/policies")
         aid = bundle["financial_aid"]
-        self.assertEqual(len(aid["detailed_summary"]), 9)
+        self.assertEqual(len(aid["detailed_summary"]), 10)
         self.assertIn("3700元/生/年", aid["detailed_summary"]["national_grants"]["amount_or_standard"])
         self.assertIn("20000元", aid["detailed_summary"]["student_loans"]["amount_or_standard"])
-        self.assertEqual(len(bundle["campus_calendar"]["events"]), 71)
+        self.assertEqual(len(bundle["campus_calendar"]["events"]), 100)
         summary = bundle["scholarships_meta"]["detailed_summary"]["national_standard_update_2024_2026"]
         self.assertIn("10000", json.dumps(summary, ensure_ascii=False))
         for field in aid["detailed_summary"]:
@@ -457,7 +457,7 @@ api.advisorInterview = (payload) => new Promise((resolve) => {
         self.run_frontend(r"""
 const { evaluateEligibility } = require('./src/components/GrowthToolboxView');
 const selected = (input, prefix, grade = 2) => evaluateEligibility(input, grade, 4).find((row) => row.title.startsWith(prefix));
-const national = { rank: '10', comprehensive: '10', enrolled: '是', noFailures: '是', cleanRecord: '是', national: '是' };
+const national = { rank: '10', comprehensive: '10', enrolled: '是', noFailures: '是', cleanRecord: '是', national: '是', credits: '30', moral: 'B', hours: '36', fitness: '达标（含已办免测）' };
 assert.equal(selected(national, '国家奖学金').status, '高度匹配');
 assert.equal(selected({ ...national, comprehensive: '31' }, '国家奖学金').status, '暂不满足');
 assert.equal(selected({ ...national, comprehensive: '' }, '国家奖学金').status, '待核实前提');
@@ -529,7 +529,7 @@ assert.equal(scrolled, true);
                                             capture_output=True, encoding="utf-8", timeout=60)
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             snapshot = json.loads(output.read_text(encoding="utf-8"))
-            self.assertEqual(snapshot["version"], "7.0")
+            self.assertEqual(snapshot["version"], "8.0")
             self.assertEqual(len(snapshot["major_plans"]), 143)
             self.assertEqual(len(snapshot["outlets"]), 260)
             self.assertEqual(len(snapshot["labs"]), 210)

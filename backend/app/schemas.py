@@ -59,6 +59,7 @@ class CourseItem(BaseModel):
     is_core: bool = True
     skills_gained: List[str] = Field(default_factory=list)
     description: str = ""
+    gpa_bearing: bool | None = None
 
 
 class TransferEquivalence(BaseModel):
@@ -270,6 +271,21 @@ class InterviewRoundItem(BaseModel):
     sample_questions: List[InterviewQuestionItem] = Field(default_factory=list)
 
 
+class RecruitmentSourceLink(BaseModel):
+    name: str
+    url: str
+
+
+class FreshGradRequirements(BaseModel):
+    target_grad_profile: str = ""
+    campus_exam_format: str = ""
+    must_pass_core: List[str] = Field(default_factory=list)
+    resume_plus_points: List[str] = Field(default_factory=list)
+    not_required_for_fresh_grad: List[str] = Field(default_factory=list)
+    recruitment_sources: List[str] = Field(default_factory=list)
+    recruitment_source_links: List[RecruitmentSourceLink] = Field(default_factory=list)
+
+
 class OutletItem(ProvenanceMixin):
     outlet_id: str
     title: str
@@ -298,6 +314,7 @@ class OutletItem(ProvenanceMixin):
     career_ladder: List[str] = Field(default_factory=list)
     reality_check_pitfalls: List[str] = Field(default_factory=list)
     portfolio_checklist: List[str] = Field(default_factory=list)
+    fresh_grad_requirements: Optional[FreshGradRequirements] = None
 
 
 class DirectionWhatToLearn(BaseModel):

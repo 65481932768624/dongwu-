@@ -21,7 +21,7 @@ DAY_PAY_VERB = rf"(?:日给|时给|日结|月结|按天给|按小时给|每天�
 
 COMMERCIAL_SALARY = re.compile(
     r"薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|基本|税前|税后|实习|总)薪"
-    r"|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖"
+    r"|授薪|带薪|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖"
     rf"|(?:月|年|日)(?:收入|入账|入(?={PAY_MODIFIER}*{MONEY_START}))"
     rf"|{DAILY_HOURLY_PAY}|{DAY_PAY_VERB}"
     rf"|(?:到手|税前|税后)(?={PAY_MODIFIER}*{MONEY_START})|\d+\s*薪"
@@ -56,14 +56,14 @@ ACADEMIC_CLASSMATE_SUFFIX = re.compile(
 CLASSMATE_INSTRUCTION = re.compile(r"同学\s*[:=]\s*(?:聚焦|掌握|在虚拟机)")
 COMMON_SURNAME = r"欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶白米岳关康仇涂艾单翟牟冉欧]"
 STANDALONE_NAME = re.compile(rf"(?:{COMMON_SURNAME})[\u3400-\u9fff]{{1,2}}")
-ACADEMIC_LABELS = frozenset("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split())
+ACADEMIC_LABELS = frozenset("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split())
 CLASSMATE_NAME = re.compile(
     rf"(?:{GENERIC_CLASSMATE})(?=同学)"
     rf"|((?:{COMMON_SURNAME})"
     r"(?:(?!同学)[\u3400-\u9fff]){1,3})(?=同学)"
 )
 CONTACT_NAME = re.compile(
-    r"(联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|"
+    r"((?<!培养)联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|"
     r"(?:^|(?<=[,，。;；\r\n]))[ \t]*本人(?=[\u3400-\u9fff]{2,4}(?![\u3400-\u9fff])))"
     r"[\u3400-\u9fff]{2,4}"
 )
@@ -72,7 +72,7 @@ EMAIL = re.compile(
 )
 NAME = re.compile(
     r"((?:我叫|姓名(?:是|为|(?=\s*[:=])|(?=[\u3400-\u9fff])))[ \t]*[:=]?[ \t]*[「『“\"']?)"
-    r"((?!(?:和|及|与|填写|一栏|字段|信息|加密|脱敏|住院号))"
+    r"((?!(?:和|及|与|填写|一栏|字段|信息|金额|加密|脱敏|住院号))"
     r"[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))"
     r"[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)"
 )
@@ -109,6 +109,10 @@ STATUTORY_CONTINUATION = re.compile(
     r"|\s*(?:高校在)?2500[—–-]5000元(?:范围)?内分2[—–-]3档(?:评定)?"
 )
 OFFICIAL_STANDALONE_AMOUNT = re.compile(r"\s*(?:20000|3700|4500)元/年")
+STRUCTURED_MAJOR_FIELDS = frozenset({
+    "related_majors", "suitable_majors", "major_name", "campus_foundations", "recommended_majors",
+})
+
 ACADEMIC_FIELDS = {
     "amount_reference", "scholarships", "financial_aid", "amount_or_standard", "loan_limit",
     "scholarships_meta", "national_standard_update_2024_2026", "work_study",
@@ -128,31 +132,33 @@ def is_public_campus_email(address: str) -> bool:
     return address.rsplit("@", 1)[-1].lower() == "suda.edu.cn"
 
 
+def verified_lab_email(lab, address) -> bool:
+    source = lab.get("source_url")
+    return (bool(lab.get("lab_id")) and lab.get("confidence_status") == "已核实"
+            and isinstance(source, str) and source.startswith(("https://", "http://"))
+            and Guardrail().filter_url(source, audit=False)[1]
+            and isinstance(address, str) and bool(EMAIL.fullmatch(address))
+            and is_public_campus_email(address))
+
+
 class Guardrail:
     def __init__(self) -> None:
         self._counts: Counter[str] = Counter()
         self._lock = Lock()
 
     def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True,
-                    major_names=(), preserve_scholarship: bool = False,
-                    preserve_public_email: bool = False) -> tuple[str, bool]:
+                    major_names=(), preserve_scholarship: bool = False, academic_field=None) -> tuple[str, bool]:
         normalized = normalize("NFKC", text)
         filtered = normalized
         student_ids = emails = names = 0
         if free_text:
             label = filtered.strip().strip("「」『』“”\\\"'").strip()
             if (STANDALONE_NAME.fullmatch(label) and label not in ACADEMIC_LABELS
-                    and label not in major_names):
+                    and not (academic_field in STRUCTURED_MAJOR_FIELDS and filtered.strip() == label and label in major_names)):
                 filtered = NAME_REDACTION
                 names += 1
-            def redact_email(match):
-                nonlocal emails
-                if preserve_public_email and is_public_campus_email(match[0]):
-                    return match[0]
-                emails += 1
-                return EMAIL_REDACTION
-
-            filtered = EMAIL.sub(redact_email, filtered)
+        filtered, emails = EMAIL.subn(EMAIL_REDACTION, filtered)
+        if free_text:
             filtered, student_ids = LABELED_STUDENT_ID.subn(r"\g<1>" + STUDENT_ID_REDACTION, filtered)
         filtered, phones = PHONE.subn(PHONE_REDACTION, filtered)
         if free_text:
@@ -183,7 +189,7 @@ class Guardrail:
 
             def redact_intro(match):
                 nonlocal intro_names
-                if MAJOR_SUFFIX.search(match[2]) or match[2] in major_names:
+                if MAJOR_SUFFIX.search(match[2]):
                     return match[0]
                 intro_names += 1
                 return match[1] + NAME_REDACTION
@@ -236,15 +242,15 @@ class Guardrail:
                                     name_blocked=names, salary_blocked=salaries)
         return filtered, False
 
-    def filter_fields(self, value, *, major_names=()):
+    def filter_fields(self, value, *, major_names=(), _field=None):
         """Clean a validated request or response tree and report whether any value changed."""
         if isinstance(value, str):
-            return self.filter_text(value, major_names=major_names)
+            return self.filter_text(value, major_names=major_names, academic_field=_field)
         if isinstance(value, list):
-            entries = [self.filter_fields(item, major_names=major_names) for item in value]
+            entries = [self.filter_fields(item, major_names=major_names, _field=_field) for item in value]
             return [item for item, _ in entries], all(passed for _, passed in entries)
         if isinstance(value, dict):
-            entries = {key: self.filter_fields(item, major_names=major_names) for key, item in value.items()}
+            entries = {key: self.filter_fields(item, major_names=major_names, _field=key) for key, item in value.items()}
             return {key: item for key, (item, _) in entries.items()}, all(passed for _, passed in entries.values())
         return value, True
 
@@ -277,29 +283,27 @@ class Guardrail:
         return urlunsplit(url._replace(query=url.query if query_passed else "", fragment=url.fragment if fragment_passed else "")), False
 
     def clean_data(self, value, *, preserve_scholarship: bool = False, free_text: bool = False,
-                   preserve_public_email: bool = False):
-        """Sanitize source data while preserving catalog IDs, scholarship tiers, and public contact fields."""
-        if isinstance(value, str):
-            return self.filter_text(value, audit=False, free_text=free_text,
-                                    preserve_scholarship=preserve_scholarship,
-                                    preserve_public_email=preserve_public_email)[0]
-        if type(value) is int and PHONE.fullmatch(str(value)):
-            return PHONE_REDACTION
+                   verified_labs: bool = False, major_names=(), _field=None):
+        """Sanitize catalog values using the context of the immediate field."""
+        if isinstance(value, str) or (type(value) is int and (free_text or PHONE.fullmatch(str(value)))):
+            clean, passed = self.filter_text(str(value), audit=False, free_text=free_text,
+                                             preserve_scholarship=preserve_scholarship,
+                                             major_names=major_names, academic_field=_field)
+            return value if passed else clean
         if isinstance(value, list):
             return [self.clean_data(item, preserve_scholarship=preserve_scholarship, free_text=free_text,
-                                    preserve_public_email=preserve_public_email) for item in value]
+                                    verified_labs=verified_labs, major_names=major_names, _field=_field) for item in value]
         if isinstance(value, dict):
             return {
-                self.clean_data(key, free_text=free_text): self.filter_url(item, audit=False)[0]
-                if isinstance(item, str) and item.lower().startswith(("http://", "https://")) else self.clean_data(
-                    item,
-                    preserve_scholarship=preserve_scholarship or not free_text and key in ACADEMIC_FIELDS,
-                    free_text=free_text,
-                    preserve_public_email=preserve_public_email,
-                )
+                key: self.filter_url(item, audit=False)[0]
+                if isinstance(item, str) and item.lower().startswith(("http://", "https://"))
+                else item if key == "public_email" and verified_labs and verified_lab_email(value, item)
+                else self.clean_data(item,
+                    preserve_scholarship=preserve_scholarship or key in ACADEMIC_FIELDS,
+                    free_text=free_text, verified_labs=verified_labs, major_names=major_names, _field=key)
                 for key, item in value.items()
                 if not SALARY_TERMS.search(normalize("NFKC", key.replace("_", " ")))
-                and not (free_text and re.search(r"待遇|报酬|(?:^|_)pay(?:_|$)", key, re.I))
+                and not (free_text and re.search(r"(?:^|_)pay(?:_|$)", key, re.I))
             }
         return value
 

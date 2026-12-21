@@ -3,9 +3,10 @@
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { api } from "@/lib/api";
-import { copyStudentCard, safeText, toggleStoredCheck, useDebounced, useInterviewMastery, usePortfolioChecks, useRemote, useStoredState, type Profile } from "@/lib/workspace";
-import { outletRequiredSkills, skillTokens } from "@/lib/matching";
-import type { OutletItem } from "@/types/api";
+import { copyStudentCard, majorName as defaultMajorName, safeText, toggleStoredCheck, useDebounced, useInterviewMastery, usePortfolioChecks, useRemote, useStoredState, type Profile } from "@/lib/workspace";
+import { explainOutletSkillMatches, freshGradReference, majorFit, majorKey, outletRequiredSkills } from "@/lib/matching";
+import { safeSourceUrl } from "@/lib/privacy";
+import type { CourseItem, OutletItem } from "@/types/api";
 import type { ResourceTarget } from "./ConversationalHubView";
 import { ScenarioFilters, matchesScenario } from "./ScenarioFilters";
 import { CompareButton, CompareTray, outletCompare, type CompareState } from "./CompareTray";
@@ -41,12 +42,44 @@ function DecisionBadges({ row, compact = false }: { row: OutletItem; compact?: b
   </span>;
 }
 
-export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContext, onOpen, compare }: {
-  profile: Profile; skills: string[]; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void;
+function disciplineFit(row: OutletItem, id: string, name: string) {
+  const fit = majorFit(row.related_majors, id, name);
+  if (fit === 2 && majorKey(name) === "临床医学" && /^临床医疗/.test(row.category)) return 3;
+  return fit;
+}
+
+function lawRoleGroup(row: OutletItem) {
+  if (/公务员|公检法|法律与体制/.test(row.title + row.category)) return "public";
+  if (/企业法务|企业法务与合规/.test(row.title + row.category)) return "inhouse";
+  if (/律所|律师/.test(row.title)) return "firm";
+  return row.category;
+}
+
+export function careerRadar(outlets: OutletItem[], id: string, name: string, score: (row: OutletItem) => number) {
+  const fit = (row: OutletItem) => disciplineFit(row, id, name);
+  const ranked = outlets.filter((row) => fit(row) || score(row) > 0).sort((a, b) =>
+    (score(b) - score(a)) * 0.7 + (fit(b) - fit(a)) * 10 || fit(b) - fit(a));
+  if (majorKey(name) !== "法学" || ranked.some((row) => score(row) > 0)) return ranked.slice(0, 3);
+  // Spread equal-fit options across the main legal career paths.
+  const seen = new Set<string>();
+  const diverse = ranked.filter((row) => {
+    const group = lawRoleGroup(row);
+    if (seen.has(group)) return false;
+    seen.add(group);
+    return fit(row) === 3;
+  });
+  const core = diverse.filter((row) => ["firm", "inhouse", "public"].includes(lawRoleGroup(row)));
+  return Array.from(new Set([...core, ...ranked])).slice(0, 3);
+}
+
+const noCourses: CourseItem[] = [];
+const noSkills: string[] = [];
+
+export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profile.major), courses = noCourses, skills = noSkills, initialId, onAsk, onContext, onOpen, compare }: {
+  profile: Profile; majorName?: string; courses?: CourseItem[]; skills?: string[]; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void;
   onOpen: OpenResource; compare: CompareState;
 }) {
   const [major, setMajor] = useState(initialId === "major" ? profile.major : "");
-  const majorMatches = useRemote("career-major:" + profile.major, () => api.listOutlets({ major_id: profile.major }));
   const [selected, setSelected] = useState(initialId ?? "");
   const [sector, setSector] = useState("");
   const [industry, setIndustry] = useState("");
@@ -66,28 +99,36 @@ export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContex
   const outlets = (listing.data ?? []).filter((row) => (!pattern || pattern.test(row.category)) && matchesScenario(scenario, row));
   const industries = Array.from(new Set((all.data ?? []).filter((row) => !pattern || pattern.test(row.category))
     .map((row) => row.industry_sector).filter(Boolean))).sort();
-  const hasSkills = Boolean(skills.length || profile.knownSkills?.length);
+  const sources = useMemo(() => {
+    const labels = new Map<string, Set<string>>();
+    const track = (skill: string, label: string) => {
+      if (!labels.has(skill)) labels.set(skill, new Set());
+      labels.get(skill)!.add(label);
+    };
+    profile.knownSkills?.forEach((skill) => track(skill, "已填写技能 · " + skill));
+    skills.forEach((skill) => track(skill, skill));
+    courses.forEach((course) => course.skills_gained.forEach((skill) => track(skill, course.name + " · " + skill)));
+    return labels;
+  }, [courses, profile.knownSkills, skills]);
   const scores = useMemo(() => {
-    const owned = new Set([...(profile.knownSkills ?? []), ...skills].flatMap((value) => skillTokens(value)));
-    return new Map((all.data ?? []).map((row) => {
-      const required = outletRequiredSkills(row);
-      const matched = required.filter((value) => skillTokens(value).some((token) => owned.has(token)));
-      const percent = required.length ? Math.round(100 * matched.length / required.length) : 0;
-      return [row.outlet_id, { matched, percent }];
-    }));
-  }, [all.data, profile.knownSkills, skills]);
-  const ownIds = new Set(majorMatches.data?.map((row) => row.outlet_id));
+    const skills = Array.from(sources.keys());
+    return new Map((all.data ?? []).map((row) => [row.outlet_id, explainOutletSkillMatches(row, skills)]));
+  }, [all.data, sources]);
+  const fit = (row: OutletItem) => disciplineFit(row, profile.major, majorName);
   const score = (row: OutletItem) => scores.get(row.outlet_id)?.percent ?? 0;
-  const rank = (a: OutletItem, b: OutletItem) => score(b) - score(a) || Number(ownIds.has(b.outlet_id)) - Number(ownIds.has(a.outlet_id));
-  const radar = [...(all.data ?? [])].sort(rank).slice(0, 3);
-  const groups = sort === "match" ? [["", [...outlets].sort(rank)] as const] :
+  const compositeScore = (row: OutletItem) => score(row) * 0.70 + fit(row) * 10;
+  const rank = (a: OutletItem, b: OutletItem) => compositeScore(b) - compositeScore(a) || fit(b) - fit(a);
+  const qualifies = (row: OutletItem) => fit(row) > 0 || score(row) > 0;
+  const radar = careerRadar(all.data ?? [], profile.major, majorName, score);
+  const matchingFilter = Boolean(filtered || sector || scenario);
+  const ranked = outlets.filter((row) => matchingFilter || qualifies(row) || row.outlet_id === selected).sort(rank);
+  const groups = sort === "match" ? [["", ranked] as const] :
     Array.from(new Set(outlets.map((item) => item.category))).map((category) => [category, outlets.filter((row) => row.category === category)] as const);
   const { unlockBadge } = useContext(AchievementContext);
   const [milestones, updateMilestones, milestonesReady] = useStoredState<string[]>("soopath-career-milestones", []);
   function recordMilestone(id: string) {
     updateMilestones((prior) => prior.includes(id) ? prior : [...prior, id]);
   }
-  const matchingFilter = Boolean(filters.skill || filters.q || major || industry || sector || scenario || Object.values(decisions).some(Boolean));
   useEffect(() => {
     if (milestonesReady && matchingFilter && outlets.length && !milestones.includes("filtered")) {
       updateMilestones((prior) => prior.includes("filtered") ? prior : [...prior, "filtered"]);
@@ -97,7 +138,7 @@ export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContex
     if (milestones.includes("filtered") && milestones.includes("interview")) unlockBadge("career_ready");
   }, [milestones, unlockBadge]);
   const outlet = outlets.find((row) => row.outlet_id === selected) ??
-    outlets.find((row) => profile.direction && row.title.includes(profile.direction)) ?? groups[0]?.[1][0];
+    groups.flatMap(([, rows]) => rows).find((row) => profile.direction && row.title.includes(profile.direction)) ?? groups[0]?.[1][0];
   const title = outlet?.title;
   useEffect(() => { if (title) onContext(title); }, [onContext, title]);
 
@@ -125,7 +166,7 @@ export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContex
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="岗位快筛">
         <button className="filter-chip" type="button" aria-pressed={major === profile.major} onClick={() => setMajor(major === profile.major ? "" : profile.major)}>
-          仅看本专业对口{majorMatches.data ? "（" + majorMatches.data.length + "）" : ""}
+          仅看本专业对口{all.data ? "（" + all.data.filter((row) => fit(row) >= 2).length + "）" : ""}
         </button>
         {([["degree_preference", "本科直通"], ["cross_major_difficulty", "跨专业友好"], ["suzhou_ecosystem_fit", "苏州优势集群"]] as const).map(([key, label]) =>
           <button className="filter-chip" type="button" key={key} aria-pressed={decisions[key] === label}
@@ -157,7 +198,7 @@ export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContex
     </section>
     {radar.length > 0 && <section className="studio-panel v7-stack">
       <div><h2 className="section-title">我的岗位雷达 · Top 3</h2>
-        {!hasSkills && <p className="text-sm text-ink-muted">当前优先展示本专业对口岗位，可勾修课程或在 AI 参谋中补充已会技能。</p>}</div>
+        {!sources.size && <p className="text-sm text-ink-muted">当前优先展示本专业对口岗位，可勾修课程或在 AI 参谋中补充已会技能。</p>}</div>
       <div className="studio-v7-grid">{radar.map((row) => <button className="studio-v7-card text-left" type="button" key={row.outlet_id} onClick={() => pick(row, true)}>
         <strong>{safeText(row.title)} <span className="studio-tag studio-tag-pine">{score(row)}% 技能匹配</span></strong>
         <DecisionBadges row={row} />
@@ -168,13 +209,13 @@ export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContex
     {listing.data && !outlet && <Empty>暂无匹配岗位。可缩短关键词或调整行业、技能与专业筛选。</Empty>}
     {outlet && <div className="master-grid career-grid studio-panel">
       <nav aria-label="就业方向" className="master-list">
-        <div className="section-bar"><h2 className="section-title">岗位目录</h2><span className="text-xs text-ink-muted">{outlets.length} 个岗位</span></div>
+        <div className="section-bar"><h2 className="section-title">岗位目录</h2><span className="text-xs text-ink-muted">{groups.reduce((total, [, rows]) => total + rows.length, 0)} 个岗位</span></div>
         <div className="master-scroll">{groups.map(([category, rows]) => <div key={category}>
           {category && <h3 className="border-b border-stone bg-canvas px-4 py-2 text-xs font-medium text-ink-muted">{safeText(category)}</h3>}
           {rows.map((row) => <button className="master-option" aria-current={outlet.outlet_id === row.outlet_id ? "true" : undefined} key={row.outlet_id}
             type="button" onClick={() => pick(row)}>
             <span className="flex flex-wrap items-center justify-between gap-2"><span>{safeText(row.title)}</span>
-              {hasSkills && <span className="studio-tag studio-tag-pine">{score(row)}%</span>}</span>
+              {sources.size > 0 && <span className="studio-tag studio-tag-pine" aria-label={score(row) + "% 技能匹配，" + outletRequiredSkills(row).length + " 项必备技能"}>{score(row)}%</span>}</span>
             <DecisionBadges row={row} compact />
           </button>)}
         </div>)}</div>
@@ -191,7 +232,7 @@ export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContex
               去 AI 参谋规划此岗位 <ArrowRight size={15} /></button>
           </div>
         </header>
-        <JobCockpit key={outlet.outlet_id} outlet={outlet} matched={scores.get(outlet.outlet_id)?.matched ?? []}
+        <JobCockpit key={outlet.outlet_id} outlet={outlet} match={scores.get(outlet.outlet_id) ?? explainOutletSkillMatches(outlet, Array.from(sources.keys()))} sources={sources}
           onOpen={onOpen} onInterview={() => recordMilestone("interview")} />
         <DataNote target={{ type: "outlet", id: outlet.outlet_id }}><Source value={outlet} /></DataNote>
       </article>
@@ -201,8 +242,37 @@ export function CareerRoadmapsView({ profile, skills, initialId, onAsk, onContex
   </>;
 }
 
-function JobCockpit({ outlet, matched, onOpen, onInterview }: {
-  outlet: OutletItem; matched: string[]; onOpen: OpenResource; onInterview: () => void;
+export function FreshGradCard({ requirements }: { requirements: NonNullable<OutletItem["fresh_grad_requirements"]> }) {
+  return <section className="studio-panel policy-editorial v8-panel space-y-4" aria-label="应届生校招要求">
+    <header className="space-y-2">
+      <h3 className="section-title">应届生校招核心备考参考</h3>
+      <p>{freshGradReference.slice(freshGradReference.indexOf("（") + 1, -1)}。</p>
+      <div className="flex flex-wrap gap-2" aria-label="官方招聘核验入口">
+        {requirements.recruitment_source_links.map(({ name, url }) => {
+          const href = safeSourceUrl(url).url;
+          return href ? <a key={href} href={href} target="_blank" rel="noreferrer" className="studio-tag studio-tag-lake text-link">{name}</a> : null;
+        })}
+      </div>
+    </header>
+    <dl className="grid gap-3 lg:grid-cols-2">
+      <div className="v8-action"><dt className="font-semibold">常见专业与证书背景</dt><dd>{safeText(requirements.target_grad_profile)}</dd></div>
+      <div className="v8-action"><dt className="font-semibold">典型校招笔面试形式</dt><dd>{safeText(requirements.campus_exam_format)}</dd></div>
+    </dl>
+    <div className="grid gap-3 lg:grid-cols-2">
+      <div className="v8-kpi space-y-3" data-tone="pine">
+        <section><h4 className="font-semibold text-pine">核心备考主题</h4><BulletList items={requirements.must_pass_core} /></section>
+        <section><h4 className="font-semibold text-lake">简历准备参考</h4><BulletList items={requirements.resume_plus_points} /></section>
+      </div>
+      <div className="v8-kpi" data-tone="ginkgo">
+        <h4 className="font-semibold">可后续深入的内容</h4>
+        <BulletList items={requirements.not_required_for_fresh_grad} />
+      </div>
+    </div>
+  </section>;
+}
+
+function JobCockpit({ outlet, match, sources, onOpen, onInterview }: {
+  outlet: OutletItem; match: ReturnType<typeof explainOutletSkillMatches>; sources: Map<string, Set<string>>; onOpen: OpenResource; onInterview: () => void;
 }) {
   const [tab, setTab] = useState(0);
   const [portfolio, setPortfolio] = usePortfolioChecks();
@@ -210,7 +280,7 @@ function JobCockpit({ outlet, matched, onOpen, onInterview }: {
   const id = outlet.outlet_id;
   const portfolioDone = portfolio[id] ?? [];
   const masteryDone = mastery[id] ?? [];
-  const required = outletRequiredSkills(outlet);
+  const { required, matched, missing, percent } = match;
   const questions = outlet.interview_rounds ?? [];
   const totalQuestions = questions.reduce((sum, stage) => sum + stage.sample_questions.length, 0);
   const insights = [
@@ -227,9 +297,19 @@ function JobCockpit({ outlet, matched, onOpen, onInterview }: {
     {tab === 0 && <section className="v7-stack">
       <p className="text-sm leading-6">{safeText(outlet.role_summary)}</p>
       <h3 className="section-title">必备技能匹配 · {matched.length} / {required.length}</h3>
-      <Meter value={100 * matched.length / Math.max(required.length, 1)} label="必备技能匹配率" />
-      <div className="grid gap-2"><div><strong className="text-sm">已掌握</strong><Tags items={matched} color="pine" /></div>
-        <div><strong className="text-sm">待补齐</strong><Tags items={required.filter((value) => !matched.includes(value))} color="ginkgo" /></div></div>
+      <Meter value={percent} label="必备技能匹配率" />
+      <div className="grid gap-3">
+        <div><strong className="text-sm">已掌握</strong>
+          {matched.length ? <ul className="mt-2 space-y-2">{matched.map(({ skill, matchedBy }) =>
+            <li key={skill} className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span className="studio-tag studio-tag-pine">{safeText(skill)}</span>
+              <span className="min-w-0 break-words text-xs text-ink-secondary">依据 · {safeText(Array.from(new Set(matchedBy.flatMap((item) =>
+                Array.from(sources.get(item) ?? [item])))).join("、"))}</span>
+            </li>)}</ul> : <p className="text-sm text-ink-muted">暂无可确认的技能命中。</p>}
+        </div>
+        <div><strong className="text-sm">待补齐</strong><Tags items={missing} color="ginkgo" /></div>
+      </div>
+      {outlet.fresh_grad_requirements && <FreshGradCard requirements={outlet.fresh_grad_requirements} />}
       <div className="studio-v7-grid">{insights.map(([label, value]) => value && <section className="studio-v7-card" key={label}>
         <h3 className="section-title">{label}</h3><p>{safeText(value)}</p></section>)}</div>
       {!!outlet.daily_workflow?.length && <section><h3 className="section-title mb-2">真实工作一天</h3><ol className="vertical-timeline">

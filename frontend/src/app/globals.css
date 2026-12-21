@@ -329,6 +329,7 @@
   .policy-highlights { @apply grid gap-3 md:grid-cols-2 xl:grid-cols-3; }
   .policy-highlight { @apply space-y-2 rounded-chip border border-l-[3px] border-stone border-l-dongwu p-3; }
   .policy-highlight[data-tone="lake"] { @apply border-l-lake; }
+  .policy-highlight[data-tone="ginkgo"] { @apply border-ginkgo-border border-l-ginkgo bg-ginkgo-soft; }
   .compare-tray { @apply sticky bottom-3 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-chip border border-stone-strong bg-surface px-3 py-2; }
   .studio-dialog-wide { @apply w-[min(900px,calc(100vw-24px))]; }
   .compare-table th:first-child { @apply min-w-24; }
@@ -452,4 +453,62 @@
     .v7-stack .studio-definition > div { grid-template-columns: minmax(0, 1fr); }
     .job-tabs button { white-space: normal; }
   }
+}
+
+@layer components {
+  .v8-editorial, .v8-panel, .v8-action, .v8-field, .v8-kpi, .v8-event { @apply min-w-0; }
+  .v8-panel { @apply p-4 sm:p-6; }
+  .v8-headline { @apply max-w-[40ch] text-2xl font-bold leading-snug text-ink sm:text-3xl; text-wrap: balance; }
+  .v8-panel .section-title { @apply text-base sm:text-lg; }
+  .v8-anchor { scroll-margin-top: 7rem; }
+  .v8-editorial :is(a, button, summary), .v8-panel :is(button, summary) { overflow-wrap: anywhere; }
+  .v8-editorial .studio-tag, .v8-panel .studio-tag { white-space: normal; }
+
+  .v8-kpi {
+    --metric: #255c99;
+    @apply min-w-0 space-y-1 rounded-panel border border-lake-border border-t-2 border-t-lake bg-lake-soft p-3 text-sm leading-6 text-ink-secondary sm:p-4;
+    overflow-wrap: anywhere;
+  }
+  .v8-kpi > :is(dt, h3, h4) { @apply font-semibold text-ink; }
+  .v8-kpi[data-tone="dongwu"] { --metric: #9b1b30; @apply border-dongwu-border border-t-dongwu bg-dongwu-soft; }
+  .v8-kpi[data-tone="pine"] { --metric: #1e6b52; @apply border-pine-border border-t-pine bg-pine-soft; }
+  .v8-kpi[data-tone="ginkgo"] { --metric: #80560f; @apply border-ginkgo-border border-t-ginkgo bg-ginkgo-soft; }
+  .v8-metric { @apply block text-xl font-bold leading-tight tabular-nums sm:text-2xl xl:text-3xl; color: var(--metric); }
+  .v8-action { @apply rounded-panel border border-stone bg-canvas p-3 text-sm leading-6; overflow-wrap: anywhere; }
+  .v8-step-no { @apply inline-block shrink-0 text-xl font-bold tabular-nums text-lake; }
+  .v8-field { @apply grid content-start gap-1 text-sm font-semibold; }
+  .v8-field > .studio-input { @apply w-full min-w-0 font-normal; }
+  .v8-check { @apply flex min-w-0 items-start gap-2 rounded-chip border border-stone bg-white px-3 py-2 text-sm leading-6; }
+  .v8-check input { @apply mt-1 h-4 w-4 shrink-0 accent-pine; }
+  .v8-progress { @apply block h-2 w-full overflow-hidden rounded-full; border: 0; background: #e5eae6; accent-color: #1e6b52; }
+  .v8-progress::-webkit-progress-bar { background: #e5eae6; }
+  .v8-progress::-webkit-progress-value { background: #1e6b52; }
+  .v8-progress::-moz-progress-bar { background: #1e6b52; }
+  .v8-jump { @apply bg-canvas; }
+  .v8-jump a, .v8-panel .filter-chip { min-height: 2.25rem; }
+  .v8-table-wrap { @apply max-w-full rounded-chip border border-stone; overflow-x: auto; }
+  .v8-table thead { @apply bg-lake-soft text-lake; }
+  .v8-table th, .v8-table td { overflow-wrap: anywhere; }
+  .v8-details > summary { @apply flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-semibold leading-6; }
+  .v8-details > summary::-webkit-details-marker { display: none; }
+  .v8-details > summary::after { content: "+"; @apply ml-auto shrink-0 text-lg text-lake; }
+  .v8-details[open] > summary::after { content: "−"; }
+  .v8-details > summary:has(svg:last-child)::after { content: none; }
+  .v8-details > summary svg:last-child { @apply shrink-0 transition-transform; }
+  .v8-details[open] > summary svg:last-child { transform: rotate(180deg); }
+  .studio-callout.crimson { @apply border-dongwu-border border-l-dongwu bg-dongwu-soft; }
+  .policy-warning { @apply my-2; }
+  .v8-warning-cell { @apply bg-ginkgo-soft text-ink; }
+  .policy-official { @apply border-t-2 border-t-lake bg-lake-soft; }
+  .policy-official > summary { @apply text-base text-lake; }
+  .v8-month { @apply flex min-h-32 flex-col gap-2 hover:border-lake; }
+  .v8-event { @apply min-w-0 rounded-panel border border-stone bg-white p-4; overflow-wrap: anywhere; }
+  .v8-event[data-relevant="true"] { @apply border-l-4 border-l-pine; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.v8-jump a:focus) { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v8-details > summary svg { transition: none; }
 }

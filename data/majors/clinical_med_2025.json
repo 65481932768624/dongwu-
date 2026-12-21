@@ -6,7 +6,7 @@
   "degree": "医学学士",
   "duration_years": 5,
   "total_credits_required": 216,
-  "credits_note": "苏州医学院临床医学为五年制（10个学期，总学分参考区间200-230学分）。为兼容系统课程拓扑校验（recommended_semester 1-8），本文件将基础医学与临床理论课程按第1-8学期排布，并在第8学期课程description中明确标注“五年制第9-10学期为附属医院全脱产毕业临床轮转实习与出科考核阶段”。具体以苏州医学院当年本科教学手册为准。",
+  "credits_note": "五年制共10学期。第五学年安排附属医院毕业轮转实习及期末毕业考核。为便于按学期规划，跨学期课程合计12学分按两学期均分作估算，实际记载以本届培养方案与教务成绩单为准。",
   "curriculum_requirements": {
     "total_credits_required": 216.0,
     "general_elective_credits_min": 10.0,
@@ -636,9 +636,9 @@
     },
     {
       "course_id": "MED407",
-      "name": "临床技能（Ⅲ-Ⅳ）与毕业轮转实习（含第9-10学期）",
-      "credits": 12.0,
-      "recommended_semester": 8,
+      "name": "毕业临床轮转实习（上）",
+      "credits": 6.0,
+      "recommended_semester": 9,
       "module": "实践教学",
       "prerequisites": [
         "MED401",
@@ -651,7 +651,18 @@
         "全科轮转实操",
         "执业医师前置考核"
       ],
-      "description": "【五年制说明】为兼容1-8学期校验暂挂第8学期；实际涵盖第五学年（第9-10学期）在附属医院开展的全脱产临床毕业轮转实习、OSCE综合考核及毕业论文/综述答辩。"
+      "description": "第五学年第9学期在附属医院开展全脱产临床轮转实习。"
+    },
+    {
+      "course_id": "MED407B",
+      "name": "毕业临床轮转实习（下）、OSCE与毕业论文（综述）",
+      "credits": 6.0,
+      "recommended_semester": 10,
+      "module": "实践教学",
+      "prerequisites": ["MED407"],
+      "is_core": true,
+      "skills_gained": ["临床操作", "临床病例分析", "医学综述"],
+      "description": "第10学期继续临床轮转，参加毕业临床技能操作考试（OSCE），按培养要求完成毕业论文或综述。"
     }
   ],
   "transfer_rules": {

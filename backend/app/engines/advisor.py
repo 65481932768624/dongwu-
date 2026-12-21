@@ -9,8 +9,9 @@ from ..schemas import (
     CitedSource, DirectionItem, OutletItem, PoliciesBundle,
 )
 from .intent_nlu import discipline_skill_bucket, understand_query
+from ..career_sources import PORTAL_VERIFIED_AT
 from .recommender import (
-    GRADE_LABELS, direction_matches, exclusion_penalty, filter_outlets, key, major_match, match_direction_resources,
+    GRADE_LABELS, direction_matches, exclusion_penalty, filter_outlets, key, major_fit, major_match, match_direction_resources,
     outlet_skills, recommend_labs, skill_tokens, term_in,
 )
 
@@ -334,7 +335,8 @@ def advisor_intent(request: AdvisorChatRequest, data: DataSnapshot, index: list[
                          key(" ".join([*signals["canonical_intents"], *signals["keywords"]])))
             policies.extend(policy_matches(expansion,
                                            index, allowed_tabs={tab})[:1])
-    career_intent = signals["career_filters"] or signals["excluded_career_filters"] or signals["interview_prep"]
+    career_intent = (signals["career_filters"] or signals["excluded_career_filters"] or signals["interview_prep"]
+                     or FRESH_GRAD_CUE.search(message))
     if career_intent and any(row["policy_tab"] in signals["policy_tabs"] for row in policies):
         return "policy_guidance", [], [row for row in policies if row["policy_tab"] in signals["policy_tabs"]]
     if signals["competition_ids"] or signals["competition_tracks"] or signals["gentle_notes"] or career_intent:
@@ -381,6 +383,39 @@ def related_policy_rows(directions, index, limit=2):
 
 
 CAREER_CUE_PATTERN = r"就业|工作|实习|岗位|校招|秋招|求职|职业|面试|\bjd\b"
+FRESH_GRAD_CUE = re.compile(
+    r"应届生(?:招聘|校招|要求|条件|门槛|怎么准备|要会什么|需要什么技能)|应届(?:毕业)?生.{0,12}(?:要求|门槛|笔试|考什么)"
+    r"|(?:校招|校园招聘|秋招|春招).{0,12}(?:笔试|测评|考试|考什么|要求)|机考"
+)
+
+
+FRESH_GRAD_REFERENCE = "应届生校招核心备考参考（对照主流企业公开校招口径整理，具体届别与笔面试形式请以目标单位当届官网公告为准）"
+FRESH_GRAD_PROMPT = "如果你有目标岗位，可以告诉我岗位名称，我会按该岗位细化备考建议。"
+ROLE_LANGUAGES = {"python", "java", "golang", "cpp", "csharp", "javascript", "typescript", "rust", "kotlin", "swift"}
+ROLE_TERMS = re.compile(r"后端|前端|笔译|口译|本地化|公务员|选调|律师|法务|医师|护理|会计|审计|测试|产品经理")
+
+
+def fresh_grad_query(message):
+    return skill_tokens(message) & ROLE_LANGUAGES, set(ROLE_TERMS.findall(message))
+
+
+def fresh_grad_role_score(row, query):
+    languages, roles = query
+    known = skill_tokens(row.title)
+    if languages and not languages.intersection(known):
+        return -1
+    target = row.title + row.category
+    overlap = sum(role in target for role in roles)
+    if roles and not overlap:
+        return -1
+    return 10 * len(languages.intersection(known)) + overlap
+
+
+def fresh_grad_citations(row):
+    if row.fresh_grad_requirements is None:
+        return []
+    return [CitedSource(title=link.name, url=link.url, status="官方招聘入口", collected_at=PORTAL_VERIFIED_AT)
+            for link in row.fresh_grad_requirements.recruitment_source_links]
 
 
 def rank_outlets(data, major_id, message, directions=(), *, include_fallback=False, excluded_keywords=(),
@@ -398,18 +433,31 @@ def rank_outlets(data, major_id, message, directions=(), *, include_fallback=Fal
         names = [key(part) for part in re.split(r"[/（(]", row.title) if len(part.strip()) > 2]
         exact = any(term_in(name, message) for name in names)
         skills = key(" ".join(outlet_skills(row)))
-        related = major and major_match(row.related_majors, major_id, major.major_name)
-        return (60 * exact + 12 * bool(related) + matches.get(row.outlet_id, 0)
+        related = major_fit(row.related_majors, major_id, major.major_name) if major else 0
+        return (60 * exact + 5 * related + matches.get(row.outlet_id, 0)
                 + 8 * (row.category in preferred_categories)
                 + 8 * (interview_prep and bool(row.interview_rounds))
                 + min(20, 4 * len(words & _query_words(title))) + min(10, len(words & _query_words(skills)))
                 - exclusion_penalty(excluded_keywords, row.title, row.role_summary, skills, *row.jd_core_requirements))
 
     candidates = filter_outlets(data, **career_filters) if career_filters else data.outlets
-    ranked = sorted((row for row in candidates if not any(
+    candidates = [row for row in candidates if not any(
         getattr(row, field) in values for field, values in (excluded_career_filters or {}).items()
-    )), key=score, reverse=True)
-    if include_fallback or career_filters or excluded_career_filters or interview_prep or re.search(CAREER_CUE_PATTERN, message):
+    )]
+    if FRESH_GRAD_CUE.search(message):
+        query = fresh_grad_query(message)
+        exact_names = {row.outlet_id for row in candidates if key(row.title) in message}
+        candidates = [row for row in candidates if row.fresh_grad_requirements]
+        if any(query) or exact_names:
+            return sorted((row for row in candidates if row.outlet_id in exact_names or fresh_grad_role_score(row, query) >= 0),
+                          key=lambda row: (row.outlet_id in exact_names, fresh_grad_role_score(row, query), score(row)), reverse=True)[:5]
+        if major:
+            return sorted((row for row in candidates if major_fit(row.related_majors, major_id, major.major_name) >= 2),
+                          key=lambda row: (major_fit(row.related_majors, major_id, major.major_name), score(row)), reverse=True)[:5]
+        return []
+    ranked = sorted(candidates, key=score, reverse=True)
+    if (include_fallback or career_filters or excluded_career_filters or interview_prep
+            or re.search(CAREER_CUE_PATTERN, message) or FRESH_GRAD_CUE.search(message)):
         return ranked[:5]
     return [row for row in ranked if matches.get(row.outlet_id) or score(row) >= 60][:5]
 
@@ -466,7 +514,19 @@ def competition_citations(competitions):
             for row in competitions if is_http_url(row.official_url or row.source_url)]
 
 
-def outlet_guidance(outlet: OutletItem, career_filters: dict[str, str], interview_prep: bool) -> str:
+def fresh_grad_highlights(outlet: OutletItem) -> list[str]:
+    if (requirements := outlet.fresh_grad_requirements) is None:
+        return []
+    lines = [FRESH_GRAD_REFERENCE]
+    if requirements.campus_exam_format:
+        lines.append(f"典型校招考核形式：{requirements.campus_exam_format}")
+    if requirements.must_pass_core:
+        lines.extend(["应届生核心备考主题", *(f"• {item}" for item in requirements.must_pass_core[:2])])
+    return lines
+
+
+def outlet_guidance(outlet: OutletItem, career_filters: dict[str, str], interview_prep: bool, *,
+                    fresh_grad: bool = False) -> str:
     lines = [f"可以先对照「{outlet.title}」准备。"]
     if ("degree_preference" in career_filters or interview_prep) and outlet.degree_note:
         lines.append(f"{outlet.degree_preference}。{outlet.degree_note}")
@@ -474,6 +534,8 @@ def outlet_guidance(outlet: OutletItem, career_filters: dict[str, str], intervie
         lines.append(f"{outlet.cross_major_difficulty}。{outlet.cross_major_bridge}")
     if "suzhou_ecosystem_fit" in career_filters and outlet.suzhou_cluster_note:
         lines.append(f"{outlet.suzhou_ecosystem_fit}。{outlet.suzhou_cluster_note}")
+    if fresh_grad:
+        lines.extend(fresh_grad_highlights(outlet))
     if interview_prep and outlet.interview_rounds:
         lines.append("校招面试备考")
         for stage in outlet.interview_rounds:
@@ -610,18 +672,27 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
     ) for row in policies if is_http_url(row["source_url"]))
     career_filters, interview_prep = signals["career_filters"], signals["interview_prep"]
     excluded_career_filters = signals["excluded_career_filters"]
+    fresh_grad = bool(FRESH_GRAD_CUE.search(signals["positive_text"]))
     outlets = rank_outlets(data, request.major_id, signals["positive_text"], directions, excluded_keywords=excluded,
                            career_filters=career_filters, interview_prep=interview_prep,
                            excluded_career_filters=excluded_career_filters)
-    if career_filters or excluded_career_filters or interview_prep:
+    if career_filters or excluded_career_filters or interview_prep or fresh_grad:
         if outlets:
             lead = outlets[0]
-            guidance = outlet_guidance(lead, career_filters, interview_prep)
+            guidance = outlet_guidance(lead, career_filters, interview_prep, fresh_grad=fresh_grad)
+            if fresh_grad:
+                citations.extend(fresh_grad_citations(lead))
+                if not any(fresh_grad_query(signals["positive_text"])) and key(lead.title) not in signals["positive_text"]:
+                    guidance += "\n" + FRESH_GRAD_PROMPT
+                    questions.insert(0, "你想准备哪个校招岗位？")
             reply = reply + "\n" + guidance if signals["competition_ids"] or signals["competition_tracks"] or mode == "policy_guidance" else guidance
             citations.append(CitedSource(title=lead.title, url=lead.source_url,
                                          status=lead.confidence_status, collected_at=lead.collected_at))
             if interview_prep and lead.interview_rounds:
                 actions.insert(0, "按三轮校招面试练习，用自己的项目证据复盘每道题。")
+        elif fresh_grad:
+            reply += "\n" + FRESH_GRAD_PROMPT
+            questions.insert(0, "你想准备哪个校招岗位？")
         elif career_filters or excluded_career_filters:
             reply += "\n岗位库暂时没有同时符合这些条件的条目，可以先选择一项最重要的条件。"
     return AdvisorChatResponse(
@@ -1029,6 +1100,13 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
         summary += "按你选择的学业节奏和每周时间预算，先安排一个可完成的小任务。"
     if competition_intent and selected_competitions:
         summary += "\n" + competition_schedule(selected_competitions)
+    fresh_grad = bool(FRESH_GRAD_CUE.search(signals["positive_text"]))
+    portal_sources = []
+    if outlets and fresh_grad:
+        summary += "\n" + outlet_guidance(outlets[0], {}, False, fresh_grad=True)
+        portal_sources = fresh_grad_citations(outlets[0])
+    if fresh_grad and (not outlets or not any(fresh_grad_query(signals["positive_text"])) and key(outlets[0].title) not in signals["positive_text"]):
+        summary += "\n" + FRESH_GRAD_PROMPT
     questions = [f"我的{chosen.major_name}培养方案中，哪些课可以作为下一步的基础？",
                  "怎样把推荐的竞赛或课题组安排到这个学期？"]
     if outlets:
@@ -1036,7 +1114,7 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
     summary += "".join(f"\n{card['title']}：{card['official_policy_text']}" for card in cards if card.get("official_policy_text"))
     safe, output_passed = sanitize_advisor_output(guardrail, {
         "reply": summary, "follow_up_questions": questions, "policy_cards": cards,
-        "cited_sources": [source.model_dump() for source in competition_citations(selected_competitions)],
+        "cited_sources": [source.model_dump() for source in [*competition_citations(selected_competitions), *portal_sources]],
         "top_three_actions": grounded_takeaways(directions=directions, labs=selected_labs,
                                                competitions=selected_competitions if competition_intent else (), policies=cards, outlets=outlets),
         "understood_signals": signals["understood_signals"], "excluded_notes": signals["gentle_notes"],

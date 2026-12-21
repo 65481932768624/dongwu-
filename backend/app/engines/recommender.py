@@ -154,14 +154,29 @@ def match_direction_resources(direction: DirectionItem, data: DataSnapshot) -> D
     )
 
 
+def major_key(value: str) -> str:
+    return re.sub(r"(?:\([^()]*\)\s*)+$", "", key(value)).strip()
+
+
+def major_fit(related: list[str], major_id: str, major_name: str) -> int:
+    identity = {major_key(major_id), major_key(major_name)} - {""}
+    names = [major_key(value) for value in related]
+    if names and names[0] in identity:
+        return 3
+    if identity.intersection(names):
+        return 2
+    if any(re.match(r"^(?:全学科|全专业|不限)", name) for name in names):
+        return 1
+    return 0
+
+
 def major_match(related: list[str], major_id: str, major_name: str) -> bool:
-    return not major_id or bool({key(major_id), key(major_name), "全学科", "全专业", "不限"}
-                                & {key(value) for value in related if value.strip()})
+    return not major_id or major_fit(related, major_id, major_name) > 0
 
 
 def skill_matches(skill: str, current: list[str]) -> bool:
-    aliases = {key(skill), *[key(part) for part in re.split(r"[/／、]", skill) if part.strip()]}
-    return any(key(value) in aliases for value in current if value.strip())
+    required = skill_tokens(skill)
+    return any(required & skill_tokens(value) for value in current)
 
 
 def all_lab_skills(lab: LabItem) -> list[str]:
@@ -180,33 +195,106 @@ def exclusion_penalty(keywords, *values) -> int:
 
 GENERIC_SKILL_STOP = {
     "基础", "入门", "工具", "技能", "核心", "实验", "项目", "能力", "研究",
-    "案例分析", "案例分", "例分析", "理论素养", "人文素养", "伦理", "法规",
-    "沟通", "协作", "方法", "思维", "应用", "原理", "概论", "导论",
+    "案例分析", "理论素养", "人文素养", "政治素养", "职业伦理", "伦理", "法规",
+    "沟通", "协作", "方法", "思维", "应用", "原理", "概论", "导论", "编程", "模拟",
+    "分析", "管理", "系统", "设计", "理论", "素养", "写作", "开发", "处理", "运营",
+    "测试", "评估", "规范", "安全", "工作", "常识", "实务", "实战", "精通", "扎实",
+    "掌握", "了解", "熟悉", "技术", "工程", "数据", "模型", "控制", "视觉", "网络", "软件", "硬件",
+    "数据处理", "编程基础", "研究方法", "基础知识",
+    "go", "ps", "id", "ae", "md", "and", "or", "with",
 }
 
 
 SKILL_ALIASES = {
-    "typescript": ("ts",), "javascript": ("js", "ecmascript"), "c++": ("cpp", "c/c++"),
-    "python": ("py",), "机器学习": ("ml", "machine learning"), "深度学习": ("dl", "deep learning"),
+    "typescript": ("ts",), "javascript": ("js", "ecmascript", "es6"), "python": ("py", "python3"),
+    "html": ("html5",), "css": ("css3",),
+    "c_lang": ("c语言", "c/c++"), "cpp": ("c++", "c/c++", "c++11", "c++14", "c++17", "c++20"), "csharp": ("c#",),
+    "r_lang": ("r语言",), "golang": ("go语言",),
+    "ai": ("人工智能", "artificial intelligence"), "机器学习": ("ml", "machine learning"),
+    "深度学习": ("dl", "deep learning"), "llm": ("大语言模型", "大模型", "large language model"),
+    "nlp": ("自然语言处理", "natural language processing"),
+    "cv": ("计算机视觉", "机器视觉", "computer vision"),
+    "sql": ("mysql", "postgresql", "postgres", "sqlite", "结构化查询语言"),
     "react": ("react.js", "reactjs"), "vue": ("vue.js", "vuejs", "vue2", "vue3"),
-    "node.js": ("nodejs",),
+    "node.js": ("nodejs",), "spring boot": ("springboot",), "docker": ("dockerfile",),
+    "kubernetes": ("k8s",), "单片机": ("mcu", "stm32", "esp32"), "嵌入式": ("embedded systems",),
+    "fpga": ("现场可编程门阵列",), "verilog": ("systemverilog",), "pcb": ("电路板", "印制电路板"),
+    "ros": ("ros2", "ros 2"), "plc": ("可编程逻辑控制器", "工业控制"),
+    "matlab": ("mat lab",), "simulink": ("simu link",), "cad": ("计算机辅助设计", "autocad", "solidworks"),
+    "unity": ("unity3d",), "图形学": ("计算机图形学", "computer graphics"),
+    "figma": (), "ui设计": ("ui 设计", "用户界面设计", "ui"), "交互设计": ("interaction design", "ux design", "ux"),
+    "photoshop": ("adobe photoshop",), "illustrator": ("adobe illustrator",),
+    "premiere": ("adobe premiere pro", "adobe premiere", "premiere pro"),
+    "after effects": ("adobe after effects", "ae动效", "ae 动效"),
+    "indesign": ("adobe indesign",), "blender": (), "c4d": ("cinema 4d", "cinema4d"),
+    "字体排版": ("网格排版", "版式设计"), "spss": ("ibm spss",), "stata": (),
+    "计量经济学": ("econometrics",), "cpa": ("注册会计师",), "财务分析": ("financial analysis",),
+    "法考": ("法律职业资格考试", "法律职业资格证"),
+    "法律检索": ("法条检索", "juristic research", "legal research"),
+    "catti": ("翻译专业资格",), "trados": ("sdl trados",),
+    "笔译": ("笔口译", "口笔译", "书面翻译"), "口译": ("笔口译", "口笔译", "同声传译", "交替传译"),
+    "本地化": ("l10n", "localization"), "临床": ("临床医学", "clinical medicine"),
+    "医学影像": ("radiology", "medical imaging"), "护理": ("nursing",),
+    "教学设计": ("instructional design",), "教师资格证": ("教资",), "行测": ("行政职业能力测验",),
+    "申论": (), "公文写作": ("公文撰写",), "公共管理": ("public administration",),
+    "公共政策": ("政策研究", "政策分析", "public policy"),
+    "public_relations": ("公关", "公共关系", "public relations"), "pull_request": ("pull request",),
+    "生物信息学": ("bioinformatics",), "概率统计": ("概率论与数理统计", "概率与统计"),
 }
+
+
+ASCII_SKILL = re.compile(r"(?<![a-z0-9_+#])[a-z0-9]+(?:[._-][a-z0-9]+)*(?:\+\+|#)?")
+CJK_SKILL = re.compile(r"[\u3400-\u9fff]{2,}")
+ADOBE_CONTEXT = re.compile(r"illustrator|photoshop|indesign|版式|插画|(?<!计算机)(?<!机器)视觉|平面")
+PREMIERE_CONTEXT = re.compile(r"premiere|after effects|剪辑|视频制作|动效|(?<![a-z0-9])ae(?![a-z0-9])")
+PR_CONTEXT = (
+    (re.compile(r"公关|公共关系|public relations|媒体关系|舆情"), "public_relations"),
+    (re.compile(r"pull request|代码审查|开源|(?<![a-z0-9])github(?![a-z0-9])"), "pull_request"),
+    (PREMIERE_CONTEXT, "premiere"),
+)
+EXPLICIT_LANGUAGE_TOKENS = {"c_lang", "csharp", "r_lang"}
+ALIAS_TOKENS: dict[str, set[str]] = {}
+for canonical, aliases in SKILL_ALIASES.items():
+    for alias in aliases if canonical in EXPLICIT_LANGUAGE_TOKENS else (canonical, *aliases):
+        ALIAS_TOKENS.setdefault(alias, set()).add(canonical)
+ALIAS_PATTERNS = {
+    "法考": r"(?<!算)法考",
+    "行测": r"(?<!并)行测(?!试)",
+}
+SKILL_PHRASES = re.compile("|".join(
+    ALIAS_PATTERNS.get(alias, (r"(?<![a-z0-9_+#])" if alias[0].isascii() else "")
+                       + re.escape(alias) + (r"(?![a-z0-9_+#])" if alias[-1].isascii() else ""))
+    for alias in sorted(ALIAS_TOKENS, key=lambda term: (-len(term), term))
+))
 
 
 @lru_cache(maxsize=8192)
 def skill_tokens(value: str) -> frozenset[str]:
     text = key(value)
-    aliases = {group for group, terms in LAB_SKILL_ALIASES.items() if any(term_in(term, text) for term in terms)}
-    canonical = text
-    for name, terms in SKILL_ALIASES.items():
-        for term in terms:
-            canonical = ascii_term(term).sub(lambda _: name, canonical)
-    tokens = set(re.findall(r"[a-z][a-z0-9+#.]*|[\u3400-\u9fff]{2,}", canonical))
-    tokens.update(name for name in SKILL_ALIASES if term_in(name, canonical))
-    for token in tuple(tokens):
-        if not token.isascii():
-            tokens.update(token[i:i + 3] for i in range(len(token) - 2))
-    return frozenset((tokens | aliases) - GENERIC_SKILL_STOP)
+    tokens = set()
+
+    def canonicalize(match: re.Match[str]) -> str:
+        tokens.update(ALIAS_TOKENS[match[0]])
+        return " " * len(match[0])
+
+    remaining = SKILL_PHRASES.sub(canonicalize, text)
+    tokens.update(token for token in ASCII_SKILL.findall(remaining)
+                  if len(token) > 1 and token not in EXPLICIT_LANGUAGE_TOKENS and token != "pr"
+                  and any(char.isalpha() for char in token))
+    tokens.update(match[0] for match in CJK_SKILL.finditer(text) if " " not in remaining[match.start():match.end()])
+    if ascii_term("go").search(text) and (text == "go" or re.search(
+            r"后端|云原生|语言|编程|开发|技术栈|grpc|gin|java|python|golang|\bgo\s*/|/\s*go\b", text)):
+        tokens.add("golang")
+    if ADOBE_CONTEXT.search(text):
+        if ascii_term("ai").search(text) or "平面设计" in text:
+            tokens.add("illustrator")
+        if not re.search(r"人工智能|artificial intelligence", text):
+            tokens.discard("ai")
+    if ascii_term("pr").search(text):
+        meanings = {meaning for cue, meaning in PR_CONTEXT if cue.search(text)}
+        if len(meanings) == 1:
+            tokens.update(meanings)
+    return frozenset(tokens - GENERIC_SKILL_STOP)
 
 
 def is_general_course(module: str) -> bool:
@@ -278,9 +366,27 @@ def filter_labs(data: DataSnapshot, college: str = "", major_id: str = "", skill
                    for value in LAB_SKILL_ALIASES.get(key(skill), (skill,)))]
 
 
+def outlet_required_skills(outlet: OutletItem) -> list[str]:
+    required = [skill for skill in outlet.must_have_skills if skill.strip()]
+    unique = {}
+    for skill in required or outlet.hard_skills_matrix.get("must_have", []):
+        if label := key(skill):
+            unique.setdefault(skill_tokens(skill) or label, skill.strip())
+    return list(unique.values())
+
+
 def outlet_skills(outlet: OutletItem) -> list[str]:
-    return [*outlet.must_have_skills, *outlet.bonus_skills,
-            *(skill for skills in outlet.hard_skills_matrix.values() for skill in skills)]
+    return [*outlet_required_skills(outlet), *outlet.bonus_skills,
+            *(skill for group, skills in outlet.hard_skills_matrix.items() if group != "must_have" for skill in skills)]
+
+
+def fresh_grad_search_fields(outlet: OutletItem) -> tuple[str, ...]:
+    requirements = outlet.fresh_grad_requirements
+    if requirements is None:
+        return ()
+    return (requirements.target_grad_profile, requirements.campus_exam_format,
+            *requirements.must_pass_core, *requirements.resume_plus_points, *requirements.not_required_for_fresh_grad,
+            *requirements.recruitment_sources)
 
 
 def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q: str = "",
@@ -292,14 +398,14 @@ def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q
                if major_match(outlet.related_majors, major.major_id if major else major_id, major.major_name if major else major_id)
                and contains(category, outlet.category)
                and contains(industry_sector, outlet.industry_sector)
-               and contains(skill, *outlet_skills(outlet))
+               and (not key(skill) or skill_matches(skill, outlet_skills(outlet)))
                and (not key(degree_preference) or key(degree_preference) == key(outlet.degree_preference))
                and (not key(cross_major_difficulty) or key(cross_major_difficulty) == key(outlet.cross_major_difficulty))
                and (not key(suzhou_ecosystem_fit) or key(suzhou_ecosystem_fit) == key(outlet.suzhou_ecosystem_fit))
                and contains(q, outlet.title, outlet.outlet_id, outlet.role_summary, outlet.category, outlet.industry_sector,
                             outlet.degree_note, outlet.suzhou_cluster_note, *outlet.daily_workflow, *outlet.career_ladder,
                             *outlet_skills(outlet), *outlet.related_majors, *outlet.jd_core_requirements,
-                            *outlet.recommended_projects, *outlet.typical_employers)]
+                            *outlet.recommended_projects, *outlet.typical_employers, *fresh_grad_search_fields(outlet))]
     return sorted(matches, key=lambda outlet: not contains(q, outlet.title))
 
 
@@ -325,23 +431,45 @@ def filter_competitions(data: DataSnapshot, tier: str = "", major_id: str = "", 
                          *COMPETITION_ALIASES.get(competition.comp_id, ()))]
 
 
+OUTLET_RESOURCE_SUBJECTS = {
+    "公共管理与体制内": re.compile(r"公务员|选调|公共管理|公共政策|社会治理|基层治理|城市治理|地方政府|数字政府|政府改革|政务"),
+    "外语与国际业务": re.compile(r"翻译|口译|笔译|本地化|外语|英语|跨文化|跨境|国际传播|catti|trados"),
+    "语言服务与本地化": re.compile(r"翻译|口译|笔译|本地化|外语|英语|跨文化|catti|trados"),
+    "视觉与体验设计": re.compile(r"视觉(?:传达|设计|创意)|品牌|字体|包装|动效|动画|艺术设计|交互设计|ui/ux|"
+                            r"工业设计|数字媒体艺术|美术|广告艺术|产品设计|设计学|服装设计|剪辑"),
+    "AI与算法": re.compile(r"人工智能|机器学习|深度学习|推荐算法|数据科学|大数据|多模态|自然语言|数据智能|"
+                        r"算法|计算机视觉|(?<![a-z0-9])(?:ai(?!\s*办公)|pytorch|tensorflow|kaggle)(?![a-z0-9])"),
+}
+BIOMEDICAL_SUBJECT = re.compile(r"生物信息|生物医学|医学|医药|生命科学|肿瘤|测序|bioinformatics")
+
+
 def match_outlet_resources(outlet: OutletItem, data: DataSnapshot) -> OutletResourcesResponse:
     def tokens(fields):
         return set().union(*(skill_tokens(field) for field in fields)) - BROAD_TERMS
 
     topic = tokens((outlet.title, outlet.category))
-    core = tokens(outlet.must_have_skills) - topic
+    core = tokens(outlet_required_skills(outlet)) - topic
     supporting = tokens(outlet_skills(outlet)) - topic - core
     majors = {key(major) for major in outlet.related_majors if key(major)} - {"全专业", "全学科", "不限"}
+    discipline = OUTLET_RESOURCE_SUBJECTS.get("语言服务与本地化" if "本地化" in topic else outlet.category)
 
     def rank(rows, fields, limit, *, tiebreak=lambda row: 0):
         scored = []
         for row in rows:
             names, skills, related = fields(row)
+            identity = key(" ".join(names))
+            if outlet.category == "AI与算法" and BIOMEDICAL_SUBJECT.search(identity):
+                continue
+            discipline_fit = bool(discipline and discipline.search(identity))
+            if discipline and not discipline_fit:
+                continue
             subject = tokens(names)
             evidence = subject | tokens(skills)
             major_overlap = majors & {key(major) for major in related}
-            score = (5 * len(topic & subject) + 2 * len(topic & evidence) + 3 * len(core & evidence)
+            if not (discipline_fit or (topic | core) & subject or major_overlap and (topic | core | supporting) & evidence
+                    or core & evidence and supporting & evidence):
+                continue
+            score = (4 * discipline_fit + 5 * len(topic & subject) + 2 * len(topic & evidence) + 3 * len(core & evidence)
                      + len(supporting & evidence) + 2 * min(3, len(major_overlap)))
             if score:
                 scored.append((score, tiebreak(row), row))
@@ -357,8 +485,9 @@ def match_outlet_resources(outlet: OutletItem, data: DataSnapshot) -> OutletReso
             (row.lab_name, *row.research_directions), all_lab_skills(row), row.related_majors,
         ), 6),
         matched_directions=rank(data.directions.directions, lambda row: (
-            (row.name, row.domain_group, *row.related_outlet_keywords),
-            (*row.recommended_skills, *row.languages_and_tools, *DIRECTION_ALIASES.get(row.direction_id, ())),
+            (row.name,),
+            (*row.recommended_skills, *row.languages_and_tools, *row.related_outlet_keywords,
+             *DIRECTION_ALIASES.get(row.direction_id, ())),
             row.suitable_majors,
         ), 4),
     )
@@ -456,11 +585,13 @@ def recommend_pathways(request: PathwayRecommendRequest, data: DataSnapshot) -> 
     competitions.sort(key=lambda item: -item.match_score)
 
     outlets = filter_outlets(data, major_id=request.major_id)
+    required_by_outlet = {outlet.outlet_id: outlet_required_skills(outlet) for outlet in outlets}
     outlets.sort(key=lambda outlet: (
         -sum(contains(term, outlet.title, outlet.category, outlet.role_summary) for term in request.preferred_directions),
-        -sum(skill_matches(skill, skills) for skill in outlet.must_have_skills) / max(len(outlet.must_have_skills), 1),
+        -sum(skill_matches(skill, skills) for skill in required_by_outlet[outlet.outlet_id])
+        / max(1, len(required_by_outlet[outlet.outlet_id])),
     ))
-    core_skills = [skill for outlet in outlets[:3] for skill in outlet.must_have_skills]
+    core_skills = [skill for outlet in outlets[:3] for skill in required_by_outlet[outlet.outlet_id]]
     bonus_skills = [skill for outlet in outlets[:3] for skill in outlet.bonus_skills]
     if "research_lab" in request.goals:
         core_skills.extend(skill for item in labs[:2] for skill in item.lab.required_skills.core_tech)

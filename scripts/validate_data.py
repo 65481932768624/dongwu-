@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-v7.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
+v8.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
 Validates:
 - Valid JSON syntax across data/{majors,labs,competitions,pathways,policies}
 - Mandatory provenance fields (source_url, collected_at, confidence_status)
@@ -13,7 +13,9 @@ Validates:
 from __future__ import annotations
 
 import json
+import re
 import sys
+from datetime import date
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Any, List, Tuple
@@ -25,8 +27,12 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.app.experience_validation import complete_experiences
-from backend.app.catalog_privacy import catalog_privacy_issues, is_student_catalog
-from backend.app.llm.guardrail import OFFICIAL_AID_FILES, Guardrail, PHONE, SALARY_REDACTION
+from backend.app.career_sources import recruitment_source_links
+from backend.app.catalog_privacy import catalog_academic_names, catalog_privacy_issues, is_student_catalog
+from backend.app.data_loader import MAJOR_CATALOG
+from backend.app.engines.advisor import policy_destination
+from backend.app.llm.guardrail import EMAIL, OFFICIAL_AID_FILES, Guardrail, PHONE, SALARY_REDACTION
+from backend.app.schemas import FreshGradRequirements
 
 VALID_CONFIDENCE = {"已核实", "待核实", "未检索到"}
 POLICY_DECODER_TABS = {
@@ -34,6 +40,11 @@ POLICY_DECODER_TABS = {
     "military_service", "party_youth_league", "student_work_and_volunteer_strategy", "financial_aid",
     "scholarships", "entrepreneurship", "all_advancement",
 }
+KPI_TONES = {"dongwu", "lake", "pine", "ginkgo"}
+CALENDAR_CATEGORIES = {"选课学业", "保研", "考研", "竞赛大创", "就业实习", "考公选调", "党团奖助", "征兵入伍", "国际留学"}
+CALENDAR_URGENCIES = {"红线必办", "重点提前筹备", "常规关注"}
+CALENDAR_POLICY_VIEWS = {tab: policy_destination(tab)["policy_view"] for tab in POLICY_DECODER_TABS}
+CALENDAR_POLICY_VIEWS.update(credits="courses", gantt="competitions")
 EXPERIENCE_MODULES = {
     "life_simulator": dict, "persona_quiz": dict, "crossroads_debates": list,
     "college_directory_and_campuses": list, "lab_outreach_coach": dict, "achievement_badges": list,
@@ -64,11 +75,19 @@ CATALOG_MODULES = {
 }
 
 
-def scan_text_compliance(path: Path, data: Any, errors: List[str]) -> None:
+def scan_text_compliance(path: Path, data: Any, errors: List[str], *, major_names=None) -> None:
     rel = path.relative_to(ROOT)
-    if is_student_catalog(path):
+    if is_student_catalog(path) or path.parent.name == "labs":
+        if path.parent.name == "pathways":
+            if major_names is None:
+                major_names = read_major_names()
+        else:
+            major_names = None
         errors.extend(f"[{category}] {rel}.{location}: {message}"
-                      for location, category, message in catalog_privacy_issues(data))
+                      for location, category, message in catalog_privacy_issues(data, major_names=major_names,
+                          preserve_scholarship=path.name in OFFICIAL_AID_FILES,
+                          scan_names=path.parent.name in {"pathways", "policies"},
+                          verified_labs=(path.parent.name, path.name) == ("labs", "labs_suda.json")))
         return
     guardrail = Guardrail()
     official_aid = path.parent == DATA_DIR / "policies" and path.name in OFFICIAL_AID_FILES
@@ -84,8 +103,11 @@ def scan_text_compliance(path: Path, data: Any, errors: List[str]) -> None:
                 scan(child, f"{location}[{i}]")
         elif isinstance(value, (str, int)):
             text = str(value)
-            if PHONE.search(normalize("NFKC", text)):
+            normalized = normalize("NFKC", text)
+            if PHONE.search(normalized):
                 errors.append(f"[PRIVACY] {rel}.{location}: 发现疑似个人手机号")
+            if EMAIL.search(normalized):
+                errors.append(f"[PRIVACY] {rel}.{location}: 发现疑似私人邮箱")
             clean, _ = guardrail.filter_text(text, audit=False, free_text=False,
                                               preserve_scholarship=official_aid)
             if clean != text and SALARY_REDACTION in clean:
@@ -167,6 +189,10 @@ def nonempty_text(value) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def nonempty_text_list(value, minimum: int = 1) -> bool:
+    return isinstance(value, list) and len(value) >= minimum and all(map(nonempty_text, value))
+
+
 def has_rows(rows, minimum: int) -> bool:
     return isinstance(rows, list) and len(rows) >= minimum and all(isinstance(row, dict) and row for row in rows)
 
@@ -212,8 +238,22 @@ def validate_outlet_rows(rows: Any, label: str, errors: List[str]) -> list[str]:
                 errors.append(f"[OUTLETS] {item}: 缺少 {field}")
         for field in OUTLET_LIST_FIELDS:
             values = row.get(field)
-            if not isinstance(values, list) or not values or not all(map(nonempty_text, values)):
+            if not nonempty_text_list(values):
                 errors.append(f"[OUTLETS] {item}: 缺少有效 {field}")
+        fresh_grad = row.get("fresh_grad_requirements")
+        if not isinstance(fresh_grad, dict):
+            errors.append(f"[OUTLETS] {item}: 缺少 fresh_grad_requirements")
+        else:
+            for field, spec in FreshGradRequirements.model_fields.items():
+                if field == "recruitment_source_links":
+                    links = fresh_grad.get(field)
+                    labels = fresh_grad.get("recruitment_sources")
+                    if links is not None and (not nonempty_text_list(labels) or links != recruitment_source_links(labels)):
+                        errors.append(f"[OUTLETS] {item}: 招聘链接必须匹配已核验官方入口")
+                    continue
+                valid = nonempty_text if spec.annotation is str else nonempty_text_list
+                if not valid(fresh_grad.get(field)):
+                    errors.append(f"[OUTLETS] {item}: 缺少有效 fresh_grad_requirements.{field}")
         rounds = row.get("interview_rounds")
         if not has_rows(rounds, 3) or len(rounds) != 3 or any(
             not all(nonempty_text(stage.get(field)) for field in ("round", "focus"))
@@ -231,12 +271,93 @@ def validate_policy_decoders(data: Any, errors: List[str]) -> None:
     if not isinstance(guides, dict) or guides.keys() != POLICY_DECODER_TABS:
         errors.append("[POLICIES] policy_decoder_guides.json 必须包含全部 13 个政策标签")
         return
+    if data.get("version") != "8.0":
+        errors.append("[POLICIES] policy_decoder_guides.json 版本必须为 8.0")
     for tab, guide in guides.items():
-        if (not isinstance(guide, dict) or guide.get("tab_id") != tab or not guide.get("headline")
+        if not isinstance(guide, dict):
+            errors.append(f"[POLICIES] {tab}: 无效政策解读条目")
+            continue
+        if (guide.get("tab_id") != tab or not guide.get("headline")
                 or not isinstance(guide.get("plain_tldr"), dict) or not guide["plain_tldr"]
                 or any(not isinstance(guide.get(field), list) or not guide[field]
-                       for field in ("by_persona", "journey_steps", "top_five_pitfalls", "jargon_buster"))):
+                       for field in ("by_persona", "journey_steps", "top_five_pitfalls"))):
             errors.append(f"[POLICIES] {tab}: 缺少政策解读层")
+        cards = guide.get("kpi_cards")
+        if not has_rows(cards, 4) or len(cards) != 4 or any(
+            not all(nonempty_text(card.get(field)) for field in ("label", "value", "note", "tone"))
+            or card["tone"] not in KPI_TONES for card in cards
+        ):
+            errors.append(f"[POLICIES] {tab}: kpi_cards 必须包含 4 张有效卡片")
+        table = guide.get("comparison_table")
+        if not isinstance(table, dict) or not nonempty_text(table.get("title")):
+            errors.append(f"[POLICIES] {tab}: comparison_table 缺少标题或表格")
+        else:
+            columns, rows = table.get("columns"), table.get("rows")
+            if (not nonempty_text_list(columns) or not isinstance(rows, list) or not rows
+                    or any(not nonempty_text_list(row) or len(row) != len(columns) for row in rows)):
+                errors.append(f"[POLICIES] {tab}: comparison_table 的每行必须与列宽一致")
+        if not nonempty_text_list(guide.get("required_materials_checklist"), 4):
+            errors.append(f"[POLICIES] {tab}: required_materials_checklist 至少需 4 项")
+        for field, minimum, keys in (("deep_faq", 4, ("q", "a")), ("jargon_buster", 7, ("term", "plain_meaning"))):
+            rows = guide.get(field)
+            if not has_rows(rows, minimum) or any(not all(nonempty_text(row.get(key)) for key in keys) for row in rows):
+                errors.append(f"[POLICIES] {tab}: {field} 至少需 {minimum} 条完整记录")
+
+
+def validate_campus_calendar(data: Any, errors: List[str]) -> None:
+    events = data.get("events") if isinstance(data, dict) else None
+    if not has_rows(events, 96):
+        errors.append("[CALENDAR] campus_calendar_suda.json 必须包含至少 96 条事件")
+        return
+    if data.get("version") != "8.0" or data.get("total") != len(events):
+        errors.append("[CALENDAR] 校园日历版本必须为 8.0，total 必须与事件数一致")
+    categories = data.get("categories")
+    if (not nonempty_text_list(categories) or len(categories) != len(CALENDAR_CATEGORIES)
+            or set(categories) != CALENDAR_CATEGORIES
+            or {event["category"] for event in events if nonempty_text(event.get("category"))} != CALENDAR_CATEGORIES):
+        errors.append("[CALENDAR] 标签及事件必须覆盖全部 9 个类别")
+    seen_ids = set()
+    for index, event in enumerate(events):
+        label = f"[CALENDAR] events[{index}]"
+        event_id = event.get("event_id")
+        if not isinstance(event_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", event_id) or event_id in seen_ids:
+            errors.append(f"{label}: event_id 必须有效且唯一")
+        if isinstance(event_id, str):
+            seen_ids.add(event_id)
+        month = event.get("month")
+        if type(month) is not int or not 1 <= month <= 12:
+            errors.append(f"{label}: month 必须为 1 到 12 的整数")
+        if "occurrence_date" in event:
+            try:
+                raw_date = event["occurrence_date"]
+                occurrence = date.fromisoformat(raw_date)
+                if occurrence.isoformat() != raw_date or occurrence.month != month:
+                    raise ValueError("Invalid occurrence date")
+            except (TypeError, ValueError):
+                errors.append(f"{label}: occurrence_date 必须为该月的有效 ISO 日期")
+        for value in [event.get(key) for key in ("period_label", "title", "action_summary")]:
+            if not nonempty_text(value) or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", value):
+                errors.append(f"{label}: 日程文字为空或包含控制字符")
+        for field, options in (("category", CALENDAR_CATEGORIES), ("urgency", CALENDAR_URGENCIES)):
+            if not nonempty_text(event.get(field)) or event[field] not in options:
+                errors.append(f"{label}: 无效 {field}")
+        lead = event.get("prep_lead_days")
+        if type(lead) is not int or lead <= 0:
+            errors.append(f"{label}: prep_lead_days 必须为正整数")
+        tab = event.get("policy_tab")
+        if not nonempty_text(tab) or tab not in CALENDAR_POLICY_VIEWS or event.get("policy_view") != CALENDAR_POLICY_VIEWS[tab]:
+            errors.append(f"{label}: 无效 policy_view / policy_tab 跳转目标")
+        checklist = event.get("checklist_items")
+        if not nonempty_text_list(checklist) or any(re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", item) for item in checklist):
+            errors.append(f"{label}: checklist_items 不能为空或包含控制字符")
+
+
+def read_major_names() -> frozenset[str]:
+    try:
+        catalog = json.loads((DATA_DIR / "majors" / MAJOR_CATALOG).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        catalog = {}
+    return catalog_academic_names(catalog)
 
 
 def main() -> int:
@@ -245,16 +366,17 @@ def main() -> int:
     catalog_dags = set()
     detail_dags = set()
     deep_outlet_ids = []
+    major_names = read_major_names()
 
     json_files = sorted(DATA_DIR.rglob("*.json"))
     if not json_files:
         print("[FAIL] E:\\dongwu_xuetu\\data 下未找到任何 JSON 文件。")
         return 1
     for name in ("competitions/core_competitions.json", "policies/military_service_suda.json",
-                 "policies/policy_decoder_guides.json", "interactive/v6_experiences.json",
+                 "policies/policy_decoder_guides.json", "policies/campus_calendar_suda.json", "interactive/v6_experiences.json",
                  *[f"pathways/{name}" for name in sorted(OUTLET_SHARDS)]):
         if DATA_DIR / name not in json_files:
-            errors.append(f"[SCHEMA] 缺少 v7.0 数据文件 {name}")
+            errors.append(f"[SCHEMA] 缺少 v8.0 数据文件 {name}")
 
     for jf in json_files:
         rel = jf.relative_to(DATA_DIR)
@@ -264,7 +386,7 @@ def main() -> int:
         except json.JSONDecodeError as exc:
             errors.append(f"[JSON] {rel}: 解析失败 {exc}")
             continue
-        scan_text_compliance(jf, parsed, errors)
+        scan_text_compliance(jf, parsed, errors, major_names=major_names)
 
         top = rel.parts[0] if len(rel.parts) > 1 else ""
         if top == "majors":
@@ -315,6 +437,10 @@ def main() -> int:
             count = validate_list_or_wrapped(jf, parsed, "scholarships", errors)
             if jf.name == "policy_decoder_guides.json":
                 validate_policy_decoders(parsed, errors)
+            elif jf.name == "campus_calendar_suda.json":
+                validate_campus_calendar(parsed, errors)
+                if isinstance(parsed, dict) and isinstance(parsed.get("events"), list):
+                    count = len(parsed["events"])
         elif top == "interactive" and jf.name == "v6_experiences.json":
             count = len(EXPERIENCE_MODULES) if complete_experiences(parsed) else 0
             if not count:
@@ -329,7 +455,7 @@ def main() -> int:
         errors.append("[DAG] 目录标记必须与 28 个详细培养方案逐一对应")
     if len(deep_outlet_ids) != 260 or len(set(deep_outlet_ids)) != 260:
         errors.append("[OUTLETS] 四个岗位库分片必须合计包含 260 条唯一岗位")
-    print("=== 东吴学途参谋 v7.0 数据合规与结构校验报告 ===")
+    print("=== 东吴学途参谋 v8.0 数据合规与结构校验报告 ===")
     for name, count in stats:
         print(f"  - {name}: {count} 条")
 

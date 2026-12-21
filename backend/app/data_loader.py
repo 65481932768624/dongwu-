@@ -14,11 +14,13 @@ from pydantic import ValidationError
 
 from .engines.academic_graph import module_credit_totals
 from .experience_validation import complete_experiences
-from .catalog_privacy import catalog_privacy_issues, is_student_catalog
+from .career_sources import recruitment_source_links
+from .catalog_privacy import catalog_academic_names, catalog_privacy_issues, is_student_catalog
 from .llm.guardrail import OFFICIAL_AID_FILES, Guardrail
 from .schemas import (
     AllMajorsCatalogResponse, CatalogMajorItem, CompetitionItem, CourseItem, CrossMajorRole,
-    DirectionItem, DirectionsCatalogResponse, InterviewQuestionItem, InterviewRoundItem, LabItem, MajorPlan, ModuleRequirement,
+    DirectionItem, DirectionsCatalogResponse, FreshGradRequirements, InterviewQuestionItem, InterviewRoundItem,
+    LabItem, MajorPlan, ModuleRequirement,
     OutletItem, PaperItem, PoliciesBundle, RoadmapStage, TransferEquivalence, TransferRules,
     WhitelistCatalogMeta, WhitelistSummaryItem,
 )
@@ -296,6 +298,20 @@ def load_outlet(fields: dict) -> OutletItem | None:
         if round_item and round_item.round.strip():
             rounds.append(round_item)
     fields["interview_rounds"] = rounds
+    fresh_grad = fields.get("fresh_grad_requirements")
+    fields["fresh_grad_requirements"] = None
+    if isinstance(fresh_grad, dict):
+        normalized = {}
+        for key, field in FreshGradRequirements.model_fields.items():
+            if key == "recruitment_source_links":
+                continue
+            value = fresh_grad.get(key)
+            if field.annotation is str:
+                normalized[key] = value.strip() if isinstance(value, str) else ""
+            else:
+                normalized[key] = [item.strip() for item in as_list(value) if isinstance(item, str) and item.strip()]
+        normalized["recruitment_source_links"] = recruitment_source_links(normalized["recruitment_sources"])
+        fields["fresh_grad_requirements"] = validated(FreshGradRequirements, normalized)
     return validated(OutletItem, fields)
 
 
@@ -350,24 +366,39 @@ class DataLoader:
         self._snapshot = None
         self._outlet_counts: dict[Path, int] = {}
 
-    def _read(self, path: Path, *, strict: bool = True):
+    def _read(self, path: Path, *, strict: bool = True, major_names=None):
         raw = json.loads(path.read_text(encoding="utf-8-sig"))
         if not isinstance(raw, (dict, list)):
             raise ValueError("Expected a JSON object or array")
         if path.name == "v6_experiences.json" and not complete_experiences(raw):
             raise ValueError("Incomplete v7.0 experiences")
         if is_student_catalog(path):
-            if issues := catalog_privacy_issues(raw):
-                if not strict and path.parent.name == "pathways":
+            is_pathway = path.parent.name == "pathways"
+            if is_pathway and major_names is None:
+                catalog_path = self.data_dir / "majors" / MAJOR_CATALOG
+                catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig")) if catalog_path.is_file() else {}
+                major_names = catalog_academic_names(catalog)
+            if issues := catalog_privacy_issues(
+                raw, major_names=major_names if is_pathway else (),
+                preserve_scholarship=path.name in OFFICIAL_AID_FILES,
+                scan_names=path.parent.name in {"pathways", "policies"},
+            ):
+                if not strict and (is_pathway or path.parent.name == "policies"):
                     # Preserve live availability for legacy outlet imports after removing the private prose.
-                    return self._guardrail.clean_data(raw, free_text=True, preserve_public_email=True)
+                    return self._guardrail.clean_data(raw, free_text=True, major_names=major_names or (),
+                                                      preserve_scholarship=path.name in OFFICIAL_AID_FILES)
                 location, category, _ = issues[0]
                 raise ValueError(f"{path.name}: {category} at {location}")
             return raw
-        return self._guardrail.clean_data(
-            raw,
-            preserve_scholarship=path.name in OFFICIAL_AID_FILES,
-        )
+        verified_labs = (path.parent.name, path.name) == ("labs", "labs_suda.json")
+        if verified_labs:
+            # Lab rows may inherit published provenance from the collection.
+            rows = raw.get("labs") if isinstance(raw, dict) else raw
+            if isinstance(rows, list):
+                normalized = [{**row, **provenance(row, date.today(), raw)} if isinstance(row, dict) else row for row in rows]
+                raw = {**raw, "labs": normalized} if isinstance(raw, dict) else normalized
+        return self._guardrail.clean_data(raw, preserve_scholarship=path.name in OFFICIAL_AID_FILES,
+                                          verified_labs=verified_labs)
 
     def reload(self, *, force: bool = True, strict: bool = False) -> DataSnapshot:
         with self._lock:
@@ -409,9 +440,12 @@ class DataLoader:
             if self._snapshot is not None and (failed or (not strict and not force and signature == self._signature)):
                 return self._snapshot
             loaded = {}
+            major_names = catalog_academic_names({})
             for path in signatures:
                 try:
-                    loaded[path] = self._read(path, strict=strict)
+                    loaded[path] = self._read(path, strict=strict, major_names=major_names)
+                    if path == major_catalog_path and isinstance(loaded[path], dict):
+                        major_names = catalog_academic_names(loaded[path])
                 except (OSError, ValueError) as exc:
                     if strict:
                         raise ValueError(f"Invalid source data in {path.name}") from exc
@@ -593,6 +627,12 @@ class DataLoader:
             def policy_group(raw, key):
                 if isinstance(raw, list):
                     return {"items": policy_tree(items(raw, key, "policies"), path=key)}
+                if key == "financial_aid" and isinstance(raw, dict):
+                    summary = raw.get("detailed_summary")
+                    if isinstance(summary, dict) and isinstance(summary.get("stacking_matrix"), list):
+                        # Give the new table the same section shape and deep link as the aid modules.
+                        matrix = {"module_title": "奖助项目兼得规则", "stacking_matrix": summary["stacking_matrix"]}
+                        raw = {**raw, "detailed_summary": {**summary, "stacking_matrix": matrix}}
                 return policy_tree(raw, path=key) if isinstance(raw, dict) else {}
 
             if isinstance(all_advancement, dict) and "sections" in all_advancement and not isinstance(all_advancement["sections"], dict):

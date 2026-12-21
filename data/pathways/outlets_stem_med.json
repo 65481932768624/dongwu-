@@ -22,18 +22,19 @@
       "jd_core_requirements": [
         "1. 扎实掌握 Java 核心基础（集合框架、泛型、反射、注解、IO/NIO）与 JUC 并发编程（线程池、锁机制、AQS、volatile 与内存模型）",
         "2. 深入理解 JVM 原理，熟悉内存区域划分、类加载机制、常见 GC 算法与收集器（G1/ZGC），具备线上 OOM 与 CPU 飙高排查能力",
-        "3. 精通 Spring Boot、Spring Cloud Alibaba（Nacos/Sentinel/Seata/Gateway）、MyBatis-Plus 等企业级微服务技术栈",
+        "3. 扎实掌握 Spring Boot、Spring Cloud Alibaba（Nacos/Sentinel/Seata/Gateway）、MyBatis-Plus 等企业级微服务技术栈",
         "4. 熟练使用 MySQL（InnoDB 存储引擎、B+树索引、MVCC、锁与执行计划优化）与 Redis（数据结构、持久化、缓存击穿/雪崩治理、分布式锁）",
         "5. 熟悉至少一种消息中间件（RocketMQ/Kafka/RabbitMQ），理解消息可靠性投递、幂等性设计、削峰填谷与事务消息机制",
         "6. 掌握 Linux 常用命令、Docker 容器化、Git 协作规范及 RESTful/gRPC 接口设计，具备单元测试与生产监控排障意识"
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "Java核心与并发",
+          "Java与JUC并发",
           "JVM原理与调优",
           "Spring Boot/Cloud",
           "MySQL索引与事务",
-          "Redis缓存与分布式锁"
+          "Redis缓存设计",
+          "RocketMQ/Kafka"
         ],
         "tools_and_frameworks": [
           "IntelliJ IDEA",
@@ -59,12 +60,12 @@
         ]
       },
       "must_have_skills": [
-        "Java与JUC",
-        "JVM调优",
-        "Spring Cloud",
-        "MySQL",
-        "Redis",
-        "消息队列"
+        "Java与JUC并发",
+        "JVM原理与调优",
+        "Spring Boot/Cloud",
+        "MySQL索引与事务",
+        "Redis缓存设计",
+        "RocketMQ/Kafka"
       ],
       "bonus_skills": [
         "Netty",
@@ -220,7 +221,31 @@
         "GitHub公开1个Spring Cloud Alibaba微服务项目，含完整README架构图、Docker Compose一键启动与CI单测。",
         "附带JMeter/wrk压测对比报告（优化前后QPS、RT99、CPU曲线与JVM GC日志截图）。",
         "沉淀≥15篇排查笔记或LeetCode Hot 100手撕记录，涵盖MySQL执行计划与Arthas实战过程。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，计算机、软件工程、网工、信安、大数据等相关专业优先，英语四级及以上，不要求预先持有商业架构认证。",
+        "campus_exam_format": "线上机考（2–3道ACM模式算法题+计算机基础不定项选择题）+ 2轮技术面 + 主管/HR面；可额外练习AI辅助编程协作题。",
+        "must_pass_core": [
+          "JVM内存模型、垃圾收集器（G1/CMS/ZGC）与OOM/CPU排查基础",
+          "JUC线程池参数、锁升级、synchronized与AQS核心机制",
+          "MySQL B+树索引、MVCC、事务隔离级别与慢查询EXPLAIN分析",
+          "Redis缓存穿透/击穿/雪崩治理及RocketMQ/Kafka可靠性投递"
+        ],
+        "resume_plus_points": [
+          "一段互联网、金融科技或云计算大厂后端暑期实习（有线上QPS/延迟优化指标）",
+          "CCF CSP≥300分、蓝桥杯国奖、ICPC/CCPC区域赛奖牌或高质量开源PR",
+          "含高并发压测、分库分表或RAG/大模型API工程接入的真实部署项目"
+        ],
+        "not_required_for_fresh_grad": [
+          "不必死磕百万QPS多活异地容灾或大型金融核心全链路重建经验（社招才考察）",
+          "无需强求背诵全套中间件每一行源码，能讲清设计权衡与自己踩过的坑即可"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_go_cloud_backend",
@@ -236,7 +261,7 @@
       ],
       "role_summary": "使用 Go 语言研发高并发网络服务、微服务网关、容器编排控制器及云原生基础设施组件，服务于大规模实时通信、直播推送、云计算控制面等场景。",
       "jd_core_requirements": [
-        "1. 精通 Go 语言特性与底层原理（GMP 调度器、Channel 通信机制、Slice/Map 内存布局、三色标记 GC 与逃逸分析）",
+        "1. 扎实掌握 Go 语言特性与底层原理（GMP 调度器、Channel 通信机制、Slice/Map 内存布局、三色标记 GC 与逃逸分析）",
         "2. 熟练使用 Gin/Echo/Fiber 或 Kratos/Go-Zero 等主流 Web 与微服务框架，掌握 gRPC 与 Protobuf 协议开发",
         "3. 深入理解 Linux 网络模型（epoll/IO 多路复用）、TCP/UDP/HTTP2/HTTP3 及 TLS 协议交互细节",
         "4. 熟悉 MySQL、Redis、etcd 等存储与注册中心组件，掌握高并发场景下的限流、熔断、降级与服务发现",
@@ -245,11 +270,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "Go语言与GMP",
-          "gRPC/Protobuf",
+          "Go语言与GMP调度",
           "Linux网络编程",
-          "Docker/Kubernetes",
-          "MySQL/Redis/etcd"
+          "gRPC与Protobuf",
+          "Docker与Kubernetes",
+          "MySQL/Redis/etcd",
+          "pprof性能排查"
         ],
         "tools_and_frameworks": [
           "Gin/Go-Zero/Kratos",
@@ -273,11 +299,12 @@
         ]
       },
       "must_have_skills": [
-        "Go语言底层",
-        "高并发网络",
-        "gRPC",
-        "Docker与K8s",
-        "pprof调优"
+        "Go语言与GMP调度",
+        "Linux网络编程",
+        "gRPC与Protobuf",
+        "Docker与Kubernetes",
+        "MySQL/Redis/etcd",
+        "pprof性能排查"
       ],
       "bonus_skills": [
         "K8s Operator",
@@ -429,7 +456,31 @@
         "1个Go+gRPC+K8s完整部署的微服务或简易Operator仓库，含Helm Chart与Prometheus看板截图。",
         "附带pprof CPU/Heap火焰图对比分析文档，记录至少1次内存泄漏或锁竞争真实排查过程。",
         "向知名CNCF或Go开源项目提交过至少1次文档修复或Bugfix PR（加分验收项）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，计科、软工、网工、物联网等专业，扎实的操作系统与计算机网络基础，具备Linux命令行实操能力。",
+        "campus_exam_format": "字节/腾讯等线上ACM模式算法笔试（3–4道编程题+计网/OS选择题）+ 2–3轮手撕代码与场景设计技术面。",
+        "must_pass_core": [
+          "Go GMP调度模型、Channel底层结构、三色标记GC与逃逸分析",
+          "Linux epoll多路复用、TCP三次握手/拥塞控制及HTTP/2与gRPC原理",
+          "Docker隔离机制（Namespace/Cgroups）与K8s Pod/Deployment/Service调度",
+          "高并发限流熔断设计及使用pprof定位goroutine泄漏与内存热点"
+        ],
+        "resume_plus_points": [
+          "头部云厂商或内容平台Go后端/云原生暑期实习经历",
+          "给Kubernetes、etcd、Gin、Kratos等主流CNCF/Go开源仓库贡献过PR",
+          "蓝桥杯/ICPC/字节青训营优胜项目或完整可压测的微服务RPC框架Demo"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零开发生产级K8s Operator或大规模多集群调度器",
+          "无需背熟全部Service Mesh/eBPF内核细节，把基础并发与网络打透更关键"
+        ],
+        "recruitment_sources": [
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "腾讯校园招聘（join.qq.com）",
+          "阿里云与腾讯云校招官网"
+        ]
+      }
     },
     {
       "outlet_id": "stem_cpp_perf_av",
@@ -446,7 +497,7 @@
       ],
       "role_summary": "围绕极致性能与低延迟需求，基于现代 C++ 开发高性能后端引擎、音视频编解码与推拉流 SDK（RTC/直播）、桌面核心客户端或低延迟交易/仿真系统。",
       "jd_core_requirements": [
-        "1. 精通 C++11/14/17/20 新特性（智能指针、移动语义、右值引用、模板元编程、Lambda）及面向对象/内存管理模型",
+        "1. 扎实掌握 C++11/14/17/20 新特性（智能指针、移动语义、右值引用、模板元编程、Lambda）及面向对象/内存管理模型",
         "2. 深入理解操作系统底层（虚拟内存、进程线程同步、零拷贝、Cache 友好设计、无锁队列与原子操作）",
         "3. 掌握 Linux 高性能网络编程（Reactor/Proactor 模型、epoll、内存池、线程池、定时器轮），熟悉 TCP/UDP/QUIC/RTP/RTCP 协议",
         "4. 若面向音视频方向，熟悉 FFmpeg 编解码框架、H.264/H.265/AAC 原理、WebRTC 拥塞控制（GCC/NACK/FEC）及音视频同步策略",
@@ -456,10 +507,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "现代C++(11/17)",
-          "Linux系统与网络编程",
+          "Linux系统网络编程",
           "内存管理与并发",
-          "CMake构建",
-          "GDB/perf调优"
+          "CMake跨平台构建",
+          "FFmpeg/WebRTC基础",
+          "GDB与perf剖析"
         ],
         "tools_and_frameworks": [
           "FFmpeg/WebRTC",
@@ -484,11 +536,12 @@
         ]
       },
       "must_have_skills": [
-        "现代C++",
-        "Linux网络编程",
-        "并发与无锁优化",
-        "FFmpeg/WebRTC（方向选修）",
-        "GDB与perf"
+        "现代C++(11/17)",
+        "Linux系统网络编程",
+        "内存管理与并发",
+        "CMake跨平台构建",
+        "FFmpeg/WebRTC基础",
+        "GDB与perf剖析"
       ],
       "bonus_skills": [
         "SIMD优化",
@@ -640,7 +693,31 @@
         "GitHub展示1个CMake构建、零内存泄漏（ASan/Valgrind报告通过）的C++并发网络或音视频Demo。",
         "附带Wireshark抓包或perf火焰图优化报告，定量说明至少1项CPU/内存/延迟瓶颈的定位与修复。",
         "完成现代C++核心特性（移动语义/智能指针/原子操作/虚表布局）实验验证集。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（核心基础软件/编解码岗倾向硕士），计科、软工、电子、通信、自动化等专业，注重底层功底。",
+        "campus_exam_format": "华为软件机考（3题共600分ACM模式）或腾讯/字节C++笔试（算法题+OS/体系结构/指针内存题）+ 2–3轮底层原理与手撕面。",
+        "must_pass_core": [
+          "C++11/17智能指针、右值引用/移动语义、虚函数表布局与STL容器底层",
+          "虚拟内存、进程线程同步、零拷贝、锁粒度控制与无锁编程基础",
+          "Linux Reactor模型、epoll、TCP/UDP/RTP协议及弱网抗丢包机制",
+          "使用GDB、AddressSanitizer与perf定位段错误、内存泄漏与CPU瓶颈"
+        ],
+        "resume_plus_points": [
+          "ICPC/CCPC、CCF CSP高分或大厂基础架构/音视频/游戏引擎实习",
+          "独立实现过轻量HTTP服务器、协程调度器、简易播放器或FFmpeg推拉流工具",
+          "参与过WebRTC、FFmpeg、RocksDB、LevelDB等开源项目源码分析与优化"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生手写商用级H.266/AV1编码器或汇编级SIMD全套优化",
+          "无需同时精通Windows/Linux/iOS/Android全端音视频SDK适配"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "腾讯校园招聘（join.qq.com）",
+          "声网/大疆/字节音视频校招通道"
+        ]
+      }
     },
     {
       "outlet_id": "stem_python_eng",
@@ -657,7 +734,7 @@
       ],
       "role_summary": "使用 Python 构建高效率 Web 后端服务、自动化办公与运维工具、大规模数据采集清洗管道、内部效率平台及 AI 应用胶水层工程系统。",
       "jd_core_requirements": [
-        "1. 精通 Python3 语法与进阶特性（生成器、迭代器、装饰器、上下文管理器、类型注解 Type Hints 与异步 asyncio）",
+        "1. 扎实掌握 Python3 语法与进阶特性（生成器、迭代器、装饰器、上下文管理器、类型注解 Type Hints 与异步 asyncio）",
         "2. 理解 Python 底层机制（GIL 全局解释器锁、内存引用计数与分代回收、多进程/多线程/协程适用边界）",
         "3. 熟练掌握 FastAPI、Django 或 Flask 至少一种 Web 框架，能够编写规范的 OpenAPI 接口并配合 Pydantic 做数据校验",
         "4. 熟悉关系型数据库（PostgreSQL/MySQL）、Redis 缓存、Celery 异步任务队列及常用 ORM（SQLAlchemy）",
@@ -666,11 +743,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "Python3进阶与asyncio",
+          "Python3与asyncio",
           "FastAPI/Django",
-          "PostgreSQL/Redis",
+          "PostgreSQL与Redis",
           "pytest工程化测试",
-          "Docker与Linux"
+          "Docker与Linux",
+          "ETL与API集成"
         ],
         "tools_and_frameworks": [
           "FastAPI/Pydantic",
@@ -696,11 +774,12 @@
         ]
       },
       "must_have_skills": [
-        "Python3与异步编程",
+        "Python3与asyncio",
         "FastAPI/Django",
-        "SQL与Redis",
-        "pytest与工程规范",
-        "Linux/Docker"
+        "PostgreSQL与Redis",
+        "pytest工程化测试",
+        "Docker与Linux",
+        "ETL与API集成"
       ],
       "bonus_skills": [
         "Celery分布式任务",
@@ -853,7 +932,31 @@
         "1个采用uv/Poetry管理、含类型注解、Ruff检查与pytest（覆盖率≥80%）的FastAPI完整项目。",
         "提供Docker Compose一键拉起部署方案，集成PostgreSQL、Redis与Celery异步任务演示。",
         "附带接口并发压测或自动化脚本提效对比记录（含异常处理与监控日志截图）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，计科、软工、大数据、AI、信管等专业，关注工程规范、自动化意识与接口对接能力。",
+        "campus_exam_format": "线上编程笔试（2–3道Python/通用算法题+SQL/Linux基础题）+ 2轮工程项目深挖与现场写码面试。",
+        "must_pass_core": [
+          "Python GIL全局锁、引用计数与分代回收、装饰器、生成器与asyncio协程",
+          "FastAPI或Django REST接口开发、Pydantic参数校验与异步任务队列",
+          "SQL索引查询优化、ORM（SQLAlchemy）使用与Redis基础缓存设计",
+          "pytest单元测试、日志异常捕获、Docker镜像构建与Git规范协作"
+        ],
+        "resume_plus_points": [
+          "AI工程化、数据管道、内部效率平台或自动化工具链的实习/落地项目",
+          "在GitHub维护有完善文档、类型注解、CI工作流的开源Python工具包",
+          "具备对接大模型API、批处理ETL或合规数据采集调度的实战指标"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求同时精通底层C扩展编写和复杂分布式集群内核开发",
+          "无需背诵所有冷门第三方库API，能写出可读、可测、健壮的工程代码即可"
+        ],
+        "recruitment_sources": [
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_frontend_eng",
@@ -870,20 +973,21 @@
       ],
       "role_summary": "负责 Web 应用、中后台管理系统、数据可视化大屏与多端 H5 的架构设计与交互实现，兼顾页面性能、跨浏览器兼容性、工程化构建与无障碍体验。",
       "jd_core_requirements": [
-        "1. 精通 HTML5、CSS3（Flex/Grid、响应式布局、动画、BEM/Tailwind）、JavaScript（ES6+、原型链、闭包、事件循环、异步编程）",
+        "1. 扎实掌握 HTML5、CSS3（Flex/Grid、响应式布局、动画、BEM/Tailwind）、JavaScript（ES6+、原型链、闭包、事件循环、异步编程）",
         "2. 熟练掌握 TypeScript 类型系统（泛型、条件类型、类型守卫），能够建立严谨的前端接口与状态类型约束",
-        "3. 精通 React（Hooks、Fiber 原理、状态管理 Zustand/Redux）或 Vue3（Composition API、响应式原理、Pinia）至少一种主流框架",
+        "3. 扎实掌握 React（Hooks、Fiber 原理、状态管理 Zustand/Redux）或 Vue3（Composition API、响应式原理、Pinia）至少一种主流框架",
         "4. 熟悉现代前端工程化（Vite/Webpack、pnpm Workspace、ESLint/Prettier、CI/CD），理解 Tree-shaking、分包与懒加载优化",
         "5. 掌握浏览器渲染机制（重排/重绘、合成层、关键渲染路径）、Core Web Vitals 性能优化与 HTTP 缓存/CORS/XSS/CSRF 安全防护",
         "6. 具备良好的组件抽象能力、设计稿高保真还原意识，以及使用 Vitest/Playwright 进行单元与端到端测试的习惯"
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "HTML/CSS/ES6+",
-          "TypeScript",
-          "React或Vue3",
+          "JavaScript/ES6+",
+          "TypeScript类型系统",
+          "React或Vue3框架",
+          "CSS布局与还原",
           "Vite/Webpack工程化",
-          "浏览器原理与性能优化"
+          "浏览器渲染与安全"
         ],
         "tools_and_frameworks": [
           "React/Vue3",
@@ -909,11 +1013,12 @@
         ]
       },
       "must_have_skills": [
-        "JavaScript/TS",
-        "React/Vue3",
+        "JavaScript/ES6+",
+        "TypeScript类型系统",
+        "React或Vue3框架",
         "CSS布局与还原",
-        "前端工程化",
-        "性能优化与安全"
+        "Vite/Webpack工程化",
+        "浏览器渲染与安全"
       ],
       "bonus_skills": [
         "Next.js SSR",
@@ -1066,7 +1171,31 @@
         "线上部署1–2个可直接访问的高颜值React/Vue3+TS作品（含移动端适配与暗色/交互状态细节）。",
         "附带Lighthouse性能优化前后截图（Performance/Accessibility均≥90）与Bundle分析图。",
         "GitHub展示可复用的小型组件或Hooks库，包含TypeScript类型定义与Playwright冒烟测试。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，软工、计科、数媒、物联网、信管等专业，重视界面还原度、交互细节与前端工程素养。",
+        "campus_exam_format": "线上笔试（JS/CSS/计网选择题+2道算法或手写JS编程题）+ 2–3轮面试（常考手写防抖节流、Promise、深拷贝与布局实现）。",
+        "must_pass_core": [
+          "JS原型链、闭包、this指向、事件循环（宏任务/微任务）与Promise异步",
+          "TypeScript泛型与接口约束，React Hooks/Fiber或Vue3响应式/Composition API",
+          "CSS Flex/Grid响应式布局、浏览器的重排重绘机制与关键渲染路径优化",
+          "HTTP缓存、CORS跨域、XSS/CSRF安全防御与Vite/Webpack构建分包原理"
+        ],
+        "resume_plus_points": [
+          "字节/腾讯/阿里/美团前端暑期实习，或实际在线访问量高的Web应用作品",
+          "有React/Vue组件库封装、Canvas/WebGL可视化或跨端项目（如Flutter/小程序）",
+          "熟悉流式SSE交互、前端性能监控（Core Web Vitals）或Vitest/Playwright测试"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零编写商用级前端构建器或微前端基座引擎",
+          "不必同时精通Angular/React/Vue/Svelte全部框架，深耕其中1个即可"
+        ],
+        "recruitment_sources": [
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "腾讯校园招聘（join.qq.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_fullstack_dev",
@@ -1084,7 +1213,7 @@
       "role_summary": "打通产品前端交互、后端 API 服务、数据库建模、认证鉴权与云端部署全链路，能够独立完成从需求分析、架构设计到线上迭代的端到端交付。",
       "jd_core_requirements": [
         "1. 熟练掌握至少一套现代全栈组合（如 Next.js/TypeScript + Node.js/Prisma + PostgreSQL，或 Vue3 + Python FastAPI/Java Spring Boot）",
-        "2. 精通前端交互实现、响应式布局与状态管理，同时具备 RESTful/GraphQL/tRPC API 设计与服务端安全开发能力",
+        "2. 扎实掌握前端交互实现、响应式布局与状态管理，同时具备 RESTful/GraphQL/tRPC API 设计与服务端安全开发能力",
         "3. 掌握关系型数据库表结构建模、索引设计与迁移管理（Prisma/Drizzle/Alembic），熟悉 Redis 缓存与对象存储（S3/OSS）",
         "4. 理解现代认证授权体系（OAuth2.0、OIDC、JWT、Session、RBAC 权限模型）及常见 Web 漏洞防范",
         "5. 熟练使用 Docker、Nginx 反向代理、Linux 服务器运维、HTTPS 证书配置与 CI/CD 自动化发布流水线",
@@ -1093,9 +1222,10 @@
       "hard_skills_matrix": {
         "must_have": [
           "TypeScript全栈",
-          "React/Vue前端",
+          "React/Vue3前端",
           "Node/Python/Java后端",
-          "PostgreSQL/MySQL建模",
+          "PostgreSQL/MySQL",
+          "OAuth2与JWT鉴权",
           "Docker与CI/CD"
         ],
         "tools_and_frameworks": [
@@ -1122,11 +1252,12 @@
         ]
       },
       "must_have_skills": [
-        "前后端双栈开发",
-        "数据库建模",
-        "鉴权与安全",
-        "云端部署与Nginx",
-        "产品迭代思维"
+        "TypeScript全栈",
+        "React/Vue3前端",
+        "Node/Python/Java后端",
+        "PostgreSQL/MySQL",
+        "OAuth2与JWT鉴权",
+        "Docker与CI/CD"
       ],
       "bonus_skills": [
         "实时协同(CRDT)",
@@ -1279,7 +1410,31 @@
         "至少1个公网可访问、带真实用户流程（注册登录/核心增删改查/权限/异常提示）的全栈部署产品。",
         "公开代码仓库含ER关系图、数据库迁移脚本、环境变量模板与一键Docker部署文件。",
         "集成基础安全防护（参数校验/CORS/速率限制）与在线日志/错误告警接入截图。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，软工、计科、网工、信管、AI等专业，适合自驱力强、能端到端独立交付产品模块的应届生。",
+        "campus_exam_format": "线上编程笔试（数据结构算法+前后端基础综合题）或take-home小型MVP实战题 + 2轮全链路项目深挖面试。",
+        "must_pass_core": [
+          "至少一套完整前后端闭环栈（如Next.js+PG或Vue3+FastAPI/Spring Boot）",
+          "关系型数据库建模、索引设计、事务安全与对象存储/Redis基本使用",
+          "RESTful接口规范、OAuth2/JWT/RBAC鉴权与常见Web漏洞防护意识",
+          "Linux基础运维、Nginx反向代理、HTTPS配置及Docker自动化部署"
+        ],
+        "resume_plus_points": [
+          "拥有真实公网部署、带活跃用户或竞赛获奖的端到端Web/小程序产品",
+          "计算机设计大赛、大创国家级项目或大厂创新业务团队暑期实习",
+          "具备前后端接口类型共享、CI/CD流水线及AI应用流式集成经验"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求既达到资深DBA数据库内核水准又具备首席UI视觉设计能力",
+          "无需在简历里堆砌5套没上线过的玩具技术栈，精做一个上线项目更胜一筹"
+        ],
+        "recruitment_sources": [
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_android_dev",
@@ -1295,7 +1450,7 @@
       ],
       "role_summary": "负责 Android 手机应用、平板/穿戴端及智能汽车座舱（Android Automotive）客户端架构设计、UI 交互开发、内存与启动性能优化及原生系统能力适配。",
       "jd_core_requirements": [
-        "1. 精通 Kotlin 与 Java 语言，熟练运用 Kotlin 协程（Coroutines）、Flow 响应式流及泛型/反射特性",
+        "1. 扎实掌握 Kotlin 与 Java 语言，熟练运用 Kotlin 协程（Coroutines）、Flow 响应式流及泛型/反射特性",
         "2. 深入理解 Android 四大组件生命周期、Handler/Looper 消息机制、Binder IPC 跨进程通信与 View 绘制/事件分发机制",
         "3. 熟练掌握 Jetpack 组件库（ViewModel、Room、Navigation、Lifecycle、WorkManager）与 Jetpack Compose 声明式 UI",
         "4. 熟悉 MVVM/MVI 架构模式、依赖注入（Hilt/Dagger）、网络库（OkHttp/Retrofit）与图片加载（Coil/Glide）源码原理",
@@ -1305,10 +1460,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "Kotlin与协程",
-          "Android四大组件/Handler/Binder",
+          "Android核心组件",
+          "Handler与Binder机制",
           "Jetpack与Compose",
-          "OkHttp/Retrofit",
-          "性能优化与排查"
+          "OkHttp/Retrofit网络",
+          "移动端性能剖析"
         ],
         "tools_and_frameworks": [
           "Android Studio",
@@ -1334,11 +1490,12 @@
         ]
       },
       "must_have_skills": [
-        "Kotlin/Java",
-        "Android核心机制",
-        "Jetpack Compose",
-        "网络与存储",
-        "性能调优"
+        "Kotlin与协程",
+        "Android核心组件",
+        "Handler与Binder机制",
+        "Jetpack与Compose",
+        "OkHttp/Retrofit网络",
+        "移动端性能剖析"
       ],
       "bonus_skills": [
         "NDK/JNI",
@@ -1491,7 +1648,31 @@
         "1个采用Kotlin+MVVM/MVI+Jetpack Compose开发、可安装APK的完整开源App（含离线缓存与暗色模式）。",
         "提供Perfetto/Profiler冷启动或卡顿分析前后对比截图及LeakCanary零泄漏报告。",
         "撰写Handler、Binder、事件分发与Kotlin协程源码分析笔记≥5篇。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，软工、计科、物联网、电子、自动化等专业，看重Android基础原理与真机调试经验。",
+        "campus_exam_format": "线上算法笔试（2–3道编程题+OS/计网/Java基础选择）+ 2–3轮客户端源码原理与手撕算法面试。",
+        "must_pass_core": [
+          "Kotlin协程/Flow与Java并发集合基础，面向对象与常用设计模式",
+          "Activity/Fragment生命周期、Handler消息机制、Binder IPC与事件分发",
+          "Jetpack MVVM架构（ViewModel/Room/Lifecycle）与Compose声明式UI",
+          "OkHttp拦截器链原理及利用Profiler/LeakCanary排查卡顿与内存泄漏"
+        ],
+        "resume_plus_points": [
+          "头部手机厂商（华为/小米/OPPO/vivo）、车机座舱或互联网客户端暑期实习",
+          "独立上线应用商店的App或含自定义View/启动优化指标的高质量开源项目",
+          "同时了解鸿蒙ArkTS或Flutter/KMP跨端开发以拓宽终端适配面"
+        ],
+        "not_required_for_fresh_grad": [
+          "不必背诵整份Android Framework AOSP源码或定制ROM系统编译经验",
+          "不要求熟练掌握复杂热修复字节码插桩插件研发（社招资深岗才考核）"
+        ],
+        "recruitment_sources": [
+          "腾讯校园招聘（join.qq.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "华为校园招聘官网（career.huawei.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_ios_harmony_dev",
@@ -1507,7 +1688,7 @@
       ],
       "role_summary": "负责 iOS（Swift/SwiftUI）或 HarmonyOS NEXT（ArkTS/ArkUI）原生应用及元服务开发，深度利用系统特性实现流畅动效、分布式协同与端侧高性能体验。",
       "jd_core_requirements": [
-        "1. iOS 方向精通 Swift 与 Objective-C 基础，理解 ARC 自动引用计数、RunLoop、GCD/Swift Concurrency 并发与 Runtime 机制",
+        "1. iOS 方向扎实掌握 Swift 与 Objective-C 基础，理解 ARC 自动引用计数、RunLoop、GCD/Swift Concurrency 并发与 Runtime 机制",
         "2. 鸿蒙方向熟练掌握 TypeScript/ArkTS 语法、ArkUI 声明式范式、Stage 应用模型、UIAbility 生命周期与状态管理（@State/@Provide/@ObservedV2）",
         "3. 熟练掌握声明式 UI 构建（SwiftUI/UIKit 或 ArkUI），具备复杂列表复用、自定义动效、深色模式与多尺寸屏幕适配能力",
         "4. 熟悉移动端网络层封装、本地持久化（CoreData/SwiftData 或 RelationalStore/Preferences）、权限管理与端侧安全机制",
@@ -1516,11 +1697,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "Swift/Objective-C或ArkTS",
-          "UIKit/SwiftUI或ArkUI",
-          "并发与内存管理",
+          "Swift或ArkTS语言",
+          "SwiftUI/ArkUI界面",
+          "ARC内存与并发",
           "网络与本地存储",
-          "Instruments/Profiler调优"
+          "Instruments/Profiler",
+          "原生多端适配"
         ],
         "tools_and_frameworks": [
           "Xcode",
@@ -1546,11 +1728,12 @@
         ]
       },
       "must_have_skills": [
-        "Swift或ArkTS",
-        "声明式UI开发",
-        "内存与并发机制",
-        "客户端性能优化",
-        "原生生态适配"
+        "Swift或ArkTS语言",
+        "SwiftUI/ArkUI界面",
+        "ARC内存与并发",
+        "网络与本地存储",
+        "Instruments/Profiler",
+        "原生多端适配"
       ],
       "bonus_skills": [
         "分布式协同/元服务",
@@ -1700,7 +1883,31 @@
         "上架或录制真机演示1款SwiftUI/ArkTS高完成度原创应用（含手势动效、暗黑模式与多尺寸适配）。",
         "附带Instruments或DevEco Profiler内存/帧率诊断截图与至少1次循环引用修复复盘。",
         "完成HarmonyOS应用开发官方基础/高级认证或开源社区组件提交。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，软工、计科、物联网、电子、数媒等专业，鸿蒙原生生态重构与iOS端均向应届生广泛开放。",
+        "campus_exam_format": "华为/大厂统一算法机考（ACM模式2–3题+语言基础/OS选择）+ 2轮终端原理与项目深挖面试。",
+        "must_pass_core": [
+          "Swift值/引用类型、ARC引用计数、GCD/async-await并发或ArkTS语法与状态装饰器",
+          "UIKit/SwiftUI或鸿蒙Stage模型、UIAbility生命周期与ArkUI声明式布局",
+          "客户端网络封装、本地持久化、权限隐私弹窗与深色模式适配规范",
+          "使用Xcode Instruments或DevEco Studio Profiler定位泄漏与掉帧"
+        ],
+        "resume_plus_points": [
+          "拥有App Store或HarmonyOS应用市场真实上架作品/参赛获奖项目",
+          "考取华为鸿蒙应用开发者高级认证或参加过Apple WWDC Swift学生挑战赛",
+          "有头部金融、社交、电商App鸿蒙原生化或iOS端暑期实习经历"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求同时精通Objective-C历史遗留库维护与鸿蒙内核底层驱动开发",
+          "无需拥有多款百万日活产品重构履历，讲透核心交互与内存优化即可"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "腾讯校园招聘（join.qq.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_qa_sdet",
@@ -1718,7 +1925,7 @@
       "role_summary": "通过开发自动化测试框架、性能压测平台、Mock 服务、精准测试工具与 CI/CD 质量门禁，在研发全流程左移保障大型软件系统的功能正确性、性能稳定性与发布质量。",
       "jd_core_requirements": [
         "1. 熟练掌握 Python 或 Java 至少一门语言，具备扎实的数据结构、算法与独立开发测试平台工具的代码能力",
-        "2. 精通软件测试理论与用例设计方法（等价类、边界值、正交法、状态迁移），覆盖单元、集成、系统与回归测试",
+        "2. 扎实掌握软件测试理论与用例设计方法（等价类、边界值、正交法、状态迁移），覆盖单元、集成、系统与回归测试",
         "3. 熟练使用接口与 UI 自动化工具链（pytest、requests、Playwright/Selenium、Appium）并能搭建可维护的自动化测试框架",
         "4. 掌握性能压测方法与工具（JMeter、Locust、k6），能够分析 TPS/QPS、RT 分位数、错误率并结合服务器监控定位瓶颈",
         "5. 熟悉 Linux、MySQL、Redis、HTTP/HTTPS 与抓包工具（Charles/Fiddler/Wireshark），掌握 Docker 与 Jenkins/GitLab CI 流水线",
@@ -1727,9 +1934,10 @@
       "hard_skills_matrix": {
         "must_have": [
           "Python/Java编程",
-          "pytest/自动化框架",
+          "用例设计与白盒测试",
+          "pytest/Playwright自动化",
           "JMeter/Locust压测",
-          "Linux/SQL/网络抓包",
+          "Linux/SQL与抓包",
           "CI/CD质量门禁"
         ],
         "tools_and_frameworks": [
@@ -1756,11 +1964,12 @@
         ]
       },
       "must_have_skills": [
-        "编程开发能力",
-        "接口/UI自动化",
-        "性能压测分析",
-        "抓包与数据库校验",
-        "CI/CD集成"
+        "Python/Java编程",
+        "用例设计与白盒测试",
+        "pytest/Playwright自动化",
+        "JMeter/Locust压测",
+        "Linux/SQL与抓包",
+        "CI/CD质量门禁"
       ],
       "bonus_skills": [
         "测试平台全栈开发",
@@ -1912,7 +2121,31 @@
         "GitHub公开1套pytest+Requests+Allure+Docker的接口自动化项目（含数据隔离与失败通知）。",
         "提交1份高质量的Playwright E2E脚本+JMeter/Locust压测缺陷定位分析报告（附SQL校验逻辑）。",
         "撰写针对某个常用App功能的完整测试计划与边界用例思维导图。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，软工、计科、网工、物联网、信管、自动化等专业，明确按“能写代码的工程岗”选拔。",
+        "campus_exam_format": "线上笔试（2道编程题+计网/OS/SQL/测试理论选择与测试用例设计大题）+ 2轮技术面（现场设计某功能测试方案与手撕代码）。",
+        "must_pass_core": [
+          "Python或Java编程基础、数据结构与常见手撕算法（数组/字符串/哈希表）",
+          "等价类、边界值、状态迁移、异常弱网及高并发场景的测试用例设计",
+          "接口自动化（pytest/requests）或UI自动化（Playwright/Appium）框架搭建",
+          "HTTP/HTTPS抓包、MySQL数据一致性校验及JMeter/Locust基础性能压测"
+        ],
+        "resume_plus_points": [
+          "大厂/银行科技测开暑期实习，参与过自动化回归提效或CI门禁落地",
+          "独立搭建含报告、断言、数据驱动和容器化执行的开源自动化测试脚手架",
+          "了解AI大模型输出幻觉评测集设计或流量回放等质量效能新趋势"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零主导全公司混沌工程平台或百万TPS全链路压测治理",
+          "无需提前考取ISTQB付费证书，代码与系统缺陷嗅觉比证书更硬核"
+        ],
+        "recruitment_sources": [
+          "腾讯校园招聘（join.qq.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "华为校园招聘官网（career.huawei.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_sre_devops",
@@ -1928,7 +2161,7 @@
       ],
       "role_summary": "通过软件工程手段保障大规模生产系统的高可用、高性能与自动化交付，构建 CI/CD 流水线、基础设施即代码（IaC）、容器编排与可观测性告警体系，推动故障自愈与容量规划。",
       "jd_core_requirements": [
-        "1. 精通 Linux 系统管理与内核调优（进程管理、文件系统、systemd、sysctl 参数、iptables/nftables 与网络排错工具链）",
+        "1. 扎实掌握 Linux 系统管理与内核调优（进程管理、文件系统、systemd、sysctl 参数、iptables/nftables 与网络排错工具链）",
         "2. 熟练掌握 Shell 与 Python 或 Go 至少一门自动化研发语言，具备编写运维平台、巡检脚本与故障自愈工具的能力",
         "3. 深入掌握 Docker 容器与 Kubernetes 集群管理（Deployment/StatefulSet/Ingress/RBAC/HPA/调度策略与常见故障排查）",
         "4. 熟悉 CI/CD 与 GitOps 工具链（Jenkins、GitLab CI、ArgoCD）、配置管理（Ansible）及基础设施即代码（Terraform）",
@@ -1938,10 +2171,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "Linux内核与排障",
-          "Kubernetes/Docker",
+          "Docker与Kubernetes",
           "Python/Go与Shell",
           "CI/CD与GitOps",
-          "Prometheus可观测性"
+          "Prometheus监控",
+          "网络协议排错"
         ],
         "tools_and_frameworks": [
           "Kubernetes/Helm",
@@ -1967,11 +2201,12 @@
         ]
       },
       "must_have_skills": [
-        "Linux排障",
-        "Docker与K8s",
-        "自动化开发(Go/Python)",
-        "CI/CD流水线",
-        "监控告警体系"
+        "Linux内核与排障",
+        "Docker与Kubernetes",
+        "Python/Go与Shell",
+        "CI/CD与GitOps",
+        "Prometheus监控",
+        "网络协议排错"
       ],
       "bonus_skills": [
         "Terraform/IaC",
@@ -2124,7 +2359,31 @@
         "自建多节点K8s（kind/k3s或云主机）GitOps演示仓库，包含Helm、ArgoCD配置与自动化回滚演示。",
         "提供1套完整的Prometheus+Grafana SLO看板JSON与Alertmanager告警收敛规则配置。",
         "编写1个Go/Python运维巡检或日志诊断小工具（含单元测试与Dockerfile）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，网工、计科、软工、信安、物联网等专业，适合喜欢底层系统、自动化与高可用工程的同学。",
+        "campus_exam_format": "线上笔试（OS/Linux命令/计网/数据结构选择+2道脚本或算法题）+ 2–3轮故障排查场景面与代码面。",
+        "must_pass_core": [
+          "Linux进程/内存/磁盘IO/systemd排查命令与TCP/DNS/HTTP全链路排错",
+          "Shell文本处理与Python或Go自动化脚本编写能力",
+          "Docker容器原理与K8s核心资源对象（Deployment/Ingress/RBAC/Service）",
+          "Jenkins/GitLab CI流水线、Prometheus+Grafana基础监控告警配置"
+        ],
+        "resume_plus_points": [
+          "公有云、互联网基础设施或金融IT运维开发暑期实习经历",
+          "在家庭实验室/云服务器独立搭建K8s集群并落地GitOps（ArgoCD）与监控",
+          "持有CKA/CKAD或云厂商入门级实操认证，或有校园网/社团集群运维履历"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立承担万人规模多云异地容灾切换与7x24值班总指挥",
+          "无需提前背诵所有商业云专有运维产品配置，Linux+网络+容器底层相通"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "腾讯校园招聘（join.qq.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_db_dba",
@@ -2140,7 +2399,7 @@
       ],
       "role_summary": "分为数据库内核研发（存储引擎、索引、查询优化器、事务并发与分布式一致性）与运维/架构 DBA（高可用集群、SQL 调优、备份容灾与国产数据库迁移），支撑企业最核心的数据底座。",
       "jd_core_requirements": [
-        "1. 精通关系型数据库理论与 SQL 语言，深入掌握 MySQL（InnoDB）或 PostgreSQL 的 B+树/LSM 索引、MVCC、锁机制、WAL/Redo/Undo 日志",
+        "1. 扎实掌握关系型数据库理论与 SQL 语言，深入掌握 MySQL（InnoDB）或 PostgreSQL 的 B+树/LSM 索引、MVCC、锁机制、WAL/Redo/Undo 日志",
         "2. 具备扎实的执行计划分析（EXPLAIN）、慢查询治理、分库分表策略与表结构范式/反范式设计能力",
         "3. DBA 方向熟悉主从复制、高可用切换（MGR/Patroni/Keepalived）、备份恢复（XtraBackup/pgBackRest）及异构数据库迁移评估",
         "4. 内核研发方向熟练掌握 C++/Rust/Go，理解缓冲池管理、查询解析/优化器（CBO/RBO）、事务隔离级别与 Raft/Paxos 共识协议",
@@ -2150,10 +2409,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "SQL与执行计划优化",
-          "MySQL/PostgreSQL内核机制",
+          "MySQL/PostgreSQL内核",
           "事务与MVCC/锁",
           "备份恢复与高可用",
-          "Linux IO与系统调优"
+          "Linux IO调优",
+          "分布式数据库认知"
         ],
         "tools_and_frameworks": [
           "MySQL/InnoDB",
@@ -2179,11 +2439,12 @@
         ]
       },
       "must_have_skills": [
-        "MySQL/PG深度原理",
-        "SQL性能调优",
-        "高可用与容灾",
-        "事务与索引",
-        "Linux IO调优"
+        "SQL与执行计划优化",
+        "MySQL/PostgreSQL内核",
+        "事务与MVCC/锁",
+        "备份恢复与高可用",
+        "Linux IO调优",
+        "分布式数据库认知"
       ],
       "bonus_skills": [
         "C++内核开发",
@@ -2333,7 +2594,31 @@
         "在GitHub沉淀1套完整的MySQL/PG高可用+备份恢复（含PITR演练脚本）实验手册与Dockerfile。",
         "提交1份基于sysbench的存储参数/索引调优定量报告（含EXPLAIN与锁等待抓取截图）。",
         "进阶可选：完成CMU 15-445（BusTub）核心实验（Buffer Pool/B+Tree/并发控制）并公开笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（数据库内核研发偏硕士，运维DBA本硕皆收），计科、软工、大数据、信安、数学等专业。",
+        "campus_exam_format": "线上机考（算法题+SQL手写题+OS/事务/索引概念选择）+ 2轮技术面（内核岗考察C++/存储引擎，DBA岗考察慢SQL与主从故障演练）。",
+        "must_pass_core": [
+          "复杂SQL编写、EXPLAIN执行计划解读、复合索引最左前缀与慢查询调优",
+          "InnoDB B+树、Redo/Undo/Binlog三日志、MVCC快照读与行锁/间隙锁",
+          "主从复制延迟排查、备份恢复演练（XtraBackup/pgBackRest）与高可用基础",
+          "Linux文件系统/磁盘IO瓶颈排查；内核方向需具备扎实的C++/Go数据结构功底"
+        ],
+        "resume_plus_points": [
+          "完成过CMU 15-445（BusTub）实验或MIT 6.824分布式课程Lab项目",
+          "OceanBase/TiDB/openGauss等开源数据库社区贡献或云数据库团队实习",
+          "参加过数据库性能调优大赛或持有国产/MySQL官方基础技术认证"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生具备PB级银行核心账务不停机异构数据库迁移实操履历",
+          "无需同时精通Oracle/DB2/MySQL/PG/MongoDB全家族冷门调优参数"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_dist_storage_mw",
@@ -2349,7 +2634,7 @@
       ],
       "role_summary": "研发支撑大规模云计算与 AI 训练的对象/块/文件分布式存储系统，以及消息队列、RPC 框架、配置中心、缓存代理等核心基础设施中间件。",
       "jd_core_requirements": [
-        "1. 精通 C++、Go 或 Rust/Java 至少一门系统级/服务端语言，具备扎实的内存管理、高并发与异步 I/O 编码能力",
+        "1. 扎实掌握 C++、Go 或 Rust/Java 至少一门系统级/服务端语言，具备扎实的内存管理、高并发与异步 I/O 编码能力",
         "2. 深入理解分布式系统理论（CAP/BASE、一致性哈希、Raft/Paxos 共识协议、租约机制、时钟偏移与脑裂处理）",
         "3. 掌握分布式存储核心机制（分片 Sharding、副本复制、纠删码 EC、元数据管理、GC 与写放大控制）或消息中间件原理",
         "4. 熟悉 Linux 存储与网络栈（PageCache、Direct I/O、io_uring、epoll、RDMA 基础）与硬件特性（NVMe SSD/HDD）",
@@ -2358,11 +2643,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "C++/Go/Rust系统编程",
-          "Raft/Paxos分布式共识",
-          "存储/MQ架构设计",
-          "Linux IO与网络栈",
-          "长尾延迟与容错排查"
+          "C++/Go/Rust编程",
+          "Raft/Paxos一致性",
+          "存储与MQ架构",
+          "Linux高性能IO",
+          "网络与并发调优",
+          "分布式容错排查"
         ],
         "tools_and_frameworks": [
           "RocksDB/etcd/Ceph",
@@ -2387,11 +2673,12 @@
         ]
       },
       "must_have_skills": [
-        "系统级语言",
-        "分布式一致性",
-        "存储/消息中间件原理",
+        "C++/Go/Rust编程",
+        "Raft/Paxos一致性",
+        "存储与MQ架构",
         "Linux高性能IO",
-        "故障容错调试"
+        "网络与并发调优",
+        "分布式容错排查"
       ],
       "bonus_skills": [
         "RDMA/SPDK",
@@ -2540,7 +2827,31 @@
         "GitHub公开高分通过MIT 6.824/6.5840全部Lab或MiniOB/TinyLSM实现（含压测与故障测试脚本）。",
         "提供1份fio/perf/火焰图性能诊断对比报告，说明读写延迟与写放大的优化证据。",
         "沉淀Raft、Paxos、RocksDB或Kafka关键源代码走读笔记≥6篇。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届建议硕士及以上（底层极强本科生可冲），计科、软工、网工、信安、数学等专业，看重系统级编程与算法。",
+        "campus_exam_format": "高难度算法机考（ACM模式3题，考察图/DP/工程实现）+ 3轮系统架构与并发深挖面，常问Raft选主/脑裂/网络分区。",
+        "must_pass_core": [
+          "C++/Go/Rust系统级内存管理、多线程无锁结构与异步IO编码",
+          "CAP/BASE权衡、一致性哈希、Raft/Paxos日志复制与脑裂处理逻辑",
+          "LSM-Tree/B+树存储引擎写放大、副本与纠删码或MQ消息堆积削峰原理",
+          "Linux PageCache、Direct IO、epoll、io_uring及性能剖析工具（perf/gdb）"
+        ],
+        "resume_plus_points": [
+          "独立跑通MIT 6.824（Raft/分片KV）或TinyKV/RocksDB级系统实验",
+          "头部云厂商存储/中间件/AI算力平台暑期实习或SOSP/OSDI/EuroSys论文",
+          "给Ceph、etcd、Kafka、RocketMQ、MinIO等开源项目提交过有效Bug修复PR"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生具备万卡GPU集群RDMA分布式存储从0到1商用落地经验",
+          "无需背下某商业中间件所有配置开关，能推演故障状态机更受面试官认可"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "阿里云与腾讯云校招官网"
+        ]
+      }
     },
     {
       "outlet_id": "stem_cybersec_pentest",
@@ -2557,7 +2868,7 @@
       "role_summary": "在严格合规授权前提下开展 Web/App/API/内网渗透测试、代码安全审计、红蓝对抗演练与应急响应溯源，帮助政企与互联网机构提前发现并闭环修复安全漏洞。",
       "jd_core_requirements": [
         "1. 熟悉 OWASP Top 10 漏洞原理、利用条件与根本修复方案（SQL 注入、XSS、CSRF、SSRF、RCE、反序列化、逻辑越权等）",
-        "2. 精通计算机网络、HTTP/HTTPS、DNS、常见企业内网协议（SMB/LDAP/Kerberos）及 Linux/Windows 权限与日志机制",
+        "2. 扎实掌握计算机网络、HTTP/HTTPS、DNS、常见企业内网协议（SMB/LDAP/Kerberos）及 Linux/Windows 权限与日志机制",
         "3. 熟练掌握授权测试与分析工具（Burp Suite、Nmap、Wireshark、Metasploit、yakit、Ghidra/IDA 基础）",
         "4. 具备 Python/Go/PHP/Java 至少一种语言的脚本编写与基础白盒代码审计能力，能读懂常见框架漏洞成因",
         "5. 了解应急响应流程（主机排查、Webshell 检出、流量溯源、入侵取证）及等级保护（等保 2.0）安全基线",
@@ -2566,10 +2877,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "OWASP Web漏洞原理",
-          "网络协议与抓包分析",
-          "Linux/Windows系统安全",
+          "网络协议与抓包",
+          "Linux/Windows权限",
           "Burp/Nmap/Wireshark",
-          "Python脚本与代码审计"
+          "Python脚本审计",
+          "应急响应与等保"
         ],
         "tools_and_frameworks": [
           "Burp Suite",
@@ -2595,11 +2907,12 @@
         ]
       },
       "must_have_skills": [
-        "Web安全与漏洞修复",
-        "网络协议与系统权限",
-        "渗透/审计工具链",
-        "脚本编程与审计",
-        "应急响应与合规"
+        "OWASP Web漏洞原理",
+        "网络协议与抓包",
+        "Linux/Windows权限",
+        "Burp/Nmap/Wireshark",
+        "Python脚本审计",
+        "应急响应与等保"
       ],
       "bonus_skills": [
         "白盒代码审计",
@@ -2751,7 +3064,31 @@
         "合法授权平台（补天/厂商SRC/CNVD/CTFWriteUp）积累可核验漏洞致谢编号或全国赛T0/T1获奖证明。",
         "GitHub公开1个原创合法安全辅助工具或靶场自动化审计脚本（含清晰合规免责声明）。",
         "整理3份结构标准的模拟渗透测试/应急响应复盘报告（脱敏且不含真实目标信息）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，信息安全、网络空间安全、计科、网工、软工等专业，必须无违法违规探测记录、严守白帽底线。",
+        "campus_exam_format": "奇安信/深信服/腾讯安全线上笔试（计网/OS/密码/OWASP选择+安全简答或编程题）+ 2轮实战思路与代码审计面试。",
+        "must_pass_core": [
+          "OWASP Top 10漏洞利用条件、检测手法与根因修复方案（注入/XSS/SSRF/反序列化）",
+          "TCP/IP、HTTP/HTTPS、DNS协议分析与Linux/Windows系统权限及日志排查",
+          "熟练使用Burp Suite、Nmap、Wireshark并能用Python编写验证/批量检测脚本",
+          "PDCERF应急响应流程与等保2.0基线，具备基础Java/PHP/Python白盒代码审计能力"
+        ],
+        "resume_plus_points": [
+          "CISCN全国大学生信息安全竞赛、强网杯、XCTF联赛等权威攻防奖牌",
+          "合法提交过公开SRC高危漏洞、获CVE编号或安全大厂红蓝队/SRC实习",
+          "拥有高质量个人安全研究博客（复现CVE分析原理与修复建议）"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立挖掘操作系统内核0day或具备多年APT溯源履历",
+          "无需提前花钱考取昂贵商业渗透证书，真实CTF与合法SRC成果更有说服力"
+        ],
+        "recruitment_sources": [
+          "奇安信/深信服校园招聘官网",
+          "腾讯校园招聘（join.qq.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_sec_dev_privacy",
@@ -2777,10 +3114,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "Go/Java/Python研发",
-          "密码学与国密(SM2/3/4)",
+          "密码学与国密SM系列",
           "IAM与零信任架构",
           "数据脱敏与DLP",
-          "DevSecOps工具链"
+          "DevSecOps/SAST",
+          "隐私合规工程"
         ],
         "tools_and_frameworks": [
           "Semgrep/CodeQL",
@@ -2806,11 +3144,12 @@
         ]
       },
       "must_have_skills": [
-        "后端工程研发",
-        "密码学与KMS",
-        "IAM与零信任",
+        "Go/Java/Python研发",
+        "密码学与国密SM系列",
+        "IAM与零信任架构",
+        "数据脱敏与DLP",
         "DevSecOps/SAST",
-        "数据隐私合规技术"
+        "隐私合规工程"
       ],
       "bonus_skills": [
         "联邦学习/TEE",
@@ -2962,7 +3301,31 @@
         "GitHub公开1个含OIDC/RBAC、KMS模拟信封加密与SM4/AES-GCM脱敏中间件的安全后端Demo。",
         "提供1套GitHub Actions集成Semgrep+Trivy+SBOM生成并拦截故意植入漏洞代码的CI截图。",
         "整理《数据安全法》/OWASP ASVS工程落地检查清单或CodeQL自定义查询规则示例。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（密码学与隐私计算深水区偏硕士），信安、网安、计科、软工、应用统计等专业优先。",
+        "campus_exam_format": "线上技术笔试（后端算法题+密码学/安全协议/数据库选择）+ 2轮工程研发与安全架构设计面试。",
+        "must_pass_core": [
+          "扎实的Go/Java/Python后端研发能力，能编写高可靠安全服务与中间件",
+          "AES/RSA/TLS与国密SM2/SM3/SM4基本应用、KMS密钥生命周期与数字签名",
+          "OAuth2.0/OIDC/JWT/mTLS身份认证及RBAC/ABAC权限控制模型",
+          "SAST静态扫描、容器漏洞治理及数据分类分级脱敏与个保法合规转化意识"
+        ],
+        "resume_plus_points": [
+          "信息安全竞赛作品赛国奖、密码技术竞赛奖项或互联网/金融数据安全实习",
+          "参与过联邦学习/差分隐私/TEE科研项目或开源安全网关、IAM工具开发",
+          "熟悉OpenSSL/GmSSL工程调用，有安全架构漏洞修复闭环实操案例"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立推导全新零知识证明密码体制或主持全集团合规审计",
+          "无需精通所有国家部委涉密测评细则，掌握工程落地与法规核心条款即可"
+        ],
+        "recruitment_sources": [
+          "阿里巴巴/蚂蚁集团校园招聘（talent.alibaba.com）",
+          "华为校园招聘官网（career.huawei.com）",
+          "奇安信/深信服校园招聘官网"
+        ]
+      }
     },
     {
       "outlet_id": "stem_dl_multimodal",
@@ -2981,7 +3344,7 @@
       "role_summary": "研究并落地融合文本、图像、音频、视频等多模态信息的深度学习模型（VLM/MLLM、图文生成、音视频理解），支撑智能内容创作、具身智能感知与跨模态检索等核心应用。",
       "jd_core_requirements": [
         "1. 扎实的数学基础（线性代数、概率统计、微积分与最优化）及深度学习理论（反向传播、归一化、正则化、注意力机制）",
-        "2. 精通 PyTorch 框架与 Python，具备严谨的模型训练、消融实验、超参调优、过拟合诊断与工程复现能力",
+        "2. 扎实掌握 PyTorch 框架与 Python，具备严谨的模型训练、消融实验、超参调优、过拟合诊断与工程复现能力",
         "3. 深入理解 Transformer、ViT、CLIP、Diffusion Model、LLaVA/Qwen-VL 等主流多模态表征与生成架构",
         "4. 熟悉分布式训练框架基础（DDP/FSDP/DeepSpeed）、混合精度（BF16/FP16）及多模态大规模图文/视频数据清洗构建流程",
         "5. 具备优秀的顶会论文阅读、快速复现与创新改进能力，熟悉常用多模态评测基准（MMBench/MME/FID 等）",
@@ -2989,11 +3352,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "数学与深度学习理论",
-          "PyTorch编程",
+          "数理与深度学习理论",
+          "PyTorch训练调优",
           "Transformer/ViT/CLIP",
-          "Diffusion或VLM架构",
-          "实验设计与论文复现"
+          "Diffusion/VLM架构",
+          "分布式训练基础",
+          "数据清洗与评测"
         ],
         "tools_and_frameworks": [
           "PyTorch",
@@ -3018,11 +3382,12 @@
         ]
       },
       "must_have_skills": [
-        "PyTorch",
-        "多模态架构(VLM/Diffusion)",
+        "数理与深度学习理论",
+        "PyTorch训练调优",
+        "Transformer/ViT/CLIP",
+        "Diffusion/VLM架构",
         "分布式训练基础",
-        "数学与论文复现",
-        "数据清洗评估"
+        "数据清洗与评测"
       ],
       "bonus_skills": [
         "顶会论文",
@@ -3172,7 +3537,31 @@
         "GitHub公开1–2个高质量PyTorch论文复现仓库（含WandB实验曲线、消融对比表与复现说明）。",
         "整理1份多模态数据清洗/去重/评测脚本集，附带清晰的指标前后对比与典型Badcase分析图。",
         "争取积累论文预印本（arXiv/会议投稿）或头部AI实验室相关实习证明。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届核心研发岗主要面向硕士及博士（本科有顶会/大厂强实习者可冲提前批），AI、计科、软工、自动化、数学等专业。",
+        "campus_exam_format": "华为AI机考（20道ML/DL/LLM选择+2道算法编程）或字节/阿里算法笔试（高难度ACM题）+ 3轮论文深挖与手撕Attention/损失函数面。",
+        "must_pass_core": [
+          "线性代数/概率统计/反向传播理论，过拟合诊断与严谨的消融实验思维",
+          "PyTorch高效编码、混合精度训练（BF16/FP16）及DDP/FSDP分布式基础",
+          "Transformer、ViT、CLIP、Diffusion及LLaVA/Qwen-VL等多模态核心架构",
+          "大规模图文/视频数据清洗去重、指令构造及MMBench/MME/FID等评测基准"
+        ],
+        "resume_plus_points": [
+          "CVPR/ICCV/ECCV/NeurIPS/ICML/ACM MM等顶会论文（一作/共一极具优势）",
+          "头部大模型机构、互联网视觉/多模态团队暑期研究实习经历",
+          "复现并开源过有影响力的多模态微调/评测仓库或权威AI竞赛金牌"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生个人独立主导万卡千亿参数多模态基础模型预训练",
+          "无需同时精通3D视觉、语音合成、视频生成全部细分方向，深耕1–2个更佳"
+        ],
+        "recruitment_sources": [
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "华为校园招聘官网（career.huawei.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_llm_training",
@@ -3198,11 +3587,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "LLM架构细节",
-          "PyTorch与DeepSpeed/Megatron",
-          "SFT与数据配比工程",
+          "Transformer/LLM架构",
+          "PyTorch与DeepSpeed",
+          "SFT数据配方工程",
           "RLHF/DPO/GRPO对齐",
-          "评测基准与排错"
+          "分布式并行策略",
+          "自动化评测排错"
         ],
         "tools_and_frameworks": [
           "PyTorch",
@@ -3228,11 +3618,12 @@
         ]
       },
       "must_have_skills": [
-        "LLM底层结构",
-        "分布式微调训练",
-        "数据配方工程",
-        "DPO/PPO/GRPO对齐",
-        "自动化评测"
+        "Transformer/LLM架构",
+        "PyTorch与DeepSpeed",
+        "SFT数据配方工程",
+        "RLHF/DPO/GRPO对齐",
+        "分布式并行策略",
+        "自动化评测排错"
       ],
       "bonus_skills": [
         "Megatron并行",
@@ -3384,7 +3775,31 @@
         "GitHub公开1个可复现的Qwen/Llama垂域SFT+DPO/GRPO微调仓库（附完整训练配置与loss/reward曲线）。",
         "提供自建领域评测脚本与防污染检查方案，展示Base vs SFT vs 对齐版的定量对比与Badcase报告。",
         "附带1份7B/14B模型在不同并行配置下的显存估算与吞吐实测表格。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届大模型基础训练/对齐岗普遍要求硕士及以上（顶尖科研实验室偏好博士），AI、计科、数学、统计、软工等专业。",
+        "campus_exam_format": "华为AI专场机考（选择题+算法编程）或大厂大模型笔试（手撕KV Cache/RoPE/Attention+算法题）+ 3–4轮深度技术面。",
+        "must_pass_core": [
+          "Decoder-only核心细节（RoPE、GQA/MLA、SwiGLU、RMSNorm、MoE与KV Cache）",
+          "DeepSpeed ZeRO/Megatron-LM/LLaMA-Factory/TRL等训练框架与TP/PP/DP并行",
+          "高质量语料清洗去重（MinHash/LSH）、合成数据构造与SFT配比防泄露",
+          "DPO/PPO/GRPO对齐原理、Loss Spike诊断及MMLU/GSM8K/IFEval等评测设计"
+        ],
+        "resume_plus_points": [
+          "ACL/EMNLP/NeurIPS/ICLR/ICML等LLM相关高水平论文发表或顶会投稿",
+          "基础大模型公司或云研究院后训练/数据工程/RLHF暑期核心实习",
+          "有完整可复现的垂直领域微调对齐实验记录、显存优化与量化对比报告"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零耗费海量算力复现千亿基座模型从头预训练",
+          "无需掌握底层硬件PCB供电与集群光模块物理布线（属Infra硬件团队）"
+        ],
+        "recruitment_sources": [
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "华为校园招聘官网（career.huawei.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_ai_agent_app",
@@ -3401,7 +3816,7 @@
       ],
       "role_summary": "将大语言模型与业务系统深度工程化结合，设计并研发具备知识检索增强（RAG）、工具调用（Function Calling/MCP）、多步骤规划与记忆机制的智能体（AI Agent）应用，保障可控性、低延迟与评测闭环。",
       "jd_core_requirements": [
-        "1. 扎实的工程研发功底（精通 Python 或 TypeScript，熟练使用 FastAPI/Next.js、异步并发、流式 SSE 与工程部署）",
+        "1. 扎实的工程研发功底（扎实掌握 Python 或 TypeScript，熟练使用 FastAPI/Next.js、异步并发、流式 SSE 与工程部署）",
         "2. 深入掌握企业级 RAG 全链路优化（文档解析、语义分块、Embedding/Rerank 选型、混合检索 BM25+向量、查询改写与引用溯源）",
         "3. 熟练设计 Agent 工作流与编排架构（ReAct、Plan-and-Solve、Reflection、多 Agent 协作、MCP 工具协议与沙箱执行）",
         "4. 熟练掌握至少一种主流框架（LangGraph、LlamaIndex、AutoGen 等），更具备脱离黑盒框架编写可控状态机 Agent 的能力",
@@ -3411,10 +3826,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "Python/TS工程开发",
-          "RAG全链路调优",
-          "Agent编排与工具调用",
-          "向量数据库(Milvus/pgvector)",
-          "评测与可观测性"
+          "RAG检索增强链路",
+          "Agent编排与MCP",
+          "向量检索数据库",
+          "LLM评测与Trace",
+          "提示词与工具安全"
         ],
         "tools_and_frameworks": [
           "LangGraph/LlamaIndex",
@@ -3440,11 +3856,12 @@
         ]
       },
       "must_have_skills": [
-        "全栈/后端工程",
-        "RAG检索增强",
-        "Agent状态机与MCP",
-        "向量检索",
-        "LLM评测监控"
+        "Python/TS工程开发",
+        "RAG检索增强链路",
+        "Agent编排与MCP",
+        "向量检索数据库",
+        "LLM评测与Trace",
+        "提示词与工具安全"
       ],
       "bonus_skills": [
         "LoRA任务微调",
@@ -3596,7 +4013,31 @@
         "公网可体验的RAG/Agent应用（含来源高亮引用、SSE流式交互、工具调用过程可视化与拒答兜底）。",
         "GitHub附带≥100条自建评测数据集与版本迭代对比报告（优化前后Recall@5、忠实度与延迟数据）。",
         "实现至少1个标准MCP Server并在本地/容器化环境验证端到端调用。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通友好！面向软工、计科、AI、大数据、信管、电子等专业，重“扎实软件工程+大模型落地闭环”。",
+        "campus_exam_format": "线上编程笔试（常规后端/Python算法题），也可练习AI协作编程、工程面试与RAG/Agent架构题。",
+        "must_pass_core": [
+          "Python或TypeScript异步工程研发（FastAPI/Next.js、SSE流式输出与工程部署）",
+          "企业级RAG调优（文档分块、Embedding/Rerank、BM25+向量混合检索与引用溯源）",
+          "Agent编排状态机（ReAct/Plan-and-Solve、多Agent协作、Function Calling与MCP）",
+          "LLM评测可观测（幻觉率/召回率回归、Trace追踪）及防提示词注入安全意识"
+        ],
+        "resume_plus_points": [
+          "有公网可体验、有真实调用用户或业务提效数据的AI Agent/RAG完整作品",
+          "头部大厂Copilot、AI SaaS或企业数智化团队大模型应用开发暑期实习",
+          "在AI黑客松、互联网+/挑战杯或开源Agent社区贡献过实用插件/工具"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从底层推导出Transformer预训练Scaling Law或手写CUDA算子",
+          "无需强行背诵所有昙花一现的套壳框架API，能不用框架手写可控状态机更加分"
+        ],
+        "recruitment_sources": [
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "腾讯校园招聘（join.qq.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_cv_3d_recon",
@@ -3614,7 +4055,7 @@
       "role_summary": "围绕图像/视频理解（检测、分割、跟踪）与三维空间感知（双目/深度估计、NeRF、3D Gaussian Splatting、SfM/MVS）开展算法研发，赋能 AR/VR、数字孪生、无人机与智能摄影。",
       "jd_core_requirements": [
         "1. 扎实的数学与几何功底（线性代数、射影几何、多视图几何、相机成像模型、李群李代数基础）",
-        "2. 精通 Python/PyTorch 及 C++ 基础，熟练使用 OpenCV、PCL、Open3D 或 COLMAP 处理图像与点云数据",
+        "2. 扎实掌握 Python/PyTorch 及 C++ 基础，熟练使用 OpenCV、PCL、Open3D 或 COLMAP 处理图像与点云数据",
         "3. 熟悉经典 2D CV 任务（目标检测 YOLO/DETR、语义/实例分割 SAM、关键点跟踪）及 3D 视觉核心理论",
         "4. 深入理解至少一种前沿三维重建/渲染方法（SfM/MVS、NeRF、3D Gaussian Splatting、TSDF 融合或单目/双目深度估计）",
         "5. 掌握相机内参标定、外参联合标定、PnP 求解、束调整（Bundle Adjustment）及 Ceres/g2o 等非线性优化工具",
@@ -3624,9 +4065,10 @@
         "must_have": [
           "多视图几何与相机模型",
           "PyTorch与C++基础",
-          "OpenCV/Open3D/COLMAP",
-          "检测分割或3D重建算法",
-          "非线性优化基础"
+          "OpenCV与点云处理",
+          "3DGS/NeRF/SfM",
+          "标定与非线性优化",
+          "检测分割基础"
         ],
         "tools_and_frameworks": [
           "PyTorch",
@@ -3652,11 +4094,12 @@
         ]
       },
       "must_have_skills": [
-        "多视图几何",
-        "PyTorch/C++",
+        "多视图几何与相机模型",
+        "PyTorch与C++基础",
         "OpenCV与点云处理",
         "3DGS/NeRF/SfM",
-        "标定与优化"
+        "标定与非线性优化",
+        "检测分割基础"
       ],
       "bonus_skills": [
         "CUDA核函数",
@@ -3807,7 +4250,31 @@
         "录制一段自采手机视频经COLMAP+3DGS/Open3D重建的实时漫游可视化对比视频（含优化前后PSNR/SSIM）。",
         "GitHub公开1个含C++ Eigen/OpenCV几何算法（如SVD配准/PnP/三角化）与单元测试的干净仓库。",
         "准备1篇清晰推导对极几何（本质矩阵E/基础矩阵F）或3DGS反向传播梯度的技术笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届核心三维视觉/空间计算研发偏硕士及博士，AI、计科、自动化、光电、电子、遥感等相关专业。",
+        "campus_exam_format": "线上算法笔试（ACM模式C++/Python题+线代几何选择）+ 2–3轮面试（常考对极几何、PnP、BA、相机标定与手撕代码）。",
+        "must_pass_core": [
+          "射影几何、针孔/畸变相机模型、基础矩阵/本质矩阵与李群李代数基础",
+          "PyTorch训练与C++工程实现，熟练调用OpenCV/Open3D/COLMAP处理图像点云",
+          "SfM/MVS、NeRF、3D Gaussian Splatting或单/双目深度估计原理之一",
+          "内外参联合标定、PnP求解与Ceres/g2o非线性优化基础"
+        ],
+        "resume_plus_points": [
+          "大疆、AR/VR硬件厂商、自动驾驶或机器人公司3D视觉研发暑期实习",
+          "CVPR/ICCV/ECCV/3DV/SIGGRAPH等视觉与图形顶会论文或高质量开源复现",
+          "亲手采集数据集并跑通COLMAP+3DGS/NeRF实时渲染或标定落地的Demo"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零手写商用级光刻/工业级激光点云整城测绘软件平台",
+          "无需精通全部芯片NPU底层驱动指令集，能理解量化/ONNX推理瓶颈即可"
+        ],
+        "recruitment_sources": [
+          "大疆校园招聘官网（we.dji.com）",
+          "华为校园招聘官网（career.huawei.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_nlp_algo",
@@ -3824,7 +4291,7 @@
       ],
       "role_summary": "围绕文本理解、信息抽取、语义检索、机器翻译、文本分类与知识图谱问答等任务研发高精度与高效率模型，支撑搜索问答、金融风控文本解析、医疗病历结构化等产业场景。",
       "jd_core_requirements": [
-        "1. 精通 NLP 经典与前沿任务范式（分词/NER/关系抽取、情感与意图分类、语义匹配、文本摘要、问答与检索重排）",
+        "1. 扎实掌握 NLP 经典与前沿任务范式（分词/NER/关系抽取、情感与意图分类、语义匹配、文本摘要、问答与检索重排）",
         "2. 深入理解 Transformer、BERT、T5 与 Decoder-only LLM 原理，能根据延迟和算力约束合理选择小模型微调、蒸馏或大模型方案",
         "3. 熟练掌握 PyTorch、HuggingFace Transformers、Datasets、PEFT 及常用向量检索工具（FAISS/Milvus/BM25）",
         "4. 具备扎实的数据处理与标注规范制定能力，掌握难负样本挖掘、数据增强与类别不平衡治理技巧",
@@ -3833,11 +4300,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "NLP任务建模",
-          "PyTorch与Transformers",
-          "BERT/LLM微调与蒸馏",
-          "向量检索与Rerank",
-          "Badcase误差分析"
+          "NLP经典任务建模",
+          "PyTorch/HF生态",
+          "语义检索与Embedding",
+          "微调与模型蒸馏",
+          "数据集与标注规范",
+          "评测与Badcase归因"
         ],
         "tools_and_frameworks": [
           "PyTorch",
@@ -3863,11 +4331,12 @@
         ]
       },
       "must_have_skills": [
+        "NLP经典任务建模",
         "PyTorch/HF生态",
-        "信息抽取与分类",
         "语义检索与Embedding",
-        "微调与蒸馏",
-        "评测与Badcase分析"
+        "微调与模型蒸馏",
+        "数据集与标注规范",
+        "评测与Badcase归因"
       ],
       "bonus_skills": [
         "知识图谱/GraphRAG",
@@ -4018,7 +4487,31 @@
         "GitHub公开1个包含数据清洗→PEFT/LoRA微调→模型蒸馏→ONNX部署测速的完整NLP工程仓库。",
         "附带详细的Ablation对比实验表（基线 vs 优化版Precision/Recall/F1与单条推理延迟）。",
         "完成HuggingFace/FAISS语义检索基准实验并记录Hard Negative挖掘效果。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届建议硕士及以上（工程能力强的本科生可关注应用算法岗），AI、计科、软工、统计、数学、计算语言学专业。",
+        "campus_exam_format": "线上算法笔试（数据结构题+NLP/概率统计选择题）+ 2–3轮技术面（聚焦分类/抽取/检索选型、小模型蒸馏与badcase分析）。",
+        "must_pass_core": [
+          "NER/关系抽取、分类、意图识别、文本摘要与语义检索重排范式",
+          "BERT/T5/Decoder-only LLM差异，能在延迟/算力约束下做微调与蒸馏权衡",
+          "PyTorch、HuggingFace Transformers/PEFT及FAISS/Milvus/BM25检索栈",
+          "难负样本挖掘、不平衡治理及F1/NDCG/MRR等指标评测与误差归因"
+        ],
+        "resume_plus_points": [
+          "搜索引擎、智能客服、医疗/金融NLP团队暑期实习及线上效果指标",
+          "ACL/EMNLP/NAACL/SIGIR论文或Kaggle/天池/SMP中文NLP竞赛前排奖牌",
+          "拥有从原始脏文本清洗、标注规范制定到LoRA微调上线对比的完整实验"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生精通小语种全部词法规则或自研百亿级多语言Tokenizer",
+          "无需背诵所有历史传统统计NLP（如HMM繁杂推导）的冷门公式细节"
+        ],
+        "recruitment_sources": [
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "腾讯校园招聘（join.qq.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_recsys_search_ads",
@@ -4036,7 +4529,7 @@
       "role_summary": "设计并优化大规模信息分发与商业化系统的召回、粗排、精排、重排全链路模型，平衡点击/转化/停留时长与生态多样性、用户体验及长期留存。",
       "jd_core_requirements": [
         "1. 扎实掌握经典推荐/搜索/广告算法体系（协同过滤、FM/FFM、GBDT+LR、双塔召回、Wide&Deep、DeepFM、DIN/DIEN、MMoE/PLE 多目标建模）",
-        "2. 精通 Python 与至少一种深度学习框架（PyTorch/TensorFlow），具备扎实的 SQL、Spark/Hive 大规模特征工程与数据处理能力",
+        "2. 扎实掌握 Python 与至少一种深度学习框架（PyTorch/TensorFlow），具备扎实的 SQL、Spark/Hive 大规模特征工程与数据处理能力",
         "3. 深入理解在线分发漏斗机制（召回-粗排-精排-重排）、冷启动治理、样本选择偏差（SSB）与位置偏差（Position Bias）处理",
         "4. 熟悉 AB 测试统计学原理（假设检验、样本量估算、分流一致性、辛普森悖论、护栏指标监控与长期效果评估）",
         "5. 具备优秀的 LeetCode 算法编码能力及 C++/Go 线上推理工程配合意识，理解特征穿越与线上线下一致性排查",
@@ -4048,7 +4541,8 @@
           "PyTorch/TensorFlow",
           "SQL/Spark特征工程",
           "多目标与序列建模",
-          "AB测试与统计推断"
+          "AB测试统计推断",
+          "算法手撕代码"
         ],
         "tools_and_frameworks": [
           "PyTorch/TensorFlow",
@@ -4073,10 +4567,11 @@
         ]
       },
       "must_have_skills": [
-        "搜广推全链路模型",
-        "深度学习框架",
-        "大规模特征工程",
-        "AB测试统计",
+        "召回/精排/重排链路",
+        "PyTorch/TensorFlow",
+        "SQL/Spark特征工程",
+        "多目标与序列建模",
+        "AB测试统计推断",
         "算法手撕代码"
       ],
       "bonus_skills": [
@@ -4228,7 +4723,31 @@
         "GitHub公开1个含召回→精排→重排及严格时间切分防穿越校验的完整推荐系统复现仓库。",
         "参加至少1项Kaggle/天池/KDD Cup数据推荐竞赛并取得可验证排名前列成绩。",
         "沉淀AB实验统计检验（t-test/SRM/样本量估算）与GAUC/NDCG手写实现笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届建议硕士及以上（顶尖竞赛/实习本科生可冲），AI、计科、大数据、应用统计、数学、软工等专业。",
+        "campus_exam_format": "字节/阿里/腾讯高强度算法笔试（3–4道ACM题，含DP/图论/哈希）+ 3轮推荐漏斗、特征穿越、多目标与手撕模型面。",
+        "must_pass_core": [
+          "经典搜广推模型演进（协同过滤/双塔召回/Wide&Deep/DeepFM/DIN/MMoE）",
+          "召回-粗排-精排-重排在线漏斗、冷启动、样本选择偏差与位置偏差处理",
+          "熟练使用PyTorch/TensorFlow及SQL/Spark完成大规模离散与序列特征工程",
+          "A/B测试统计检验（样本量/辛普森悖论/护栏指标）及扎实LeetCode编码力"
+        ],
+        "resume_plus_points": [
+          "头部电商/短视频/信息流平台搜广推暑期实习（有CTR/GMV/留存收益闭环）",
+          "KDD/SIGIR/WWW/RecSys/CIKM论文或天池/KDD Cup/腾讯广告算法大赛奖项",
+          "熟悉生成式推荐（语义ID）、LLM语义特征增强或oCPX竞价机制基础"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零设计十亿级在线实时广告竞价引擎C++底座",
+          "无需掌握全公司商业化年度ROI财务分配与跨事业群广告主商务谈判"
+        ],
+        "recruitment_sources": [
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "腾讯校园招聘（join.qq.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_ai_infra_opt",
@@ -4245,7 +4764,7 @@
       ],
       "role_summary": "打通算法模型与底层 GPU/NPU 算力之间的“最后一公里”，研发高性能训练调度平台、算子库（CUDA/Triton）、模型量化压缩与推理引擎（TensorRT-LLM/vLLM），大幅降低推理延迟并提升硬件吞吐率。",
       "jd_core_requirements": [
-        "1. 精通 C++ 与 Python，具备扎实的计算机体系结构（CPU/GPU 内存层次、HBM/SRAM 带宽、Roofline 性能模型）与操作系统功底",
+        "1. 扎实掌握 C++ 与 Python，具备扎实的计算机体系结构（CPU/GPU 内存层次、HBM/SRAM 带宽、Roofline 性能模型）与操作系统功底",
         "2. 深入理解 GPU 并行编程模型（CUDA 线程层次、Shared Memory、Warp 调度、Bank Conflict、算子融合）或 Triton DSL",
         "3. 熟悉主流推理/训练加速引擎原理（vLLM/PagedAttention、SGLang、TensorRT-LLM、ONNX Runtime、FlashAttention、DeepSpeed）",
         "4. 掌握模型压缩与量化关键技术（INT8/INT4、FP8、AWQ/GPTQ、W4A16、剪枝与投机解码 Speculative Decoding）",
@@ -4255,10 +4774,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "C++与Python高性能",
-          "GPU体系结构/CUDA",
-          "Triton/算子融合",
+          "GPU体系与CUDA",
+          "Triton算子融合",
           "vLLM/TensorRT-LLM",
-          "模型量化(FP8/INT4)"
+          "模型量化(FP8/INT4)",
+          "Nsight性能剖析"
         ],
         "tools_and_frameworks": [
           "CUDA/Nsight",
@@ -4284,11 +4804,12 @@
         ]
       },
       "must_have_skills": [
-        "现代C++",
-        "CUDA/Triton编程",
-        "GPU性能剖析",
-        "推理引擎优化",
-        "量化与通信原语"
+        "C++与Python高性能",
+        "GPU体系与CUDA",
+        "Triton算子融合",
+        "vLLM/TensorRT-LLM",
+        "模型量化(FP8/INT4)",
+        "Nsight性能剖析"
       ],
       "bonus_skills": [
         "MLIR/TVM编译器",
@@ -4440,7 +4961,31 @@
         "GitHub公开1个包含CUDA/Triton优化进度（Naive→Tiling→Double Buffering→对齐cuBLAS对比）的算子仓库。",
         "附带Nsight Compute Roofline截屏与vLLM/SGLang压测脚本及吞吐延迟分析报告。",
         "向vLLM、SGLang、FlashAttention或国产框架提交至少1次可验证Issue/PR（极强加分）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均收（偏体系结构/HPC强背景），计科、软工、AI、电子、自动化、数学等专业，人才稀缺度高。",
+        "campus_exam_format": "线上C++/算法机考 + 3轮深度面（常考GPU线程模型/Bank Conflict/KV Cache显存计算/FlashAttention）。",
+        "must_pass_core": [
+          "C++底层与计算机体系结构（HBM/SRAM带宽、Cache层次、Roofline模型）",
+          "CUDA并行编程或Triton DSL基础（Shared Memory、Warp调度、算子融合）",
+          "主流推理引擎原理（vLLM PagedAttention、SGLang、TensorRT-LLM、FlashAttention）",
+          "量化技术（INT8/FP8/AWQ/GPTQ）与Nsight/PyTorch Profiler热点排查"
+        ],
+        "resume_plus_points": [
+          "大模型公司、GPU/NPU原厂（如华为昇腾/寒武纪等）或公有云Infra暑期实习",
+          "ASC/SC超算竞赛奖牌，或给vLLM/SGLang/Triton/FlashInfer提过优化PR",
+          "独立实现过CUDA Reduce/GEMM/Softmax融合算子并附完整吞吐对比数据"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立流片设计GPU芯片微架构或重写整套NCCL通信协议栈",
+          "无需同时熟悉所有国产NPU冷门算子库，CUDA与通用GPU原理可快速迁移"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_data_scientist_ml",
@@ -4458,7 +5003,7 @@
       "role_summary": "运用统计学、因果推断、机器学习与运筹优化方法，解决风控信用评估、用户留存增长、需求预测、异常检测与定价策略等高价值业务决策问题，并推动模型上线监控。",
       "jd_core_requirements": [
         "1. 深厚的概率论、数理统计与回归/分类理论功底（假设检验、置信区间、贝叶斯推断、多重检验校正与方差缩减）",
-        "2. 精通 SQL 与 Python 数据科学生态（NumPy、Pandas/Polars、SciPy、scikit-learn、statsmodels），具备扎实的特征工程能力",
+        "2. 扎实掌握 SQL 与 Python 数据科学生态（NumPy、Pandas/Polars、SciPy、scikit-learn、statsmodels），具备扎实的特征工程能力",
         "3. 熟练掌握树模型与集成学习（LightGBM、XGBoost、CatBoost）、时间序列预测与异常检测方法，理解可解释性工具（SHAP/LIME）",
         "4. 熟悉实验设计与因果推断方法（A/B Test、DID 双重差分、PSM 倾向得分匹配、IV 工具变量、Uplift 增益模型）",
         "5. 具备模型生命周期管理意识（数据漂移监控 PSI/KS、阈值校准、冷启动与模型线上重训）",
@@ -4467,10 +5012,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "概率统计与假设检验",
-          "SQL与Pandas/Polars",
+          "SQL与Python数据栈",
           "GBDT/LightGBM建模",
           "AB测试与因果推断",
-          "业务转化与SHAP解释"
+          "特征工程与SHAP",
+          "业务指标拆解"
         ],
         "tools_and_frameworks": [
           "Python",
@@ -4497,11 +5043,12 @@
         ]
       },
       "must_have_skills": [
-        "数理统计",
-        "SQL与Python",
-        "机器学习建模",
-        "因果推断与AB实验",
-        "业务指标解读"
+        "概率统计与假设检验",
+        "SQL与Python数据栈",
+        "GBDT/LightGBM建模",
+        "AB测试与因果推断",
+        "特征工程与SHAP",
+        "业务指标拆解"
       ],
       "bonus_skills": [
         "运筹优化",
@@ -4653,7 +5200,31 @@
         "GitHub公开1个端到端风控/留存/预测项目（含严格防泄漏切分、特征工程、LightGBM+SHAP与PSI稳定性分析）。",
         "提交1份因果推断（PSM/DID/Uplift）或完整AB实验样本量与显著性检验实战报告。",
         "SQL高阶窗口函数与聚合优化刷题记录≥50道。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均收（策略/风控/因果推断深水区偏硕士），应用统计、大数据、数学、AI、计科、信管等专业优先。",
+        "campus_exam_format": "线上笔试（高阶SQL手写+概率统计/假设检验/ML选择题+商业Case分析题）+ 2–3轮统计理论与业务落地双维面试。",
+        "must_pass_core": [
+          "假设检验、p值/置信区间、多重检验校正、贝叶斯推断与偏差方差权衡",
+          "SQL窗口函数与Python生态（Pandas/Polars/scikit-learn/statsmodels）",
+          "LightGBM/XGBoost/CatBoost建模调参、特征工程与SHAP可解释性分析",
+          "A/B测试分流验证、DID/PSM/IV基础因果推断及模型漂移监控（PSI/KS）"
+        ],
+        "resume_plus_points": [
+          "头部互联网增长/策略、金融风控或医药数据团队暑期实习经历",
+          "全国大学生数学建模竞赛（CUMCM）国奖、MCM/ICM或Kaggle银牌以上",
+          "完整跑通从数据清洗、特征建模、样本外校验到策略收益测算的实战项目"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生同时具备分布式深度学习千卡训练和风控监管全套报送经验",
+          "无需硬背每个学术论文冷门统计证明，能向业务方讲清假设边界更重要"
+        ],
+        "recruitment_sources": [
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "腾讯校园招聘（join.qq.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_bigdata_dw",
@@ -4669,7 +5240,7 @@
       ],
       "role_summary": "负责企业级离线/实时数据仓库架构设计与 ETL/ELT 管道研发，基于批流一体组件解决海量数据存储、倾斜调优、指标口径治理、数据血缘与湖仓一体底座建设。",
       "jd_core_requirements": [
-        "1. 精通 SQL（窗口函数、CTE、复杂关联与执行计划优化）及 Java/Scala/Python 至少一种开发语言",
+        "1. 扎实掌握 SQL（窗口函数、CTE、复杂关联与执行计划优化）及 Java/Scala/Python 至少一种开发语言",
         "2. 深入掌握大数据批处理与实时计算框架（Spark/Hive、Flink 状态管理与 Watermark/Exactly-Once 语义）",
         "3. 熟悉数据仓库维度建模方法论（Kimball 星型/雪花模型、ODS/DWD/DWS/ADS 分层、缓慢变化维 SCD、指标字典治理）",
         "4. 熟练使用消息与OLAP分析组件（Kafka、ClickHouse、Apache Doris/StarRocks、HBase）及数据湖格式（Iceberg/Hudi/Paimon）",
@@ -4682,7 +5253,8 @@
           "维度建模与数仓分层",
           "Spark/Hive批处理",
           "Flink实时流计算",
-          "Kafka与OLAP(Doris/CK)"
+          "Kafka与OLAP引擎",
+          "数据倾斜与反压排查"
         ],
         "tools_and_frameworks": [
           "Spark/Flink",
@@ -4708,11 +5280,12 @@
         ]
       },
       "must_have_skills": [
-        "SQL与执行调优",
-        "数仓维度建模",
-        "Spark/Flink",
-        "Kafka与OLAP",
-        "倾斜与反压排查"
+        "高阶SQL与调优",
+        "维度建模与数仓分层",
+        "Spark/Hive批处理",
+        "Flink实时流计算",
+        "Kafka与OLAP引擎",
+        "数据倾斜与反压排查"
       ],
       "bonus_skills": [
         "湖仓一体(Paimon/Iceberg)",
@@ -4863,7 +5436,31 @@
         "GitHub公开1个含ODS/DWD/DWS/ADS建表DDL、总线矩阵与DolphinScheduler/Airflow调度的完整数仓项目。",
         "实现1套Docker Compose本地Kafka→Flink→Doris/ClickHouse实时统计Demo并附监控截图。",
         "整理≥10条Spark/Flink经典倾斜、OOM及反压排查调优实验报告。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通主力岗，大数据、计科、软工、信管、网工等专业优先，重SQL基本功与分布式计算原理。",
+        "campus_exam_format": "线上笔试（2道代码题+2–3道复杂SQL窗口函数题+数仓/Spark/Flink基础选择）+ 2轮技术面与场景建模面。",
+        "must_pass_core": [
+          "SQL窗口函数、CTE、连续登录/留存/TopN场景及执行计划调优",
+          "Kimball星型/雪花维度建模、ODS/DWD/DWS/ADS分层与指标口径治理",
+          "Spark/Hive Shuffle原理、数据倾斜治理与小文件合并策略",
+          "Flink Watermark、状态管理、Exactly-Once语义及Kafka/Doris/ClickHouse基础"
+        ],
+        "resume_plus_points": [
+          "头部互联网数仓中台、银行科技或电商供应链数据平台暑期实习",
+          "使用开源栈（Docker+Kafka+Flink+Doris/Iceberg）搭建实时离线一体数仓项目",
+          "熟练掌握Java/Scala/Python之一，有调度编排（DolphinScheduler/Airflow）经验"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生亲自运维过EB级跨洲离线集群或主导全公司数仓迁移",
+          "无需背下每款商业云数仓界面操作，维度建模与计算引擎底层通用"
+        ],
+        "recruitment_sources": [
+          "字节跳动校园招聘（jobs.bytedance.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "华为校园招聘官网（career.huawei.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_data_analyst_bi",
@@ -4880,7 +5477,7 @@
       ],
       "role_summary": "围绕企业经营指标构建可视化报表与自助式 BI 看板，深入拆解流量漏斗、留存转化、供应链效率与产品异常波动，用数据驱动业务决策与跨部门协作。",
       "jd_core_requirements": [
-        "1. 精通 SQL（窗口函数、多层子查询、留存/漏斗/LTV 计算）及 Excel/Power Query 高阶透视分析能力",
+        "1. 扎实掌握 SQL（窗口函数、多层子查询、留存/漏斗/LTV 计算）及 Excel/Power Query 高阶透视分析能力",
         "2. 熟练使用至少一种主流 BI 可视化工具（Tableau、Power BI、FineBI、Quick BI、Superset），能构建清晰的指标体系看板",
         "3. 掌握 Python 基础数据分析栈（Pandas、Matplotlib/Seaborn/Plotly）及基础统计学（分布特征、显著性检验、相关性分析）",
         "4. 具备经典的业务分析框架思维（AARRR 漏斗、RFM 分群、波士顿矩阵、帕累托二八分析、指标异动归因拆解）",
@@ -4890,10 +5487,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "高阶SQL取数",
-          "BI看板搭建",
-          "Excel高阶分析",
+          "Tableau/Power BI看板",
+          "Excel高阶透视",
+          "基础统计与假设检验",
           "业务指标体系拆解",
-          "专题报告撰写"
+          "异动归因分析"
         ],
         "tools_and_frameworks": [
           "SQL",
@@ -4919,11 +5517,12 @@
         ]
       },
       "must_have_skills": [
-        "SQL",
-        "BI工具(Tableau/Power BI)",
-        "统计分析",
-        "业务归因方法",
-        "报告呈现"
+        "高阶SQL取数",
+        "Tableau/Power BI看板",
+        "Excel高阶透视",
+        "基础统计与假设检验",
+        "业务指标体系拆解",
+        "异动归因分析"
       ],
       "bonus_skills": [
         "Python自动化报告",
@@ -5074,7 +5673,31 @@
         "线上展示1–2套高审美Tableau/Power BI/FineBI交互看板（带完整数据清洗逻辑与KPI说明）。",
         "撰写1份模仿咨询/互联网风格的专题分析PDF报告（含异动归因、RFM分层与可执行建议）。",
         "沉淀SQL高频窗口题（留存/连续登录/中位数/同比环比）与AB实验假设检验速查表。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通友好，信管、大数据、应用统计、数学、工业工程、计科等专业优先，看重逻辑严谨与业务敏感度。",
+        "campus_exam_format": "线上测评（行测/资料分析+SQL取数题+统计/业务指标异动Case分析）+ 2轮业务面（现场做漏斗拆解与数据论证）。",
+        "must_pass_core": [
+          "SQL窗口函数、多表关联、留存/漏斗/LTV计算与口径核验能力",
+          "Excel数据透视表/Power Query及Tableau/Power BI/FineBI至少一种看板工具",
+          "描述统计、相关性、显著性检验及A/B测试结果判读基本功",
+          "AARRR/RFM/帕累托分析框架与“假设-取数-验证-建议”异动归因结构"
+        ],
+        "resume_plus_points": [
+          "互联网运营分析、新零售、金融经营分析或制造BI部门暑期实习",
+          "数模美赛/国赛、泰迪杯/正大杯市调大赛奖项或高质量行业分析作品集",
+          "会用Python（Pandas+Plotly）实现自动化周报与数据异常告警脚本"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生精通分布式数仓架构搭建或手写深度学习预测模型",
+          "无需提前考取多种商业BI收费认证，拿真实干净的看板作品说话更直观"
+        ],
+        "recruitment_sources": [
+          "腾讯校园招聘（join.qq.com）",
+          "阿里巴巴校园招聘（talent.alibaba.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_unity_game_client",
@@ -5090,7 +5713,7 @@
       ],
       "role_summary": "使用 Unity 引擎与 C# 开发移动端、PC 端及 XR 交互游戏客户端，负责玩法逻辑、UI 系统、资源热更新、渲染优化、物理交互与跨平台性能调优。",
       "jd_core_requirements": [
-        "1. 精通 C# 语言（值类型/引用类型、委托事件、泛型、装箱拆箱、GC 垃圾回收机制与内存优化）及常用设计模式（状态机/对象池/观察者/ECS）",
+        "1. 扎实掌握 C# 语言（值类型/引用类型、委托事件、泛型、装箱拆箱、GC 垃圾回收机制与内存优化）及常用设计模式（状态机/对象池/观察者/ECS）",
         "2. 熟练掌握 Unity 引擎核心模块（生命周期、Prefab、UGUI/UI Toolkit、动画系统 Animator、物理引擎、协程与 Addressables 资源管理）",
         "3. 熟悉常见客户端架构与热更新方案（XLua/ToLua/ILRuntime/HybridCLR）、配置表管道及网络通信（TCP/UDP/KCP/Protobuf）",
         "4. 具备扎实的性能分析与优化意识（DrawCall 合批、图集管理、内存泄漏排查、CPU 耗时与发热治理），熟练使用 Profiler 与 Frame Debugger",
@@ -5099,11 +5722,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "C#与GC优化",
-          "Unity核心系统与UGUI",
+          "C#底层与GC优化",
+          "Unity核心与UGUI",
           "3D数学基础",
-          "热更新与资源管理",
-          "Profiler性能调优"
+          "热更新与资源管线",
+          "DrawCall性能调优",
+          "Shader与动画基础"
         ],
         "tools_and_frameworks": [
           "Unity(URP)",
@@ -5129,11 +5753,12 @@
         ]
       },
       "must_have_skills": [
-        "C#底层与GC",
-        "Unity核心系统",
-        "3D数学",
-        "热更新/资源管线",
-        "性能优化"
+        "C#底层与GC优化",
+        "Unity核心与UGUI",
+        "3D数学基础",
+        "热更新与资源管线",
+        "DrawCall性能调优",
+        "Shader与动画基础"
       ],
       "bonus_skills": [
         "URP/Shader编写",
@@ -5286,7 +5911,31 @@
         "发布1款可下载试玩或高清实机录屏的原创Unity完整Demo（含状态机/AI/UI/音频/存档完整闭环）。",
         "提供Profiler与Frame Debugger优化前后对比截图（Draw Call、GC Alloc、帧耗时具体数值）。",
         "GitHub展示干净可读的C#核心架构代码（如事件总线/对象池/行为树/红点系统）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通友好，软工、计科、数媒、AI等专业，极度看重真正可运行的Unity独立Demo与热爱程度。",
+        "campus_exam_format": "游戏大厂线上笔试（数据结构算法+3D数学/向量矩阵/C# GC选择）+ 2–3轮面试（逐行深挖Demo实现与帧率优化）。",
+        "must_pass_core": [
+          "C#值/引用类型、装箱拆箱、委托事件、GC优化与对象池/状态机设计模式",
+          "Unity生命周期、Prefab、UGUI合批/图集、Animator及Addressables资源管理",
+          "向量点叉乘、矩阵变换、四元数插值等3D数学与基础物理碰撞原理",
+          "热更新方案概念（XLua/HybridCLR）及Profiler/Frame Debugger定位卡顿掉帧"
+        ],
+        "resume_plus_points": [
+          "1–2个完整可玩、附演示视频和GitHub源码的Unity 3D/2D游戏Demo",
+          "腾讯/网易/米哈游/莉莉丝等游戏厂暑期实习或Global Game Jam获奖作品",
+          "熟悉URP自定义渲染特性或ShaderLab/HLSL实现溶解、描边、水体等效果"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零交付百万流水商业MMO或精通全平台主机认证发行",
+          "不必同时精雕美术原画和数值策划全栈，把客户端架构与性能打扎实即可"
+        ],
+        "recruitment_sources": [
+          "腾讯校园招聘（join.qq.com）",
+          "米哈游/网易游戏校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_unreal_aaa_render",
@@ -5302,7 +5951,7 @@
       ],
       "role_summary": "基于 Unreal Engine 5 与 C++ 开发高品质 3A 游戏核心玩法、引擎定制、实时光照与渲染管线拓展（Lumen/Nanite/RDG）或大规模数字孪生仿真可视化平台。",
       "jd_core_requirements": [
-        "1. 精通 C++ 语言（内存管理、指针与引用、模板、智能指针、虚函数机制）与数据结构算法，能够阅读大型引擎源码",
+        "1. 扎实掌握 C++ 语言（内存管理、指针与引用、模板、智能指针、虚函数机制）与数据结构算法，能够阅读大型引擎源码",
         "2. 深入掌握 UE4/UE5 核心框架（UObject 反射与垃圾回收、Gameplay 框架、Actor/Component、蓝图与 C++ 混编、Slate/UMG）",
         "3. 熟悉至少一个引擎专精方向：玩法/GAS 技能系统、多人复制（Replication）、或 RHI/RDG 渲染管线与自定义 Shader 扩展",
         "4. 了解现代实时渲染技术（PBR 材质、Deferred/Forward+、Lumen 全局光照、Nanite 虚拟几何体、后处理与阴影算法）",
@@ -5315,7 +5964,8 @@
           "UE5反射/GC/Gameplay",
           "3D数学与图形学",
           "渲染管线或GAS系统",
-          "Unreal Insights/RenderDoc"
+          "Insights/RenderDoc",
+          "多人同步基础"
         ],
         "tools_and_frameworks": [
           "Unreal Engine 5",
@@ -5341,11 +5991,12 @@
         ]
       },
       "must_have_skills": [
-        "C++内功",
-        "UE5核心架构",
-        "3D数学与图形基础",
-        "性能分析(Insights/RenderDoc)",
-        "工程调试"
+        "现代C++与源码阅读",
+        "UE5反射/GC/Gameplay",
+        "3D数学与图形学",
+        "渲染管线或GAS系统",
+        "Insights/RenderDoc",
+        "多人同步基础"
       ],
       "bonus_skills": [
         "RDG自定义Pass",
@@ -5497,7 +6148,31 @@
         "展示1个UE5 C++为主导的可运行Demo实机视频（标注核心C++架构与GAS/AI/HMI交互逻辑）。",
         "提供Unreal Insights时间线与RenderDoc帧耗分析截图，定量说明性能优化成果。",
         "GitHub附带独立编写的C++模块代码或自定义HLSL材质着色器实验工程。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（引擎底层与渲染方向硕士更吃香），计科、软工、数媒、AI、电子等专业，重硬核C++与数学。",
+        "campus_exam_format": "线上硬核C++/图形学笔试（内存/虚表/矩阵投影/算法题）+ 2–3轮引擎源码与作品集技术面。",
+        "must_pass_core": [
+          "C++内存管理、智能指针、虚函数机制、数据结构及阅读大型引擎源码能力",
+          "UE5 UObject反射与GC、Gameplay框架、Actor/Component及蓝图C++混编",
+          "空间变换矩阵、光照积分/PBR基础与Deferred/Forward+渲染管线概念",
+          "使用Unreal Insights或RenderDoc定位GPU/CPU帧耗时瓶颈与内存尖峰"
+        ],
+        "resume_plus_points": [
+          "高质量UE5作品集（自定义RenderPass、GAS技能系统Demo或多人联机原型）",
+          "3A/跨平台游戏厂、智能汽车3D座舱HMI或数字孪生团队暑期实习",
+          "了解Lumen/Nanite原理，或具备DirectX 12/Vulkan独立渲染器小轮子项目"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立修改商用UE5引擎底层Nanite几何虚拟化源码",
+          "无需兼通Maya高精度雕模或Houdini影视级烟雾解算（属美术/FX岗位）"
+        ],
+        "recruitment_sources": [
+          "腾讯校园招聘（join.qq.com）",
+          "网易游戏/叠纸/米哈游校招官网",
+          "华为/字节游戏与XR校招通道"
+        ]
+      }
     },
     {
       "outlet_id": "stem_graphics_ta_shader",
@@ -5515,18 +6190,19 @@
       "jd_core_requirements": [
         "1. 扎实的计算机图形学基础（光栅化管线、坐标空间变换、BRDF/PBR 物理材质、阴影、IBL 全局光照、抗锯齿与后处理原理）",
         "2. 熟练掌握 HLSL/GLSL/MSL Shader 编程，能独立实现水体、体积云、次表面散射、卡通渲染（NPR）或自定义后处理效果",
-        "3. 掌握引擎底层图形 API 之一（DirectX 12、Vulkan、OpenGL 或 Metal），或精通 Unity URP/HDRP、UE5 材质与自定义 Pass 开发",
+        "3. 掌握引擎底层图形 API 之一（DirectX 12、Vulkan、OpenGL 或 Metal），或扎实掌握 Unity URP/HDRP、UE5 材质与自定义 Pass 开发",
         "4. TA 方向熟练掌握 Python/C# 编写 DCC 插件（Maya/Blender/Houdini），熟悉 Houdini 程序化建模（PCG）与资产性能规范检查",
         "5. 熟练使用 RenderDoc、Nsight、PIX 进行逐 DrawCall 抓帧分析，能够定位 Overdraw、带宽瓶颈与 ALU 指令超标问题",
         "6. 具备良好的视觉审美判断力，能结合色彩学、光学现象精准还原目标艺术风格并兼顾移动端/PC 性能预算"
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "图形学理论与BRDF",
+          "图形学与BRDF/PBR",
           "HLSL/GLSL Shader",
           "渲染管线(URP/UE5)",
-          "RenderDoc抓帧分析",
-          "Python/DCC工具或图形API"
+          "RenderDoc抓帧剖析",
+          "Python/DCC工具开发",
+          "PCG程序化生成"
         ],
         "tools_and_frameworks": [
           "HLSL/GLSL",
@@ -5552,11 +6228,12 @@
         ]
       },
       "must_have_skills": [
-        "图形学与PBR",
-        "HLSL/GLSL",
-        "引擎渲染管线",
-        "RenderDoc分析",
-        "美术/PCG工具开发"
+        "图形学与BRDF/PBR",
+        "HLSL/GLSL Shader",
+        "渲染管线(URP/UE5)",
+        "RenderDoc抓帧剖析",
+        "Python/DCC工具开发",
+        "PCG程序化生成"
       ],
       "bonus_skills": [
         "Vulkan/DX12",
@@ -5708,7 +6385,31 @@
         "剪辑1部2分钟高密度TA/图形Showreel作品集视频（附分镜分解、Wireframe与RenderDoc耗时数据）。",
         "GitHub公开2–3个原创HLSL/GLSL Shader或C++ OpenGL/Vulkan迷你软光栅/渲染器项目（含README数学推导）。",
         "提交1套Blender/Houdini/Unity Python自动化资产检查或PCG工具插件演示。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可，计科、软工、数媒、数学或技术向数字艺术专业，招聘核心凭证是“视觉惊艳且性能可控”的作品集。",
+        "campus_exam_format": "作品集初筛（极其关键！）+ 图形学/线性代数/Shader编程笔试或命题测试 + 2–3轮技术美术深度面。",
+        "must_pass_core": [
+          "光栅化管线、MVP变换、BRDF/PBR材质模型、阴影与IBL全局光照原理",
+          "熟练编写HLSL/GLSL Shader实现卡通渲染、体积效果或自定义后处理",
+          "掌握Unity URP或UE5材质/自定义Pass，会用RenderDoc逐DrawCall排查瓶颈",
+          "Python/C#编写Maya/Blender/Houdini工具或基础PCG程序化资产管线"
+        ],
+        "resume_plus_points": [
+          "含Shader动图、渲染管线拆解、性能对比与源码的个人技术博客/作品集",
+          "GAMES101/104/202结课高质量软光栅或实时渲染引擎作品",
+          "头部游戏公司TA/引擎实习经历或Houdini程序化地形/建筑生成工具"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生兼具原画大师级概念绘画手绘功底和顶级C++编译器研发能力",
+          "无需掌握所有DCC软件的全部菜单，在Blender/Houdini+一门引擎做出闭环即可"
+        ],
+        "recruitment_sources": [
+          "腾讯校园招聘（join.qq.com）",
+          "网易游戏/米哈游/莉莉丝校招官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_game_server_net",
@@ -5724,7 +6425,7 @@
       ],
       "role_summary": "构建高并发、低延迟、防作弊的在线游戏服务端架构，覆盖登录网关、匹配大厅、背包/交易逻辑、分布式世界服以及强实时帧同步/状态同步网络底层。",
       "jd_core_requirements": [
-        "1. 精通 C++、Go 或 Erlang/Lua/Java 至少一门语言，具备扎实的并发编程、内存管理与高性能网络编程功底",
+        "1. 扎实掌握 C++、Go 或 Erlang/Lua/Java 至少一门语言，具备扎实的并发编程、内存管理与高性能网络编程功底",
         "2. 深入理解 TCP、UDP、KCP、QUIC 等传输协议，掌握 IO 多路复用（epoll）、连接保活、粘包拆包、心跳与弱网重传机制",
         "3. 熟悉至少一种游戏同步架构原理：状态同步（预测回滚、AOI 兴趣管理、九宫格/十字链表）或帧同步（确定性物理、定点数学、断线重连追帧）",
         "4. 掌握常用存储与中间件（Redis、MySQL/MongoDB、Protobuf 协议序列化）及玩家状态持久化、防并发刷道具与事务一致性设计",
@@ -5733,11 +6434,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "C++/Go高性能后端",
+          "C++/Go高性能编程",
           "TCP/UDP/KCP网络",
           "状态/帧同步与AOI",
           "Protobuf/Redis/MySQL",
-          "反作弊与并发一致性"
+          "弱网与并发调试",
+          "防作弊与一致性"
         ],
         "tools_and_frameworks": [
           "Linux/epoll",
@@ -5763,11 +6465,12 @@
         ]
       },
       "must_have_skills": [
-        "网络编程(epoll/UDP/KCP)",
-        "C++/Go开发",
-        "帧/状态同步与AOI",
-        "数据一致性与防刷",
-        "弱网调试"
+        "C++/Go高性能编程",
+        "TCP/UDP/KCP网络",
+        "状态/帧同步与AOI",
+        "Protobuf/Redis/MySQL",
+        "弱网与并发调试",
+        "防作弊与一致性"
       ],
       "bonus_skills": [
         "Actor框架(Skynet/Orleans)",
@@ -5919,7 +6622,31 @@
         "GitHub公开1个支持多客户端实机联机的Go/C++游戏服务端仓库（含KCP/WebSocket、Protobuf与AOI测试）。",
         "提供压测机器人并发脚本与弱网丢包模拟工具实测报告（QPS、同步延迟、广播带宽统计）。",
         "整理帧同步/状态同步选型与防复制物品并发事务设计文档。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科及以上，计科、软工、网工、信息安全等专业，重网络编程、并发状态机与数据结构算法。",
+        "campus_exam_format": "游戏大厂线上ACM算法笔试（3–4道编程题+OS/TCP/UDP/数据库选择）+ 2–3轮高并发同步场景与手撕代码面。",
+        "must_pass_core": [
+          "C++或Go高并发编程、epoll网络模型、内存池/对象池与线程安全",
+          "TCP粘包拆包、UDP/KCP可靠传输、弱网重传与Heartbeat心跳检测机制",
+          "帧同步与状态同步权衡、AOI九宫格/十字链表及客户端预测回滚概念",
+          "Protobuf序列化、MySQL/Redis持久化防回档与基本防外挂校验意识"
+        ],
+        "resume_plus_points": [
+          "游戏公司服务端/后端暑期实习经历或参与过联机对战Demo全栈开发",
+          "独立实现过基于epoll/KCP/Go的多人房间匹配与同步服务器开源项目",
+          "CCF CSP高分、ICPC/CCPC奖项或深入读过Skynet/gnet等游戏框架源码"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生亲历过千万DAU游戏全球开服雪崩应急扩容实战",
+          "无需掌握游戏引擎Shader/渲染管线细节，专注通信延迟与一致性即可"
+        ],
+        "recruitment_sources": [
+          "腾讯校园招聘（join.qq.com）",
+          "网易游戏/米哈游/叠纸校招官网",
+          "字节跳动校园招聘（jobs.bytedance.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_mcu_embedded",
@@ -5937,7 +6664,7 @@
       ],
       "role_summary": "基于 ARM Cortex-M（如 STM32）、ESP32 或国产 RISC-V MCU 开发底层外设驱动、实时控制逻辑与无线通信固件，赋能智能家电、汽车电子、传感器终端与机器人执行器。",
       "jd_core_requirements": [
-        "1. 精通 C 语言（指针、结构体字节对齐、位运算、volatile 与内存布局）及常用数据结构，具备规范的模块化状态机固件编写能力",
+        "1. 扎实掌握 C 语言（指针、结构体字节对齐、位运算、volatile 与内存布局）及常用数据结构，具备规范的模块化状态机固件编写能力",
         "2. 熟悉 ARM Cortex-M（如 STM32）或 ESP32 架构，熟练使用 GPIO/UART/SPI/I2C/CAN/ADC/PWM/DMA/定时器等片上外设",
         "3. 掌握 FreeRTOS 或 RT-Thread 至少一种 RTOS 的任务调度、信号量、互斥锁、消息队列、软件定时器与中断管理",
         "4. 能看懂基本硬件原理图与芯片数据手册（Datasheet/Reference Manual），熟练使用示波器、逻辑分析仪、数字电表与 J-Link/ST-Link 定位故障",
@@ -5946,11 +6673,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "C语言精通",
+          "C语言与指针内存",
           "STM32/ESP32外设",
           "FreeRTOS/RT-Thread",
           "UART/SPI/I2C/CAN",
-          "原理图阅读与仪器调试"
+          "原理图与示波器调试",
+          "中断与定时器驱动"
         ],
         "tools_and_frameworks": [
           "Keil MDK / STM32CubeIDE",
@@ -5976,11 +6704,12 @@
         ]
       },
       "must_have_skills": [
-        "C语言",
-        "STM32/ESP32",
-        "FreeRTOS",
-        "通信总线协议",
-        "硬件调试"
+        "C语言与指针内存",
+        "STM32/ESP32外设",
+        "FreeRTOS/RT-Thread",
+        "UART/SPI/I2C/CAN",
+        "原理图与示波器调试",
+        "中断与定时器驱动"
       ],
       "bonus_skills": [
         "FOC电机控制",
@@ -6131,7 +6860,31 @@
         "GitHub公开1个STM32/ESP32+FreeRTOS完整工程（含模块化驱动、状态机、环形缓冲与通信协议文档）。",
         "准备1段真实实物演示视频（智能车/无人机/电机FOC/物联网终端）及示波器或逻辑分析仪抓波调试截图。",
         "积极冲刺电赛/智能车/嵌入式芯片赛（T0），留存硬件原理图与故障排查复盘笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通主力岗！面向电子、自动化、测控、物联网、计科、电气等专业，极看重真实硬件焊板调试经历。",
+        "campus_exam_format": "大疆/汇川/比亚迪/华为线上笔试（C语言指针/位运算/大小端/模电数电基础+1–2道编程题）+ 2轮硬件外设与项目拆解面。",
+        "must_pass_core": [
+          "C语言指针、volatile、位运算、结构体对齐、中断重入与栈溢出排查",
+          "STM32/ESP32常用外设（GPIO/TIM/PWM/ADC/DMA）与NVIC中断优先级配置",
+          "FreeRTOS/RT-Thread任务调度、信号量/互斥量/消息队列与防死锁思路",
+          "UART/SPI/I2C/CAN通信协议时序及看懂原理图、用示波器/逻辑分析仪抓波形"
+        ],
+        "resume_plus_points": [
+          "全国大学生电子设计竞赛（NUEDC）、智能车、RoboMaster等T0国/省奖",
+          "大疆、汇川、比亚迪、科沃斯、海康等硬件/嵌入式暑期实习",
+          "从原理图、PCB打样到MCU裸机/RTOS调试闭环的实体硬件作品（带视频）"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生精通AUTOSAR商用全套车规配置工具链或芯片内部硅片设计",
+          "无需同时掌握ARM Cortex-M/DSP/RISC-V/FPGA全套工具，打透STM32即易迁移"
+        ],
+        "recruitment_sources": [
+          "大疆校园招聘官网（we.dji.com）",
+          "汇川技术校园招聘官网",
+          "比亚迪校园招聘（job.byd.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_embedded_linux",
@@ -6148,7 +6901,7 @@
       ],
       "role_summary": "负责嵌入式 SoC 平台的 BSP 系统移植、U-Boot 引导、Linux 内核裁剪、设备树（Device Tree）配置及字符/块/网络/V4L2/DRM 等外设驱动开发，为上层应用与 AI 推理提供稳定底层支撑。",
       "jd_core_requirements": [
-        "1. 精通 C 语言与 Linux 系统编程（进程线程、IPC、Socket、epoll、mmap、文件 IO、Makefile/CMake/Kconfig）",
+        "1. 扎实掌握 C 语言与 Linux 系统编程（进程线程、IPC、Socket、epoll、mmap、文件 IO、Makefile/CMake/Kconfig）",
         "2. 熟悉嵌入式 Linux 启动全流程（BootROM -> U-Boot -> Kernel -> RootFS），掌握 Buildroot 或 Yocto 根文件系统定制",
         "3. 熟练掌握 Linux 内核驱动框架（字符设备、platform 总线、中断顶半部/底半部、设备树 DTS、I2C/SPI/USB/UART/PWM 子系统）",
         "4. 熟悉 ARMv7/ARMv8 或 RISC-V 体系结构基础、交叉编译工具链配置及内核并发同步机制（自旋锁、互斥体、原子操作、RCU）",
@@ -6157,11 +6910,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "C语言与Linux应用编程",
+          "C语言与Linux编程",
           "U-Boot/Kernel/RootFS",
           "设备树与驱动框架",
           "交叉编译与Makefile",
-          "内核并发与调试"
+          "内核同步与调试",
+          "板级外设联调"
         ],
         "tools_and_frameworks": [
           "Linux Kernel",
@@ -6187,11 +6941,12 @@
         ]
       },
       "must_have_skills": [
-        "C语言",
-        "Linux应用与驱动",
-        "U-Boot与设备树",
-        "内核同步机制",
-        "板级调试"
+        "C语言与Linux编程",
+        "U-Boot/Kernel/RootFS",
+        "设备树与驱动框架",
+        "交叉编译与Makefile",
+        "内核同步与调试",
+        "板级外设联调"
       ],
       "bonus_skills": [
         "V4L2/DRM/ALSA",
@@ -6343,7 +7098,31 @@
         "GitHub公开独立适配的U-Boot/Linux/Buildroot配置与至少2个带注释内核驱动（platform/I2C/字符驱动）源码。",
         "附带ftrace/bootgraph启动耗时优化对比截图或真实板卡Bring-up排错复盘日志。",
         "熟练阅读英文SoC Datasheet与设备树绑定规范（Documentation/devicetree）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（核心BSP/驱动研发偏硕士），计科、电子、通信、自动化、软工等专业，重系统底层动手力。",
+        "campus_exam_format": "华为/海思机考（C/C++算法题）或硬件大厂嵌入式笔试（C语言/OS内核/Linux系统编程）+ 2–3轮驱动框架与调试深挖面。",
+        "must_pass_core": [
+          "C语言底层、Linux多进程/多线程、epoll、信号与系统调用编程",
+          "嵌入式启动流程（Bootloader/U-Boot→Kernel→RootFS）与交叉编译/CMake",
+          "设备树（DTS）语法、字符设备/Platform驱动框架与常见总线驱动概念",
+          "内核互斥锁/自旋锁/中断上下半部机制及printk/ftrace/gdbserver调试"
+        ],
+        "resume_plus_points": [
+          "在树莓派、IMX6ULL或RK3588开发板上亲手移植过U-Boot/Kernel并写出外设驱动",
+          "全国大学生嵌入式芯片与系统设计竞赛、电赛或华为海思/大疆/车企实习",
+          "具备V4L2摄像头、DRM显示、Wi-Fi/蓝牙或以太网驱动调试实证经历"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立修改Linux主线调度器核心源码或从零Bring-up新流片SoC",
+          "无需兼通前端云端全栈开发，专注C语言+OS内核+板级硬件接口即可"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "大疆校园招聘官网（we.dji.com）",
+          "比亚迪校园招聘（job.byd.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_rtos_iot_fw",
@@ -6359,7 +7138,7 @@
       ],
       "role_summary": "专注于强实时性、超低功耗与无线连接场景的固件研发，基于 Zephyr、FreeRTOS、RT-Thread 等系统实现 BLE/Wi-Fi/Zigbee/Matter/LoRa/Cat.1 协议栈集成、云端接入与全生命周期 OTA。",
       "jd_core_requirements": [
-        "1. 精通 C 语言与嵌入式内存优化（RAM/Flash 资源受限下的静态分配、堆栈水位监测、代码体积裁剪）",
+        "1. 扎实掌握 C 语言与嵌入式内存优化（RAM/Flash 资源受限下的静态分配、堆栈水位监测、代码体积裁剪）",
         "2. 深入掌握至少一种 RTOS（FreeRTOS、RT-Thread、Zephyr 或 ThreadX）内核机制（优先级抢占、优先级反转处理、Tickless 低功耗）",
         "3. 熟悉主流无线通信协议与配网机制（BLE GATT、Wi-Fi、Matter/Thread/Zigbee、LoRaWAN 或蜂窝 NB-IoT/4G Cat.1）",
         "4. 熟练掌握物联网应用层协议（MQTT、CoAP、HTTP/TLS、JSON/CBOR/Protobuf）与云端接入、安全认证（X.509、PSK、mTLS）",
@@ -6369,10 +7148,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "C语言与资源裁剪",
-          "FreeRTOS/Zephyr/RT-Thread",
+          "FreeRTOS/Zephyr内核",
           "BLE/Wi-Fi/MQTT协议",
           "低功耗Tickless调优",
-          "安全OTA与TLS基础"
+          "安全OTA与TLS基础",
+          "物联网端云联调"
         ],
         "tools_and_frameworks": [
           "ESP-IDF/nRF Connect SDK",
@@ -6397,11 +7177,12 @@
         ]
       },
       "must_have_skills": [
-        "C语言",
-        "RTOS内核与低功耗",
-        "无线协议栈",
-        "MQTT/TLS上云",
-        "OTA固件升级"
+        "C语言与资源裁剪",
+        "FreeRTOS/Zephyr内核",
+        "BLE/Wi-Fi/MQTT协议",
+        "低功耗Tickless调优",
+        "安全OTA与TLS基础",
+        "物联网端云联调"
       ],
       "bonus_skills": [
         "Zephyr/Matter",
@@ -6552,7 +7333,31 @@
         "GitHub公开1个基于ESP-IDF或Zephyr的端云MQTT/TLS+OTA完整固件工程（附状态机图与构建CI）。",
         "提供功率分析仪电流曲线截图（标注休眠/收发/唤醒各阶段功耗与优化对比）。",
         "整理1份BLE/Wi-Fi抓包分析笔记（记录配网失败或断连排查过程）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通友好，物联网、电子、自动化、通信、计科等专业，契合智能家居、穿戴与工业传感终端赛道。",
+        "campus_exam_format": "线上技术笔试（C语言/数据结构/计算机网络与通信基础）+ 2轮低功耗/无线配网/固件稳定性面试。",
+        "must_pass_core": [
+          "面向受限RAM/Flash的C语言编码、栈空间估算、看门狗与异常复位定位",
+          "FreeRTOS/Zephyr/RT-Thread多任务调度、软件定时器与Tickless低功耗模式",
+          "BLE/Wi-Fi配网、MQTT/CoAP上云协议与断线重连/幂等心跳机制",
+          "双分区OTA固件回滚安全逻辑及TLS/DTLS端云加密通信基础"
+        ],
+        "resume_plus_points": [
+          "嵌入式芯片与系统设计竞赛、物联网设计竞赛国奖或穿戴/家电大厂实习",
+          "基于ESP32/nRF52840做出含实测休眠电流曲线与云端看板的完整IoT产品",
+          "了解Matter/Zigbee/LoRa协议或具备串口/抓包/功耗仪联调排障案例"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立取得全球FCC/CE/BQB无线射频强制认证全部测试签核",
+          "无需手写完整加密密码学库，能正确集成mbedTLS与安全启动配置即可"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "大疆/小米/科沃斯校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_hw_pcb_design",
@@ -6579,10 +7384,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "模电/数电/电源设计",
-          "原理图与多层PCB Layout",
-          "高速布线与阻抗匹配",
-          "Bring-up仪器调试",
-          "BOM选型与EMC基础"
+          "OrCAD/AD/Allegro",
+          "多层高速PCB布局",
+          "阻抗匹配与SI基础",
+          "示波器Bring-up",
+          "EMC与BOM选型"
         ],
         "tools_and_frameworks": [
           "Altium Designer",
@@ -6607,11 +7413,12 @@
         ]
       },
       "must_have_skills": [
-        "模电与电源设计",
+        "模电/数电/电源设计",
         "OrCAD/AD/Allegro",
-        "多层高速PCB",
-        "示波器调试",
-        "EMC与DFM意识"
+        "多层高速PCB布局",
+        "阻抗匹配与SI基础",
+        "示波器Bring-up",
+        "EMC与BOM选型"
       ],
       "bonus_skills": [
         "SI/PI仿真",
@@ -6763,7 +7570,31 @@
         "整理1份高清PCB作品集PDF（含原理图框图、Power Tree、4–6层PCB分层走线图及实物焊接照片）。",
         "附带示波器实测电源纹波/上电时序/通信眼图截图及LTspice电路仿真验证数据。",
         "保留完整的BOM表、DRC零报错截图与至少1次真实改版复盘报告。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通主力岗，电子、电气、自动化、通信、测控等专业，硬件岗重实战板卡、仪表调试与规范化设计习惯。",
+        "campus_exam_format": "华为/大疆/汇川/比亚迪硬件笔试（模电运放、DC-DC/LDO、三极管/MOS、数电时序与EMC基础）+ 2轮带板卡/原理图深挖面试。",
+        "must_pass_core": [
+          "运算放大器、LDO与Buck/Boost开关电源选型、去耦滤波与保护电路设计",
+          "使用Altium Designer/KiCad或OrCAD+Allegro完成原理图与多层PCB Layout",
+          "高速差分线等长、50Ω/90Ω/100Ω阻抗控制、回流路径与地平面分割基础",
+          "焊接与示波器/万用表/直流源Bring-up调试，排查纹波、振铃与EMC常见问题"
+        ],
+        "resume_plus_points": [
+          "电赛（NUEDC）、智能车硬件组、RoboMaster电控硬件国/省奖",
+          "携带亲自设计打样、成功点亮并附实测波形报告的4–6层PCB实物/作品集",
+          "华为/大疆/汇川/海康/比亚迪硬件研发部暑期实习经历"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立搞定20层以上AI服务器主板SI/PI全链路仿真签核",
+          "无需精通全部供应链长周期物料降本谈判，重电路原理扎实与严谨排错"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "大疆校园招聘官网（we.dji.com）",
+          "汇川技术与比亚迪校招官网"
+        ]
+      }
     },
     {
       "outlet_id": "stem_fpga_logic",
@@ -6780,7 +7611,7 @@
       ],
       "role_summary": "使用 Verilog/SystemVerilog 或 VHDL 在 FPGA 器件上实现高速并行逻辑、数字信号处理（DSP）、高带宽接口协议（PCIe/Aurora/DDR/以太网）及 SoC 原型验证系统。",
       "jd_core_requirements": [
-        "1. 精通数字电路基础与 Verilog/SystemVerilog 可综合 RTL 编码规范（避免 Latch、同步复位策略、流水线、状态机 FSM 设计）",
+        "1. 扎实掌握数字电路基础与 Verilog/SystemVerilog 可综合 RTL 编码规范（避免 Latch、同步复位策略、流水线、状态机 FSM 设计）",
         "2. 深入理解时序分析与跨时钟域（CDC）处理（Setup/Hold 时序收敛、异步 FIFO、双触发器同步、格雷码、XDC 约束编写）",
         "3. 熟练掌握至少一家主流厂商工具链（Xilinx/AMD Vivado、Intel Quartus 或国产高云/安路/紫光同创 EDA）及仿真工具（ModelSim/VCS）",
         "4. 熟悉常用片上 IP 核与高速接口协议（AXI4/AXI-Lite/AXI-Stream、DDR3/4 MIG、DMA、SPI/Ethernet/JESD204B/PCIe 基础）",
@@ -6789,11 +7620,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "Verilog/RTL规范",
+          "Verilog RTL规范",
           "STA时序收敛与XDC",
           "CDC跨时钟域处理",
           "Vivado/Quartus流程",
-          "AXI总线与ILA联调"
+          "AXI总线与FIFO设计",
+          "ILA板级调试"
         ],
         "tools_and_frameworks": [
           "Vivado/Vitis",
@@ -6819,10 +7651,11 @@
         ]
       },
       "must_have_skills": [
-        "Verilog RTL",
-        "时序分析与CDC",
-        "Vivado开发流程",
-        "AXI/FIFO设计",
+        "Verilog RTL规范",
+        "STA时序收敛与XDC",
+        "CDC跨时钟域处理",
+        "Vivado/Quartus流程",
+        "AXI总线与FIFO设计",
         "ILA板级调试"
       ],
       "bonus_skills": [
@@ -6975,7 +7808,31 @@
         "GitHub公开1个含RTL源码、自检Testbench、XDC约束与README框图的Vivado/ModelSim工程（如异步FIFO/图像处理/AXI DMA）。",
         "提供Implementation后的Utilization资源表、Timing Summary零违例截图与ILA真机抓波实证。",
         "冲刺电赛FPGA专项或集创赛（T0），留存系统架构与CDC检查报告。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（核心通信/芯片原型验证岗偏硕士），电子、微电子、集成电路、通信、自动化等专业。",
+        "campus_exam_format": "线上硬核数字电路笔试（建立/保持时间计算、状态机、异步FIFO深度、Verilog手写）+ 2轮面试（常现场画时序图与CDC电路）。",
+        "must_pass_core": [
+          "可综合Verilog RTL规范，杜绝锁存器、阻塞/非阻塞赋值混用等经典坑",
+          "静态时序分析（STA）setup/hold违例修复、XDC约束与流水线打拍思路",
+          "跨时钟域（CDC）同步处理（双触发器、握手信号与格雷码异步FIFO）",
+          "Vivado/Quartus全流程、AXI/AXI-Stream总线接口及ILA在线逻辑分析仪调试"
+        ],
+        "resume_plus_points": [
+          "全国大学生集成电路创新创业大赛（集创赛）或嵌入式竞赛FPGA赛道国奖",
+          "华为海思/大疆/中兴/中微/联影等企业FPGA研发或原型验证暑期实习",
+          "在Zynq/Artix-7开发板上独立完成高速图像采集、DDR3缓存或DSP加速项目"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立主导百片级SoC芯片FPGA原型验证平台或超高速SerDes调优",
+          "无需精通全部芯片后端物理实现版图工具，把RTL和时序抓牢最关键"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "大疆校园招聘官网（we.dji.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_digital_ic_fe",
@@ -6992,7 +7849,7 @@
       ],
       "role_summary": "负责芯片微架构定义、RTL 代码编写（Verilog/SystemVerilog）、低功耗与时钟复位设计、静态时序与 CDC/Lint 检查及逻辑综合，是数字芯片研发的核心枢纽岗位。",
       "jd_core_requirements": [
-        "1. 精通数字电路、CMOS 基础与计算机体系结构（CPU 流水线、Cache、总线、中断、DMA），熟悉 Verilog/SystemVerilog 可综合设计规范",
+        "1. 扎实掌握数字电路、CMOS 基础与计算机体系结构（CPU 流水线、Cache、总线、中断、DMA），熟悉 Verilog/SystemVerilog 可综合设计规范",
         "2. 深入掌握低功耗设计（时钟门控、电源门控、多电压域 UPF 基础）、跨时钟域（CDC）处理、异步 FIFO 深度计算与无毛刺时钟切换",
         "3. 熟悉数字 IC 前端全流程与 EDA 工具链（VCS/Verdi 仿真调试、SpyGlass Lint/CDC、Design Compiler/Genus 逻辑综合、PrimeTime STA）",
         "4. 熟悉主流片上总线与外设协议（AMBA AXI/AHB/APB、SPI/I2C/UART，进阶了解 PCIe/DDR/NoC）",
@@ -7003,9 +7860,10 @@
         "must_have": [
           "Verilog/SV RTL设计",
           "微架构与PPA权衡",
-          "Lint/CDC/DC综合",
+          "Lint/CDC与DC综合",
           "AMBA AXI/AHB/APB",
-          "VCS/Verdi与STA"
+          "VCS/Verdi与STA",
+          "脚本自动化基础"
         ],
         "tools_and_frameworks": [
           "VCS/Verdi",
@@ -7031,11 +7889,12 @@
         ]
       },
       "must_have_skills": [
-        "Verilog RTL",
-        "微架构设计",
-        "CDC/STA/综合",
-        "AMBA总线",
-        "EDA工具链"
+        "Verilog/SV RTL设计",
+        "微架构与PPA权衡",
+        "Lint/CDC与DC综合",
+        "AMBA AXI/AHB/APB",
+        "VCS/Verdi与STA",
+        "脚本自动化基础"
       ],
       "bonus_skills": [
         "RISC-V核设计",
@@ -7186,7 +8045,31 @@
         "GitHub公开1个可综合验证的RISC-V核/AXI总线/图像ISP模块RTL代码（附SpyGlass/Lint零警告与微架构框图）。",
         "提供DC/Yosys综合面积时序报告截图及PPA对比分析文档。",
         "冲刺全国大学生集创赛（T0），或积累IC企业流片前实习记录。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届芯片前端设计岗普遍要求硕士及以上（优秀博士直通核心团队），微电子、集成电路、电子科学与技术等专业。",
+        "campus_exam_format": "华为海思/主流IC厂线上专业笔试（数电逻辑、STA公式推导、异步FIFO、Verilog编程）+ 2–3轮课题项目与手写RTL面试。",
+        "must_pass_core": [
+          "Verilog/SystemVerilog可综合RTL编写与低功耗/面积/性能（PPA）权衡意识",
+          "微架构流水线、仲裁器、异步FIFO及常见模块（如Multiplier/Cache）设计",
+          "AMBA总线协议（AXI/AHB/APB）握手、突发传输与乱序响应核心规则",
+          "Lint检查、CDC跨时钟域、Synopsys DC综合、STA静态时序及VCS/Verdi调试"
+        ],
+        "resume_plus_points": [
+          "实验室流片（MPW）或RISC-V处理器核/加速器/DSP模块前端设计完整经历",
+          "集创赛国奖、IEEE JSSC/TCAS/ISCAS等会议论文或海思/联发科/澜起实习",
+          "熟练使用Python/Tcl/Makefile编写RTL生成或EDA回归自动化脚本"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立签核先进工艺（如3nm/5nm）全芯片顶层时序收敛",
+          "无需兼通模拟版图手工绘制，理解与验证、后端团队的接口规范即可"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（海思通道 career.huawei.com）",
+          "比亚迪半导体校招官网（job.byd.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_digital_ic_verif",
@@ -7203,7 +8086,7 @@
       ],
       "role_summary": "构建系统级与模块级随机约束验证环境，通过功能仿真、覆盖率驱动验证（CDV）、断言（SVA）与软硬协同测试充分暴露 RTL 缺陷，是芯片一次流片成功的关键防线。",
       "jd_core_requirements": [
-        "1. 精通 SystemVerilog 语言面向对象特性（类、多态、随机约束 Randomization、Mailbox/Semaphore、Interface/Modport、Covergroup）",
+        "1. 扎实掌握 SystemVerilog 语言面向对象特性（类、多态、随机约束 Randomization、Mailbox/Semaphore、Interface/Modport、Covergroup）",
         "2. 深入掌握 UVM 验证方法学核心架构（Driver/Monitor/Sequencer/Agent/Scoreboard/Env/Test、Factory 机制、TLM 通信、Phase 机制与 RAL 寄存器模型）",
         "3. 熟练使用主流仿真与调试工具（VCS/Xcelium/Questa、Verdi），具备代码覆盖率（Line/Toggle/FSM/Branch）与功能覆盖率分析收敛能力",
         "4. 熟悉 SVA 断言编写、常见协议验证（AMBA AXI/AHB/APB、UART/SPI/I2C，进阶 PCIe/DDR/DMA）及 Reference Model 构建",
@@ -7216,7 +8099,8 @@
           "UVM核心架构与RAL",
           "VCS/Verdi仿真调试",
           "覆盖率驱动验证",
-          "Linux/Python回归脚本"
+          "SVA断言与参考模型",
+          "Python/Linux脚本"
         ],
         "tools_and_frameworks": [
           "VCS/Verdi",
@@ -7242,11 +8126,12 @@
         ]
       },
       "must_have_skills": [
-        "SystemVerilog",
-        "UVM验证方法学",
-        "覆盖率收敛",
-        "VCS/Verdi",
-        "协议与回归脚本"
+        "SystemVerilog OOP",
+        "UVM核心架构与RAL",
+        "VCS/Verdi仿真调试",
+        "覆盖率驱动验证",
+        "SVA断言与参考模型",
+        "Python/Linux脚本"
       ],
       "bonus_skills": [
         "RAL寄存器模型",
@@ -7398,7 +8283,31 @@
         "GitHub公开1套完整的UVM 1.2模块验证平台（含Verification Plan文档、SVA断言与覆盖率汇总截图）。",
         "附带自己定位并闭环修复的典型波形截图（Verdi/GTKWave）与Bug复盘说明。",
         "展示Python/Tcl自动化解析仿真log与回归脚本示例。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（名企IC验证岗是本科进芯片设计行业的最优切口之一），微电子、集成电路、电子、计科、软工等专业。",
+        "campus_exam_format": "IC验证专项笔试（SystemVerilog约束随机、OOP继承多态、FIFO/总线、UVM机制+基础编程）+ 2轮验证计划与调试面试。",
+        "must_pass_core": [
+          "SystemVerilog面向对象、约束随机（Constraint）、fork-join并发与SVA断言",
+          "UVM核心组件（driver/monitor/sequencer/scoreboard）、phase机制与TLM通信",
+          "VCS/Xcelium/Verdi波形定位，以及功能覆盖率与代码覆盖率收敛思路",
+          "AMBA/SPI/I2C/UART常见协议及Linux/Python回归测试脚本编写"
+        ],
+        "resume_plus_points": [
+          "集创赛验证赛道国奖，或独立搭建完整UVM验证平台（含RAL寄存器模型）",
+          "海思/展锐/兆易/纳芯微/豪威等芯片原厂数字验证暑期实习",
+          "具备软件工程背景且熟练使用C/Python建立Reference Model（DPI-C接口）"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生精通复杂PCIe Gen5/DDR5商用VIP全套底层纠错协议细节",
+          "无需亲自跑通后端综合与版图PR工具，但需具备RTL基础读懂与问题定位力"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（海思通道 career.huawei.com）",
+          "比亚迪半导体校招官网（job.byd.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_analog_ic_layout",
@@ -7415,7 +8324,7 @@
       "role_summary": "负责运算放大器、带隙基准（Bandgap）、LDO、DC-DC、PLL、ADC/DAC 或 SerDes 等模拟/数模混合电路的晶体管级设计仿真，以及版图绘制、匹配对称优化、DRC/LVS/PEX 验证与流片支持。",
       "jd_core_requirements": [
         "1. 深厚的模拟 CMOS 集成电路理论基础（单级/多级放大器、电流镜、差动对、频率补偿、稳定性裕度、噪声与失调分析）",
-        "2. 精通半导体器件物理基础（MOSFET 工作区、短沟道效应、寄生电容/电阻、闩锁效应 Latch-up 与 ESD 防护机制）",
+        "2. 扎实掌握半导体器件物理基础（MOSFET 工作区、短沟道效应、寄生电容/电阻、闩锁效应 Latch-up 与 ESD 防护机制）",
         "3. 熟练掌握 Cadence Virtuoso 平台及主流仿真/验证工具（Spectre/HSPICE 前后仿真、Calibre DRC/LVS/PEX 寄生参数提取）",
         "4. 版图方向熟练掌握共质心匹配、Dummy 保护环、电迁移（EM）/IR Drop 走线规划、串扰屏蔽与多层金属优化",
         "5. 掌握 PVT（工艺角/电压/温度）全角仿真与蒙特卡洛（Monte Carlo）失配分析，具备芯片回片实验室测试经验（示波器/频谱仪/源表）",
@@ -7424,10 +8333,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "模拟CMOS电路理论",
-          "Virtuoso原理图/版图",
+          "Cadence Virtuoso",
           "Spectre/HSPICE仿真",
           "Calibre DRC/LVS/PEX",
-          "PVT与匹配设计"
+          "版图匹配与寄生优化",
+          "PVT与蒙特卡洛分析"
         ],
         "tools_and_frameworks": [
           "Cadence Virtuoso",
@@ -7452,11 +8362,12 @@
         ]
       },
       "must_have_skills": [
-        "模拟CMOS理论",
+        "模拟CMOS电路理论",
         "Cadence Virtuoso",
-        "Spectre/Calibre",
-        "版图匹配与LVS/DRC",
-        "PVT与蒙特卡洛仿真"
+        "Spectre/HSPICE仿真",
+        "Calibre DRC/LVS/PEX",
+        "版图匹配与寄生优化",
+        "PVT与蒙特卡洛分析"
       ],
       "bonus_skills": [
         "ADC/PLL/DC-DC专精",
@@ -7606,7 +8517,31 @@
         "整理1份脱敏模拟电路设计报告PDF（含拓扑选型、手算公式推导、PVT/MC仿真曲线与版图截图）。",
         "附上Calibre DRC/LVS Clean记录及PEX前后关键指标对比表。",
         "深入复盘至少1个真实流片项目或集创赛模拟赛道（T0）获奖作品。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届模拟电路设计岗强烈建议硕士/博士（版图岗本硕皆收），微电子、集成电路、电子工程、物理半导体等专业。",
+        "campus_exam_format": "模拟IC专项笔试（拉扎维经典题：运放增益/带宽/相位裕度、电流镜、噪声、版图匹配）+ 2–3轮白板推公式与课题流片复盘面。",
+        "must_pass_core": [
+          "CMOS模拟电路基础（共源/共栅/差分对、米勒补偿、噪声与失调分析）",
+          "Cadence Virtuoso原理图/版图环境及Spectre/HSPICE仿真调试能力",
+          "典型模块（LDO/DC-DC/Bandgap/ADC/PLL/运放中至少一类）设计与折中",
+          "PVT工艺角/蒙特卡洛仿真及Calibre DRC/LVS/PEX版图验证与对称匹配概念"
+        ],
+        "resume_plus_points": [
+          "具备真实MPW流片与芯片测试（Testchip回片性能对标）闭环科研经历",
+          "集创赛模拟赛道奖项或IEEE JSSC/TCAS/ISCAS等高水平学术论文",
+          "华为海思/纳芯微/圣邦微/TI/ADI等模拟芯片企业暑期实习经历"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零独立负责多通道车规高速SerDes量产良率签核",
+          "无需精通数字UVM验证平台开发，聚焦模拟电路直觉、仿真与物理版图匹配"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（海思通道 career.huawei.com）",
+          "比亚迪半导体校招官网（job.byd.com）",
+          "纳芯微/圣邦微等模拟IC企业校招"
+        ]
+      }
     },
     {
       "outlet_id": "stem_rf_antenna",
@@ -7633,10 +8568,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "电磁场与史密斯圆图",
-          "ADS/HFSS/CST仿真",
-          "阻抗匹配与链路预算",
+          "HFSS/CST/ADS仿真",
+          "S参数阻抗匹配",
           "VNA/频谱仪实测",
-          "射频PCB与隔离度优化"
+          "射频PCB与隔离度",
+          "链路预算分析"
         ],
         "tools_and_frameworks": [
           "ANSYS HFSS",
@@ -7662,11 +8598,12 @@
         ]
       },
       "must_have_skills": [
-        "微波与S参数",
-        "HFSS/CST/ADS",
-        "阻抗匹配调试",
-        "VNA/频谱仪",
-        "天线/前端设计"
+        "电磁场与史密斯圆图",
+        "HFSS/CST/ADS仿真",
+        "S参数阻抗匹配",
+        "VNA/频谱仪实测",
+        "射频PCB与隔离度",
+        "链路预算分析"
       ],
       "bonus_skills": [
         "毫米波阵列",
@@ -7817,7 +8754,31 @@
         "整理1份HFSS/CST/ADS工程仿真与实测对比报告PDF（含3D方向图、S11曲线与Smith匹配过程）。",
         "附带独立操作VNA/频谱仪抓测真实板卡波形的实验记录与校准流程说明。",
         "扎牢《微波工程》与史密斯圆图手工计算推导笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届建议硕士及以上（终端测试/调试支持本科可冲），电磁场与微波、电子信息、通信、光电等专业。",
+        "campus_exam_format": "华为/大疆/手机厂射频笔试（传输线、史密斯圆图、S参数、噪声系数、阻抗匹配计算）+ 2轮仿真与暗室实测复盘面。",
+        "must_pass_core": [
+          "传输线理论、特性阻抗、史密斯圆图匹配、S参数与驻波比/回波损耗换算",
+          "使用HFSS/CST进行天线电磁仿真，或ADS进行PA/LNA/滤波器电路仿真",
+          "熟练操作矢量网络分析仪（VNA）、频谱仪与射频暗室方向图/效率测试",
+          "射频链路预算（噪声系数/三阶交调IIP3）及微带线隔离度/屏蔽布局"
+        ],
+        "resume_plus_points": [
+          "有实际加工打板的天线、滤波器或射频前端模块（含仿真VS实测对比）",
+          "华为/中兴/大疆/OPPO/小米或航天/中电科射频研发部门暑期实习",
+          "IEEE TAP/TMTT/AWPL等微波天线期刊论文或相关学科竞赛获奖"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生精通全球所有运营商5G频段射频一致性认证法规细节",
+          "无需掌握底层基带数字信号处理算法编写，把电磁与链路实测练扎实即可"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "大疆校园招聘官网（we.dji.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_5g_optical_comm",
@@ -7835,7 +8796,7 @@
       "role_summary": "从事 5G/5G-A/6G 无线协议栈与物理层算法研发，或高速光通信系统（400G/800G/1.6T 光模块、相干光传输、DWDM/PON）的协议实现、DSP 信号处理与系统仿真验证。",
       "jd_core_requirements": [
         "1. 扎实的通信原理与数字信号处理基础（OFDM、MIMO、信道估计与均衡、LDPC/Polar 编码、调制解调 QAM、链路余量分析）",
-        "2. 协议栈方向精通 C/C++ 与 Linux 开发，熟悉 3GPP 5G NR（PHY/MAC/RLC/PDCP/RRC）或以太网/OTN/TCP-IP 网络协议栈",
+        "2. 协议栈方向扎实掌握 C/C++ 与 Linux 开发，熟悉 3GPP 5G NR（PHY/MAC/RLC/PDCP/RRC）或以太网/OTN/TCP-IP 网络协议栈",
         "3. 光通信方向熟悉高速光收发器件（EML/硅光、PD/TIA、CDR/DSP）、光纤色散/非线性损伤、FEC 纠错与误码率（BER/OSNR）评估",
         "4. 熟练掌握 MATLAB/Simulink、Python 或 OptiSystem/VPI 等系统仿真建模工具，具备定量分析性能曲线的能力",
         "5. 熟悉实验室测试仪器（误码仪 BERT、光示波器、光谱仪 OSA、综测仪或 Wireshark 协议分析）",
@@ -7844,10 +8805,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "通信原理与DSP",
-          "C/C++或MATLAB仿真",
-          "5G协议栈或光传输理论",
+          "C/C++与MATLAB仿真",
+          "5G/光通信协议标准",
+          "调制解调与信道编码",
           "英文标准规范阅读",
-          "BER/协议抓包调试"
+          "BER与抓包测试"
         ],
         "tools_and_frameworks": [
           "MATLAB/Simulink",
@@ -7873,10 +8835,11 @@
       },
       "must_have_skills": [
         "通信原理与DSP",
-        "C/C++或MATLAB",
-        "3GPP/光通信标准",
-        "链路仿真与分析",
-        "仪表/抓包测试"
+        "C/C++与MATLAB仿真",
+        "5G/光通信协议标准",
+        "调制解调与信道编码",
+        "英文标准规范阅读",
+        "BER与抓包测试"
       ],
       "bonus_skills": [
         "硅光/CPO前沿",
@@ -8026,7 +8989,31 @@
         "GitHub公开1套MATLAB/Python OFMD或PAM4链路仿真源码（含AWGN/多径信道、BER曲线与眼图绘制）。",
         "附上熟悉光功率计、光谱仪、示波器或Wireshark协议抓包分析的实验记录。",
         "梳理1篇AI算力光互联（400G/800G/1.6T）或3GPP关键特性学习综述。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届核心物理层/光传输研发建议硕士及以上（协议测试/网优本硕均收），通信、电子、光电、信息工程等专业。",
+        "campus_exam_format": "华为/中兴/旭创等笔试（通信原理、信号与系统、概率论、C/C++基础或编程题）+ 2–3轮协议/仿真项目技术面。",
+        "must_pass_core": [
+          "数字调制（QAM/OFDM）、信道估计、均衡、MIMO及LDPC/Polar编码原理",
+          "C/C++协议栈实现或MATLAB/Python物理层链路级仿真与BER曲线分析",
+          "理解3GPP 5G NR架构或高速光通信（PAM4/相干光/WDM/色散补偿）标准",
+          "能够快速检索阅读英文IEEE/3GPP标准规范并使用仪表/Wireshark定位故障"
+        ],
+        "resume_plus_points": [
+          "华为光产品线、中兴、中际旭创、天孚通信或运营商研究院暑期实习",
+          "IEEE TWC/TCOM/JLT/OFC/ECOC论文或“大唐杯”/全国通信创新大赛国奖",
+          "独立完成过OFDM收发链路仿真、FEC译码或光模块误码率测试课题"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生逐字熟记整套数千页3GPP R18/R19全部协议状态机",
+          "无需精通射频硬件PCB Layout实操，分清系统协议与硬件岗边界"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（career.huawei.com）",
+          "中际旭创/中兴通讯校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_optics_zemax",
@@ -8043,7 +9030,7 @@
       "role_summary": "负责成像镜头（手机/车载/机器视觉/内窥镜）、AR/VR 光学模组（Pancake/光波导）、激光准直与照明系统的光学架构设计、像差优化、公差分配、杂散光仿真与装调评估。",
       "jd_core_requirements": [
         "1. 扎实的几何光学、物理光学与应用光学理论基础（高斯光学、五大单色像差/色差、MTF 调制传递函数、点列图、畸变、场曲与波前像差）",
-        "2. 精通 Zemax OpticStudio（序列与非序列模式）或 Code V 至少一种专业光学设计软件，能独立完成多片式镜头优化与多重结构设计",
+        "2. 扎实掌握 Zemax OpticStudio（序列与非序列模式）或 Code V 至少一种专业光学设计软件，能独立完成多片式镜头优化与多重结构设计",
         "3. 掌握公差分析（Tolerance Analysis）与蒙特卡洛良率评估方法，熟悉玻璃/塑料非球面材料选型及热离焦（无热化）补偿设计",
         "4. 了解杂散光（鬼像/炫光）分析工具（LightTools、TracePro、FRED 或 Zemax NSC）及薄膜镀膜基本特性",
         "5. 掌握光学装调测试设备使用（MTF 传函仪、干涉仪、准直管、分光光度计），能与结构（CAD）、模造工艺及量产厂协同解决不良",
@@ -8055,7 +9042,8 @@
           "Zemax/Code V设计",
           "像差优化与MTF评估",
           "公差分析与无热化",
-          "杂散光与装调测试"
+          "杂散光与ghost评估",
+          "装调测试与验证"
         ],
         "tools_and_frameworks": [
           "Zemax OpticStudio",
@@ -8080,11 +9068,12 @@
         ]
       },
       "must_have_skills": [
-        "应用/物理光学",
-        "Zemax OpticStudio",
-        "像差与MTF分析",
-        "公差分配",
-        "杂散光评估"
+        "几何与物理光学",
+        "Zemax/Code V设计",
+        "像差优化与MTF评估",
+        "公差分析与无热化",
+        "杂散光与ghost评估",
+        "装调测试与验证"
       ],
       "bonus_skills": [
         "Code V/LightTools",
@@ -8235,7 +9224,31 @@
         "整理1份包含2–3个原创镜头设计的PDF作品集（双高斯/车载定焦/远心或AR光机，含Layout、MTF、点列图、场曲畸变）。",
         "附上完整的蒙特卡洛公差分析良率表与优化前后敏感面改善对比。",
         "附带LightTools/TracePro杂散光仿真分析图或玻璃库选型理由说明。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届光学设计研发主流要求硕士及以上（装调/测试本科可冲），光电、光学工程、物理、精密仪器等专业。",
+        "campus_exam_format": "光学企业线上专业笔试（几何成像、七种像差、MTF/景深/F数推导、光学基础概念）+ 2轮镜头设计案例与课题答辩面。",
+        "must_pass_core": [
+          "几何光学成像公式、光阑与视场、衍射极限及初级像差（球差/彗差/色差/畸变）",
+          "熟练使用Zemax OpticStudio或Code V开展透镜/成像/照明光路建模优化",
+          "MTF曲线判读、点列图、波前差分析以及合理的公差分配与无热化设计",
+          "基本杂散光分析意识（鬼像/涂黑/镀膜）及实验室干涉仪/传函仪装调概念"
+        ],
+        "resume_plus_points": [
+          "携带3–5个完整原创光学设计案例作品集（如手机镜头/投影/AR光波导/显微物镜）",
+          "大疆、华为光学、北方华创、舜宇、迈瑞、中微光学研发部暑期实习",
+          "全国大学生光电设计竞赛国奖或Optics Express/OE/SPIE等相关论文"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立主导EUV/DUV光刻机精密投影物镜级超精密装调",
+          "无需同时精通模具注塑注胶工艺全流程与C++视觉AI深度学习算法"
+        ],
+        "recruitment_sources": [
+          "北方华创微电子校招官网",
+          "大疆校园招聘官网（we.dji.com）",
+          "华为校园招聘官网（career.huawei.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_optoelec_laser",
@@ -8264,8 +9277,9 @@
           "激光原理与光电器件",
           "光路搭建与耦合调试",
           "光束质量与光谱测试",
-          "弱信号检测/温控",
-          "激光安全规范"
+          "弱信号检测与TEC温控",
+          "激光安全分级规范",
+          "光电仿真工具基础"
         ],
         "tools_and_frameworks": [
           "光束分析仪/OSA/功率计",
@@ -8290,11 +9304,12 @@
         ]
       },
       "must_have_skills": [
-        "激光与光电物理",
-        "光学平台实操",
-        "光电仪器测试",
-        "弱信号/TEC控制",
-        "系统故障排查"
+        "激光原理与光电器件",
+        "光路搭建与耦合调试",
+        "光束质量与光谱测试",
+        "弱信号检测与TEC温控",
+        "激光安全分级规范",
+        "光电仿真工具基础"
       ],
       "bonus_skills": [
         "LiDAR系统",
@@ -8445,7 +9460,31 @@
         "整理1份光学平台实操搭建报告（含光路示意图、实物标注照、光束分析仪/OSA光谱实测曲线）。",
         "展示1套LabVIEW或Python自动采集光电参数脚本源码及稳态漂移分析图。",
         "沉淀高斯光束、激光稳腔条件或TEC PID控温调参笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届核心激光研发建议硕士及以上（应用调试/测试工程本科可冲），光电、光学、物理、电子、测控等专业。",
+        "campus_exam_format": "线上技术笔试（物理光学、激光谐振腔、半导体激光器/PD原理基础）+ 2轮实验台光路故障排查与科研项目深挖面。",
+        "must_pass_core": [
+          "激光产生条件、谐振腔模式、光束质量M²、脉宽/重复频率及非线性光学基础",
+          "光学平台准直、光纤耦合、空间光路调节与偏振/衰减器件安全使用",
+          "光功率计、光谱仪、示波器、光束质量分析仪等设备实测与数据解读",
+          "半导体激光器驱动/TEC温控概念、微弱光电信号放大与IEC激光安全规范"
+        ],
+        "resume_plus_points": [
+          "长光华芯、大族/锐科激光、中微/北方华创、迈瑞或中科院光机所实习经历",
+          "光电设计竞赛国奖，或亲自搭建并表征过光纤/固体/半导体激光器系统",
+          "熟悉热管理仿真、LabVIEW/Python自动化测试脚本编写或光电器件封装"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立量产设计十千瓦工业切割光纤激光器全套热机光方案",
+          "无需精通芯片前道外延MOCVD炉机底层维护，分清器件研发与应用边界"
+        ],
+        "recruitment_sources": [
+          "北方华创/中微公司校园招聘官网",
+          "迈瑞医疗校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_machine_vision_ind",
@@ -8462,7 +9501,7 @@
       ],
       "role_summary": "面向工业产线高速高精度质检、尺寸测量、定位引导与字符识别，综合运用传统图像算法、深度学习缺陷分割、光学打光成像方案与 C++/C# 工控软件实现毫秒级在线检测。",
       "jd_core_requirements": [
-        "1. 精通经典机器视觉算法（滤波增强、阈值分割、形态学、边缘亚像素提取、Blob 分析、模板匹配、卡尺测量、OCR 与相机手眼标定）",
+        "1. 扎实掌握经典机器视觉算法（滤波增强、阈值分割、形态学、边缘亚像素提取、Blob 分析、模板匹配、卡尺测量、OCR 与相机手眼标定）",
         "2. 熟练掌握 C++ 或 C# 工程研发，熟练使用 OpenCV、Halcon、VisionPro 至少一种工业视觉库，能编写高稳定多线程采集检测软件",
         "3. 掌握工业深度学习视觉应用（目标检测 YOLO、缺陷语义分割、无监督异常检测 PatchCore/Anomalib）及 ONNX/TensorRT 端侧推理加速",
         "4. 理解工业成像硬件选型与打光基础（面阵/线阵相机、远心镜头、景深与分辨率计算、同轴/环光/背光/暗场打光原理）",
@@ -8473,9 +9512,10 @@
         "must_have": [
           "OpenCV/Halcon传统算法",
           "C++/C#工程开发",
-          "缺陷检测DL+TensorRT",
+          "缺陷检测DL与TensorRT",
           "工业相机镜头打光",
-          "手眼标定与PLC通讯"
+          "手眼标定与PLC通讯",
+          "节拍过检漏检优化"
         ],
         "tools_and_frameworks": [
           "OpenCV",
@@ -8500,11 +9540,12 @@
         ]
       },
       "must_have_skills": [
-        "传统视觉(OpenCV/Halcon)",
-        "C++/C#软件",
-        "深度学习缺陷检测",
-        "光学打光选型",
-        "标定与产线通讯"
+        "OpenCV/Halcon传统算法",
+        "C++/C#工程开发",
+        "缺陷检测DL与TensorRT",
+        "工业相机镜头打光",
+        "手眼标定与PLC通讯",
+        "节拍过检漏检优化"
       ],
       "bonus_skills": [
         "3D点云检测",
@@ -8655,7 +9696,31 @@
         "GitHub公开1个C+++OpenCV/Qt完整视觉检测Demo（含标定、测量、缺陷识别、可视化界面与FPS计时）。",
         "提交1份包含打光对比图（不同光源/角度成像前后差异）与过检/漏检ROC混淆矩阵的实验报告。",
         "展示ONNX/TensorRT量化前后延迟与精度对比实测表格。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通友好！面向自动化、测控、光电、AI、计科、软件、智能制造等专业，兼顾软件落地与现场调试。",
+        "campus_exam_format": "线上编程笔试（C++/Python图像处理基础、数组/字符串算法）+ 2轮项目深挖面（常问如何解决反光划痕打光及误检漏检平衡）。",
+        "must_pass_core": [
+          "OpenCV或Halcon传统视觉（滤波、边缘亚像素、Blob分析、模板匹配、标定）",
+          "工业相机（面阵/线阵）、定焦/远心镜头与同轴/穹顶/环形光源打光选型",
+          "C++或C#上位机工程开发，理解多线程采集推理与TCP/PLC串口握手通信",
+          "深度学习目标检测/分割（YOLO/UNet/异常检测）及ONNX/TensorRT部署基础"
+        ],
+        "resume_plus_points": [
+          "天准、华兴源创、海康机器人、汇川、大疆或锂电/光伏视觉质检暑期实习",
+          "全国大学生机器人/光电/西门子杯/互联网+中完成过真实工业检测项目",
+          "拥有展示“打光前后对比+算法指标+误漏检复盘+运行帧率”的精简作品集"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生发表CVPR顶会论文或独立重写商业Halcon几何匹配底层库",
+          "无需同时精通六轴机械臂动力学底层控制，做好手眼标定与坐标通信即可"
+        ],
+        "recruitment_sources": [
+          "汇川技术/海康机器人校招官网",
+          "大疆校园招聘官网（we.dji.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_robotics_motion_ctrl",
@@ -8673,7 +9738,7 @@
       "role_summary": "负责机器人的底层动力学建模、关节电机控制（FOC/电流环/速度环/位置环）、轨迹规划（S型曲线/样条插值）、全身控制（MPC/WBC）及实时嵌入式控制框架落地。",
       "jd_core_requirements": [
         "1. 扎实的数学与力学控制功底（线性代数、微积分、刚体运动学/动力学、拉格朗日/牛顿-欧拉方程、PID、LQR、MPC 状态空间控制）",
-        "2. 精通 C/C++ 与 Linux/RTOS 实时编程（RT_Preempt/Xenomai 或 FreeRTOS），熟悉高频控制周期（1kHz+）下的低抖动调度与安全看门狗",
+        "2. 扎实掌握 C/C++ 与 Linux/RTOS 实时编程（RT_Preempt/Xenomai 或 FreeRTOS），熟悉高频控制周期（1kHz+）下的低抖动调度与安全看门狗",
         "3. 熟悉机器人实时总线与执行器通信（EtherCAT、CAN/CANopen、CAN FD、RS485/SPI 编码器读取）及电机控制（PMSM/FOC 基础）",
         "4. 熟练掌握至少一种仿真与工具链（MuJoCo、Isaac Gym/Sim、Gazebo、MATLAB/Simulink、Pinocchio/Eigen/ROS2 Control）",
         "5. 具备从仿真到真机（Sim2Real）调试能力，能定位振荡、超调、跟踪误差、关节限位与急停保护问题",
@@ -8681,11 +9746,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "运动学/动力学建模",
+          "运动学与动力学建模",
           "PID/LQR/MPC控制",
-          "C++/RTOS/Linux实时",
+          "C++/RTOS实时编程",
           "EtherCAT/CAN总线",
-          "MuJoCo/Simulink仿真"
+          "MuJoCo/Simulink仿真",
+          "伺服真机调试"
         ],
         "tools_and_frameworks": [
           "C++/Eigen/Pinocchio",
@@ -8711,11 +9777,12 @@
         ]
       },
       "must_have_skills": [
-        "机器人控制理论",
-        "C++实时编程",
-        "EtherCAT/CAN",
-        "动力学仿真",
-        "真机调试排障"
+        "运动学与动力学建模",
+        "PID/LQR/MPC控制",
+        "C++/RTOS实时编程",
+        "EtherCAT/CAN总线",
+        "MuJoCo/Simulink仿真",
+        "伺服真机调试"
       ],
       "bonus_skills": [
         "MPC/WBC",
@@ -8867,7 +9934,31 @@
         "录制1段MuJoCo/Isaac Sim仿真及真机实拍控制效果对比视频（附扰动恢复与PlotJuggler误差收敛曲线）。",
         "GitHub公开1个含C++实时控制回路、ROS2接口与URDF模型的机器人运控工程。",
         "冲刺RoboMaster/RoboCon/CRC（T0），留存控制框图与炸机故障排查复盘。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届算法研发偏硕士及以上，嵌入式电控应用本科可冲！自动化、机器人、机械电子、电气、控制工程等专业。",
+        "campus_exam_format": "大疆/汇川/比亚迪笔试（自动控制原理、矩阵/线代、C++编程题）+ 2–3轮控制推导与机器人实机调参面试。",
+        "must_pass_core": [
+          "经典与现代控制理论（频域分析、PID整定、状态空间、LQR/MPC基本原理）",
+          "机器人正逆运动学（DH/旋量）、雅可比矩阵与刚体动力学建模基础",
+          "C++实时编程与Linux/RTOS多线程调度，了解EtherCAT/CANopen总线",
+          "MATLAB/Simulink或MuJoCo/Gazebo仿真验证及编码器/IMU真机联调排障"
+        ],
+        "resume_plus_points": [
+          "RoboMaster机甲大师赛、ROBOCON、RoboCup全国赛主力电控/算法奖牌",
+          "汇川技术、大疆、宇树/智元/追觅/科沃斯机器人控制团队暑期实习",
+          "在机械臂、足式或移动底盘实物上实现过完整轨迹规划与闭环控制（带视频）"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立交付工业级全套人形机器人百自由度强化学习量产步态",
+          "无需精通全部视觉多模态大模型训练，把控制稳定性和实时性抓透最核心"
+        ],
+        "recruitment_sources": [
+          "汇川技术校园招聘官网",
+          "大疆校园招聘官网（we.dji.com）",
+          "比亚迪校园招聘（job.byd.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_robotics_slam_nav",
@@ -8885,7 +9976,7 @@
       "role_summary": "围绕未知环境下的高精度定位建图（激光/视觉/多传感器融合 SLAM）与自主路径规划避障（Nav2/TEB/A*/Hybrid A*）展开算法研发，赋予移动机器人可靠的自主空间移动能力。",
       "jd_core_requirements": [
         "1. 扎实的数学功底（线性代数、概率论、三维刚体变换 SO(3)/SE(3)、李群李代数、卡尔曼滤波 KF/EKF/ESKF、非线性最小二乘优化）",
-        "2. 精通 C++（现代 C++14/17）与 Linux 开发，熟悉 ROS/ROS2 节点通信、TF 坐标树、参数服务器与 rosbag 回放调试",
+        "2. 扎实掌握 C++（现代 C++14/17）与 Linux 开发，熟悉 ROS/ROS2 节点通信、TF 坐标树、参数服务器与 rosbag 回放调试",
         "3. 深入理解至少一条主线：激光 SLAM（LOAM/LIO-SAM/FAST-LIO2/Cartographer）或视觉/VIO SLAM（ORB-SLAM3/VINS-Fusion）",
         "4. 熟练掌握定位与建图常用工程库（Eigen、PCL、OpenCV、Ceres/g2o/GTSAM、Sophus）及多传感器时间同步与外参标定",
         "5. 导航规划方向掌握栅格地图/代价地图构建、全局规划（A*/Dijkstra/RRT*）与局部规划（DWA/TEB/MPPI）及回环检测",
@@ -8897,7 +9988,8 @@
           "C++14/17与ROS2",
           "激光/视觉SLAM框架",
           "Eigen/PCL/Ceres/g2o",
-          "路径规划Nav2/TEB"
+          "传感器时空标定",
+          "路径规划Nav2/A*"
         ],
         "tools_and_frameworks": [
           "ROS1/ROS2",
@@ -8923,11 +10015,12 @@
         ]
       },
       "must_have_skills": [
-        "现代C++",
-        "ROS/ROS2",
-        "状态估计与SLAM",
-        "传感器标定",
-        "路径规划与避障"
+        "三维几何/李群/滤波",
+        "C++14/17与ROS2",
+        "激光/视觉SLAM框架",
+        "Eigen/PCL/Ceres/g2o",
+        "传感器时空标定",
+        "路径规划Nav2/A*"
       ],
       "bonus_skills": [
         "LIO/VIO深改",
@@ -9079,7 +10172,31 @@
         "GitHub公开1个可一键复现rosbag回放的ROS2 SLAM/导航改进工程（附URDF、launch与参数配置）。",
         "提供EVO工具输出的轨迹对比图及定量ATE/RPE误差表格（优化前后与退化场景测试）。",
         "沉淀《视觉SLAM十四讲》关键章节李群推导与传感器时间同步标定实操笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届核心SLAM算法岗建议硕士及以上（工程集成与测试本硕皆收），自动化、机器人、AI、计科、测绘、电子等专业。",
+        "campus_exam_format": "线上硬核C++笔试（ACM算法题+概率/卡尔曼滤波/旋转矩阵推导）+ 2–3轮面试（常问ESKF、回环检测、退化场景与A*/TEB）。",
+        "must_pass_core": [
+          "SO(3)/SE(3)李群李代数、四元数、EKF/ESKF滤波与非线性最小二乘优化",
+          "现代C++14/17、CMake及ROS/ROS2节点通信与多线程工程能力",
+          "至少深挖一套开源框架（FAST-LIO2/LIO-SAM/ORB-SLAM3/Cartographer）源码",
+          "Eigen/PCL/Ceres/g2o常用库调用、激光/IMU标定与A*/D*/TEB导航避障基础"
+        ],
+        "resume_plus_points": [
+          "大疆、追觅、科沃斯、比亚迪、机器人或自动驾驶公司SLAM暑期实习",
+          "RoboMaster/ROBOCON/智能车导航组核心奖项或ICRA/IROS/RAL论文",
+          "在实机小车/无人机上完成室内外长廊退化建图导航视频及代码开源仓库"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零设计城市级高精地图众包自动更新商用引擎",
+          "无需掌握底层雷达激光发射芯片电路板设计，关注融合定位与工程稳健性"
+        ],
+        "recruitment_sources": [
+          "大疆校园招聘官网（we.dji.com）",
+          "汇川技术/科沃斯校园招聘官网",
+          "比亚迪校园招聘（job.byd.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_ad_pnc_perception",
@@ -9096,8 +10213,8 @@
       ],
       "role_summary": "分为感知算法（BEV/Occupancy 3D 目标检测、多传感器融合、车道线拓扑）与规划控制 PnC 算法（行为决策、时空联合轨迹优化、预测、MPC/LQR 横纵向跟踪），驱动高阶智驾系统安全舒适行驶。",
       "jd_core_requirements": [
-        "1. 感知方向精通 Python/PyTorch 及 3D 目标检测/BEV/Occupancy 架构（BEVFormer、PointPillars、Sparse4D、端到端 UniAD/VAD 思路）",
-        "2. 规控方向精通现代 C++（14/17），熟练掌握搜索/采样规划（Hybrid A*、Lattice、RRT*）、凸优化/QP/iLQR/MPC 轨迹平滑及车辆运动学/动力学模型",
+        "1. 感知方向扎实掌握 Python/PyTorch 及 3D 目标检测/BEV/Occupancy 架构（BEVFormer、PointPillars、Sparse4D、端到端 UniAD/VAD 思路）",
+        "2. 规控方向扎实掌握现代 C++（14/17），熟练掌握搜索/采样规划（Hybrid A*、Lattice、RRT*）、凸优化/QP/iLQR/MPC 轨迹平滑及车辆运动学/动力学模型",
         "3. 熟悉自动驾驶典型传感器特性与融合机制（多目鱼眼/周视相机、LiDAR、4D 毫米波雷达、GNSS/IMU）及时间同步/标定",
         "4. 了解量产闭环工程要求（TensorRT/ONNX 车端量化部署、延迟预算、多目标权重博弈、安全边界兜底与 Corner Case 挖掘）",
         "5. 熟练使用 Linux、Docker、Git 及仿真/评测工具（nuScenes、CARLA、ROS/CyberRT、闭环指标 ADE/FDE/碰撞率/舒适度）",
@@ -9105,11 +10222,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "C++(PnC)或PyTorch(感知)",
-          "3D检测/BEV或MPC/QP规划",
+          "C++(规控)或PyTorch(感知)",
+          "3D检测/BEV或MPC/QP",
           "传感器融合与车辆模型",
           "nuScenes/CARLA评测",
-          "端侧部署与延迟意识"
+          "端侧部署与延迟意识",
+          "Corner Case分析"
         ],
         "tools_and_frameworks": [
           "PyTorch/MMDetection3D",
@@ -9135,10 +10253,11 @@
         ]
       },
       "must_have_skills": [
-        "感知BEV/3D或规控MPC/QP",
-        "C++/PyTorch",
-        "车辆与传感器模型",
-        "闭环仿真评测",
+        "C++(规控)或PyTorch(感知)",
+        "3D检测/BEV或MPC/QP",
+        "传感器融合与车辆模型",
+        "nuScenes/CARLA评测",
+        "端侧部署与延迟意识",
         "Corner Case分析"
       ],
       "bonus_skills": [
@@ -9290,7 +10409,31 @@
         "GitHub公开1个基于nuScenes（感知）或CARLA/CommonRoad（规控）的可复现端到端仿真仓库与演示视频。",
         "附带量化评测报告（感知mAP/NDS+TensorRT延迟；或规控成功率/舒适度Jerk曲线）。",
         "沉淀1份经典BEV/端到端论文或Apollo EM Planner源代码拆解笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届智驾感知/规控核心岗普遍要求硕士及以上（仿真测试/数据闭环本科可冲），AI、计科、自动化、车辆、数学等专业。",
+        "campus_exam_format": "比亚迪/大疆/智驾企业算法笔试（高难度ACM C++/Python题+车辆运动学/概率/DL基础）+ 3轮论文与场景Corner Case面试。",
+        "must_pass_core": [
+          "感知方向：3D目标检测/BEV/Occupancy/端到端架构与PyTorch训练量化",
+          "规控方向：自行车/动力学模型、A*/Hybrid A*/Lattice/EM Planner及QP/MPC",
+          "激光/视觉/毫米波/IMU多传感器标定与时空同步基本原理",
+          "nuScenes/Waymo或CARLA/Simulink闭环评测与长尾Corner Case归因"
+        ],
+        "resume_plus_points": [
+          "头部车企智驾部、大疆车载、华为车BU或自动驾驶科技公司暑期核心实习",
+          "CVPR/ICRA/IROS/TRO论文或权威自动驾驶仿真/感知挑战赛优胜名次",
+          "在CARLA/ROS2完成端到端规控或BEV推理部署并附量化时延指标"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生具备城市NOA量产车规功能安全ASIL-D全生命周期签核经历",
+          "不必同时精通感知大模型和底盘线控规控全部栈，单方向做深远胜泛泛"
+        ],
+        "recruitment_sources": [
+          "华为校园招聘官网（车BU career.huawei.com）",
+          "比亚迪校园招聘（job.byd.com）",
+          "大疆校园招聘官网（we.dji.com）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_plc_automation",
@@ -9307,7 +10450,7 @@
       "role_summary": "负责工业自动化非标设备与连续产线的电气原理图设计、PLC/DCS 程序编写、伺服/变频驱动调试、HMI/SCADA 组态及现场联调，保障工厂高效、安全、连续生产。",
       "jd_core_requirements": [
         "1. 熟练掌握至少一种主流 PLC 平台（西门子 S7-1200/1500 TIA Portal、三菱 FX/Q 系列、欧姆龙、汇川或倍福 TwinCAT）及 IEC 61131-3 语言（梯形图 LD、结构化文本 ST、SFC）",
-        "2. 精通电气控制柜设计与原理图绘制工具（EPLAN 或 AutoCAD Electrical），熟悉断路器、继电器、接触器、安全光栅与开关电源选型",
+        "2. 扎实掌握电气控制柜设计与原理图绘制工具（EPLAN 或 AutoCAD Electrical），熟悉断路器、继电器、接触器、安全光栅与开关电源选型",
         "3. 熟练配置工业现场总线与协议（PROFINET、EtherCAT、Modbus TCP/RTU、Ethernet/IP、OPC UA），能与机器人、视觉与 MES 对接",
         "4. 掌握伺服驱动器、步进电机、变频器参数整定（回零、凸轮、同步插补、PID 温控/张力控制）及气动/传感器接线调试",
         "5. 熟练使用触摸屏/SCADA 组态软件（WinCC、威纶通、组态王）实现工艺参数监控、报警记录与配方管理",
@@ -9317,9 +10460,10 @@
         "must_have": [
           "西门子/汇川PLC编程",
           "EPLAN电气原理图",
-          "PROFINET/EtherCAT/Modbus",
-          "伺服/变频调试",
-          "HMI/SCADA组态"
+          "PROFINET/EtherCAT",
+          "伺服与变频器调试",
+          "HMI/SCADA组态",
+          "安全光栅急停回路"
         ],
         "tools_and_frameworks": [
           "TIA Portal/博途",
@@ -9345,11 +10489,12 @@
         ]
       },
       "must_have_skills": [
-        "PLC(LD/ST)编程",
-        "EPLAN电气设计",
-        "工业总线协议",
-        "伺服变频调试",
-        "HMI组态与安全"
+        "西门子/汇川PLC编程",
+        "EPLAN电气原理图",
+        "PROFINET/EtherCAT",
+        "伺服与变频器调试",
+        "HMI/SCADA组态",
+        "安全光栅急停回路"
       ],
       "bonus_skills": [
         "TwinCAT/EtherCAT",
@@ -9501,7 +10646,31 @@
         "整理1份脱敏EPLAN电气原理图PDF（含主回路、控制回路、PLC IO表与器件选型明细）。",
         "附上TIA Portal/TwinCAT典型项目状态机ST源码截图与HMI监控界面操作录屏。",
         "冲刺“西门子杯”智能制造挑战赛（T0）并留存完整赛题调试复盘报告。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通超级友好！面向自动化、电气、智能制造、测控、机器人、机电等专业，看重动手调试与出差意愿。",
+        "campus_exam_format": "西门子/汇川/中车/新能源装备厂笔试（继电接触器控制、电路基础、PLC梯形图逻辑、行测性格测评）+ 2轮技术与实操思路面。",
+        "must_pass_core": [
+          "至少一套主流PLC环境（西门子S7-1200/1500 TIA Portal或汇川H5U/AM）LD/ST编程",
+          "使用EPLAN或AutoCAD Electrical规范绘制电气原理图、端子图与BOM选型",
+          "PROFINET/EtherCAT/Modbus TCP总线组态及伺服电机/变频器/传感器调试",
+          "HMI触摸屏画面组态与急停、安全继电器、安全光栅基础保护回路逻辑"
+        ],
+        "resume_plus_points": [
+          "西门子杯中国智能制造挑战赛、工程创客大赛或蓝桥杯PLC赛道国家级奖项",
+          "西门子、汇川、先导智能、宁德时代、比亚迪或非标自动化集成商实习",
+          "具备在实验室亲手接线、调试小产线/气缸/伺服联动并排查故障的真实记录"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立主导整条数亿元汽车总装焊装车间全厂规划与验收",
+          "无需精通Java/Python微服务云平台开发，扎实的电气控制与现场排错最吃香"
+        ],
+        "recruitment_sources": [
+          "西门子中国校园招聘官网（siemens.com.cn）",
+          "汇川技术校园招聘官网",
+          "中国中车与比亚迪校招官网"
+        ]
+      }
     },
     {
       "outlet_id": "stem_mech_cae_design",
@@ -9518,7 +10687,7 @@
       ],
       "role_summary": "负责产品与装备的 3D 机械结构方案设计、传动与运动机构选型、GD&T 工程图纸公差标注、DfX 可制造性评审及有限元力学/热/流体 CAE 仿真验证，确保结构可靠、轻量化与可量产。",
       "jd_core_requirements": [
-        "1. 精通至少一款主流 3D CAD 设计软件（SolidWorks、Creo/Pro-E、CATIA 或 NX/UG）及 2D 出图（AutoCAD），掌握大型装配体规范与干涉检查",
+        "1. 扎实掌握至少一款主流 3D CAD 设计软件（SolidWorks、Creo/Pro-E、CATIA 或 NX/UG）及 2D 出图（AutoCAD），掌握大型装配体规范与干涉检查",
         "2. 扎实的机械设计基础（常见传动机构、丝杠/导轨/轴承/齿轮/电机减速器计算选型）及公差配合（GD&T 几何公差与尺寸链分析）",
         "3. 熟悉常见加工工艺与材料特性（CNC 机加工、钣金折弯、注塑成型拔模、压铸、焊接、表面处理及常见金属/工程塑料选型）",
         "4. CAE 方向熟练掌握 ANSYS Workbench、Abaqus 或 COMSOL/Star-CCM+，具备静力学、模态、疲劳、冲击跌落或热流耦合仿真能力",
@@ -9527,11 +10696,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "SolidWorks/Creo/NX 3D建模",
-          "GD&T工程图与公差链",
-          "机构设计与选型计算",
+          "SolidWorks/Creo建模",
+          "GD&T工程图与公差",
+          "机构设计与传动选型",
           "机加/注塑/钣金工艺",
-          "有限元CAE基础"
+          "ANSYS/Abaqus基础",
+          "DFM量产与装配验证"
         ],
         "tools_and_frameworks": [
           "SolidWorks/Creo/CATIA/NX",
@@ -9556,11 +10726,12 @@
         ]
       },
       "must_have_skills": [
-        "3D CAD建模",
-        "GD&T公差工程图",
-        "传动机构与材料工艺",
-        "ANSYS/Abaqus仿真",
-        "打样与装配验证"
+        "SolidWorks/Creo建模",
+        "GD&T工程图与公差",
+        "机构设计与传动选型",
+        "机加/注塑/钣金工艺",
+        "ANSYS/Abaqus基础",
+        "DFM量产与装配验证"
       ],
       "bonus_skills": [
         "热/流体耦合仿真",
@@ -9712,7 +10883,31 @@
         "整理1份高质感机械/结构作品集PDF（含爆炸视图、剖面传动图、规范GD&T工程图与打样实物图）。",
         "附带1份完整的ANSYS/Abaqus仿真分析报告（含网格划分、边界条件、收敛验证与优化前后减重/应力对比）。",
         "梳理常见材料（ABS/PC/PA66+GF/6061铝合金）与对应工艺选型速查表。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（CAE仿真研发偏硕士，结构设计本硕广招），机械、车辆、机电、材料、智造等专业。",
+        "campus_exam_format": "华为/大疆/比亚迪/中车线上笔试（材料力学、机械原理、公差配合、常见成型工艺）+ 2轮带结构图纸/作品集的深挖面试。",
+        "must_pass_core": [
+          "熟练使用SolidWorks/Creo/NX/CATIA之一开展三维装配、干涉检查与出图",
+          "GD&T形位公差、尺寸链计算及常用传动件（齿轮/轴承/丝杠/电机）选型",
+          "CNC机加、注塑、压铸、钣金基本工艺约束与DFM面向制造设计思维",
+          "ANSYS Workbench/Abaqus静强度、模态与疲劳仿真基础概念及试模跟踪意识"
+        ],
+        "resume_plus_points": [
+          "RoboMaster机械组、中国大学生方程式赛车、全国机械创新设计大赛国奖",
+          "包含爆炸图、公差标注、材料工艺说明、实物打样与CAE云图的结构作品集",
+          "大疆、比亚迪、科沃斯、迈瑞、博世、中车等企业结构/仿真暑期实习"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立搞定全车千万级冲压模具修模或复杂碰撞非线性标定",
+          "无需熟练掌握所有工业美学曲面雕塑（属ID工业设计岗），重力学与可制造性"
+        ],
+        "recruitment_sources": [
+          "大疆校园招聘官网（we.dji.com）",
+          "比亚迪校园招聘（job.byd.com）",
+          "中国中车校园招聘官网（crrc.hotjob.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_rail_signal_ctrl",
@@ -9738,11 +10933,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "CBTC/CTCS/联锁原理",
-          "故障-安全与SIL概念",
+          "CBTC/CTCS列控原理",
+          "故障-安全与SIL4",
           "MVB/TRDP/CAN总线",
-          "嵌入式/PLC/C基础",
-          "规范测试与文档能力"
+          "嵌入式与PLC/C语言基础",
+          "联锁表与V模型测试",
+          "RAMS安全文档"
         ],
         "tools_and_frameworks": [
           "MATLAB/Simulink",
@@ -9767,11 +10963,12 @@
         ]
       },
       "must_have_skills": [
-        "轨交信号/列控原理",
-        "故障-安全与RAMS",
-        "总线与网络协议",
-        "仿真/测试验证",
-        "规范文档与安全意识"
+        "CBTC/CTCS列控原理",
+        "故障-安全与SIL4",
+        "MVB/TRDP/CAN总线",
+        "嵌入式与PLC/C语言基础",
+        "联锁表与V模型测试",
+        "RAMS安全文档"
       ],
       "bonus_skills": [
         "SIL4软件流程",
@@ -9923,7 +11120,31 @@
         "提交1份基于MATLAB/Simulink的移动闭塞/制动曲线/列车控制仿真模型与运行波形报告。",
         "整理1份标准车站信号平面图识别笔记或模拟ATP测试追溯矩阵（RTM）样例文档。",
         "了解EN50126/50128/50129 RAMS核心术语与全国大学生交通科技大赛参与证明。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（核心算法/安全架构偏硕士），轨道交通信号与控制、自动化、电气、通信、电子、计算机等专业。",
+        "campus_exam_format": "中国中车/通号/交控等国企线上笔试（行测+电路/自控/通信/嵌入式基础+性格测评）+ 2轮结构化与专业技术面。",
+        "must_pass_core": [
+          "CTCS/CBTC列控基本架构、闭塞分区、联锁表逻辑与列车安全防护原理",
+          "故障-导向安全（Fail-Safe）思想、RAMS可靠性及EN 50126/SIL4基础认知",
+          "列车常用总线通信（MVB/TRDP/CAN/以太网）及嵌入式C语言或PLC逻辑基础",
+          "V模型需求-测试追踪、台架/仿真验证思路及规范化技术文档撰写"
+        ],
+        "resume_plus_points": [
+          "中国中车（株洲所/四方所等）、中国通号、交控科技或地铁集团暑期实习",
+          "轨道交通学科创新竞赛、智能车/电赛/嵌入式系统竞赛获奖经历",
+          "具备MATLAB/Simulink控制仿真、HIL台架测试或校企轨交实验室课题经验"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前即持有SIL4独立安全评估签字资质或多年现场开通经验",
+          "无需精通全部土木隧道施工规范，专注信号控制、通信安全与严谨测试"
+        ],
+        "recruitment_sources": [
+          "中国中车校园招聘官网（crrc.hotjob.cn）",
+          "国家大学生就业服务平台（ncss.cn）",
+          "中国通号/各城市地铁集团校招公告"
+        ]
+      }
     },
     {
       "outlet_id": "stem_battery_electrochem",
@@ -9951,9 +11172,10 @@
         "must_have": [
           "电化学动力学与界面",
           "扣电/软包制备测试",
-          "XRD/SEM/XPS表征",
-          "EIS与循环失效分析",
-          "DOE实验设计与安全"
+          "EIS/CV/XRD图谱解读",
+          "循环失效与SEI分析",
+          "DOE实验设计",
+          "手套箱防爆安全"
         ],
         "tools_and_frameworks": [
           "电化学工作站",
@@ -9978,11 +11200,12 @@
         ]
       },
       "must_have_skills": [
-        "电化学测试(CV/EIS)",
-        "材料表征解析",
-        "电芯制备工艺",
-        "失效分析与DOE",
-        "英文文献专利"
+        "电化学动力学与界面",
+        "扣电/软包制备测试",
+        "EIS/CV/XRD图谱解读",
+        "循环失效与SEI分析",
+        "DOE实验设计",
+        "手套箱防爆安全"
       ],
       "bonus_skills": [
         "固态电解质",
@@ -10133,7 +11356,31 @@
         "整理1份实验成果摘要PDF（含充放电曲线、CV/EIS拟合等价电路图与SEM/XRD表征分析结论）。",
         "展示用Origin或Python批量绘制dQ/dV曲线、库仑效率与倍率性能的自动化脚本。",
         "积极积累实验室课题成果、论文或发明专利受理号（强力加分）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届材料与电芯前沿研发（如21C实验室）偏硕士/博士，制造工艺/测试岗广招本科！新能源材料、电化学、化工、材料等专业。",
+        "campus_exam_format": "宁德时代/比亚迪/亿纬锂能线上测评（行测+性格测试+电化学/材料物理专业题）+ 2轮课题深挖与工艺/失效分析面试。",
+        "must_pass_core": [
+          "锂/钠电充放电动力学、电极材料晶体结构、SEI/CEI界面演化与热失控机理",
+          "扣式或软包电池制备全流程（混浆/涂布/辊压/装配/注液/化成）规范",
+          "充放电曲线、dQ/dV、EIS交流阻抗、CV循环伏安、XRD/SEM/XPS表征解读",
+          "DOE正交实验设计、Origin数据统计及手套箱/电解液易燃易爆安全规范"
+        ],
+        "resume_plus_points": [
+          "宁德时代、比亚迪、亿纬锂能、阳光电源或星恒电源等龙头暑期实习",
+          "电化学/固态电池/正负极/电解液领域SCI高水平论文或发明专利申请",
+          "有独立定位容量衰减/产气/析锂失效根因并设计改善对照实验的完整案例"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生亲自管理过GWh级电芯产线良率攀升或海外储能UL认证签核",
+          "无需同时精通BMS嵌入式底层C代码编写，分清材料电芯与电控岗位边界"
+        ],
+        "recruitment_sources": [
+          "宁德时代校园招聘官网（talent.catl.com）",
+          "比亚迪校园招聘（job.byd.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_pv_perovskite",
@@ -10160,10 +11407,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "半导体与光伏器件物理",
-          "J-V/EQE/TRPL测试",
+          "J-V/EQE/TRPL表征",
           "薄膜制备与结晶调控",
           "封装与老化可靠性",
-          "表征与DOE分析"
+          "DOE统计分析",
+          "英文文献专利检索"
         ],
         "tools_and_frameworks": [
           "太阳光模拟器(J-V)",
@@ -10188,11 +11436,12 @@
         ]
       },
       "must_have_skills": [
-        "光伏器件物理",
-        "薄膜制备工艺",
-        "J-V/EQE表征",
-        "稳定性与封装",
-        "DOE实验分析"
+        "半导体与光伏器件物理",
+        "J-V/EQE/TRPL表征",
+        "薄膜制备与结晶调控",
+        "封装与老化可靠性",
+        "DOE统计分析",
+        "英文文献专利检索"
       ],
       "bonus_skills": [
         "叠层电池",
@@ -10343,7 +11592,31 @@
         "整理1份器件测试报告（含正反扫J-V曲线、EQE积分电流校验、批次效率箱线图与PL/TRPL图谱）。",
         "附上SCAPS-1D仿真或DOE工艺窗口探索记录表。",
         "留存实验室内严谨记录的批次一致性分析（避免仅贴单一最好“冠军点”）。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届中央研究院/钙钛矿前沿研发偏硕士及博士，光伏基地工艺/质量广招本科！新能源材料、物理、化学、材料等专业。",
+        "campus_exam_format": "隆基/晶科/协鑫/阿特斯线上测评（行测+性格+半导体物理/光伏基础）+ 2轮科研实验设计与工艺降本思维面试。",
+        "must_pass_core": [
+          "PN结光伏效应、载流子复合、开路电压/填充因子/效率损耗机理",
+          "溶液旋涂/刮涂或真空镀膜（PECVD/ALD/PVD/蒸发）工艺窗口与结晶调控",
+          "J-V曲线（含迟滞分析）、EQE外量子效率、TRPL、SEM/XRD表征判读",
+          "湿热/光照/双85老化稳定性测试、水氧封装阻隔概念及DOE数据分析"
+        ],
+        "resume_plus_points": [
+          "隆基绿能、协鑫、阿特斯、晶科、天合或迈为股份等光伏龙头暑期实习",
+          "在钙钛矿/HJT/TOPCon/叠层方向发表SCI论文或持有器件稳定性专利",
+          "具备从小面积器件迈向大面积涂布/量产一致性与成本核算的工程意识"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立调试过全自动GW级组件层压焊接产线节拍",
+          "无需掌握大规模电站EPC土建设计或电力交易市场金融套利建模"
+        ],
+        "recruitment_sources": [
+          "隆基绿能校园招聘官网（longi.com）",
+          "协鑫/阿特斯校园招聘公告",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_polymer_composite",
@@ -10370,10 +11643,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "高分子化学与物理",
-          "配方设计与DOE",
+          "配方改性与DOE设计",
           "DSC/TGA/DMA/FTIR",
           "挤出/注塑/成膜工艺",
-          "力学与失效测试"
+          "力学与耐老化测试",
+          "专利与文献调研"
         ],
         "tools_and_frameworks": [
           "DSC/TGA/DMA",
@@ -10398,10 +11672,11 @@
         ]
       },
       "must_have_skills": [
-        "高化与高物理论",
-        "配方改性设计",
-        "热力结构表征",
-        "加工成型工艺",
+        "高分子化学与物理",
+        "配方改性与DOE设计",
+        "DSC/TGA/DMA/FTIR",
+        "挤出/注塑/成膜工艺",
+        "力学与耐老化测试",
         "专利与文献调研"
       ],
       "bonus_skills": [
@@ -10553,7 +11828,31 @@
         "整理1份构效关系实验报告（含DSC/TGA/FTIR/DMA谱图解析与配方DOE统计回归表）。",
         "附上SEM断口微观形貌分析截图与失效归因思路。",
         "展示1份规范的模拟TDS材料物性对比表或专利检索避让简报。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（核心新材料合成配方研发偏硕士），高分子材料、材料科学与工程、化学、轻化、应化等专业。",
+        "campus_exam_format": "万华/金发/巴斯夫/3M等企业测评（行测+化学/高分子基础+情景判断）+ 2轮课题配方优化思路与团队协作面。",
+        "must_pass_core": [
+          "聚合反应机理、分子量分布、玻璃化转变/结晶行为与力学流变构效关系",
+          "配方改性设计思路、正交实验（DOE）设计与数据方差统计（Origin/Minitab）",
+          "熟练解读DSC/TGA/DMA/FTIR/GPC/SEM图谱及拉伸/冲击/阻燃标准测试",
+          "双螺杆挤出、注塑、涂布或成膜加工工艺基础与实验室安全规范"
+        ],
+        "resume_plus_points": [
+          "万华化学、金发科技、生益、巴斯夫、宁德时代材料部暑期实习",
+          "高分子加工/复合材料/胶粘剂/生物降解领域论文、发明专利或竞赛奖",
+          "具备清晰的“痛点—分子/配方假设—表征验证—成本评估”研发复盘案例"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立主导千吨级聚合反应釜放大试车与全套安评报建",
+          "无需熟记所有全球化工客户定制牌号商业参数，掌握构效分析逻辑最关键"
+        ],
+        "recruitment_sources": [
+          "万华化学/金发科技校园招聘官网",
+          "宁德时代校园招聘官网（talent.catl.com）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_semi_fab_pie_pe",
@@ -10571,7 +11870,7 @@
       "role_summary": "驻守晶圆制造厂（Fab），PE 负责光刻、刻蚀、薄膜（PVD/CVD/ALD）、扩散、CMP 或清洗等单站机台工艺参数维护与良率稳定；PIE 负责全流程工艺整合、电性参数（WAT/CP）监控、良率爬坡与异常 Root Cause 定位。",
       "jd_core_requirements": [
         "1. 扎实的半导体器件物理与晶圆制造工艺基础（PN 结、CMOS 流程、光刻、干湿法刻蚀、离子注入、薄膜沉积、CMP 平坦化与封装基础）",
-        "2. 精通统计学与数据分析方法（SPC 统计过程控制、Cpk/Ppk、DOE 实验设计、假设检验、ANOVA、相关性回归），熟练使用 JMP/Minitab/Python/SQL",
+        "2. 扎实掌握统计学与数据分析方法（SPC 统计过程控制、Cpk/Ppk、DOE 实验设计、假设检验、ANOVA、相关性回归），熟练使用 JMP/Minitab/Python/SQL",
         "3. 熟悉晶圆测试数据与缺陷溯源方法（Inline Defect/AOI Map、WAT 电性测试、CP 晶圆级测试、TEM/SEM/EDX 物理失效分析）",
         "4. 具备清晰的逻辑排查能力与标准化作业思维（8D 报告、FMEA、SOP、OCAP 异常处置计划）",
         "5. 具备出色的英文技术文档阅读能力及跨模块（PE/EE/YE/PIE）高效协作沟通能力",
@@ -10579,11 +11878,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "CMOS工艺全流程",
+          "CMOS晶圆制造全流程",
           "半导体器件物理",
           "JMP/SPC/DOE统计",
           "WAT/CP良率分析",
-          "8D/FMEA问题排查"
+          "8D与FMEA排查",
+          "洁净室安全规范"
         ],
         "tools_and_frameworks": [
           "JMP/Minitab",
@@ -10608,11 +11908,12 @@
         ]
       },
       "must_have_skills": [
-        "晶圆制造工艺",
-        "器件物理基础",
-        "JMP与SPC/DOE",
-        "良率与失效排查",
-        "英文与跨部沟通"
+        "CMOS晶圆制造全流程",
+        "半导体器件物理",
+        "JMP/SPC/DOE统计",
+        "WAT/CP良率分析",
+        "8D与FMEA排查",
+        "洁净室安全规范"
       ],
       "bonus_skills": [
         "TCAD仿真",
@@ -10763,7 +12064,31 @@
         "整理1份使用JMP/Minitab/Python完成的SPC控制图、Cpk计算与DOE方差分析实战报告。",
         "熟悉一张标准MOSFET剖面结构及完整CMOS工艺流程动画示意图笔记。",
         "准备英语六级高分成绩或流畅英文自我介绍及异常报告描述模板。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通主力岗（PIE良率整合偏硕士，PE/EE本硕广招），微电子、电子、物理、化学、材料、自动化等专业。",
+        "campus_exam_format": "中芯国际/华虹/和舰/长存线上测评（半导体基础/数理逻辑/性格耐压测评+英语阅读）+ 2轮FAB异常排查逻辑与倒班适应面。",
+        "must_pass_core": [
+          "光刻、刻蚀、薄膜沉积、离子注入、CMP、清洗等CMOS晶圆制造全流程概览",
+          "PN结、MOSFET阈值电压/短沟道效应与电性参数（Vt/Idsat/Leakage）基础",
+          "SPC统计控制图、Cpk制程能力、DOE实验设计与JMP/Excel数据下钻分析",
+          "WAT/CP晶圆Map缺陷归因思路、8D问题闭环报告与洁净室化学品安全意识"
+        ],
+        "resume_plus_points": [
+          "中芯国际、华虹、和舰芯片、长江存储、北方华创或封测龙头暑期实习",
+          "学校微纳加工平台或洁净室实操经验（光刻/镀膜/SEM/探针台电测）",
+          "英语读写流利（半导体设备手册、工艺参数报告与良率周报全英文）"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前已亲自调试过亿元级EUV光刻机或刻蚀机等离子体腔室",
+          "无需精通数字IC前端Verilog RTL代码编写，区分制造PIE/PE与设计IC岗"
+        ],
+        "recruitment_sources": [
+          "北方华创/中微公司校园招聘官网",
+          "中芯国际/华虹半导体校招官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_nano_flex_sensor",
@@ -10790,10 +12115,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "纳米材料与传感机理",
-          "微纳/印刷制备工艺",
-          "SMU/LCR/力学表征",
-          "灵敏度与稳定性评估",
-          "文献检索与论文写作"
+          "微纳与印刷制备工艺",
+          "SMU/LCR电学表征",
+          "COMSOL多物理场仿真",
+          "灵敏度稳定性评估",
+          "数据拟合与论文写作"
         ],
         "tools_and_frameworks": [
           "COMSOL Multiphysics",
@@ -10818,11 +12144,12 @@
         ]
       },
       "must_have_skills": [
-        "传感物理与纳米材料",
-        "微纳/印刷工艺",
-        "电学与力学测试",
-        "COMSOL仿真",
-        "科研数据分析"
+        "纳米材料与传感机理",
+        "微纳与印刷制备工艺",
+        "SMU/LCR电学表征",
+        "COMSOL多物理场仿真",
+        "灵敏度稳定性评估",
+        "数据拟合与论文写作"
       ],
       "bonus_skills": [
         "电子皮肤阵列",
@@ -10974,7 +12301,31 @@
         "整理1份脱敏器件成果PDF（含掩膜设计、微结构SEM/AFM形貌、COMSOL云图及传感灵敏度/循环曲线）。",
         "附上多通道采集演示视频或Python/Origin自动化表征数据处理脚本。",
         "争取积累论文、发明专利或纳米城相关企业科研实习经历。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届研发岗主要面向硕士及博士（测试工艺岗可接收本科），纳米材料、功能材料、电子、光电、物理、测控等专业。",
+        "campus_exam_format": "多采用简历初筛+科研成果报告/PPT答辩面（2轮技术深挖：制备重复性、漂移迟滞补偿与量产可行性）+ HR面。",
+        "must_pass_core": [
+          "压阻/电容/压电/摩擦电/气敏传感物理机理及纳米界面效应",
+          "微纳光刻、丝网/喷墨印刷、静电纺丝或涂布制备工艺与一致性控制",
+          "使用SMU源表、LCR电桥、拉力机测试灵敏度、响应时间、迟滞与循环疲劳",
+          "COMSOL力学/电场仿真基础、Origin数据拟合及规范实验记录与文献分析"
+        ],
+        "resume_plus_points": [
+          "苏州纳米所、纳米城高新传感企业或敏芯微/纳芯微/歌尔微暑期实习",
+          "在Adv. Mater./ACS Nano/Sensors and Actuators等期刊发表一作论文",
+          "拥有柔性传感阵列与单片机ADC信号采集联调演示的完整医工/穿戴作品"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立解决千万级穿戴大货产线全自动化良率攀升难题",
+          "无需精通高端射频IC模拟版图绘制，关注机理验证与工艺放大桥梁"
+        ],
+        "recruitment_sources": [
+          "苏州纳米城/中科院苏州纳米所招聘公告",
+          "纳芯微/歌尔微校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_fine_chem_process",
@@ -11002,9 +12353,10 @@
         "must_have": [
           "合成路线与化工原理",
           "HPLC/GC/NMR分析",
-          "Aspen Plus与CAD P&ID",
-          "工艺放大与收率优化",
-          "EHS安全与HAZOP基础"
+          "Aspen Plus与P&ID图",
+          "中试放大与收率优化",
+          "EHS与HAZOP安全",
+          "正交实验DOE分析"
         ],
         "tools_and_frameworks": [
           "Aspen Plus",
@@ -11029,11 +12381,12 @@
         ]
       },
       "must_have_skills": [
-        "化工原理与反应工程",
-        "仪器分析(GC/HPLC)",
-        "Aspen/P&ID设计",
-        "中试放大意识",
-        "EHS本质安全"
+        "合成路线与化工原理",
+        "HPLC/GC/NMR分析",
+        "Aspen Plus与P&ID图",
+        "中试放大与收率优化",
+        "EHS与HAZOP安全",
+        "正交实验DOE分析"
       ],
       "bonus_skills": [
         "连续流微反应",
@@ -11184,7 +12537,31 @@
         "提交1份Aspen Plus流程模拟报告（含PFD流程图、灵敏度分析曲线与物料/能量衡算表）。",
         "附上HPLC/GC谱图解析与中试放大思路复盘文档或AutoCAD基础P&ID绘制样例。",
         "考取注册化工工程师基础考试备考证明或实验室HSE安全满分考核凭证。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（工艺设计/研发偏硕士，生产工艺与质检本硕广招），化学工程、应用化学、化学、药学、材料等专业。",
+        "campus_exam_format": "万华/药明/巴斯夫/恒瑞等线上测评（行测+有机/化工原理/分析化学+安全情景）+ 2轮工艺放大/传质换热与EHS面试。",
+        "must_pass_core": [
+          "单元操作（精馏/萃取/干燥/传热）与有机合成反应选择性、收率优化思路",
+          "HPLC、GC、NMR、LC-MS常规分析图谱解析与杂质量化监测方法",
+          "Aspen Plus基础模拟与AutoCAD识读PFD/P&ID工艺管道仪表流程图",
+          "实验室向中试放大时的放热控制意识、EHS安全规范与HAZOP风险基础"
+        ],
+        "resume_plus_points": [
+          "全国大学生化工设计竞赛（含Aspen+P&ID全套工程设计）国家一/二等奖",
+          "万华化学、巴斯夫、药明康德、盛虹、恒力等化工/药企暑期实习",
+          "实验室独立跑通多步反应优化并大幅降低三废或提高纯度/收率的实例"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前已持有注册化工工程师执业章或多年DCS开车经验",
+          "无需熟记所有特种不锈钢压力容器壁厚手算公式，安全放大思维最核心"
+        ],
+        "recruitment_sources": [
+          "药明康德校园招聘官网",
+          "万华化学/恒力/盛虹校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "stem_comp_materials_dft",
@@ -11202,7 +12579,7 @@
       "role_summary": "运用密度泛函理论（DFT）、分子动力学（MD）、相场模拟或机器学习势函数（AI4Science），在原子/介观尺度预测新材料电子结构、能带、离子迁移与催化活性，加速实验材料发现。",
       "jd_core_requirements": [
         "1. 扎实的固体物理、量子力学、统计热力学与材料科学基础（晶体对称性、倒空间、能带论、声子谱、缺陷态与自由能计算）",
-        "2. 精通至少一种第一性原理或分子动力学模拟软件（VASP、Quantum ESPRESSO、CP2K、Gaussian、LAMMPS、GROMACS）",
+        "2. 扎实掌握至少一种第一性原理或分子动力学模拟软件（VASP、Quantum ESPRESSO、CP2K、Gaussian、LAMMPS、GROMACS）",
         "3. 熟练掌握 Linux 超算集群环境（Slurm/PBS 作业调度）、Shell 脚本与 Python 数据分析/自动化建模工具（pymatgen、ASE、MDAnalysis）",
         "4. 理解 DFT 关键参数收敛性检验与物理合理性判断（泛函 PBE/HSE06、截断能、K点网格、DFT+U、SOC 自旋轨道耦合、范德华修正）",
         "5. 了解机器学习原子间势函数（DeepMD/MACE/NequIP/CHGNet）或高通量筛选工作流者极具竞争优势",
@@ -11211,10 +12588,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "量子与固体物理基础",
-          "VASP/LAMMPS等模拟",
+          "VASP/LAMMPS模拟",
           "Linux超算与Slurm",
           "Python/pymatgen/ASE",
-          "收敛性验证与机理解释"
+          "收敛性验证分析",
+          "机器学习势函数基础"
         ],
         "tools_and_frameworks": [
           "VASP/QE/CP2K",
@@ -11240,11 +12618,12 @@
         ]
       },
       "must_have_skills": [
-        "固体与量子物理",
-        "DFT/MD软件实操",
-        "Linux超算调度",
-        "Python建模分析",
-        "AI4Science基础"
+        "量子与固体物理基础",
+        "VASP/LAMMPS模拟",
+        "Linux超算与Slurm",
+        "Python/pymatgen/ASE",
+        "收敛性验证分析",
+        "机器学习势函数基础"
       ],
       "bonus_skills": [
         "DeepMD/ML势函数",
@@ -11395,7 +12774,31 @@
         "GitHub公开1套Python（ASE/pymatgen/Slurm）高通量计算前/后处理自动化脚本仓库。",
         "整理1份能带/DOS/差分电荷密度/NEB过渡态标准计算报告（附ENCUT/K点收敛验证图表）。",
         "进阶加分：展示DeepMD/MACE等AI原子势函数训练与主动学习验证误差曲线。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届高度建议硕士及博士（AI4Science/计算材料几乎为硕博赛道），材料、物理、化学、计算数学、AI等专业。",
+        "campus_exam_format": "多为科研答辩式面试（PPT讲解已发表工作与模型验证逻辑）+ Linux/Python基础测试或线上数理逻辑测评。",
+        "must_pass_core": [
+          "量子力学、固体物理（能带/态密度/声子/扩散）与统计力学核心概念",
+          "熟练使用VASP/Quantum ESPRESSO（DFT）或LAMMPS/GROMACS（MD）",
+          "Linux命令行、Slurm/PBS超算作业调度、Bash脚本及算力资源管理",
+          "Python与pymatgen/ASE建模批量提交后处理，严把截断能/K点收敛性校验"
+        ],
+        "resume_plus_points": [
+          "宁德时代21C实验室、华为AI4Science、深势科技、比亚迪材料院暑期实习",
+          "在PRB/JACS/npj Comput. Mater./Nature子刊发表计算模拟相关论文",
+          "掌握图神经网络/机器学习势函数（如DeePMD/MACE）加速材料筛选实战"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立用Fortran/C++从零重写商用级DFT自洽求解器内核",
+          "无需精通所有湿法合成实验设备操作，但必须能看懂实验表征并与之对标"
+        ],
+        "recruitment_sources": [
+          "宁德时代校园招聘官网（21C实验室）",
+          "华为校园招聘官网（career.huawei.com）",
+          "深势科技/隆基绿能中央研究院校招"
+        ]
+      }
     },
     {
       "outlet_id": "stem_func_textile_wearable",
@@ -11422,10 +12825,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "纤维与织物结构原理",
-          "功能整理/复合膜技术",
-          "GB/AATCC/ISO测试标准",
+          "功能整理与复合膜",
+          "GB/AATCC/ISO检测",
           "耐水洗与可靠性评估",
-          "环保认证与配方意识"
+          "环保GRS/OEKO认证",
+          "Origin实验统计"
         ],
         "tools_and_frameworks": [
           "SEM/FTIR/DSC",
@@ -11450,11 +12854,12 @@
         ]
       },
       "must_have_skills": [
-        "纤维与功能整理",
-        "功能检测标准",
-        "可靠性与耐水洗",
-        "环保低碳合规",
-        "产品开发协同"
+        "纤维与织物结构原理",
+        "功能整理与复合膜",
+        "GB/AATCC/ISO检测",
+        "耐水洗与可靠性评估",
+        "环保GRS/OEKO认证",
+        "Origin实验统计"
       ],
       "bonus_skills": [
         "导电织物传感",
@@ -11606,7 +13011,31 @@
         "整理1份原创面料/智能织物开发手册PDF（含微观纤维SEM图、强力/透湿/热阻/色牢度雷达对比图）。",
         "熟悉常用GB/AATCC/ISO功能测试标准编号与无氟防水（C0）环保认证体系笔记。",
         "若涉足智能穿戴方向，附带导电织物响应曲线及洗护耐久演示短视频。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通友好（前瞻智能纤维研发偏硕士），纺织工程、非织造、轻化工程、高分子、功能材料等专业。",
+        "campus_exam_format": "盛虹/恒力/波司登/安踏等线上测评（行测+性格测试+纺织材料常识）+ 2轮技术与产品应用协同面试。",
+        "must_pass_core": [
+          "天然/合成/高性能纤维特性及机织/针织组织结构对舒适与强力的影响",
+          "防水透湿、吸湿速干、防紫外、抗菌、导热或导电智能织物复合整理思路",
+          "掌握GB/T、AATCC、ISO常用测试指标（静水压、透湿、耐磨、色牢度）",
+          "耐水洗/耐候可靠性评估及GRS、OEKO-TEX、bluesign环保合规基础"
+        ],
+        "resume_plus_points": [
+          "波司登、安踏、李宁、申洲国际、盛虹、恒力或SGS/BV检测机构实习",
+          "纺织高校创新设计大赛国奖、功能面料发明专利或柔性传感织物科研项目",
+          "熟练使用织物CAD与Origin/Excel分析实验数据并具备英文技术标准读写力"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立搞定全系列成衣时尚T台走秀企划与零售门店陈列",
+          "无需掌握智能穿戴PCB板卡与Bluetooth协议栈底层代码开发"
+        ],
+        "recruitment_sources": [
+          "波司登/安踏/申洲国际校招官网",
+          "盛虹/恒力集团校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "med_clinical_physician",
@@ -11635,14 +13064,15 @@
           "内外妇儿临床理论",
           "体格检查与基本操作",
           "病历规范与核心制度",
-          "执业医师与规培资质",
-          "医患沟通与伦理合规"
+          "执业医师考纲掌握",
+          "急危重症早期识别",
+          "临床循证思维"
         ],
         "tools_and_frameworks": [
           "医院EMR/HIS/PACS系统",
           "UpToDate/指南库",
           "PubMed文献检索",
-          "SPSS/R统计基础",
+          "SPSS/R语言统计基础",
           "ACLS/BLS急救流程"
         ],
         "bonus_skills": [
@@ -11660,11 +13090,12 @@
         ]
       },
       "must_have_skills": [
-        "临床诊疗核心理论",
-        "基础急救与穿刺操作",
-        "医疗核心制度",
-        "执业医师考证",
-        "医患沟通与伦理"
+        "内外妇儿临床理论",
+        "体格检查与基本操作",
+        "病历规范与核心制度",
+        "执业医师考纲掌握",
+        "急危重症早期识别",
+        "临床循证思维"
       ],
       "bonus_skills": [
         "专硕四证合一",
@@ -11817,7 +13248,31 @@
         "备好执业医师/全国大学生临床技能竞赛（T0）备考进度、四六级高分与标准化脱敏病例总结。",
         "掌握基础SPSS/R医学统计作图与PubMed/UpToDate循证检索实操技能。",
         "考取AHA BLS基础生命支持认证，积累高质量附属医院见习/实习科室评语。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届临床医学全日制本科及以上（三甲医院正式岗普遍要求硕士/博士或住培合格，践行国家“两个同等对待”），须符合执医报考条件，多要求CET-4≥425分。",
+        "campus_exam_format": "三甲医院/省级住培平台闭卷笔试（内外妇儿+基础医学+医学英语，对标执医大纲）+ OSCE多站技能操作（CPR/穿刺/缝合/问诊）+ 结构化面试。",
+        "must_pass_core": [
+          "内、外、妇、儿核心常见病与急危重症的鉴别诊断与规范诊疗路径",
+          "标准化体格检查、CPR心肺复苏、无菌换药/缝合及胸腹腰穿基础操作",
+          "十八项医疗核心制度、病历书写规范、危急值闭环处理与院感手卫生底线",
+          "执业医师资格考试核心大纲掌握与结合指南（UpToDate/指南）的循证意识"
+        ],
+        "resume_plus_points": [
+          "三甲附属医院完整临床实习轮转考核优秀，且已通过英语CET-6",
+          "全国大学生医学技术技能大赛奖项、临床病例汇报获奖或SCI/中文核心论文",
+          "清晰展示轮转科室规范病例积累、规培/专硕四证合一准备进度"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求本科/住培应届生独立主刀高难度三/四级微创腔镜肿瘤根治手术",
+          "无需在规培入职前已取得中级主治医师职称或主持国家自然科学基金面上项目"
+        ],
+        "recruitment_sources": [
+          "省级卫健委与住院医师规范化培训招录平台",
+          "苏州大学各附属医院/全国三甲医院官网招聘栏",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "med_dentist",
@@ -11841,9 +13296,10 @@
         "must_have": [
           "口腔核心学科理论",
           "精细手部显微操作",
-          "CBCT/X线片判读",
-          "严格院感与四手操作",
-          "口腔执医与规培证"
+          "CBCT与X线片判读",
+          "口内扫描数字化",
+          "院感与四手操作",
+          "口腔执医大纲"
         ],
         "tools_and_frameworks": [
           "口内扫描仪(IOS)",
@@ -11869,11 +13325,12 @@
         ]
       },
       "must_have_skills": [
-        "口腔全科诊疗能力",
-        "精细操作手感",
-        "CBCT/口扫数字化",
-        "院感控制规范",
-        "执医与沟通能力"
+        "口腔核心学科理论",
+        "精细手部显微操作",
+        "CBCT与X线片判读",
+        "口内扫描数字化",
+        "院感与四手操作",
+        "口腔执医大纲"
       ],
       "bonus_skills": [
         "显微根管",
@@ -12023,7 +13480,31 @@
         "整理1份脱敏口腔微距摄影病例集（术前-术中-术后标准牙合像/面像及CBCT读片说明）。",
         "记录离体牙备牙/根管充填操作练习量与执业医师/技能考试准备时间线。",
         "熟悉主流口内扫描（iTero/3Shape）及基本数字化美学微笑设计（DSD）流程。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届口腔医学全日制本科及以上（三甲口腔医院/综合医院口腔科核心岗多要求硕士及以上），需符合口腔执医报考资格，常要求CET-4/6。",
+        "campus_exam_format": "闭卷专业笔试（口腔内科/外科/修复/正畸/口解）+ 口腔临床实操技能站（牙体雕刻、窝洞制备、开髓/取模或缝合）+ 半结构化面试。",
+        "must_pass_core": [
+          "牙体牙髓、牙周、口腔修复、颌面外科与正畸核心常见病诊疗规范",
+          "扎实的手部稳定性与基本技能（窝洞制备、根管开髓、印模制取、清创缝合）",
+          "根尖片/全景片/CBCT三维读片判读及数字化口扫基本认知",
+          "口腔器械灭菌院感防控底线与医护四手操作标准化配合意识"
+        ],
+        "resume_plus_points": [
+          "三甲口腔医院临床实习优秀考核及参加口腔医学技能大赛/病例展评获奖",
+          "已发表口腔材料/正畸/牙周相关论文或参与过省级以上大学生科研项目",
+          "具备真实病例资料归档意识（标准口内照、CBCT片对比与诊疗复盘）"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前独立完成全口即刻种植All-on-4或高难骨增量手术",
+          "无需在毕业时即自备昂贵临床执业诊所客源资源或商业营销业绩指标"
+        ],
+        "recruitment_sources": [
+          "各省市三甲口腔医院/综合医院官网招聘简章",
+          "省级住培管理平台（口腔全科/专科基地）",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "med_imaging_lab_doctor",
@@ -12040,8 +13521,8 @@
       "role_summary": "作为临床诊疗的“火眼金睛”，医学影像方向负责 DR/CT/MRI/超声/PET-CT 成像质量控制与影像诊断报告签发；医学检验方向负责临检、生化、免疫、微生物及分子诊断检测、室内外质控与危急值报告。",
       "jd_core_requirements": [
         "1. 注意执业分类区分：影像诊断医师与检验医师岗位需医学学位并取得执业医师资格证；影像技师/检验技师岗位对应技术学位并考取卫生专业技术资格证",
-        "2. 影像方向精通断面解剖学、各系统典型疾病 CT/MRI/超声影像征象与鉴别诊断，熟悉辐射防护原则（ALARA）与扫描序列参数优化",
-        "3. 检验方向掌握临床基础检验、生化免疫、病原微生物鉴定、PCR/NGS 分子检测原理，精通室内质控（IQC/Westgard 规则）与室间质评（EQA）",
+        "2. 影像方向扎实掌握断面解剖学、各系统典型疾病 CT/MRI/超声影像征象与鉴别诊断，熟悉辐射防护原则（ALARA）与扫描序列参数优化",
+        "3. 检验方向掌握临床基础检验、生化免疫、病原微生物鉴定、PCR/NGS 分子检测原理，扎实掌握室内质控（IQC/Westgard 规则）与室间质评（EQA）",
         "4. 熟练操作 PACS/RIS 或 LIS 实验室信息系统，严格执行危急值第一时间复核报告制度及生物安全（BSL-2）防护规范",
         "5. 具备高度严谨的核对责任心与临床科室沟通能力，能结合病史与多学科信息减少漏诊误诊",
         "6. 了解医学影像 AI 辅助诊断、影像组学（Radiomics）或质谱/自动化流水线检验技术者优先"
@@ -12049,10 +13530,11 @@
       "hard_skills_matrix": {
         "must_have": [
           "断面解剖或检验理论",
-          "CT/MRI阅片或IQC/EQA质控",
+          "CT/MRI阅片或IQC质控",
           "PACS/RIS或LIS系统",
+          "危急值极速识别",
           "辐射/生物安全规范",
-          "法定准入资格备考"
+          "执医/技师准入备考"
         ],
         "tools_and_frameworks": [
           "PACS/RIS/LIS系统",
@@ -12077,11 +13559,12 @@
         ]
       },
       "must_have_skills": [
-        "影像征象或检验原理",
-        "质量控制与危急值",
-        "PACS/LIS系统",
-        "安全防护规范",
-        "准入证书路径"
+        "断面解剖或检验理论",
+        "CT/MRI阅片或IQC质控",
+        "PACS/RIS或LIS系统",
+        "危急值极速识别",
+        "辐射/生物安全规范",
+        "执医/技师准入备考"
       ],
       "bonus_skills": [
         "影像组学AI",
@@ -12232,7 +13715,31 @@
         "梳理执医/检验技师（士）资格证考试进度、辐射安全培训或BSL-2生物安全考核证明。",
         "整理1份经典影像/检验疑难病例或Westgard质控失控排错复盘报告。",
         "加分技能：掌握SPSS统计、ITK-SNAP影像分割基础或PCR分子检测规范实操。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（影像诊断医师需临床/医学影像学本科及以上以考执医，检验/影像技师本科直通），部分三甲诊断岗要求硕士及以上。",
+        "campus_exam_format": "医院统一专业闭卷笔试（影像诊断考X线/CT/MRI表现，检验考五大检验学科）+ 技能考核（典型片读片报告书写或质控规则判定）+ 面试。",
+        "must_pass_core": [
+          "影像：正常断面解剖、常见病X线/CT/MRI典型征象及结构化报告规范",
+          "检验：临检/生化/免疫/微生物/分子五大基础、Westgard质控规则与结果复核",
+          "熟悉PACS/RIS或LIS信息系统工作流及危急值识别上报闭环",
+          "严格遵守电离辐射防护（ALARA）或BSL-2生物安全与防污染分区规范"
+        ],
+        "resume_plus_points": [
+          "三甲医院影像科/检验科规范实习表现优异且通过CET-4/6英语门槛",
+          "明确区分并规划好“诊断医师（执医+住培）”或“技师（卫技资格）”准入路径",
+          "参与过影像组学、分子诊断验证或ISO 15189科室质控管理相关课题"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生独立签发罕见疑难肿瘤MDT全院终审诊断报告",
+          "无需掌握底层CT滑环机械设计或IVD试剂核心原料抗体分子工程改造"
+        ],
+        "recruitment_sources": [
+          "全国三甲医院官网人才招聘公告",
+          "迈瑞医疗/联影医疗临床应用与研发校招",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "med_drug_discovery_synth",
@@ -12262,7 +13769,8 @@
           "LC-MS/NMR/HPLC解谱",
           "SAR构效关系思维",
           "SciFinder/Reaxys检索",
-          "实验安全与ELN记录"
+          "实验安全与ELN记录",
+          "英文文献专利读写"
         ],
         "tools_and_frameworks": [
           "ChemDraw",
@@ -12287,11 +13795,12 @@
         ]
       },
       "must_have_skills": [
-        "有机合成实操",
-        "波谱解析(NMR/LC-MS)",
-        "逆合成设计",
-        "文献专利检索",
-        "实验室安全"
+        "有机合成与逆合成分析",
+        "LC-MS/NMR/HPLC解谱",
+        "SAR构效关系思维",
+        "SciFinder/Reaxys检索",
+        "实验安全与ELN记录",
+        "英文文献专利读写"
       ],
       "bonus_skills": [
         "CADD/分子对接",
@@ -12442,7 +13951,31 @@
         "整理1份脱敏合成实验报告PDF（含逆合成路线图、ChemDraw反应式、NMR/LC-MS解析标注）。",
         "熟悉常用人名反应条件库及SciFinder/Reaxys高效检索策略。",
         "加分技能：了解AutoDock/Schrodinger分子对接基础或常规有机金属安全操作认证。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届创新药发现研究员普遍要求硕士/博士，CRDMO有机合成实验岗广招本科及以上！化学、药物化学、药学、应化等专业。",
+        "campus_exam_format": "恒瑞/药明/信达线上测评（行测+有机人名反应/波谱解析/立体化学笔试）+ 2轮科研汇报面（深挖反应机理、副产物排查与无水无氧操作）。",
+        "must_pass_core": [
+          "经典有机反应机理、立体化学、逆合成路线设计及过柱/结晶纯化操作",
+          "熟练解析1H/13C NMR、LC-MS、HPLC图谱确认目标分子结构与纯度",
+          "使用SciFinder/Reaxys高效检索文献与专利，理解初步SAR构效关系",
+          "实验室无水无氧/EHS危化品安全规范与规范真实的ELN电子实验记录"
+        ],
+        "resume_plus_points": [
+          "药明康德、恒瑞医药、信达生物、康龙化成或高校有机课题组核心经历",
+          "具备多步全合成或药物化学小分子系列构建的SCI论文（如JMC/Org. Lett.）",
+          "有独立解决低收率/异构体难分离问题并给出系统对照数据的科研故事"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前独立把创新药推进IND申报获批或主导多靶点管线立项",
+          "无需掌握GMP万吨级车间反应釜PID自动化控制或医院临床试验监查"
+        ],
+        "recruitment_sources": [
+          "药明康德校园招聘官网",
+          "恒瑞医药校园招聘官网（恒星计划）",
+          "信达生物校园招聘官网"
+        ]
+      }
     },
     {
       "outlet_id": "med_formulation_pharm_tox",
@@ -12460,7 +13993,7 @@
       ],
       "role_summary": "涵盖制剂研发（口服固体制剂、无菌注射剂、脂质体/LNP 递送系统处方工艺与稳定性研究）与药理毒理研发（药效学评价、PK/PD 药代动力学、GLP 规范下毒理安评与 IND 申报资料撰写）。",
       "jd_core_requirements": [
-        "1. 制剂方向精通物理药剂学、生物药剂学与处方前研究，熟悉片剂/胶囊/注射剂/纳米递送工艺及溶出曲线、粒度、晶型与强制降解稳定性评价",
+        "1. 制剂方向扎实掌握物理药剂学、生物药剂学与处方前研究，熟悉片剂/胶囊/注射剂/纳米递送工艺及溶出曲线、粒度、晶型与强制降解稳定性评价",
         "2. 药理毒理方向掌握药理学、药代动力学（ADME/PK/PD）与毒理病理基础，熟悉细胞/动物疾病模型构建、给药采样及生物分析基础",
         "3. 熟悉药品研发法规与质量理念（QbD 质量源于设计、ICH Q8/Q9/Q10、GMP/GLP 规范、中国药典与 NMPA 申报技术指导原则）",
         "4. 熟练掌握分析或统计工具（HPLC/溶出仪/Zetasizer，或 Phoenix WinNonlin PK 分析、GraphPad Prism、SPSS/R）",
@@ -12471,9 +14004,10 @@
         "must_have": [
           "剂型处方或药效/PK理论",
           "GMP/GLP与ALCOA+合规",
-          "溶出/稳定性或动物模型",
+          "溶出稳定性或动物模型",
           "HPLC/WinNonlin/Prism",
-          "ICH/NMPA指导原则"
+          "ICH/NMPA指导原则",
+          "数据完整性意识"
         ],
         "tools_and_frameworks": [
           "HPLC/溶出仪",
@@ -12498,11 +14032,12 @@
         ]
       },
       "must_have_skills": [
-        "制剂工艺或药理PK",
-        "GLP/GMP合规",
-        "数据完整性ALCOA+",
-        "分析与统计软件",
-        "指导原则阅读"
+        "剂型处方或药效/PK理论",
+        "GMP/GLP与ALCOA+合规",
+        "溶出稳定性或动物模型",
+        "HPLC/WinNonlin/Prism",
+        "ICH/NMPA指导原则",
+        "数据完整性意识"
       ],
       "bonus_skills": [
         "LNP纳米递送",
@@ -12653,7 +14188,31 @@
         "整理1份脱敏溶出曲线/PK数据拟合分析报告（含GraphPad Prism规范统计显著性标注图）。",
         "熟记中国药典溶出/稳定性指导原则与ALCOA+数据完整性要点速查。",
         "加分证明：实验动物从业人员上岗培训证或HPLC实操与Minitab DOE练习记录。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届制剂/药理毒理研发核心岗偏硕士及以上（分析测试/工艺助理广招本科），药剂学、药理学、药学、毒理、药物分析等专业。",
+        "campus_exam_format": "药企线上测评（药剂/药理/药分基础+行测性格）+ 2轮课题深挖面试（重点问处方筛选思路、GLP合规、药代参数含义及异常数据分析）。",
+        "must_pass_core": [
+          "制剂方向：固/注射/新型递送剂型处方设计、溶出曲线对比与稳定性考察",
+          "药理毒理方向：常见动物药效/PK模型、IC50/AUC/Cmax/T1/2药代参数解析",
+          "熟悉GMP/GLP质量管理基本准则与数据完整性ALCOA+核心原则",
+          "熟练操作HPLC/UV/流式或使用GraphPad Prism/WinNonlin统计并读懂指导原则"
+        ],
+        "resume_plus_points": [
+          "恒瑞、信达、药明康德、正大天晴等创新药或CRDMO研发部暑期实习",
+          "拥有从处方前研究/动物造模到数据作图与指导原则对标的完整硕士/毕设课题",
+          "具备CET-6流畅阅读ICH Q/S系列与NMPA/FDA最新技术审评指导原则能力"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生亲自担任SD（专题负责人）签发GLP毒理报告或应对FDA现场飞检",
+          "无需兼通临床医学外科操作或医药市场商业准入谈判，合规科学底色最关键"
+        ],
+        "recruitment_sources": [
+          "恒瑞医药校园招聘官网",
+          "信达生物校园招聘官网",
+          "药明康德校园招聘官网"
+        ]
+      }
     },
     {
       "outlet_id": "med_cra_clinical_trial",
@@ -12684,7 +14243,8 @@
           "SDV/SDR源数据核查",
           "ICF知情同意与AE追踪",
           "EDC/CTMS/eTMF系统",
-          "跨中心沟通与出差抗压"
+          "临床监查SOP流程",
+          "跨中心沟通协调"
         ],
         "tools_and_frameworks": [
           "EDC/Medidata Rave",
@@ -12709,11 +14269,12 @@
         ]
       },
       "must_have_skills": [
-        "GCP法规精通",
-        "全流程监查SOP",
-        "SDV与SAE追踪",
-        "EDC/eTMF操作",
-        "医院沟通协调"
+        "NMPA/ICH-GCP法规",
+        "SDV/SDR源数据核查",
+        "ICF知情同意与AE追踪",
+        "EDC/CTMS/eTMF系统",
+        "临床监查SOP流程",
+        "跨中心沟通协调"
       ],
       "bonus_skills": [
         "英语MRCT能力",
@@ -12864,7 +14425,31 @@
         "考取权威在线GCP（药物临床试验质量管理规范）培训合格证书。",
         "整理1套模拟临床试验访视（SIV/RMV）Checklist核查清单与AE/SAE判定流程图。",
         "准备流畅英文自我介绍及医学英语核心缩写（ICF/SDV/SUSAR/eTMF/IRB/EDC）速查笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本科直通友好（创新药企CRA管培倾向硕士/优质本科），临床医学、药学、护理、公共卫生、生物医药等专业，接受全国高频出差。",
+        "campus_exam_format": "线上测评（行测/性格抗压/情景判断+GCP基础与医药英语阅读）+ 无领导小组讨论/情景模拟 + 2轮面试（考察细致合规与推进力）。",
+        "must_pass_core": [
+          "NMPA/ICH-GCP核心准则、受试者权益保护与知情同意（ICF）签署规范",
+          "临床试验I–III期全流程、SIV启动会、监查访视（IMV）与关中心流程",
+          "源数据核查（SDV/SDR）、方案偏离记录及AE/SAE严重不良事件上报时限",
+          "认识EDC、CTMS、eTMF等临床电子系统及规范化英文缩写/监查报告书写"
+        ],
+        "resume_plus_points": [
+          "恒瑞、信达、药明津石、泰格医药、IQVIA、精鼎等CRO/药企CTA/CRC/CRA实习",
+          "有GCP培训合格证书、通过CET-6且具备出色的多任务日程管理能力",
+          "医学院校临床见习经历，熟悉医院病历系统、伦理委员会与研究医生沟通节奏"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前独立管理15+全国多中心III期国际临床试验全盘进度",
+          "无需精通复杂SAS生存模型编程（属生物统计岗），合规溯源与沟通推进更重"
+        ],
+        "recruitment_sources": [
+          "恒瑞医药/信达生物校园招聘官网",
+          "泰格医药/药明津石校招官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "med_pv_ra_regulatory",
@@ -12893,9 +14478,10 @@
         "must_have": [
           "药品注册/GVP法规",
           "CTD结构或ICSR处理",
-          "MedDRA医学编码概念",
+          "MedDRA医学编码",
           "英文法规文献读写",
-          "极强细节与时限把控"
+          "合规时限把控",
+          "申报文档质控核对"
         ],
         "tools_and_frameworks": [
           "CDE/NMPA/ICH法规库",
@@ -12920,11 +14506,12 @@
         ]
       },
       "must_have_skills": [
-        "注册/GVP法规体系",
-        "CTD或PV全流程",
-        "英文法规解读",
-        "严谨文档核对",
-        "合规时限意识"
+        "药品注册/GVP法规",
+        "CTD结构或ICSR处理",
+        "MedDRA医学编码",
+        "英文法规文献读写",
+        "合规时限把控",
+        "申报文档质控核对"
       ],
       "bonus_skills": [
         "MedDRA编码",
@@ -13075,7 +14662,31 @@
         "备好六级高分/雅思托福或专业英文医学文献快速准确笔译样例。",
         "整理1份CTD五大模块思维导图与NMPA/FDA创新药审批加速通道（突破性/优先/附条件）对比表。",
         "掌握Word长文档多级样式、交叉引用、修订批注及PDF书签超链接自动化合规排版技巧。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（创新药全球RA与医学PV倾向药学/临床医学/公卫硕士），对英文阅读、逻辑严谨与零差错细节要求极高。",
+        "campus_exam_format": "药企/CRO线上笔试（医药英语长文翻译/法规理解+行测细致度测试）+ 2轮案例与情景面试（常问突发SAE报告时限或文件冲突处理）。",
+        "must_pass_core": [
+          "药品注册管理办法与IND/NDA/BLA申报路径，或GVP药物警戒法规框架",
+          "CTD五大模块结构概览，或PV个例安全性报告（ICSR）采集/评估/上报流程",
+          "基础医学编码概念（MedDRA）及国内外审评指导原则（NMPA/FDA/EMA/ICH）",
+          "极强的英文专业法规检索读写能力与严格把控法定申报/上报时限意识"
+        ],
+        "resume_plus_points": [
+          "外资药企、恒瑞、信达、百济神州或头部CRO的RA/PV暑期实习经历",
+          "英语CET-6高分（550+）或雅思6.5+/托福90+，能流畅起草英文申报摘要",
+          "拥有执业药师备考基础、GCP证书或细致严谨的大型科研/文档审校经历"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生亲自带领跨国多部门完成FDA BLA现场检查迎检答辩",
+          "无需掌握底层分子克隆或湿实验细胞培养全部手法，重法规逻辑与文档严谨"
+        ],
+        "recruitment_sources": [
+          "信达生物/恒瑞医药校园招聘官网",
+          "百济神州/跨国药企中国校招官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "med_bioinformatics_genomics",
@@ -13093,7 +14704,7 @@
       "role_summary": "综合运用计算机科学、统计学与分子生物学，开发自动化测序分析流程（WGS/WES/RNA-seq/单细胞/空间转录组），挖掘肿瘤突变、靶点生物标志物及病原微生物特征。",
       "jd_core_requirements": [
         "1. 扎实的分子生物学与遗传学基础（DNA/RNA/蛋白质中心法则、测序建库原理 Illumina/ONT/PacBio、变异类型与基因调控网络）",
-        "2. 精通 Linux/Shell 命令行操作及 Python 与 R 语言（Pandas/NumPy/Scanpy 或 Seurat/DESeq2/ggplot2），能编写可复现的科研与生产分析脚本",
+        "2. 扎实掌握 Linux/Shell 命令行操作及 Python 与 R 语言（Pandas/NumPy/Scanpy 或 Seurat/DESeq2/ggplot2），能编写可复现的科研与生产分析脚本",
         "3. 熟练掌握至少一类高通量组学分析流程（WGS/WES 变异检测 GATK、Bulk RNA-seq 差异表达、scRNA-seq 单细胞聚类注释或宏基因组分析）",
         "4. 掌握流程编排与工程化环境管理（Nextflow/Snakemake、Conda/Mamba、Docker/Singularity、Git 版本控制）",
         "5. 具备扎实的生物统计学基础（多重假设检验 FDR 校正、生存分析 Cox/KM、主成分分析 PCA/UMAP、批次效应去除）",
@@ -13101,14 +14712,15 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "Linux与Python/R",
+          "Linux与Python/R语言",
           "NGS组学分析流程",
           "生物统计与可视化",
           "Nextflow/Docker复现",
-          "分子生物学与数据库"
+          "分子生物学基础",
+          "公共数据库挖掘"
         ],
         "tools_and_frameworks": [
-          "Python/R/Seurat/Scanpy",
+          "Python/R语言/Seurat/Scanpy",
           "GATK/STAR/BWA/samtools",
           "Nextflow/Snakemake",
           "Docker/Conda",
@@ -13126,14 +14738,15 @@
           "遗传学与基因组学",
           "生物统计学",
           "数据结构与算法",
-          "Python/R编程"
+          "Python/R语言编程"
         ]
       },
       "must_have_skills": [
-        "Linux与Python/R",
-        "NGS流程(RNA/WGS/scRNA)",
-        "生物统计学",
-        "容器与工作流",
+        "Linux与Python/R语言",
+        "NGS组学分析流程",
+        "生物统计与可视化",
+        "Nextflow/Docker复现",
+        "分子生物学基础",
         "公共数据库挖掘"
       ],
       "bonus_skills": [
@@ -13286,7 +14899,31 @@
         "GitHub公开1个包含Nextflow/Snakemake+Docker+测试数据Demo的可复现生信分析仓库。",
         "附带1份高质量TCGA/GEO/单细胞挖掘HTML/PDF分析报告（含质控PCA、火山图、富集与生存验证）。",
         "沉淀FASTQ/BAM/VCF解析脚本及生物统计多重检验速查笔记。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届建议硕士及以上（工程能力强的本科生可冲生信运维/分析助理），生物信息、生物统计、遗传学、计科、数学等专业。",
+        "campus_exam_format": "华大/诺禾/药企生信笔试（Linux命令+Python/R语言数据处理+统计检验+NGS基础选择）+ 2轮生信流程排错与课题答辩面。",
+        "must_pass_core": [
+          "Linux命令行与Shell、Python脚本及R语言（ggplot2/tidyverse/Bioconductor）",
+          "NGS核心分析流程（质控FastQC、比对BWA/STAR、变异GATK或RNA-seq/scRNA）",
+          "基础生物统计（差异表达多重校正FDR、生存分析、富集与批次效应去除）",
+          "Conda/Docker/Nextflow或Snakemake可复现流程及TCGA/GEO/ENCODE挖掘"
+        ],
+        "resume_plus_points": [
+          "在GitHub公开整理完善文档的可复现NGS/单细胞分析流程或R/Python工具包",
+          "发表过组学数据挖掘/生信算法SCI论文，或药企/基因检测大厂暑期实习",
+          "理解高通量测序湿实验原理，能快速发现测序污染、样本混杂等质量异常"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生从零用C++写出比BWA更快的全基因组序列比对索引引擎",
+          "无需同时精通蛋白质冷冻电镜结构解析和医院全部临床手术规范"
+        ],
+        "recruitment_sources": [
+          "药明康德/诺禾致源/华大集团校招官网",
+          "信达生物/恒瑞医药生物信息校招通道",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     },
     {
       "outlet_id": "med_cell_immuno_molbio",
@@ -13304,7 +14941,7 @@
       "role_summary": "在生物安全实验室开展抗体工程、CAR-T/NK 细胞治疗、基因编辑（CRISPR）、mRNA 疫苗或分子诊断酶/试剂研发，覆盖载体构建、细胞培养、免疫检测、药效验证与工艺转化。",
       "jd_core_requirements": [
         "1. 扎实的分子生物学、细胞生物学与免疫学理论基础（基因表达调控、T/B 细胞激活、细胞因子风暴、抗体结构与病毒包装原理）",
-        "2. 精通核心湿实验操作（质粒构建、PCR/qPCR、分子克隆、Western Blot、ELISA、慢病毒/AAV 包装、无菌细胞培养与传代冻存）",
+        "2. 扎实掌握核心湿实验操作（质粒构建、PCR/qPCR、分子克隆、Western Blot、ELISA、慢病毒/AAV 包装、无菌细胞培养与传代冻存）",
         "3. 免疫/细胞治疗方向熟练掌握多色流式细胞术（FACS/FlowJo 分析）、原代免疫细胞分选扩增及体外杀伤功能评价（LDH/荧光素酶等）",
         "4. 具备严谨的实验对照设计（阳性/阴性/同型对照）、数据统计分析（GraphPad Prism/FlowJo）及规范实验记录意识",
         "5. 严格遵守生物安全实验室（BSL-1/BSL-2）操作规范、GMP 洁净细胞房规程及危废高压灭菌处理流程",
@@ -13312,11 +14949,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "分子与免疫学核心理论",
+          "分子与免疫学理论",
           "PCR/WB/ELISA/克隆",
           "无菌细胞培养与转染",
           "流式细胞术(FlowJo)",
-          "BSL安全与对照设计"
+          "BSL生物安全规范",
+          "实验对照与统计"
         ],
         "tools_and_frameworks": [
           "FlowJo",
@@ -13343,11 +14981,12 @@
         ]
       },
       "must_have_skills": [
-        "分子/免疫实验功底",
-        "细胞无菌操作",
-        "流式分析(FACS)",
-        "实验对照与统计",
-        "生物安全规范"
+        "分子与免疫学理论",
+        "PCR/WB/ELISA/克隆",
+        "无菌细胞培养与转染",
+        "流式细胞术(FlowJo)",
+        "BSL生物安全规范",
+        "实验对照与统计"
       ],
       "bonus_skills": [
         "CAR-T/细胞治疗",
@@ -13498,7 +15137,31 @@
         "整理1份实验技能图谱与脱敏数据图（FlowJo流式设门图、qPCR熔解曲线、Prism量效/显著性柱状图）。",
         "熟悉SnapGene质粒图谱设计、无菌操作规程与基础细胞房生物安全管理准则。",
         "积累课题组连续6个月以上真实湿实验记录及实验室师兄姐实操背书。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届创新生物药研发主流要求硕士及以上（检测/QC/工艺辅助广招本科），免疫学、分子生物、细胞生物、生物技术、药学等专业。",
+        "campus_exam_format": "信达/恒瑞/药明生物测评（行测+免疫/分子实验原理选择+异常结果排查情景）+ 2轮科研汇报面（重点深挖实验对照设计与无菌规范）。",
+        "must_pass_core": [
+          "中心法则、T/B细胞免疫应答、抗体/CAR-T/ADC作用机制核心基础",
+          "常规分子与蛋白实验（qPCR、Western Blot、ELISA、分子克隆、质粒提取）",
+          "严格无菌细胞培养（传代、冻存复苏、污染排查）及病毒/电转转染基础",
+          "流式细胞术（FACS）多色设门与FlowJo分析、合理阴阳性对照及BSL安全"
+        ],
+        "resume_plus_points": [
+          "信达生物、药明生物、恒瑞、科伦博泰或头部实验室免疫/细胞研发实习",
+          "在免疫/肿瘤/基因编辑方向有高水平论文、完整科研课题或发明专利",
+          "具备单细胞测序湿实验、原代PBMC/T细胞分选扩增或CRISPR筛选实操经历"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前独立把一款CAR-T/双抗推过III期临床成功上市",
+          "无需精通大规模2000L不锈钢生物反应器自动化GMP放大厂务设计"
+        ],
+        "recruitment_sources": [
+          "信达生物校园招聘官网",
+          "药明康德/药明生物校园招聘官网",
+          "恒瑞医药校园招聘官网"
+        ]
+      }
     },
     {
       "outlet_id": "med_device_ivd_rnd",
@@ -13525,11 +15188,12 @@
       ],
       "hard_skills_matrix": {
         "must_have": [
-          "专业研发功底(软硬/试剂)",
-          "ISO 13485/14971体系",
+          "软硬光机或试剂研发",
+          "ISO 13485/14971",
           "设计控制与V&V验证",
-          "安规EMC或IVD性能评估",
-          "风险管理与文档追溯"
+          "安规EMC或LoD评估",
+          "风险管理可追溯文档",
+          "故障分析排查"
         ],
         "tools_and_frameworks": [
           "STM32/Altium/SolidWorks(仪器)",
@@ -13556,9 +15220,10 @@
       "must_have_skills": [
         "软硬光机或试剂研发",
         "ISO 13485/14971",
-        "V&V验证与性能评估",
-        "医电安规或LoD指标",
-        "严谨可追溯文档"
+        "设计控制与V&V验证",
+        "安规EMC或LoD评估",
+        "风险管理可追溯文档",
+        "故障分析排查"
       ],
       "bonus_skills": [
         "IEC 60601/62304",
@@ -13709,7 +15374,31 @@
         "整理1份包含原理/结构图、需求-验证追溯样例或SPSS/Minitab性能统计图（LoD/CV%/ROC）的项目PDF。",
         "熟记ISO 13485、ISO 14971、GB 9706.1（仪器）或CLSI EP性能评估（试剂）基础框架笔记。",
         "附带真实样机调试、微流控测试或医工交叉科创竞赛获奖证明。"
-      ]
+      ],
+      "fresh_grad_requirements": {
+        "target_grad_profile": "应届本硕均可（核心算法/光学/IVD试剂研发偏硕士，软硬件/测试/临床应用广招本科），生医工、电子、软工、光电、检验、药学等专业。",
+        "campus_exam_format": "迈瑞/联影/新产业线上笔试（专业方向分卷：嵌入式/算法/硬件/机械/试剂+行测性格测评）+ 2–3轮工程项目与医疗严谨性面试。",
+        "must_pass_core": [
+          "扎实本专业研发基本功（嵌入式C/C++、硬件电路、光路、结构或免疫/PCR试剂）",
+          "医疗器械质量与风险体系基础（ISO 13485、ISO 14971、设计控制概念）",
+          "设计验证与确认（V&V）思维：测试方案、样本量、可追溯需求矩阵",
+          "仪器端了解医电安规（IEC 60601）/EMC，试剂端掌握LoD/精密度/特异性评估"
+        ],
+        "resume_plus_points": [
+          "迈瑞医疗、联影医疗、鱼跃医疗、飞利浦或新产业等龙头暑期实习",
+          "全国大学生生物医学工程创新设计竞赛、电赛、机器人或互联网+国奖",
+          "具备“医工结合”医院课题经历，能听懂临床痛点并转化为可测工程指标"
+        ],
+        "not_required_for_fresh_grad": [
+          "不要求应届生入职前独立完成全套NMPA三类器械/FDA 510(k)现场体系考核",
+          "无需同时精通嵌入式驱动、精密光学镜头与免疫微流控试剂研发全栈"
+        ],
+        "recruitment_sources": [
+          "迈瑞医疗校园招聘官网（career.mindray.com）",
+          "联影医疗校园招聘官网",
+          "国家大学生就业服务平台（ncss.cn）"
+        ]
+      }
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
-  "version": "5.0",
-  "collected_at": "2026-12-20",
+  "version": "8.0",
+  "collected_at": "2026-12-21",
   "university": "苏州大学",
   "policy_highlights": [
     {
@@ -31,7 +31,7 @@
       "tag": "交叉互认",
       "title": "与 all_advancement_policies_suda.json 互为印证",
       "key_point": "本文件聚焦保研/六大代表学院考研科目/国省考选调/学生工作与志愿策略，与全通道总览文件口径完全一致无冲突。",
-      "deadline_or_cycle": "2026-12-20 核验同步"
+      "deadline_or_cycle": "2026-12-21 核验同步"
     }
   ],
   "postgrad_recommendation": {
@@ -104,8 +104,19 @@
       }
     ],
     "source_url": "https://yjs.suda.edu.cn",
-    "collected_at": "2026-12-20",
-    "confidence_status": "已核实"
+    "collected_at": "2026-12-21",
+    "confidence_status": "已核实",
+    "three_stage_execution_guide": {
+      "summer_camp": "大三下5—8月海投冲刺/稳妥/保底三档夏令营：提前备齐加盖公章的前5/6学期成绩单、排名证明、六级/雅思、CV、PS与2封教授推荐信，重点争取“优秀营员”或明确导师接收意向。",
+      "pre_recommendation": "大四上8月底—9月上中旬紧盯目标高校“预推免”报名：夏令营未入营或候补同学可通过预推免大规模捡漏，高频考核专业基础课问答、英语口语与科研项目细节追问。",
+      "national_tm_system": "9月28日左右全国推免服务系统（yz.chsi.com.cn/tm）开放后按“冲刺→稳妥→保底”操作：接收“复试通知”不锁定名额，但一旦点击确认“待录取通知”即锁死资格，原则上不可随意解锁退回。",
+      "edge_case_dual_track": "处于本专业推免边缘线的同学切忌暑假脱产只跑面试，须同步维持第6学期期末成绩与考研基础（数学/408/英语），9月中旬本校推免名单落定后无缝切换。"
+    },
+    "pitfalls_and_tips": [
+      "核查“首次不及格记录”红线：不少学院即使重修通过仍影响推免资格，务必提前查本院最新细则。",
+      "科研成果须接受现场公开答辩鉴别真实独立贡献，严防学术不端与挂名论文。",
+      "外校“优营”的前提是先稳拿苏大本校正式推免名额，切勿忽视校内最终排名公示。"
+    ]
   },
   "postgrad_entrance_exam": {
     "policy_name": "苏州大学硕士研究生招生初试科目参考（2025/2026年招生专业目录口径）",
@@ -227,8 +238,15 @@
       }
     ],
     "source_url": "https://yjs.suda.edu.cn",
-    "collected_at": "2026-12-20",
-    "confidence_status": "已核实"
+    "collected_at": "2026-12-21",
+    "confidence_status": "已核实",
+    "exam_and_adjustment_strategy": {
+      "national_408_vs_self_proposition": "计算机/AI已对接408全国统考（数据结构、计组、操作系统、计网），透明度高且跨校调剂兼容性强但知识体量大；自命题院校需每年9月逐字复核最新《招生专业目录》以防突然改考408或更换参考书目。",
+      "academic_vs_professional_choice": "学硕（多3年，常考英一数一）更适合有读博/科研规划者；专硕（多2—3年，常考英二数二）偏工程实务与快速就业，部分热门专业专硕就业认可度极高，不可简单以偏见区分。",
+      "reexam_weight_and_prep": "复试多采取差额复试（常见1:1.2—1:1.5），一般涵盖专业笔试/上机测试、英语听说与综合科研面试。出分前即可整理本科成绩单、毕设进展与核心项目一页纸PPT。",
+      "adjustment_tactics": "初试过A区或B区国家线但未进一志愿时立即启用研招网调剂系统：同时可填3个平行志愿（最长锁定不超过36小时），建议采取“1冲+1稳+1保底”梯队，并提前电话核实缺额与复试撞车情况。",
+      "cross_major_red_lines": "非法律本科只能报考法硕（非法学，398/498），法学本科只能报考法硕（法学，397/497）；临床医学等专业严控跨考，报名提交前须核对专业代码与报考类别。"
+    }
   },
   "civil_service_and_xuandiao": {
     "tracks": [
@@ -260,8 +278,14 @@
       }
     ],
     "source_url": "https://www.ncss.cn",
-    "collected_at": "2026-12-20",
-    "confidence_status": "已核实"
+    "collected_at": "2026-12-21",
+    "confidence_status": "已核实",
+    "fresh_grad_identity_and_social_insurance_redline": {
+      "core_rule": "“应届毕业生”身份是国考、江苏省考及名校优生选调最稀缺的红利窗口，大批优质岗位明确限定当年应届生报考。",
+      "social_insurance_warning": "毕业取得双证后一旦与用人单位签订劳动合同并缴纳城镇职工社会保险，通常即丧失应届生及“择业期未落实工作单位”认定资格；未毕业前的暑期实习通常不缴职工社保，但仍需主动核对参保记录。",
+      "conflict_management": "国考（11月底）、江苏省考（12月）与全国考研初试（12月下旬）高度撞车，大四上务必确立“主攻+辅助”优先次序，避免平均用力导致全线失利。",
+      "xuandiao_preparation_note": "江苏名校优生选调实行“先校荐审核、后网上报名”，须在大一/大二提前集齐中共党员（含预备党员）、班级/党团委员或院系学生会中层副职及以上满1学年、学业前50%及综合性表彰四项硬条件；普通兴趣社团职务未必获得认定。"
+    }
   },
   "student_work_and_volunteer_strategy": {
     "cadre_role_comparison": [
@@ -319,7 +343,7 @@
       }
     ],
     "source_url": "https://www.suda.edu.cn",
-    "collected_at": "2026-12-20",
+    "collected_at": "2026-12-21",
     "confidence_status": "已核实"
   },
   "detailed_summary": {
@@ -342,7 +366,7 @@
       "suda_jwc": "https://jwc.suda.edu.cn",
       "jiangsu_xuandiao": "https://www.jszzb.gov.cn",
       "ncss": "https://www.ncss.cn",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     }
   }

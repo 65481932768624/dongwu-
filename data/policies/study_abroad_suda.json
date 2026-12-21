@@ -1,8 +1,8 @@
 {
-  "version": "5.0",
+  "version": "8.0",
   "title": "苏州大学海外留学与出国交流政策全指南",
   "institution": "苏州大学",
-  "collected_at": "2026-12-20",
+  "collected_at": "2026-12-21",
   "policy_highlights": [
     {
       "tag": "项目体系",
@@ -65,7 +65,7 @@
         "description": "面向与学校签有协议的国（境）外及港澳台友好高校（如澳门大学、澳门城市大学、意大利威尼斯大学等），通常按协议免对方学费交流一学期或一学年（生活费、旅费等按项目规定自理或申请资助）。",
         "typical_grade": "多面向全日制在籍大二、大三年级本科生",
         "source_url": "https://international.suda.edu.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       },
       {
@@ -73,7 +73,7 @@
         "description": "由学校、学院或教育主管部门认定的短期国（境）外学术夏（冬）令营、课程研修、实验室科研实训及跨文化交流项目，周期一般为数周至一个月以内。",
         "typical_grade": "大一至大三本科生均可关注学院及国际处通知",
         "source_url": "https://international.suda.edu.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       },
       {
@@ -81,7 +81,7 @@
         "description": "部分专业与海外名校合作开展 2+2、3+1 等联合培养/双学位项目。公开案例包括加拿大滑铁卢大学理学院 2+2 联合培养项目（生物、化学、物理、材料与纳米科学等相关专业）以及医学部药学院等学院的海外双学位项目，符合条件毕业后可同时获得双方学士学位。",
         "typical_grade": "多在大二学年申请（具体以各学院当年简章为准）",
         "source_url": "https://www.suda.edu.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       }
     ],
@@ -112,8 +112,13 @@
         "大四交换须额外留意毕业论文开题/答辩时间节点以及本校推免/秋招/选调档期。"
       ],
       "source_url": "https://jwc.suda.edu.cn/",
-      "collected_at": "2026-12-20",
-      "confidence_status": "已核实"
+      "collected_at": "2026-12-21",
+      "confidence_status": "已核实",
+      "execution_details": {
+        "syllabus_matching_standard": "拟替代苏大专业必修或学科基础课程时，境外课程的学时体量、核心章节覆盖面与考核难度须与本校大纲基本等效，建议每门目标课程提前准备1—2门备选等效课以防外方临时停开。",
+        "grade_and_gpa_handling": "经批准转换认定的境外交流课程成绩按苏大现行交流课程成绩转换规则记入成绩单；严禁未批先修导致无法认回必修学分甚至延毕。",
+        "post_return_deadline": "返校后须在学院及教务部规定的学分认定窗口期内一次性提交官方正式成绩单与Syllabus完成冲抵，以免影响推免排名核验或大四毕业资格预审。"
+      }
     }
   },
   "funding_and_csc": {
@@ -131,7 +136,7 @@
         "funding_coverage": "一般包含一次往返国际旅费及规定期间的奖学金生活费（按国家公派留学有关规定执行）",
         "platform_url": "https://apply.csc.edu.cn",
         "source_url": "https://www.csc.edu.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "已核实"
       },
       {
@@ -139,7 +144,7 @@
         "application_mode": "适合后续硕博阶段关注；通常依托学校获批的国际合作课题或院系合作渠道选拔推荐",
         "note": "苏州大学各年度具体获批立项名单、名额与专业覆盖范围需查阅当年国际合作交流处与研究生院通知",
         "source_url": "https://www.csc.edu.cn/",
-        "collected_at": "2026-12-20",
+        "collected_at": "2026-12-21",
         "confidence_status": "待核实"
       }
     ],
@@ -158,7 +163,7 @@
       ],
       "exact_amount_note": "各等级具体资助金额标准会随年度预算动态修订，公开摘要未统一列出最新年度固定金额，请以当年教务处及国际合作交流处正式通知为准。",
       "source_url": "https://international.suda.edu.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实",
       "latest_amount_status": "待核实"
     }
@@ -188,7 +193,7 @@
         "收到Offer后的留位费（Deposit）通常金额较高且不退，务必统筹多地区放榜时间。"
       ],
       "source_url": "https://www.ugc.edu.hk/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     {
@@ -214,7 +219,7 @@
         "留意不同英校对重修/补考科目及公选课的均分剔除规则。"
       ],
       "source_url": "https://www.britishcouncil.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     {
@@ -241,7 +246,7 @@
         "跨申CS/金融工程/数据科学等须提前核对微积分、线代、概率论、数据结构等先修学分是否满足。"
       ],
       "source_url": "https://educationusa.state.gov/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     },
     {
@@ -267,7 +272,7 @@
         "德国APS审核预约排队周期较长，建议大三下—大四上提前准备，切勿卡网申截止才约。"
       ],
       "source_url": "https://www.daad.org.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     }
   ],
@@ -323,8 +328,21 @@
       "suda_jwc": "https://jwc.suda.edu.cn/",
       "suda_aff": "https://aff.suda.edu.cn/",
       "csc": "https://www.csc.edu.cn/",
-      "collected_at": "2026-12-20",
+      "collected_at": "2026-12-21",
       "confidence_status": "已核实"
     }
+  },
+  "application_operations_guide": {
+    "recommendation_letters": {
+      "count_and_mix": "港新英澳多需2封推荐信，美国常需3封。优先组合“熟悉你核心专业课的高分任课教授 + 带过你大创/科研的实验室导师（或强相关实习主管）”。",
+      "submission_rule": "海外高校普遍要求推荐信须由推荐人本人通过学校或机构官方域名邮箱（如 @suda.edu.cn）直接上传至网申系统，绝不使用私人免费邮箱。",
+      "prep_timing": "建议最晚大三下暑期至大四上9月提前联系老师，并附带官方成绩单、个人CV、课程项目回忆清单，便于老师写出具体可信的学术细节。"
+    },
+    "transcript_and_wes_authentication": {
+      "wes_scope": "仅当目标高校网申要求明确标注需第三方认证（常见于美国商科、公共卫生、部分理工及加拿大项目）时办理WES/ECE等认证；英港新澳常规直接认可苏大教务处中英文官方盖章成绩单。",
+      "lead_time": "WES全流程含学信网中文验证、英文翻译推送及第三方评估，往往耗时4—8周，务必最晚于截止日前2个月启动。",
+      "aps_note": "申请德国公立高校须提前在留德人员审核部预约APS面谈审核，建议大三下—大四上尽早排期并同步准备英文课程描述文件（Module Handbook）。"
+    },
+    "deposit_and_offer_decision": "港新英澳部分项目收到Offer后会在较短期限内要求缴纳留位费且原则上不退还。递交策略上建议合理错峰（冲刺早交、保底晚交），遇到时间冲突可礼貌向保底校邮件申请延期并同步向梦校询问放榜进度。"
   }
 }

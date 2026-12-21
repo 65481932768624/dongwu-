@@ -4,7 +4,107 @@ import type { AdvisorCatalog } from "./staticAdvisor";
 export function unique<T>(items: Iterable<T>): T[] {
   return Array.from(new Set(items));
 }
-export const searchKey = (value: string) => value.normalize("NFKC").trim().toLowerCase().replace(/ß/g, "ss").replace(/ς/g, "σ");
+// Unicode case folds whose mapping differs from lowercasing.
+const caseFoldGroups = [
+  ["µ", "μ"],
+  ["ßẞ", "ss"],
+  ["ŉ", "ʼn"],
+  ["ſ", "s"],
+  ["ǰ", "ǰ"],
+  ["ͅι", "ι"],
+  ["ΐΐ", "ΐ"],
+  ["ΰΰ", "ΰ"],
+  ["ς", "σ"],
+  ["ϐ", "β"],
+  ["ϑ", "θ"],
+  ["ϕ", "φ"],
+  ["ϖ", "π"],
+  ["ϰ", "κ"],
+  ["ϱ", "ρ"],
+  ["ϵ", "ε"],
+  ["և", "եւ"],
+  ["ᲀ", "в"],
+  ["ᲁ", "д"],
+  ["ᲂ", "о"],
+  ["ᲃ", "с"],
+  ["ᲄᲅ", "т"],
+  ["ᲆ", "ъ"],
+  ["ᲇ", "ѣ"],
+  ["ᲈ", "ꙋ"],
+  ["ẖ", "ẖ"],
+  ["ẗ", "ẗ"],
+  ["ẘ", "ẘ"],
+  ["ẙ", "ẙ"],
+  ["ẚ", "aʾ"],
+  ["ẛ", "ṡ"],
+  ["ὐ", "ὐ"],
+  ["ὒ", "ὒ"],
+  ["ὔ", "ὔ"],
+  ["ὖ", "ὖ"],
+  ["ᾀᾈ", "ἀι"],
+  ["ᾁᾉ", "ἁι"],
+  ["ᾂᾊ", "ἂι"],
+  ["ᾃᾋ", "ἃι"],
+  ["ᾄᾌ", "ἄι"],
+  ["ᾅᾍ", "ἅι"],
+  ["ᾆᾎ", "ἆι"],
+  ["ᾇᾏ", "ἇι"],
+  ["ᾐᾘ", "ἠι"],
+  ["ᾑᾙ", "ἡι"],
+  ["ᾒᾚ", "ἢι"],
+  ["ᾓᾛ", "ἣι"],
+  ["ᾔᾜ", "ἤι"],
+  ["ᾕᾝ", "ἥι"],
+  ["ᾖᾞ", "ἦι"],
+  ["ᾗᾟ", "ἧι"],
+  ["ᾠᾨ", "ὠι"],
+  ["ᾡᾩ", "ὡι"],
+  ["ᾢᾪ", "ὢι"],
+  ["ᾣᾫ", "ὣι"],
+  ["ᾤᾬ", "ὤι"],
+  ["ᾥᾭ", "ὥι"],
+  ["ᾦᾮ", "ὦι"],
+  ["ᾧᾯ", "ὧι"],
+  ["ᾲ", "ὰι"],
+  ["ᾳᾼ", "αι"],
+  ["ᾴ", "άι"],
+  ["ᾶ", "ᾶ"],
+  ["ᾷ", "ᾶι"],
+  ["ῂ", "ὴι"],
+  ["ῃῌ", "ηι"],
+  ["ῄ", "ήι"],
+  ["ῆ", "ῆ"],
+  ["ῇ", "ῆι"],
+  ["ῒ", "ῒ"],
+  ["ῖ", "ῖ"],
+  ["ῗ", "ῗ"],
+  ["ῢ", "ῢ"],
+  ["ῤ", "ῤ"],
+  ["ῦ", "ῦ"],
+  ["ῧ", "ῧ"],
+  ["ῲ", "ὼι"],
+  ["ῳῼ", "ωι"],
+  ["ῴ", "ώι"],
+  ["ῶ", "ῶ"],
+  ["ῷ", "ῶι"],
+  ["ﬀ", "ff"],
+  ["ﬁ", "fi"],
+  ["ﬂ", "fl"],
+  ["ﬃ", "ffi"],
+  ["ﬄ", "ffl"],
+  ["ﬅﬆ", "st"],
+  ["ﬓ", "մն"],
+  ["ﬔ", "մե"],
+  ["ﬕ", "մի"],
+  ["ﬖ", "վն"],
+  ["ﬗ", "մխ"]
+];
+const caseFolds = new Map(caseFoldGroups.flatMap(([characters, folded]) =>
+  Array.from(characters, (character) => [character, folded] as const)));
+const pythonSpace = /^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g;
+
+export const searchKey = (value: string) => Array.from(value.normalize("NFKC").replace(pythonSpace, ""), (character) =>
+  caseFolds.get(character) ?? (/[\u13a0-\u13fd\uab70-\uabbf]/.test(character) ? character.toUpperCase() : character.toLowerCase())).join("");
 
 export function termPattern(term: string, flags = "") {
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -15,9 +115,18 @@ export function includesTerm(term: string, value: string) {
   return Boolean(term) && termPattern(term).test(value);
 }
 
+export const majorKey = (value: string) => searchKey(value).replace(/(?:\([^()]*\)\s*)+$/, "").trim();
+
+export function majorFit(related: string[], id: string, name = id) {
+  const identity = new Set([majorKey(id), majorKey(name)].filter(Boolean));
+  const names = related.map(majorKey);
+  if (identity.has(names[0])) return 3;
+  if (names.some((value) => identity.has(value))) return 2;
+  return names.some((value) => /^(?:全学科|全专业|不限)/.test(value)) ? 1 : 0;
+}
+
 export function matchesMajor(related: string[], id: string, name = id) {
-  const allowed = new Set([searchKey(id), searchKey(name), "全学科", "全专业", "不限"]);
-  return !id || related.some((field) => field.trim() && allowed.has(searchKey(field)));
+  return !id || majorFit(related, id, name) > 0;
 }
 
 export function contains(query = "", ...values: string[]) {
@@ -36,40 +145,119 @@ function allLabSkills(lab: LabItem) {
   return unique(labSkillFields.flatMap(([field]) => lab.required_skills[field] ?? []));
 }
 
-const tokenStop = new Set([
-  "基础", "入门", "工具", "技能", "核心", "实验", "项目", "能力", "研究",
-  "案例分析", "案例分", "例分析", "理论素养", "人文素养", "伦理", "法规",
-  "沟通", "协作", "方法", "思维", "应用", "原理", "概论", "导论",
+const GENERIC_SKILL_STOP = new Set([
+    "基础", "入门", "工具", "技能", "核心", "实验", "项目", "能力", "研究",
+    "案例分析", "理论素养", "人文素养", "政治素养", "职业伦理", "伦理", "法规",
+    "沟通", "协作", "方法", "思维", "应用", "原理", "概论", "导论", "编程", "模拟",
+    "分析", "管理", "系统", "设计", "理论", "素养", "写作", "开发", "处理", "运营",
+    "测试", "评估", "规范", "安全", "工作", "常识", "实务", "实战", "精通", "扎实",
+    "掌握", "了解", "熟悉", "技术", "工程", "数据", "模型", "控制", "视觉", "网络", "软件", "硬件",
+    "数据处理", "编程基础", "研究方法", "基础知识",
+    "go", "ps", "id", "ae", "md", "and", "or", "with",
 ]);
+
+const SKILL_ALIASES: Record<string, string[]> = {
+    "typescript": ["ts"], "javascript": ["js", "ecmascript", "es6"], "python": ["py", "python3"],
+    "html": ["html5"], "css": ["css3"],
+    "c_lang": ["c语言", "c/c++"], "cpp": ["c++", "c/c++", "c++11", "c++14", "c++17", "c++20"], "csharp": ["c#"],
+    "r_lang": ["r语言"], "golang": ["go语言"],
+    "ai": ["人工智能", "artificial intelligence"], "机器学习": ["ml", "machine learning"],
+    "深度学习": ["dl", "deep learning"], "llm": ["大语言模型", "大模型", "large language model"],
+    "nlp": ["自然语言处理", "natural language processing"],
+    "cv": ["计算机视觉", "机器视觉", "computer vision"],
+    "sql": ["mysql", "postgresql", "postgres", "sqlite", "结构化查询语言"],
+    "react": ["react.js", "reactjs"], "vue": ["vue.js", "vuejs", "vue2", "vue3"],
+    "node.js": ["nodejs"], "spring boot": ["springboot"], "docker": ["dockerfile"],
+    "kubernetes": ["k8s"], "单片机": ["mcu", "stm32", "esp32"], "嵌入式": ["embedded systems"],
+    "fpga": ["现场可编程门阵列"], "verilog": ["systemverilog"], "pcb": ["电路板", "印制电路板"],
+    "ros": ["ros2", "ros 2"], "plc": ["可编程逻辑控制器", "工业控制"],
+    "matlab": ["mat lab"], "simulink": ["simu link"], "cad": ["计算机辅助设计", "autocad", "solidworks"],
+    "unity": ["unity3d"], "图形学": ["计算机图形学", "computer graphics"],
+    "figma": [], "ui设计": ["ui 设计", "用户界面设计", "ui"], "交互设计": ["interaction design", "ux design", "ux"],
+    "photoshop": ["adobe photoshop"], "illustrator": ["adobe illustrator"],
+    "premiere": ["adobe premiere pro", "adobe premiere", "premiere pro"],
+    "after effects": ["adobe after effects", "ae动效", "ae 动效"],
+    "indesign": ["adobe indesign"], "blender": [], "c4d": ["cinema 4d", "cinema4d"],
+    "字体排版": ["网格排版", "版式设计"], "spss": ["ibm spss"], "stata": [],
+    "计量经济学": ["econometrics"], "cpa": ["注册会计师"], "财务分析": ["financial analysis"],
+    "法考": ["法律职业资格考试", "法律职业资格证"],
+    "法律检索": ["法条检索", "juristic research", "legal research"],
+    "catti": ["翻译专业资格"], "trados": ["sdl trados"],
+    "笔译": ["笔口译", "口笔译", "书面翻译"], "口译": ["笔口译", "口笔译", "同声传译", "交替传译"],
+    "本地化": ["l10n", "localization"], "临床": ["临床医学", "clinical medicine"],
+    "医学影像": ["radiology", "medical imaging"], "护理": ["nursing"],
+    "教学设计": ["instructional design"], "教师资格证": ["教资"], "行测": ["行政职业能力测验"],
+    "申论": [], "公文写作": ["公文撰写"], "公共管理": ["public administration"],
+    "公共政策": ["政策研究", "政策分析", "public policy"],
+    "public_relations": ["公关", "公共关系", "public relations"], "pull_request": ["pull request"],
+    "生物信息学": ["bioinformatics"], "概率统计": ["概率论与数理统计", "概率与统计"],
+};
+
 function baseCollege(value = "") {
   return searchKey(value.replace(/[（(][^）)]*[）)]/g, ""));
 }
 function isGeneralCourse(module = "") {
   return /通识|新生研讨|general/i.test(module);
 }
-const skillAliases: Record<string, string[]> = {
-  typescript: ["ts"], javascript: ["js", "ecmascript"], "c++": ["cpp", "c/c++"],
-  python: ["py"], 机器学习: ["ml", "machine learning"], 深度学习: ["dl", "deep learning"],
-  react: ["react.js", "reactjs"], vue: ["vue.js", "vuejs", "vue2", "vue3"],
-  "node.js": ["nodejs"],
-};
 
-export function skillTokens(value: string, aliases: Record<string, string[]> = {}) {
+const ASCII_SKILL = /(?<![a-z0-9_+#])[a-z0-9]+(?:[._-][a-z0-9]+)*(?:\+\+|#)?/g;
+const CJK_SKILL = /[\u3400-\u9fff]{2,}/g;
+const ADOBE_CONTEXT = /illustrator|photoshop|indesign|版式|插画|(?<!计算机)(?<!机器)视觉|平面/;
+const PR_CONTEXT = [
+  [/公关|公共关系|public relations|媒体关系|舆情/, "public_relations"],
+  [/pull request|代码审查|开源|(?<![a-z0-9])github(?![a-z0-9])/, "pull_request"],
+  [/premiere|after effects|剪辑|视频制作|动效|(?<![a-z0-9])ae(?![a-z0-9])/, "premiere"],
+] as const;
+const EXPLICIT_LANGUAGE_TOKENS = new Set(["c_lang", "csharp", "r_lang"]);
+const ALIAS_TOKENS = new Map<string, string[]>();
+for (const [canonical, aliases] of Object.entries(SKILL_ALIASES)) {
+  for (const alias of EXPLICIT_LANGUAGE_TOKENS.has(canonical) ? aliases : [canonical, ...aliases]) {
+    ALIAS_TOKENS.set(alias, [...(ALIAS_TOKENS.get(alias) ?? []), canonical]);
+  }
+}
+const ALIAS_PATTERNS: Record<string, string> = {
+  法考: "(?<!算)法考",
+  行测: "(?<!并)行测(?!试)",
+};
+const isAscii = (value: string) => /^[\x00-\x7f]$/.test(value);
+const SKILL_PHRASES = new RegExp(Array.from(ALIAS_TOKENS.keys())
+  .sort((a, b) => b.length - a.length || (a < b ? -1 : a > b ? 1 : 0))
+  .map((alias) => ALIAS_PATTERNS[alias] ?? (
+    (isAscii(alias[0]) ? "(?<![a-z0-9_+#])" : "") +
+    alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") +
+    (isAscii(alias[alias.length - 1]) ? "(?![a-z0-9_+#])" : "")
+  )).join("|"), "g");
+
+const skillTokenCache = new Map<string, string[]>();
+export function skillTokens(value: string): string[] {
+  const cached = skillTokenCache.get(value);
+  if (cached) return [...cached];
   const text = searchKey(value);
-  let canonical = text;
-  for (const [name, terms] of Object.entries(skillAliases)) {
-    for (const term of terms) canonical = canonical.replace(termPattern(term, "g"), name);
+  const tokens = new Set<string>();
+  const remaining = text.replace(SKILL_PHRASES, (match) => {
+    ALIAS_TOKENS.get(match)!.forEach((token) => tokens.add(token));
+    return " ".repeat(match.length);
+  });
+  for (const [token] of Array.from(remaining.matchAll(ASCII_SKILL))) {
+    if (token.length > 1 && !EXPLICIT_LANGUAGE_TOKENS.has(token) && token !== "pr" && /[a-z]/.test(token)) tokens.add(token);
   }
-  const tokens = new Set(canonical.match(/[a-z][a-z0-9+#.]*|[\u3400-\u9fff]{2,}/g) ?? []);
-  for (const name of Object.keys(skillAliases)) if (includesTerm(name, canonical)) tokens.add(name);
-  for (const token of Array.from(tokens)) {
-    if (/^[a-z]/.test(token)) continue;
-    for (let i = 0; i < token.length - 2; i++) tokens.add(token.slice(i, i + 3));
+  for (const { 0: token, index } of Array.from(text.matchAll(CJK_SKILL))) {
+    if (!remaining.slice(index, index! + token.length).includes(" ")) tokens.add(token);
   }
-  for (const [group, terms] of Object.entries(aliases)) {
-    if (terms.some((term) => includesTerm(term, text))) tokens.add(group);
+  if (includesTerm("go", text) && (text === "go" ||
+      /后端|云原生|语言|编程|开发|技术栈|grpc|gin|java|python|golang|\bgo\s*\/|\/\s*go\b/.test(text))) tokens.add("golang");
+  if (ADOBE_CONTEXT.test(text)) {
+    if (includesTerm("ai", text) || text.includes("平面设计")) tokens.add("illustrator");
+    if (!/人工智能|artificial intelligence/.test(text)) tokens.delete("ai");
   }
-  return Array.from(tokens).filter((token) => !tokenStop.has(token));
+  if (includesTerm("pr", text)) {
+    const meanings = PR_CONTEXT.filter(([cue]) => cue.test(text));
+    if (meanings.length === 1) tokens.add(meanings[0][1]);
+  }
+  const result = Array.from(tokens).filter((token) => !GENERIC_SKILL_STOP.has(token));
+  if (skillTokenCache.size >= 8192) skillTokenCache.delete(skillTokenCache.keys().next().value!);
+  skillTokenCache.set(value, result);
+  return [...result];
 }
 
 export function exclusionPenalty(keywords: string[], ...fields: string[]) {
@@ -77,14 +265,14 @@ export function exclusionPenalty(keywords: string[], ...fields: string[]) {
   return Math.min(45, 15 * keywords.filter((word) => includesTerm(searchKey(word), text)).length);
 }
 
-export function rankDirectionsForMajor(directions: DirectionItem[], major?: CatalogMajorItem, aliases?: Record<string, string[]>) {
+export function rankDirectionsForMajor(directions: DirectionItem[], major?: CatalogMajorItem) {
   if (!major) return directions;
   const tokens = new Set([major.major_name, ...(major.major_core_skills ?? []), ...major.recommended_career_keywords]
-    .flatMap((value) => skillTokens(value, aliases)));
+    .flatMap((value) => skillTokens(value)));
   const score = (row: DirectionItem) =>
     20 * Number(matchesMajor(row.suitable_majors ?? [], major.major_id, major.major_name)) +
     4 * Number(row.suitable_disciplines?.includes(major.discipline_category) ?? false) +
-    Math.min(10, row.recommended_skills.filter((value) => skillTokens(value, aliases).some((token) => tokens.has(token))).length);
+    Math.min(10, row.recommended_skills.filter((value) => skillTokens(value).some((token) => tokens.has(token))).length);
   return directions.map((row) => ({ row, score: score(row) })).sort((a, b) => b.score - a.score).map(({ row }) => row);
 }
 
@@ -107,7 +295,7 @@ export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, exclud
   const tokens = (value: string) => {
     const saved = cache.get(value);
     if (saved) return saved;
-    const result = skillTokens(value, aliases);
+    const result = skillTokens(value);
     cache.set(value, result);
     return result;
   };
@@ -157,41 +345,91 @@ const broadResourceTerms = new Set([
   "科研", "前沿", "挑战杯", "国创赛", "互联网+", "统计", "技术", "python", "c++", "linux", "git",
 ]);
 
+
 export function outletRequiredSkills(row: OutletItem) {
+  const canonical = row.must_have_skills.filter((skill) => skill.trim());
   const requirements = new Map<string, string>();
-  for (const skill of [...(row.hard_skills_matrix?.must_have ?? []), ...row.must_have_skills]) {
-    const key = skillTokens(skill).sort().join(" ") || searchKey(skill);
-    if (key && !requirements.has(key)) requirements.set(key, skill);
+  for (const skill of canonical.length ? canonical : row.hard_skills_matrix?.must_have ?? []) {
+    const label = searchKey(skill);
+    if (!label) continue;
+    const tokens = skillTokens(skill).sort();
+    const key = JSON.stringify(tokens.length ? tokens : label);
+    if (!requirements.has(key)) requirements.set(key, skill.trim());
   }
   return Array.from(requirements.values());
 }
 
-export function outletSkills(row: OutletItem) {
-  return [...row.must_have_skills, ...row.bonus_skills, ...Object.values(row.hard_skills_matrix).flat()];
+export function skillMatches(skill: string, available: string[]) {
+  const required = new Set(skillTokens(skill));
+  return available.some((value) => skillTokens(value).some((token) => required.has(token)));
 }
 
+export function explainOutletSkillMatches(row: OutletItem, sourceSkills: string[]) {
+  const required = outletRequiredSkills(row);
+  const sources = new Map<string, string[]>();
+  for (const source of unique(sourceSkills)) {
+    for (const token of skillTokens(source)) sources.set(token, [...(sources.get(token) ?? []), source]);
+  }
+  const matched = required.flatMap((skill) => {
+    const matchedBy = unique(skillTokens(skill).flatMap((token) => sources.get(token) ?? []));
+    return matchedBy.length ? [{ skill, matchedBy }] : [];
+  });
+  const missing = required.filter((skill) => !matched.some((item) => item.skill === skill));
+  return { required, matched, missing, percent: required.length ? Math.round(100 * matched.length / required.length) : 0 };
+}
+
+export function outletSkills(row: OutletItem) {
+  return [...outletRequiredSkills(row), ...row.bonus_skills,
+    ...Object.entries(row.hard_skills_matrix).flatMap(([group, skills]) => group === "must_have" ? [] : skills)];
+}
+
+export const freshGradReference = "应届生校招核心备考参考（对照主流企业公开校招口径整理，具体届别与笔面试形式请以目标单位当届官网公告为准）";
+
+export function freshGradSearchFields(row: OutletItem) {
+  const requirements = row.fresh_grad_requirements;
+  return requirements ? [requirements.target_grad_profile, requirements.campus_exam_format,
+    ...requirements.must_pass_core, ...requirements.resume_plus_points, ...requirements.not_required_for_fresh_grad, ...requirements.recruitment_sources] : [];
+}
+
+const OUTLET_RESOURCE_SUBJECTS: Record<string, RegExp> = {
+  "公共管理与体制内": /公务员|选调|公共管理|公共政策|社会治理|基层治理|城市治理|地方政府|数字政府|政府改革|政务/,
+  "外语与国际业务": /翻译|口译|笔译|本地化|外语|英语|跨文化|跨境|国际传播|catti|trados/,
+  "语言服务与本地化": /翻译|口译|笔译|本地化|外语|英语|跨文化|catti|trados/,
+  "视觉与体验设计": /视觉(?:传达|设计|创意)|品牌|字体|包装|动效|动画|艺术设计|交互设计|ui\/ux|工业设计|数字媒体艺术|美术|广告艺术|产品设计|设计学|服装设计|剪辑/,
+  "AI与算法": /人工智能|机器学习|深度学习|推荐算法|数据科学|大数据|多模态|自然语言|数据智能|算法|计算机视觉|(?<![a-z0-9])(?:ai(?!\s*办公)|pytorch|tensorflow|kaggle)(?![a-z0-9])/,
+};
+const BIOMEDICAL_SUBJECT = /生物信息|生物医学|医学|医药|生命科学|肿瘤|测序|bioinformatics/;
+
 export function matchOutletResources(outlet: OutletItem, data: AdvisorCatalog): OutletResourcesResponse {
-  const cache = new Map<string, string[]>();
-  const tokens = (fields: string[]) => new Set(fields.flatMap((field) => {
-    if (!cache.has(field)) cache.set(field, skillTokens(field, data.advisor.lab_skill_aliases));
-    return cache.get(field)!.filter((token) => !broadResourceTerms.has(token));
-  }));
+  const tokens = (fields: string[]) => new Set(fields.flatMap(skillTokens).filter((token) => !broadResourceTerms.has(token)));
   const topic = tokens([outlet.title, outlet.category]);
-  const core = new Set(Array.from(tokens(outlet.must_have_skills)).filter((term) => !topic.has(term)));
+  const core = new Set(Array.from(tokens(outletRequiredSkills(outlet))).filter((term) => !topic.has(term)));
   const supporting = new Set(Array.from(tokens(outletSkills(outlet))).filter((term) => !topic.has(term) && !core.has(term)));
   const majors = new Set(outlet.related_majors.map(searchKey).filter((term) => term && !["全专业", "全学科", "不限"].includes(term)));
+  const discipline = OUTLET_RESOURCE_SUBJECTS[topic.has("本地化") ? "语言服务与本地化" : outlet.category];
   const overlap = (a: Set<string>, b: Set<string>) => Array.from(a).filter((term) => b.has(term)).length;
 
   function rank<T>(rows: T[], fields: (row: T) => [string[], string[], string[]], limit: number, tie = (_row: T) => 0) {
-    return rows.map((row) => {
+    return rows.flatMap((row) => {
       const [names, skills, related] = fields(row);
+      const identity = searchKey(names.join(" "));
+      if (outlet.category === "AI与算法" && BIOMEDICAL_SUBJECT.test(identity)) return [];
+      const disciplineFit = Boolean(discipline?.test(identity));
+      if (discipline && !disciplineFit) return [];
       const subject = tokens(names);
       const evidence = new Set(Array.from(subject).concat(Array.from(tokens(skills))));
-      const score = 5 * overlap(topic, subject) + 2 * overlap(topic, evidence) + 3 * overlap(core, evidence)
-        + overlap(supporting, evidence) + 2 * Math.min(3, overlap(majors, new Set(related.map(searchKey))));
-      return { row, score };
-    }).filter(({ score }) => score > 0).sort((a, b) => b.score - a.score || tie(a.row) - tie(b.row))
-      .slice(0, limit).map(({ row }) => row);
+      const major = overlap(majors, new Set(related.map(searchKey)));
+      const topicSubject = overlap(topic, subject);
+      const topicEvidence = overlap(topic, evidence);
+      const coreEvidence = overlap(core, evidence);
+      const supportingEvidence = overlap(supporting, evidence);
+      const coherent = disciplineFit || topicSubject || overlap(core, subject) ||
+        (major && (topicEvidence || coreEvidence || supportingEvidence)) || (coreEvidence && supportingEvidence);
+      if (!coherent) return [];
+      const score = 4 * Number(disciplineFit) + 5 * topicSubject + 2 * topicEvidence + 3 * coreEvidence
+        + supportingEvidence + 2 * Math.min(3, major);
+      return score ? [{ row, score }] : [];
+    }).sort((a, b) => b.score - a.score || tie(a.row) - tie(b.row)).slice(0, limit).map(({ row }) => row);
   }
 
   return {
@@ -202,9 +440,8 @@ export function matchOutletResources(outlet: OutletItem, data: AdvisorCatalog): 
     ], 6, (row) => row.tier === "T0" ? 0 : row.tier === "T1" ? 1 : 2),
     matched_labs: rank(data.labs, (row) => [[row.lab_name, ...row.research_directions], allLabSkills(row), row.related_majors], 6),
     matched_directions: rank(data.directions.directions, (row) => [
-      [row.name, row.domain_group, ...(row.related_outlet_keywords ?? [])],
-      [...row.recommended_skills, ...row.languages_and_tools, ...(data.advisor.direction_aliases[row.direction_id] ?? [])],
-      row.suitable_majors ?? [],
+      [row.name], [...row.recommended_skills, ...row.languages_and_tools, ...(row.related_outlet_keywords ?? []),
+        ...(data.advisor.direction_aliases[row.direction_id] ?? [])], row.suitable_majors ?? [],
     ], 4),
   };
 }

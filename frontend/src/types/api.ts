@@ -33,6 +33,7 @@ export interface ModuleRequirement {
 
 export interface CourseItem {
   course_type?: string;
+  gpa_bearing?: boolean | null;
   course_id: string;
   name: string;
   credits: number;
@@ -244,7 +245,18 @@ export interface OutletResourcesResponse {
   matched_directions: DirectionItem[];
 }
 
+export interface FreshGradRequirements {
+  target_grad_profile: string;
+  campus_exam_format: string;
+  must_pass_core: string[];
+  resume_plus_points: string[];
+  not_required_for_fresh_grad: string[];
+  recruitment_sources: string[];
+  recruitment_source_links: { name: string; url: string }[];
+}
+
 export interface OutletItem extends Provenance {
+  fresh_grad_requirements?: FreshGradRequirements | null;
   degree_preference?: string;
   degree_note?: string;
   cross_major_difficulty?: string;
@@ -278,7 +290,7 @@ export interface PoliciesBundle {
   military_service: Record<string, unknown>;
   policy_decoders: PolicyDecoders;
   financial_aid: Record<string, unknown>;
-  campus_calendar: Record<string, unknown>;
+  campus_calendar: Record<string, unknown> & { events?: CalendarEvent[]; categories?: string[]; note?: string };
   scholarships_meta?: Record<string, unknown>;
   curriculum_credit_rules: Record<string, unknown>;
   advancement: Record<string, unknown>;
@@ -294,6 +306,22 @@ export interface PoliciesBundle {
 export type PolicyBundleKey = "military_service" | "policy_decoders" | "financial_aid" | "campus_calendar" | "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
 export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy"
   | "domestic_kaoyan" | "public_exams" | "xuandiao" | "grassroots";
+
+export interface CalendarEvent extends Provenance {
+  event_id: string;
+  month: number;
+  period_label: string;
+  occurrence_date?: string;
+  category: string;
+  title: string;
+  action_summary: string;
+  target_grades: string[];
+  urgency?: "红线必办" | "重点提前筹备" | "常规关注";
+  prep_lead_days?: number;
+  policy_view?: "courses" | "grad_paths" | "public_party" | "awards_academies" | "competitions";
+  policy_tab?: PolicyTab | "gantt" | "credits";
+  checklist_items?: string[];
+}
 
 export interface DirectionWhatToLearn {
   extracurricular_skills?: string[];
@@ -600,6 +628,10 @@ export interface PolicyDecoderGuide {
   journey_steps: Array<{ step_no: number; title: string; timing: string; gatekeeper: string; deliverables: string[]; approver: string }>;
   top_five_pitfalls: Array<{ myth: string; reality: string; fix_action: string }>;
   jargon_buster: Array<{ term: string; plain_meaning: string }>;
+  kpi_cards?: Array<{ label: string; value: string; note: string; tone: "dongwu" | "lake" | "pine" | "ginkgo" }>;
+  comparison_table?: { title: string; columns: string[]; rows: string[][] };
+  required_materials_checklist?: string[];
+  deep_faq?: Array<{ q: string; a: string }>;
 }
 
 export interface PolicyDecoders {

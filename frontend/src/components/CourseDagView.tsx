@@ -8,7 +8,7 @@ import { Check, GitFork, LockKeyhole, Mouse, Plus, Route } from "lucide-react";
 import { accounting, getCourseType, roundCredits, safeCredit } from "@/lib/academicCredits";
 import type { ManualCredits } from "@/lib/workspace";
 import { api } from "@/lib/api";
-import { outletRequiredSkills, skillTokens } from "@/lib/matching";
+import { explainOutletSkillMatches } from "@/lib/matching";
 import { grades, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "./ConversationalHubView";
 import type { CourseNodeStatus, CourseTreeNode, PoliciesBundle } from "@/types/api";
@@ -132,12 +132,10 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
   };
   const academic = useRemote(JSON.stringify(query), () => api.evaluateAcademic(query));
   const outlets = useRemote(profile.major, () => api.listOutlets({ major_id: profile.major }));
-  const outletSkills = new Set([...(profile.knownSkills ?? []),
-    ...(plan.data?.courses.filter((course) => completed.includes(course.course_id)).flatMap((course) => course.skills_gained) ?? [])]
-    .flatMap((skill) => skillTokens(skill)));
+  const ownedSkills = [...(profile.knownSkills ?? []),
+    ...(plan.data?.courses.filter((course) => completed.includes(course.course_id)).flatMap((course) => course.skills_gained) ?? [])];
   const topOutlets = (outlets.data ?? []).map((row) => {
-    const required = outletRequiredSkills(row);
-    const matched = required.filter((skill) => skillTokens(skill).some((token) => outletSkills.has(token)));
+    const { matched, required } = explainOutletSkillMatches(row, ownedSkills);
     return { row, similarity: matched.length / Math.max(1, required.length) };
   }).sort((a, b) => b.similarity - a.similarity).slice(0, 4);
   const transferSource = useRemote(target, () => api.getMajorPlan(target), Boolean(target));

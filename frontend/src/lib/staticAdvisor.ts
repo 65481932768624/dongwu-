@@ -5,7 +5,7 @@ import type {
 } from "@/types/api";
 import { safeSourceUrl, safeStudentText } from "./privacy";
 
-import { exclusionPenalty, includesTerm, matchLabs, matchesMajor, outletMatchesFilters, outletSkills, rankDirectionsForMajor, searchKey, skillTokens, unique } from "./matching";
+import { exclusionPenalty, freshGradReference, includesTerm, majorFit, matchLabs, matchesMajor, outletMatchesFilters, outletSkills, rankDirectionsForMajor, searchKey, skillTokens, unique } from "./matching";
 import { statedSkills, understandQuery, type ExcludedCareerFilters } from "./staticIntent";
 export { matchesMajor, searchKey } from "./matching";
 
@@ -194,7 +194,7 @@ function diverseLabs(labs: LabItem[], limit: number) {
 
 function skillGap(known: string[], achievements: string[], labs: LabItem[], grade: number, data: AdvisorCatalog) {
   const matched = unique(labs.flatMap((row) => row.matched_skills ?? []));
-  const tokens = (value: string) => skillTokens(value, data.advisor.lab_skill_aliases);
+  const tokens = (value: string) => skillTokens(value);
   const owned = new Set(known.flatMap(tokens));
   return { known_skills: known, prior_achievements: achievements, top_matched_skills: matched.slice(0, 6),
     priority_gap_skills: unique(labs.flatMap((row) => row.missing_skills ?? []))
@@ -249,7 +249,8 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
   const known = statedSkills(context, message);
   const labQuery = /课题组|进组|实验室|科研团队/.test(query);
   const hasCareerFilters = Boolean(Object.keys(signals.careerFilters).length || Object.keys(signals.excludedCareerFilters).length);
-  const careerIntent = hasCareerFilters || signals.interviewPrep;
+  const freshGrad = FRESH_GRAD_CUE.test(signals.positive);
+  const careerIntent = hasCareerFilters || signals.interviewPrep || freshGrad;
   const competitionIntent = Boolean(signals.competitions.length || signals.tracks.size);
   const targeted = competitionIntent || signals.notes.length > 0 || careerIntent;
   const explicitPolicies = policies.filter((row) => signals.tabs.includes(row.policy_tab));
@@ -393,12 +394,23 @@ export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatReque
   if (careerIntent) {
     const [lead] = response.recommended_outlets;
     if (lead) {
-      const guidance = outletGuidance(lead, signals.careerFilters, signals.interviewPrep);
+      let guidance = outletGuidance(lead, signals.careerFilters, signals.interviewPrep, freshGrad);
+      if (freshGrad) {
+        response.cited_sources.push(...freshGradCitations(lead));
+        const { languages, roles } = freshGradQuery(signals.positive);
+        if (!languages.length && !roles.length && !signals.positive.includes(searchKey(lead.title))) {
+          guidance += "\n" + freshGradPrompt;
+          response.follow_up_questions.unshift("你想准备哪个校招岗位？");
+        }
+      }
       response.reply = competitionIntent || policyIntent ? response.reply + "\n" + guidance : guidance;
       response.cited_sources.push(citation(lead.title, lead));
       if (signals.interviewPrep && lead.interview_rounds?.length) {
         response.suggested_actions.unshift("按三轮校招面试练习，用自己的项目证据复盘每道题。");
       }
+    } else if (freshGrad) {
+      response.reply += "\n" + freshGradPrompt;
+      response.follow_up_questions.unshift("你想准备哪个校招岗位？");
     } else if (hasCareerFilters) {
       response.reply += "\n岗位库暂时没有同时符合这些条件的条目，可以先选择一项最重要的条件。";
     }
@@ -500,11 +512,39 @@ function competitionSchedule(row: CompetitionItem) {
     (row.registration_window || "查当年通知") + "；决赛：" + (row.final_window || "查当年通知") + "。";
 }
 
-function outletGuidance(row: OutletItem, filters: OutletFilters, interviewPrep: boolean) {
+const FRESH_GRAD_CUE = /应届生(?:招聘|校招|要求|条件|门槛|怎么准备|要会什么|需要什么技能)|应届(?:毕业)?生.{0,12}(?:要求|门槛|笔试|考什么)|(?:校招|校园招聘|秋招|春招).{0,12}(?:笔试|测评|考试|考什么|要求)|机考/;
+
+const freshGradPrompt = "如果你有目标岗位，可以告诉我岗位名称，我会按该岗位细化备考建议。";
+const roleLanguages = new Set(["python", "java", "golang", "cpp", "csharp", "javascript", "typescript", "rust", "kotlin", "swift"]);
+const roleTerms = /后端|前端|笔译|口译|本地化|公务员|选调|律师|法务|医师|护理|会计|审计|测试|产品经理/g;
+
+function freshGradQuery(query: string) {
+  return { languages: skillTokens(query).filter((token) => roleLanguages.has(token)), roles: unique(query.match(roleTerms) ?? []) };
+}
+
+function freshGradRoleScore(row: OutletItem, { languages, roles }: ReturnType<typeof freshGradQuery>) {
+  const title = new Set(skillTokens(row.title));
+  const languageCount = languages.filter((language) => title.has(language)).length;
+  const roleCount = roles.filter((role) => (row.title + row.category).includes(role)).length;
+  return (languages.length && !languageCount) || (roles.length && !roleCount) ? -1 : languageCount * 10 + roleCount;
+}
+
+function freshGradCitations(row: OutletItem) {
+  return (row.fresh_grad_requirements?.recruitment_source_links ?? []).map(({ name, url }) =>
+    ({ title: name, url, status: "官方招聘入口", collected_at: "2026-12-21" }));
+}
+
+function outletGuidance(row: OutletItem, filters: OutletFilters, interviewPrep: boolean, freshGrad = false) {
   const lines = ["可以先对照「" + row.title + "」准备。"];
   if ((filters.degree_preference || interviewPrep) && row.degree_note) lines.push(row.degree_preference + "。" + row.degree_note);
   if (filters.cross_major_difficulty && row.cross_major_bridge) lines.push(row.cross_major_difficulty + "。" + row.cross_major_bridge);
   if (filters.suzhou_ecosystem_fit && row.suzhou_cluster_note) lines.push(row.suzhou_ecosystem_fit + "。" + row.suzhou_cluster_note);
+  if (freshGrad && row.fresh_grad_requirements) {
+    const { campus_exam_format, must_pass_core } = row.fresh_grad_requirements;
+    lines.push(freshGradReference);
+    if (campus_exam_format) lines.push("典型校招考核形式：" + campus_exam_format);
+    if (must_pass_core.length) lines.push("应届生核心备考主题", ...must_pass_core.slice(0, 2).map((item) => "• " + item));
+  }
   if (interviewPrep && row.interview_rounds?.length) {
     lines.push("校招面试备考");
     for (const stage of row.interview_rounds) {
@@ -527,17 +567,28 @@ function rankOutlets(data: AdvisorCatalog, majorId: string, query: string, direc
   }
   const overlap = (value: string) => Array.from(wordSet(searchKey(value), data.advisor.word_stop)).filter((word) => words.has(word)).length;
   const filtered = Boolean(Object.keys(filters).length || Object.keys(excludedFilters).length);
-  return data.outlets.filter((row) => outletMatchesFilters(row, filters) &&
+  const fit = (row: OutletItem) => major ? majorFit(row.related_majors, majorId, major.major_name) : 0;
+  const ranked = data.outlets.filter((row) => outletMatchesFilters(row, filters) &&
     !Object.entries(excludedFilters).some(([field, values]) => values.includes(row[field as keyof ExcludedCareerFilters] ?? ""))).map((row) => {
     const exact = row.title.split(/[/（(]/).map(searchKey).some((part) => part.length > 2 && includesTerm(part, query));
-    const related = major && matchesMajor(row.related_majors, majorId, major.major_name);
-    const score = 60 * Number(exact) + 12 * Number(Boolean(related)) + (directionScores.get(row.outlet_id) ?? 0)
+    const score = 60 * Number(exact) + 5 * fit(row) + (directionScores.get(row.outlet_id) ?? 0)
       + Math.min(20, 4 * overlap(row.title)) + Math.min(10, overlap(outletSkills(row).join(" ")))
       + 8 * Number(categories.includes(row.category)) + 8 * Number(interviewPrep && Boolean(row.interview_rounds?.length))
       - exclusionPenalty(excluded, row.title, row.role_summary, ...outletSkills(row), ...row.jd_core_requirements);
     return { row, score };
-  }).sort((a, b) => b.score - a.score)
-    .filter(({ row, score }) => fallback || filtered || interviewPrep || new RegExp(data.advisor.career_cue_pattern).test(query)
+  });
+  if (FRESH_GRAD_CUE.test(query)) {
+    const role = freshGradQuery(query);
+    const candidates = ranked.filter(({ row }) => row.fresh_grad_requirements).map((entry) =>
+      ({ ...entry, exact: query.includes(searchKey(entry.row.title)), role: freshGradRoleScore(entry.row, role) }));
+    const selected = role.languages.length || role.roles.length || candidates.some((entry) => entry.exact)
+      ? candidates.filter((entry) => entry.exact || entry.role >= 0)
+        .sort((a, b) => Number(b.exact) - Number(a.exact) || b.role - a.role || b.score - a.score)
+      : candidates.filter(({ row }) => fit(row) >= 2).sort((a, b) => fit(b.row) - fit(a.row) || b.score - a.score);
+    return selected.slice(0, 5).map(({ row }) => row);
+  }
+  return ranked.sort((a, b) => b.score - a.score)
+    .filter(({ row, score }) => fallback || filtered || interviewPrep || FRESH_GRAD_CUE.test(query) || new RegExp(data.advisor.career_cue_pattern).test(query)
       || directionScores.has(row.outlet_id) || score >= 60)
     .slice(0, 5).map(({ row }) => row);
 }
@@ -619,7 +670,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
   const freeText = [payload.user_input ?? "", original.extra_notes, original.skill_level,
     original.major_id ?? "", original.major_name ?? "", original.college ?? "", ...original.primary_goals, ...original.interest_areas,
     ...textLists.flatMap((field) => original[field] ?? []), original.academic_pace ?? "", original.weekly_hours ?? ""];
-  const directionsByMajor = rankDirectionsForMajor(data.directions.directions, major, data.advisor.lab_skill_aliases);
+  const directionsByMajor = rankDirectionsForMajor(data.directions.directions, major);
   const taxonomy = data.intent_taxonomy;
   const response: AdvisorInterviewResponse = {
     intake, completed, question: "", quick_options: {}, diagnosis_summary: "", reply: "", cited_sources: [],
@@ -699,6 +750,16 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
   if (pace || hours) summary += "按你选择的学业节奏和每周时间预算，先安排一个可完成的小任务。";
   const cards = policy_cards.filter(({ topic }) => topics.has(topic)).map(({ topic, ...card }) => card);
   if (competitionIntent && competitions.length) summary += "\n" + competitions.map(competitionSchedule).join("\n");
+  if (FRESH_GRAD_CUE.test(signals.positive)) {
+    if (outlets.length) {
+      summary += "\n" + outletGuidance(outlets[0], {}, false, true);
+      response.cited_sources.push(...freshGradCitations(outlets[0]));
+    }
+    const { languages, roles } = freshGradQuery(signals.positive);
+    if (!outlets.length || (!languages.length && !roles.length && !signals.positive.includes(searchKey(outlets[0].title)))) {
+      summary += "\n" + freshGradPrompt;
+    }
+  }
   summary += cards.flatMap((card) => card.official_policy_text ? ["\n" + card.title + "：" + card.official_policy_text] : []).join("");
   const result = sanitizeAdvisorOutput<AdvisorInterviewResponse>({
     ...response, diagnosis_summary: "", reply: summary, show_all_directions_picker: undecided,
@@ -707,7 +768,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     recommended_directions: undecided ? unique(candidates.map((row) => row.domain_group)).flatMap((group) =>
       [...directions, ...candidates].filter((row) => row.domain_group === group && !signals.excludedIds.includes(row.direction_id)).slice(0, 1)) : directions,
     recommended_outlets: outlets, recommended_labs: labs,
-    recommended_competitions: competitions, policy_cards: cards, cited_sources: competitionCitations(competitions),
+    recommended_competitions: competitions, policy_cards: cards, cited_sources: [...response.cited_sources, ...competitionCitations(competitions)],
     follow_up_questions: [...(outlets.length ? ["我想了解「" + outlets[0].title + "」，应该先补哪项技能？"] : []),
       "我的" + major.major_name + "培养方案中，哪些课可以作为下一步的基础？", "怎样把推荐的竞赛或课题组安排到这个学期？"],
   }, clean);

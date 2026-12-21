@@ -1,0 +1,5 @@
+Implemented the SooPath Advisor v8.0 backend and regenerated [demo-snapshot.json](E:/dongwu_xuetu/frontend/public/demo-snapshot.json). All 260 outlets retain their six fresh-grad fields and academic labels without redaction markers. The matching regressions pass, and advisor replies surface campus exam details from the matched outlets without salary leakage.
+
+Verified all 13 policy decoders and 100 calendar events across nine categories. Data validation, security scanning, snapshot export, TypeScript checking, and all nine new v8 tests passed.
+
+**Full suite: 96 of 99 passed.** The three failures share one blocker: the [static demo loader](E:/dongwu_xuetu/frontend/src/lib/staticDemo.ts:54) accepts only version `7.0` and rejects the required `8.0` snapshot. Updating that frontend version check is pending approval under the backend-only scope.

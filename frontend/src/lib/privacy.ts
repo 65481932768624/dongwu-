@@ -19,7 +19,7 @@ export function safeText(value: string, preserveAid = false) {
   const dayOrHour = String.raw`(?:天|日|小时|钟头|时|h(?:ou)?rs?\b|hours?\b|days?\b)`;
   const rateAmount = String.raw`(?:[¥$]\s*)?(?:\d[\d,.]*|[零一二两三四五六七八九十百千万]+)`;
   const rate = String.raw`(?<![a-z0-9])${rateAmount}\s*(?:人民币|元|块钱?|[kw千万元])?\s*[/／]\s*(?:${dayOrHour}|月|months?\b)|(?:日给|时给|日结|月结|每天|每日|每小时|按天给|按小时给|月给)\s*(?:给|发)?${modifier}*${rateAmount}\s*(?:元|块钱?|人民币|[kw千万元](?![a-z])|(?=$|[，。！？；,!?;）)]))|${rateAmount}\s*(?:元|块钱?|人民币)\s*(?:一|每)\s*(?:${dayOrHour}|个?月)|\b(?:day|daily|hourly|monthly)[ -]+(?:pay[ -]+)?rate\b|(?:日给|时给|日结|月结|按天给|按小时给|每天给|每小时给|每日给)\s*${modifier}*${rateAmount}`;
-  const commercial = new RegExp(String.raw`薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|实习|税前|税后|基本|总)薪|工\s*资|薪金|薪俸|总包|年包|年终奖|劳务报酬|劳动报酬|(?:月|年|日)(?:收入|入账|入(?=${modifier}*${moneyStart}))|${rate}|\d+\s*薪|\b(?:salar(?:y|ies)|wages?|payroll|compensation|remuneration|stipends?|earnings|base\s*pay|take[- ]home pay|pay\s*(?:grade|band|range|rate|scale|package)|paid\s+per)\b|(?:到手|税前|税后)(?=${modifier}*${moneyStart})`, "i");
+  const commercial = new RegExp(String.raw`薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|实习|税前|税后|基本|总)薪|授薪|带薪|工\s*资|薪金|薪俸|总包|年包|年终奖|劳务报酬|劳动报酬|(?:月|年|日)(?:收入|入账|入(?=${modifier}*${moneyStart}))|${rate}|\d+\s*薪|\b(?:salar(?:y|ies)|wages?|payroll|compensation|remuneration|stipends?|earnings|base\s*pay|take[- ]home pay|pay\s*(?:grade|band|range|rate|scale|package)|paid\s+per)\b|(?:到手|税前|税后)(?=${modifier}*${moneyStart})`, "i");
   const explicitPay = new RegExp(commercial.source + String.raw`|(?<![a-z0-9.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k(?![a-z0-9])`, "i");
   const restricted = new RegExp(explicitPay.source + String.raw`|\d+(?:\.\d+)?${modifier}*(?:k|w|千|万|元|人民币)${modifier}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)`, "i");
   const periodicPay = /(?:\d[\d,.]*\s*(?:[kw千万元块]|人民币)+|[零一二两三四五六七八九十百千万]+[元块万])\s*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)/i;
@@ -77,7 +77,7 @@ export function redactPhone(value: string) {
 
 const commonSurname = String.raw`欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶白米岳关康仇涂艾单翟牟冉欧]`;
 const standaloneName = new RegExp(String.raw`^(?:${commonSurname})[\u3400-\u9fff]{1,2}$`);
-const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split(" "));
+const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split(" "));
 
 export function isStandaloneStudentName(value: string, majorNames?: ReadonlySet<string>) {
   const label = value.normalize("NFKC").trim().replace(/^[「『“"']+|[」』”"']+$/g, "").trim();
@@ -101,16 +101,16 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>,
     })
     .replace(/(?<![A-Za-z0-9])[0-9]{8,12}(?![A-Za-z0-9])/g, "[已脱敏学号]")
     .replace(
-      /(联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|(?:^|(?<=[,，。;；\r\n]))[ \t]*本人(?=[\u3400-\u9fff]{2,4}(?![\u3400-\u9fff])))[\u3400-\u9fff]{2,4}/g,
+      /((?<!培养)联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|(?:^|(?<=[,，。;；\r\n]))[ \t]*本人(?=[\u3400-\u9fff]{2,4}(?![\u3400-\u9fff])))[\u3400-\u9fff]{2,4}/g,
       "$1[已脱敏姓名]"
     )
     .replace(
-      /((?:我叫|姓名(?:是|为|(?=\s*[:=])|(?=[\u3400-\u9fff])))[ \t]*[:=]?[ \t]*[「『“"']?)(?:(?!(?:和|及|与|填写|一栏|字段|信息|加密|脱敏))[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)/g,
+      /((?:我叫|姓名(?:是|为|(?=\s*[:=])|(?=[\u3400-\u9fff])))[ \t]*[:=]?[ \t]*[「『“"']?)(?:(?!(?:和|及|与|填写|一栏|字段|信息|金额|加密|脱敏))[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)/g,
       "$1[已脱敏姓名]"
     )
     .replace(
       /(我是[ \t]*[「『“"']?)((?!(?:大[一二三四五]|新生|学生|本科|硕士|博士|研一|研二|零基础|小白|新手|文科|理科|工科|商科|金融|中文|计科|苏大|转专业|在读|普通|应届|跨考|迷茫|准备|想要|打算|外院|传媒|材料))[\u3400-\u9fff]{2,4}?)(?=大[一二三四五1-5]|同学|老师|来自|今年|目前|现在|学号|手机|邮箱|[（(，,。！？!?；;、\s」』”"']|$)/g,
-      (match, intro: string, name: string) => /(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$/.test(name) || majorNames?.has(name)
+      (match, intro: string, name: string) => /(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$/.test(name)
         ? match : `${intro}[已脱敏姓名]`
     )
     .replace(

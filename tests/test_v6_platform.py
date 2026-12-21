@@ -472,7 +472,7 @@ assert.equal(runState.find((value) => value?.events), progress);
             output = Path(tmp) / "v6-snapshot.json"
             run("scripts/sync_static_data.py", "--output", str(output))
             snapshot = json.loads(output.read_text(encoding="utf-8"))
-        self.assertEqual(snapshot["version"], "7.0")
+        self.assertEqual(snapshot["version"], "8.0")
         self.assertEqual(len(snapshot["competitions"]), 175)
         self.assertTrue(all(row["campus"] for row in snapshot["labs"]))
         self.assertTrue(EXPERIENCE_MODULES <= snapshot["experiences"].keys())
