@@ -129,6 +129,18 @@ export function matchesMajor(related: string[], id: string, name = id) {
   return !id || majorFit(related, id, name) > 0;
 }
 
+export function catalogMajorRank(id: string, majors: readonly { major_id: string; major_name: string }[], officialName = id) {
+  const name = officialName;
+  const otherNames = new Set(majors.filter((row) => row.major_id !== id).map((row) => searchKey(row.major_name)));
+  const identity = new Set([searchKey(id), searchKey(name)].filter(Boolean));
+  return (related: string[]) => {
+    if (!identity.size) return 0;
+    if (related.length && identity.has(searchKey(related[0]))) return 5;
+    if (related.some((label) => identity.has(searchKey(label)))) return 4;
+    return majorFit(related.filter((label) => !otherNames.has(searchKey(label))), id, name);
+  };
+}
+
 export function contains(query = "", ...values: string[]) {
   return !searchKey(query) || values.some((value) => searchKey(value).includes(searchKey(query)));
 }
@@ -400,7 +412,10 @@ const OUTLET_RESOURCE_SUBJECTS: Record<string, RegExp> = {
 };
 const BIOMEDICAL_SUBJECT = /生物信息|生物医学|医学|医药|生命科学|肿瘤|测序|bioinformatics/;
 
-export function matchOutletResources(outlet: OutletItem, data: AdvisorCatalog): OutletResourcesResponse {
+export function matchOutletResources(outlet: OutletItem, data: AdvisorCatalog & {
+  yrd_companies: OutletResourcesResponse["matched_companies"];
+  career_playbooks: { major_to_playbook_map: Record<string, string> };
+}): OutletResourcesResponse {
   const tokens = (fields: string[]) => new Set(fields.flatMap(skillTokens).filter((token) => !broadResourceTerms.has(token)));
   const topic = tokens([outlet.title, outlet.category]);
   const core = new Set(Array.from(tokens(outletRequiredSkills(outlet))).filter((term) => !topic.has(term)));
@@ -408,6 +423,24 @@ export function matchOutletResources(outlet: OutletItem, data: AdvisorCatalog): 
   const majors = new Set(outlet.related_majors.map(searchKey).filter((term) => term && !["全专业", "全学科", "不限"].includes(term)));
   const discipline = OUTLET_RESOURCE_SUBJECTS[topic.has("本地化") ? "语言服务与本地化" : outlet.category];
   const overlap = (a: Set<string>, b: Set<string>) => Array.from(a).filter((term) => b.has(term)).length;
+  const catalog = data.majors_catalog.majors;
+  if (outlet.category === "公共管理与体制内" && !catalog.some((row) => majors.has(searchKey(row.major_name)))) {
+    for (const name of ["公共事业管理", "行政管理", "法学", "知识产权", "社会学", "社会工作"]) majors.add(name);
+  }
+  const playbooks = data.career_playbooks.major_to_playbook_map;
+  const clusters = new Set(catalog.filter((row) => majors.has(searchKey(row.major_id)) || majors.has(searchKey(row.major_name)))
+    .map((row) => playbooks[row.major_id]));
+  const sectorTokens = tokens([outlet.industry_sector.replace(/[\/·]/g, " ")]);
+  const companies = data.yrd_companies.map((row) => {
+    const related = overlap(majors, new Set(row.suited_majors.map(searchKey)));
+    const clusterFit = row.discipline_clusters.some((cluster) => clusters.has(cluster));
+    const sectorFit = Boolean(searchKey(outlet.industry_sector) && contains(outlet.industry_sector, row.industry_sector));
+    const fields = [row.industry_sector, ...row.typical_intern_roles];
+    const subjectFit = Boolean(discipline?.test(searchKey(fields.join(" "))));
+    const roles = tokens(fields);
+    return { row, score: 5 * Math.min(3, related) + 5 * Number(sectorFit) + 4 * Number(subjectFit)
+      + 3 * overlap(topic, roles) + 2 * overlap(sectorTokens, roles) + 2 * Number(clusterFit) };
+  });
 
   function rank<T>(rows: T[], fields: (row: T) => [string[], string[], string[]], limit: number, tie = (_row: T) => 0) {
     return rows.flatMap((row) => {
@@ -434,6 +467,7 @@ export function matchOutletResources(outlet: OutletItem, data: AdvisorCatalog): 
 
   return {
     outlet,
+    matched_companies: companies.filter(({ score }) => score > 0).sort((a, b) => b.score - a.score).slice(0, 6).map(({ row }) => row),
     matched_competitions: rank(data.competitions, (row) => [
       [row.name, row.hard_tech_track ?? "", ...(row.aliases ?? [])], row.required_skills,
       [...row.related_majors, ...(row.suitable_majors ?? [])],

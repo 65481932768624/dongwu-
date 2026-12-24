@@ -1,6 +1,7 @@
 from itertools import zip_longest
 import json
 import re
+from urllib.parse import urlencode
 
 from ..data_loader import PROVENANCE, DataSnapshot, is_http_url
 from ..llm.guardrail import Guardrail
@@ -11,7 +12,8 @@ from ..schemas import (
 from .intent_nlu import discipline_skill_bucket, understand_query
 from ..career_sources import PORTAL_VERIFIED_AT
 from .recommender import (
-    GRADE_LABELS, direction_matches, exclusion_penalty, filter_outlets, key, major_fit, major_match, match_direction_resources,
+    GRADE_LABELS, direction_matches, exclusion_penalty, filter_graduate_programs, filter_outlets, filter_yrd_companies,
+    key, major_fit, major_match, match_direction_resources,
     outlet_skills, recommend_labs, skill_tokens, term_in,
 )
 
@@ -43,6 +45,7 @@ POLICY_TERMS = {
     "financial_aid": ("贫困助学金", "助学金", "助学贷款", "困难认定", "困难补助", "资助", "贫补",
                       "勤工助学", "勤工俭学", "绿色通道", "学费减免", "学费补偿", "贷款代偿", "贴息"),
     "entrepreneurship": ("大创", "双创", "创新创业", "学分置换", "结题", "立项", "孵化", "众创", "天宫", "创业"),
+    "opc_startup": ("opc", "一人公司", "休学创业", "算力券", "词元券"),
     "curriculum_credit_rules": ("通识", "美育", "文学与艺术", "文化与艺术", "新生研讨", "劳育", "劳动教育", "选课", "缓考", "免修"),
 }
 
@@ -141,8 +144,9 @@ def locate_policy_source(value):
 
 
 def policy_destination(tab, section_id="", *, title=""):
+    original_tab = tab
     if tab == "exams":
-        if re.search(r"西部计划|三支一扶|军队文职|基层", title):
+        if re.search(r"西部计划|三支一扶|军队文职|基层|特岗教师|国央企", title):
             tab = "grassroots"
         elif re.search(r"选调|名校优生", title):
             tab = "xuandiao"
@@ -154,9 +158,11 @@ def policy_destination(tab, section_id="", *, title=""):
         view = "grad_paths"
     elif tab in ("party_youth_league", "student_work_and_volunteer_strategy", "public_exams", "xuandiao", "grassroots", "military_service"):
         view = "public_party"
+    elif tab == "opc_startup":
+        view = "awards_academies"
     else:
         view = "awards_academies"
-    return {"policy_view": view, "policy_target_tab": tab, "policy_section_id": section_id}
+    return {"policy_view": view, "policy_tab": original_tab, "policy_target_tab": tab, "policy_section_id": section_id}
 
 
 def policy_index(policies: PoliciesBundle) -> list[dict]:
@@ -204,7 +210,7 @@ def policy_index(policies: PoliciesBundle) -> list[dict]:
             official = tab in ("financial_aid", "scholarships", "military_service") and source.get("confidence_status") == "已核实"
             if official:
                 summary = summary.replace("元/生/年", "元/年")
-                summary = privacy.filter_text(summary, audit=False, preserve_scholarship=True)[0]
+                summary = privacy.filter_text(summary, audit=False, preserve_scholarship=True, statutory_cell=True)[0]
             entries.append({
                 "title": display_title, "name": title, "summary": summary, "policy_tab": tab,
                 **({"official_policy_text": summary} if official else {}),
@@ -233,6 +239,8 @@ def policy_index(policies: PoliciesBundle) -> list[dict]:
             walk(section, advanced_tabs.get(field, "all_advancement"), field, section_id=field)
     for tab in ("party_youth_league", "study_abroad", "entrepreneurship", "scholarships", "curriculum_credit_rules"):
         walk(getattr(policies, tab), tab, tab)
+    for card in startup_policy_cards(policies):
+        walk(card, "opc_startup", "opc_startup", section_id=card["policy_section_id"])
     for root, tab, source in (
         (policies.financial_aid, "financial_aid", policies.financial_aid),
         (policies.scholarships_meta, "scholarships", next(iter(policies.scholarships), {})),
@@ -547,7 +555,6 @@ def outlet_guidance(outlet: OutletItem, career_filters: dict[str, str], intervie
 
 
 def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> AdvisorChatResponse | None:
-    index = policy_index(data.policies)
     major_id = request.major_id
     if major_id not in data.majors:
         intro = key(request.message + "。 " + request.profile_context)
@@ -560,6 +567,9 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
             request = request.model_copy(update={"major_id": major_id})
     profile_exclusions = understand_query(request.profile_context, data)["excluded_tags"] if request.profile_context else ()
     signals = understand_query(request.message, data, major_id=major_id, excluded_preferences=profile_exclusions)
+    if reply := catalog_reply(data, major_id, signals):
+        return reply
+    index = policy_index(data.policies)
     mode, directions, policies = advisor_intent(request, data, index, signals)
     excluded = signals["downweight_keywords"]
     response_signals = {"understood_signals": signals["understood_signals"], "excluded_notes": signals["gentle_notes"]}
@@ -707,6 +717,101 @@ def structured_reply(request: AdvisorChatRequest, data: DataSnapshot) -> Advisor
                                                       "policy_view", "policy_target_tab", "policy_section_id", "official_policy_text") if field in row}
                       for row in policies],
     )
+
+
+def catalog_reply(data: DataSnapshot, major_id: str, signals: dict) -> AdvisorChatResponse | None:
+    message = signals["positive_text"]
+    modules = signals["catalog_modules"]
+    lines, links, citations, cards, outlets = [], [], [], [], []
+    major_id = major_id if major_id in data.majors else ""
+
+    def link(module, label, path, **params):
+        query = urlencode({key: value for key, value in params.items() if value})
+        links.append({"module": module, "label": label, "url": f"/api/v1/{path}" + (f"?{query}" if query else "")})
+
+    def cite(label, source):
+        if is_http_url(source.get("source_url", "")):
+            citations.append(CitedSource(title=label, url=source["source_url"],
+                                         status=source["confidence_status"], collected_at=source["collected_at"]))
+
+    if "opc_startup" in signals["policy_tabs"]:
+        section = "campus_startup_support" if "休学创业" in message else "suzhou_opc_and_city_policies"
+        if card := next((row for row in startup_policy_cards(data.policies) if row["policy_section_id"] == section), None):
+            lines.append(card["summary"])
+            cards.append(card)
+            cite(card["title"], card)
+            link("opc_startup", "校内创业与苏州 OPC 一人公司", "policies")
+
+    if "graduate_programs" in modules and data.policies.graduate_programs:
+        uses_408 = "408" in message
+        rows = filter_graduate_programs(data, major_id=major_id, uses_408=True if uses_408 else None)
+        names = "、".join(f"{row['college']} · {row['program_name']}" for row in rows[:3])
+        lines.append(f"苏大研究生招生目录收录 {len(rows)} 个{'考 408 的' if uses_408 else ''}硕士专业方向。"
+                     + (f"可先对照这些方向的初试科目和跨考条件：{names}。" if names else "可查看其他考试科目。"))
+        for row in rows[:2]:
+            cite(row["program_name"], row)
+        link("graduate_programs", "苏大研究生招生专业全库", "graduate-programs",
+             major_id=major_id, uses_408="true" if uses_408 else "")
+
+    if "yrd_companies" in modules and data.yrd_companies:
+        city = next((row.city for row in data.yrd_companies if row.city in message), "")
+        rows = filter_yrd_companies(data, city=city, major_id=major_id)
+        examples = "、".join(f"{row.company_name}（{row.city}）" for row in rows[:3])
+        lines.append(f"{city or '江浙沪'}实习企业库有 {len(rows)} 家企业。可从 {examples} 的官方招聘入口核对实习岗位和投递时间。")
+        for row in rows[:2]:
+            cite(row.company_name, row.model_dump())
+        link("yrd_companies", "江浙沪优质实习企业库", "companies", major_id=major_id, city=city)
+
+    if "career_playbooks" in modules and data.career_playbooks:
+        playbook_id = data.career_playbooks["major_to_playbook_map"].get(major_id)
+        rows = data.career_playbooks["playbooks"]
+        row = next((row for row in rows if row["playbook_id"] == playbook_id), None)
+        if row:
+            lines.append(f"你的专业对应「{row['title']}」。可以先按这条路线准备：{row['subtitle']}。")
+            cite(row["title"], row)
+        else:
+            lines.append(f"分学科求职攻略提供 {len(rows)} 条路线，可按行业门槛、实习节奏和作品要求对照。")
+            cite("分学科求职攻略", data.career_playbooks)
+        link("career_playbooks", "分学科求职攻略", "career-playbooks", major_id=major_id)
+
+    if "ai_risk" in modules and data.outlets:
+        risk = next((level for level in ("高冲击预警", "中度重构", "低冲击高壁垒") if level in message), "")
+        rows = filter_outlets(data, ai_risk=risk, prioritize_major_id=major_id)
+        outlets = sorted((row for row in rows if row.ai_impact_warning), key=lambda row: key(row.title) not in message)[:3]
+        for row in outlets:
+            warning = row.ai_impact_warning
+            lines.append(f"「{row.title}」为{warning.risk_level}（{warning.risk_score}/5）。{warning.fresh_grad_action}")
+            cite(row.title, row.model_dump())
+        link("ai_risk", "岗位 AI 冲击预警", "outlets", ai_risk=risk, prioritize_major_id=major_id)
+
+    if links:
+        return AdvisorChatResponse(
+            intent_mode="policy_guidance" if cards else "targeted_recommendation",
+            reply="\n".join(lines), cited_sources=citations, policy_cards=cards, recommended_outlets=outlets,
+            module_links=links, understood_signals=signals["understood_signals"],
+        )
+    return None
+
+
+def startup_policy_cards(policies: PoliciesBundle):
+    groups = policies.entrepreneurship
+    for section, key, field in (
+        ("campus_startup_support", "academic_leave_and_flexible_system", "key_rules"),
+        ("suzhou_opc_and_city_policies", "opc_space_compute_and_tools", "items"),
+    ):
+        row = groups.get(section, {}).get(key, {})
+        facts = row.get(field, [])
+        if not facts:
+            continue
+        if field == "key_rules":
+            summary = facts[0]
+        else:
+            item = next((item for item in facts if "算力券" in item.get("dimension", "")), {})
+            summary = " ".join(part for part in (item.get("policy_detail"), item.get("note")) if part)
+            if not summary:
+                continue
+        yield {"title": row["title"], "summary": summary, **policy_destination("opc_startup", section),
+               **{field: row[field] for field in ("source_url", "confidence_status", "collected_at")}}
 
 INTERVIEW_GOALS = {
     "direct_employment": ("直接找工作", "就业", "工作", "实习", "校招"),
@@ -865,13 +970,15 @@ def sanitize_advisor_output(guardrail, fields, major_names):
             card.pop("summary")
         card, card_passed = guardrail.filter_fields(card, major_names=major_names)
         if official:
-            text, official_passed = guardrail.filter_text(official, major_names=major_names, preserve_scholarship=True)
+            text, official_passed = guardrail.filter_text(official, major_names=major_names,
+                                                           preserve_scholarship=True, statutory_cell=True)
             card.update(summary=text, official_policy_text=text)
             card_passed = card_passed and official_passed
         clean["policy_cards"].append(card)
         passed = passed and card_passed
     if reply is not None:
-        lines = [guardrail.filter_text(line, major_names=major_names, preserve_scholarship=line in official_lines)
+        lines = [guardrail.filter_text(line, major_names=major_names, preserve_scholarship=line in official_lines,
+                                       statutory_cell=line in official_lines)
                  for line in reply.split("\n")]
         clean["reply"] = "\n".join(line for line, _ in lines)
         passed = passed and all(line_passed for _, line_passed in lines)

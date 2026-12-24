@@ -1,6 +1,7 @@
 import type {
   AcademicEvaluateResponse,
   AdvisorChatRequest,
+  AdvisorChatResponse, AIRiskLevel,
   AdvisorInterviewRequest, MajorCatalogFilters, OutletFilters, LabFilters, CompetitionFilters,
   CounselorOverviewResponse,
   CourseTreeNode,
@@ -13,14 +14,16 @@ import type {
   TransferDiffResult,
   WhitelistCatalogMeta,
   V6Experiences,
+  CareerPlaybooksResponse, CompanyFilters, GraduateProgramFilters, GraduateProgramsResponse, YrdCompanyItem,
 } from "@/types/api";
 
 import { completeExperiences } from "./experienceValidation";
 import { safeStudentText, sanitizeCorrection, sanitizeLabFilters, type CorrectionPayload } from "./privacy";
 import { chatFromSnapshot, interviewFromSnapshot, directionDetail, filterDirections, type AdvisorCatalog } from "./staticAdvisor";
-import { contains, freshGradSearchFields, matchLabs, matchOutletResources, matchesMajor, outletMatchesFilters, outletSkills, searchKey, skillMatches } from "./matching";
+import { catalogMajorRank, contains, freshGradSearchFields, majorFit, matchLabs, matchOutletResources, matchesMajor, outletMatchesFilters, outletSkills, searchKey, skillMatches } from "./matching";
 import { moduleCredits, orderCourses } from "./academicCredits";
 import { staticTransferDiff, type TransferCandidate } from "./staticTransfer";
+import { understandQuery } from "./staticIntent";
 
 interface DemoSnapshot extends AdvisorCatalog {
   version: string;
@@ -28,6 +31,9 @@ interface DemoSnapshot extends AdvisorCatalog {
   majors: MajorSummary[];
   whitelist_84: WhitelistCatalogMeta;
   policies: PoliciesBundle;
+  graduate_programs: GraduateProgramsResponse;
+  yrd_companies: YrdCompanyItem[];
+  career_playbooks: CareerPlaybooksResponse;
   counselor: CounselorOverviewResponse;
   experiences: V6Experiences;
   transfer_candidates: Record<string, Record<string, TransferCandidate[]>>;
@@ -38,6 +44,17 @@ const correctionKey = "soopath_static_corrections";
 const creditSections = ["general_education_required", "general_education_electives", "freshman_seminar",
   "innovation_and_practice", "graduation_and_credit_system"];
 
+function sameFilter(filter: string | undefined, value: string) {
+  return !filter || searchKey(filter) === searchKey(value);
+}
+
+function rankByMajor<T>(data: DemoSnapshot, rows: T[], majorId: string, strict: boolean, majorsOf: (row: T) => string[]) {
+  const rank = catalogMajorRank(majorId, data.majors_catalog.majors, data.majors.find((row) => row.major_id === majorId)?.major_name);
+  return rows.map((row) => ({ row, score: rank(majorsOf(row)) }))
+    .filter(({ score }) => !strict || !majorId || score > 0)
+    .sort((a, b) => b.score - a.score).map(({ row }) => row);
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
@@ -45,13 +62,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function completeSnapshot(data: DemoSnapshot) {
   const hasRows = (rows: unknown, minimum: number) => Array.isArray(rows) && rows.length >= minimum && rows.every(isRecord);
   if (!hasRows(data?.majors_catalog?.majors, 143) || data.majors_catalog.total !== data.majors_catalog.majors.length ||
-    !hasRows(data.majors, 143) || !hasRows(data.outlets, 240) || !hasRows(data.directions?.directions, 60) ||
+    !hasRows(data.majors, 143) || !hasRows(data.outlets, 306) || !hasRows(data.directions?.directions, 60) ||
     !hasRows(data.labs, 210) || !hasRows(data.competitions, 175) || !hasRows(data.whitelist_84?.items, 84) ||
     !Array.isArray(data.directions.domain_groups) || !isRecord(data.direction_matches) ||
     !isRecord(data.major_plans) || !isRecord(data.transfer_candidates) || !isRecord(data.health) || !isRecord(data.counselor)) return false;
-  if (!isRecord(data.policies?.military_service) ||
-    Object.keys(data.policies?.policy_decoders?.guides ?? {}).length !== 13) return false;
-  if (data.version !== "8.0" || !completeExperiences(data.experiences) || data.outlets.length !== 260 ||
+  const guides = data.policies?.policy_decoders?.guides;
+  if (!isRecord(data.policies?.military_service) || !isRecord(guides) ||
+    Object.keys(guides).length !== 14 || !isRecord(guides.opc_startup)) return false;
+  if (data.version !== "9.0" || !completeExperiences(data.experiences) ||
+    new Set(data.outlets.map((row) => row.outlet_id)).size !== data.outlets.length ||
+    !hasRows(data.graduate_programs?.programs, 227) || data.graduate_programs.total !== data.graduate_programs.programs.length ||
+    data.graduate_programs.colleges?.length !== 29 || !hasRows(data.graduate_programs?.doctoral_disciplines_overview, 35) ||
+    !hasRows(data.yrd_companies, 100) || !hasRows(data.career_playbooks?.playbooks, 6) ||
+    Object.keys(data.career_playbooks?.major_to_playbook_map ?? {}).length !== 143 ||
     data.competitions.filter((row) => row.tier === "T0").length < 26 ||
     !data.competitions.every((row) => row.hard_tech_track && row.tier_reason) ||
     !data.outlets.every((row) => row.degree_preference && row.cross_major_difficulty && row.suzhou_ecosystem_fit &&
@@ -60,10 +83,11 @@ function completeSnapshot(data: DemoSnapshot) {
   const textList = (value: unknown, minimum = 1) => Array.isArray(value) &&
     value.length >= minimum && value.every((item) => typeof item === "string" && item.trim());
   const calendar = data.policies.campus_calendar;
-  if (data.policies.policy_decoders.version !== "8.0" ||
+  if (data.policies.policy_decoders.version !== "9.0" ||
     !Object.values(data.policies.policy_decoders.guides).every((guide) => {
       const table = guide?.comparison_table;
-      return guide && hasRows(guide.kpi_cards, 3) &&
+      return guide && hasRows(guide.eligibility_conditions_matrix, 1) && hasRows(guide.sub_policies_encyclopedia, 1) &&
+        hasRows(guide.plain_language_scenarios, 3) && hasRows(guide.kpi_cards, 3) &&
         guide.kpi_cards!.every((card) => [card.label, card.value, card.note].every((value) => typeof value === "string" && value.trim()) &&
           ["dongwu", "lake", "pine", "ginkgo"].includes(card.tone)) &&
         table && typeof table.title === "string" && textList(table.columns, 2) &&
@@ -76,7 +100,8 @@ function completeSnapshot(data: DemoSnapshot) {
     new Set(calendar.categories).size !== 9 ||
     !calendar.events!.every((event) => calendar.categories!.includes(event.category) &&
       typeof event.event_id === "string" && event.event_id && Number.isInteger(event.month) && event.month >= 1 && event.month <= 12) ||
-    !data.outlets.every(({ fresh_grad_requirements: row }) => row &&
+    !data.outlets.every(({ fresh_grad_requirements: row, ai_impact_warning: warning }) => row && row.cohort_scope &&
+      warning && Number.isInteger(warning.risk_score) && warning.risk_score >= 1 && warning.risk_score <= 5 &&
       typeof row.target_grad_profile === "string" && row.target_grad_profile.trim() &&
       typeof row.campus_exam_format === "string" && row.campus_exam_format.trim() &&
       [row.must_pass_core, row.resume_plus_points, row.not_required_for_fresh_grad, row.recruitment_sources].every((field) => textList(field)) &&
@@ -343,7 +368,10 @@ export const staticDemoApi = {
 
   async listOutlets(params: OutletFilters = {}) {
     const data = await loadSnapshot();
-    const id = params.major_id ?? "";
+    const id = (params.strict_major ? params.major_id || params.prioritize_major_id
+      : params.strict_major === undefined ? params.major_id : "") ?? "";
+    const priorityId = params.prioritize_major_id || (params.strict_major === false ? params.major_id : "") || "";
+    const priorityName = data.majors.find((row) => row.major_id === priorityId)?.major_name ?? priorityId;
     const major = data.majors_catalog.majors.find((row) => [row.major_id, row.major_name].some((field) => searchKey(field) === searchKey(id)));
     const q = searchKey(params.q ?? "");
     const has = (query: string | undefined, fields: string[]) =>
@@ -352,10 +380,51 @@ export const staticDemoApi = {
       matchesMajor(row.related_majors, major?.major_id ?? id, major?.major_name) &&
       has(params.category, [row.category]) && has(params.industry_sector, [row.industry_sector]) &&
       (!params.skill?.trim() || skillMatches(params.skill, outletSkills(row))) && outletMatchesFilters(row, params) &&
+      (!params.ai_risk || row.ai_impact_warning?.risk_level === params.ai_risk) &&
       has(q, [row.title, row.outlet_id, row.role_summary, row.category, row.industry_sector, row.degree_note ?? "", row.suzhou_cluster_note ?? "",
         ...(row.daily_workflow ?? []), ...(row.career_ladder ?? []), ...outletSkills(row),
         ...row.related_majors, ...row.jd_core_requirements, ...row.recommended_projects, ...row.typical_employers, ...freshGradSearchFields(row)])
-    ).sort((a, b) => Number(searchKey(b.title).includes(q)) - Number(searchKey(a.title).includes(q)));
+    ).sort((a, b) => (priorityId ? majorFit(b.related_majors, priorityId, priorityName) - majorFit(a.related_majors, priorityId, priorityName) : 0)
+      || Number(searchKey(b.title).includes(q)) - Number(searchKey(a.title).includes(q)));
+  },
+
+  async listGraduatePrograms(params: GraduateProgramFilters = {}): Promise<GraduateProgramsResponse> {
+    const data = await loadSnapshot();
+    const catalog = data.graduate_programs;
+    const rows = catalog.programs.filter((row) =>
+      sameFilter(params.college, row.college) && sameFilter(params.degree_type, row.degree_type) &&
+      sameFilter(params.discipline_category, row.discipline_category) && sameFilter(params.math_level, row.math_level) &&
+      (sameFilter(params.study_mode, row.study_mode) || row.study_mode.split("与").some((mode) => sameFilter(params.study_mode, mode))) &&
+      (params.uses_408 === undefined || params.uses_408 === row.uses_national_408) &&
+      contains(params.q, row.program_name, row.program_code, row.program_id, row.college,
+        ...row.preliminary_subjects, ...row.research_directions, ...row.related_undergrad_majors));
+    const programs = rankByMajor(data, rows, params.major_id ?? "", Boolean(params.strict_major), (row) => row.related_undergrad_majors);
+    return { ...catalog, programs, total: programs.length };
+  },
+
+  async listCompanies(params: CompanyFilters = {}) {
+    const data = await loadSnapshot();
+    const majorId = params.major_id ?? "";
+    const playbookId = majorId ? data.career_playbooks.major_to_playbook_map[majorId] ?? "" : "";
+    const rank = catalogMajorRank(majorId, data.majors_catalog.majors, data.majors.find((row) => row.major_id === majorId)?.major_name);
+    const rows = data.yrd_companies.filter((row) =>
+      sameFilter(params.city, row.city) && sameFilter(params.industry_sector, row.industry_sector) &&
+      sameFilter(params.company_type, row.company_type) &&
+      (!params.discipline_cluster || row.discipline_clusters.some((cluster) => sameFilter(params.discipline_cluster, cluster))) &&
+      contains(params.q, row.company_name, row.short_name, row.company_id, row.city, row.district_or_park,
+        row.industry_sector, row.company_type, row.company_profile, ...row.suited_majors, ...row.typical_intern_roles, ...row.public_highlights));
+    return rows.map((row) => {
+      const direct = rank(row.suited_majors);
+      const score = direct || (playbookId && row.discipline_clusters.some((cluster) => sameFilter(playbookId, cluster)) ? 1 : 0);
+      return { row, score };
+    }).filter(({ score }) => !params.strict_major || !majorId || score > 0)
+      .sort((a, b) => b.score - a.score).map(({ row }) => row);
+  },
+
+  async getCareerPlaybooks(majorId = ""): Promise<CareerPlaybooksResponse> {
+    const { career_playbooks: catalog } = await loadSnapshot();
+    const matched_playbook = catalog.playbooks.find((row) => row.playbook_id === catalog.major_to_playbook_map[majorId]) ?? null;
+    return { ...catalog, matched_playbook };
   },
 
   async getOutletResources(outletId: string) {
@@ -565,7 +634,8 @@ export const staticDemoApi = {
   },
 
   async advisorChat(payload: AdvisorChatRequest) {
-    return chatFromSnapshot(await loadSnapshot(), payload);
+    const data = await loadSnapshot();
+    return await catalogReply(data, payload) ?? chatFromSnapshot(data, payload);
   },
 
   async advisorInterview(payload: AdvisorInterviewRequest = {}) {
@@ -615,3 +685,92 @@ export const staticDemoApi = {
         : { healthy_pct: 0, watch_pct: 0, overload_pct: 0 } };
   },
 };
+
+async function catalogReply(data: DemoSnapshot, payload: AdvisorChatRequest): Promise<AdvisorChatResponse | undefined> {
+  const majorNames = new Set(data.majors.map((row) => row.major_name));
+  const cleanIn = (text: string) => safeStudentText(text, majorNames);
+  const message = cleanIn(payload.message);
+  const profileContext = cleanIn(payload.profile_context ?? "");
+  const historyClean = (payload.history ?? []).every((turn) => cleanIn(turn.content) === turn.content);
+  const statedText = searchKey(`${message} ${profileContext}`);
+  const statedMajor = [...data.majors_catalog.majors]
+    .sort((a, b) => b.major_name.length - a.major_name.length)
+    .find((row) => statedText.includes(searchKey(row.major_name)))?.major_id ?? "";
+  const majorId = data.majors.some((row) => row.major_id === payload.major_id) ? payload.major_id : statedMajor;
+  const signals = understandQuery(searchKey(message), data, majorId);
+  const query = signals.positive;
+  const moduleLinks: NonNullable<AdvisorChatResponse["module_links"]> = [];
+  const lines: string[] = [];
+  const citations: AdvisorChatResponse["cited_sources"] = [];
+  const cards: AdvisorChatResponse["policy_cards"] = [];
+  let outlets: AdvisorChatResponse["recommended_outlets"] = [];
+  const link = (module: string, label: string, path: string, filters: Record<string, string> = {}) => {
+    const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
+    moduleLinks.push({ module, label, url: "/api/v1/" + path + (params.size ? "?" + params : "") });
+  };
+  const cite = (title: string, row: { source_url: string; confidence_status: string; collected_at?: string }) => {
+    if (/^https?:\/\//.test(row.source_url)) citations.push({ title, url: row.source_url, status: row.confidence_status, collected_at: row.collected_at ?? "" });
+  };
+  if (signals.tabs.includes("opc_startup")) {
+    const section = query.includes("休学创业") ? "campus_startup_support" : "suzhou_opc_and_city_policies";
+    const card = data.advisor.policies.find((row) => row.policy_tab === "opc_startup" && row.policy_section_id === section);
+    if (card) {
+      lines.push(card.summary);
+      cards.push({ title: card.title, summary: card.summary, policy_tab: card.policy_tab, policy_view: card.policy_view,
+        policy_target_tab: card.policy_target_tab, policy_section_id: card.policy_section_id, source_url: card.source_url,
+        confidence_status: card.confidence_status, collected_at: card.collected_at });
+      cite(card.title, card);
+      link("opc_startup", "校内创业与苏州 OPC 一人公司", "policies");
+    }
+  }
+  if (/研究生招生目录|研究生招生专业|研究生专业全库|研招(?:目录|专业)|硕士(?:招生目录|专业目录)/.test(query)) {
+    const uses408 = query.includes("408");
+    const catalog = await staticDemoApi.listGraduatePrograms({ major_id: majorId, uses_408: uses408 || undefined });
+    const names = catalog.programs.slice(0, 3).map((row) => row.college + " · " + row.program_name).join("、");
+    lines.push("苏大研究生招生目录收录 " + catalog.total + " 个" + (uses408 ? "考 408 的" : "") + "硕士专业方向。" +
+      (names ? "可先对照这些方向的初试科目和跨考条件：" + names + "。" : "可查看其他考试科目。"));
+    catalog.programs.slice(0, 2).forEach((row) => cite(row.program_name, row));
+    link("graduate_programs", "苏大研究生招生专业全库", "graduate-programs", { major_id: majorId, uses_408: uses408 ? "true" : "" });
+  }
+  if (/(?:江浙沪|长三角).{0,8}实习|实习(?:企业|公司|单位)(?:库)?/.test(query)) {
+    const city = data.yrd_companies.find((row) => query.includes(row.city))?.city ?? "";
+    const rows = await staticDemoApi.listCompanies({ city, major_id: majorId });
+    const examples = rows.slice(0, 3).map((row) => row.company_name + "（" + row.city + "）").join("、");
+    lines.push((city || "江浙沪") + "实习企业库有 " + rows.length + " 家企业。可从 " + examples + " 的官方招聘入口核对实习岗位和投递时间。");
+    rows.slice(0, 2).forEach((row) => cite(row.company_name, row));
+    link("yrd_companies", "江浙沪优质实习企业库", "companies", { major_id: majorId, city });
+  }
+  if (/冷门专业.{0,10}(?:求职|就业|找工作|出路)|冷门(?:求职|就业)|分学科.{0,8}(?:求职|攻略)|求职攻略/.test(query)) {
+    const catalog = await staticDemoApi.getCareerPlaybooks(majorId);
+    const row = catalog.matched_playbook;
+    lines.push(row ? "你的专业对应「" + row.title + "」。可以先按这条路线准备：" + row.subtitle + "。"
+      : "分学科求职攻略提供 " + catalog.playbooks.length + " 条路线，可按行业门槛、实习节奏和作品要求对照。");
+    cite(row?.title ?? "分学科求职攻略", row ?? catalog);
+    link("career_playbooks", "分学科求职攻略", "career-playbooks", { major_id: majorId });
+  }
+  if (/ai\s*(?:冲击|风险|替代|取代)|高冲击预警|中度重构|低冲击高壁垒/.test(query)) {
+    const levels: AIRiskLevel[] = ["高冲击预警", "中度重构", "低冲击高壁垒"];
+    const risk = levels.find((level) => query.includes(level));
+    outlets = (await staticDemoApi.listOutlets({ ai_risk: risk, prioritize_major_id: majorId }))
+      .filter((row) => row.ai_impact_warning)
+      .sort((a, b) => Number(query.includes(searchKey(b.title))) - Number(query.includes(searchKey(a.title)))).slice(0, 3);
+    for (const row of outlets) {
+      const warning = row.ai_impact_warning!;
+      lines.push("「" + row.title + "」为" + warning.risk_level + "（" + warning.risk_score + "/5）。" + warning.fresh_grad_action);
+      cite(row.title, row);
+    }
+    link("ai_risk", "岗位 AI 冲击预警", "outlets", { ai_risk: risk ?? "", prioritize_major_id: majorId });
+  }
+  if (!moduleLinks.length) return;
+  const rawReply = lines.join("\n");
+  const safeReply = safeStudentText(rawReply, majorNames, true);
+  const safeCitations = citations.map((row) => ({ ...row, title: safeStudentText(row.title, majorNames, true) }));
+  return {
+    reply: safeReply, cited_sources: safeCitations, suggested_actions: [], follow_up_questions: [], show_all_directions_picker: false,
+    model_used: "offline-deterministic-v2",
+    guardrail_passed: message === payload.message && profileContext === (payload.profile_context ?? "") && historyClean && safeReply === rawReply,
+    intent_mode: cards.length ? "policy_guidance" : "targeted_recommendation",
+    recommended_directions: [], recommended_outlets: outlets, recommended_labs: [], recommended_competitions: [],
+    policy_cards: cards, module_links: moduleLinks, understood_signals: signals.signals,
+  };
+}

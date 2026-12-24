@@ -26,5 +26,6 @@ Thumbs.db
 # Local npm cache & runtime logs
 .npm-cache/
 backend/corrections_log.jsonl
+backend/runtime/
 frontend/tsconfig.tsbuildinfo
 frontend/next-env.d.ts

@@ -121,7 +121,7 @@ class FullPlatformTest(unittest.TestCase):
 
     def test_deep_outlets_filters_and_chat(self):
         rows = self.get("/outlets")
-        self.assertEqual(len({row["outlet_id"] for row in rows}), 260)
+        self.assertEqual(len({row["outlet_id"] for row in rows}), 306)
         for row in rows:
             self.assertEqual(set(row["hard_skills_matrix"]), MATRIX_KEYS)
             self.assertTrue(all(row["hard_skills_matrix"].values()))
@@ -136,7 +136,7 @@ class FullPlatformTest(unittest.TestCase):
 
     def test_credit_rules_and_scholarships(self):
         bundle = self.get("/policies")
-        self.assertEqual(len(bundle["metadata"]), 11)
+        self.assertEqual(len(bundle["metadata"]), 12)
         rules = bundle["curriculum_credit_rules"]
         electives = rules["general_education_electives"]
         self.assertEqual(electives["total_credits_required"], 10)
@@ -150,7 +150,7 @@ class FullPlatformTest(unittest.TestCase):
         self.assertEqual(len(rules["general_education_required"]["ideological_and_political_courses"]["courses"]), 7)
         self.assertEqual(rules["innovation_and_practice"]["innovation_and_entrepreneurship_credits"]["maximum_convertible_credits"], 10)
         source = json.loads((ROOT / "data/policies/scholarships_suda.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(bundle["scholarships"]), 7)
+        self.assertEqual(len(bundle["scholarships"]), len(source["items"]))
         for expected, actual in zip(source["items"], bundle["scholarships"]):
             value = expected.get("amount_reference")
             if isinstance(value, str):
@@ -285,7 +285,7 @@ class FullPlatformTest(unittest.TestCase):
                           json.dumps(stem, ensure_ascii=False) if current == stem_path else read_text(current, *args, **kwargs)):
             updated = loader.reload()
         self.assertIsNot(updated, previous)
-        self.assertEqual(len(updated.outlets), 260)
+        self.assertEqual(len(updated.outlets), 306)
         for value in PRIVATE_VALUES + ("7000",):
             self.assertNotIn(value, updated.outlets[0].model_dump_json())
         self.assertEqual([row.public_email for row in previous.labs], [row.public_email for row in updated.labs])
@@ -370,7 +370,7 @@ const { undergraduateYears } = require('./src/lib/workspace');
 const { policyTarget } = require('./src/components/ConversationalHubView');
 const { chatFromSnapshot } = require('./src/lib/staticAdvisor');
 const amounts = JSON.parse(fs.readFileSync('../data/policies/scholarships_suda.json', 'utf8')).items;
-assert.equal(amounts.length, 7);
+assert.equal(amounts.length, 8);
 const html = renderToStaticMarkup(React.createElement(ScholarshipList, { items: fixture.scholarships }));
 for (const item of amounts) {
   assert.ok(html.includes(item.name), item.name);

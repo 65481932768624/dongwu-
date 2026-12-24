@@ -277,6 +277,7 @@ class RecruitmentSourceLink(BaseModel):
 
 
 class FreshGradRequirements(BaseModel):
+    cohort_scope: str = ""
     target_grad_profile: str = ""
     campus_exam_format: str = ""
     must_pass_core: List[str] = Field(default_factory=list)
@@ -284,6 +285,20 @@ class FreshGradRequirements(BaseModel):
     not_required_for_fresh_grad: List[str] = Field(default_factory=list)
     recruitment_sources: List[str] = Field(default_factory=list)
     recruitment_source_links: List[RecruitmentSourceLink] = Field(default_factory=list)
+
+
+AIRiskLevel = Literal["高冲击预警", "中度重构", "低冲击高壁垒"]
+
+
+class AIImpactWarning(BaseModel):
+    risk_level: AIRiskLevel
+    risk_score: int = Field(ge=1, le=5, strict=True)
+    summary: str = Field(min_length=1)
+    replaceable_tasks: list[str] = Field(min_length=1)
+    human_moat: list[str] = Field(min_length=1)
+    ai_augmented_skills: list[str] = Field(min_length=1)
+    fresh_grad_action: str = Field(min_length=1)
+    evidence_source: str = Field(min_length=1)
 
 
 class OutletItem(ProvenanceMixin):
@@ -315,6 +330,93 @@ class OutletItem(ProvenanceMixin):
     reality_check_pitfalls: List[str] = Field(default_factory=list)
     portfolio_checklist: List[str] = Field(default_factory=list)
     fresh_grad_requirements: Optional[FreshGradRequirements] = None
+    ai_impact_warning: Optional[AIImpactWarning] = None
+
+
+class GraduateProgramItem(ProvenanceMixin):
+    program_id: str
+    college: str
+    program_code: str
+    program_name: str
+    degree_type: Literal["学术学位", "专业学位"]
+    study_mode: Literal["全日制", "非全日制", "全日制与非全日制"]
+    duration_years: str
+    discipline_category: str
+    preliminary_subjects: list[str] = Field(min_length=1)
+    uses_national_408: bool
+    math_level: str
+    reexam_subjects_or_focus: str
+    research_directions: list[str]
+    tuition_note: str
+    exemption_baoyan_note: str
+    cross_major_requirements: str
+    recent_scoreline_note: str
+    related_undergrad_majors: list[str]
+
+
+class DoctoralDisciplineItem(BaseModel):
+    discipline_code: str
+    discipline_name: str
+    degree_type: str
+    college: str
+    note: str
+
+
+class GraduateProgramsResponse(ProvenanceMixin):
+    version: str = ""
+    university: str = ""
+    authority: str = ""
+    official_url: str = ""
+    overview: dict[str, Any] = Field(default_factory=dict)
+    doctoral_disciplines_overview: list[DoctoralDisciplineItem] = Field(default_factory=list)
+    total: int = 0
+    colleges: list[str] = Field(default_factory=list)
+    programs: list[GraduateProgramItem] = Field(default_factory=list)
+
+
+class YrdCompanyItem(ProvenanceMixin):
+    company_id: str
+    company_name: str
+    short_name: str
+    city: str
+    district_or_park: str
+    company_type: str
+    industry_sector: str
+    discipline_clusters: list[str] = Field(min_length=1)
+    suited_majors: list[str]
+    typical_intern_roles: list[str]
+    company_profile: str
+    public_highlights: list[str]
+    internship_mechanism: str
+    application_windows: list[str]
+    commute_from_suda_note: str
+    official_careers_url: str
+    public_channels: list[str]
+
+
+class CareerPlaybookItem(ProvenanceMixin):
+    playbook_id: str
+    title: str
+    subtitle: str
+    market_reality_tag: str
+    covered_colleges: list[str]
+    covered_major_examples: list[str]
+    why_standard_tech_flow_fails: str
+    core_graduation_paths: list[dict[str, Any]]
+    four_year_custom_timeline: list[dict[str, Any]]
+    cold_or_niche_major_breakthrough: dict[str, Any]
+    key_certifications_or_portfolios: list[str]
+    recommended_yrd_cities_and_hubs: list[str]
+    anti_anxiety_reality_check: str
+
+
+class CareerPlaybooksResponse(ProvenanceMixin):
+    version: str = ""
+    university: str = ""
+    overview: str = ""
+    major_to_playbook_map: dict[str, str] = Field(default_factory=dict)
+    playbooks: list[CareerPlaybookItem] = Field(default_factory=list)
+    matched_playbook: CareerPlaybookItem | None = None
 
 
 class DirectionWhatToLearn(BaseModel):
@@ -364,6 +466,7 @@ class OutletResourcesResponse(BaseModel):
     matched_competitions: List[CompetitionItem] = Field(default_factory=list)
     matched_labs: List[LabItem] = Field(default_factory=list)
     matched_directions: List[DirectionItem] = Field(default_factory=list)
+    matched_companies: list[YrdCompanyItem] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -397,6 +500,7 @@ class PoliciesBundle(BaseModel):
     policy_decoders: dict[str, Any] = Field(default_factory=dict)
     campus_calendar: dict[str, Any] = Field(default_factory=dict)
     scholarships_meta: dict[str, Any] = Field(default_factory=dict)
+    graduate_programs: dict[str, Any] = Field(default_factory=dict)
     metadata: Dict[str, ProvenanceMixin] = Field(default_factory=dict)
 
 
@@ -594,6 +698,12 @@ class CitedSource(BaseModel):
     collected_at: str
 
 
+class AdvisorModuleLink(BaseModel):
+    module: str
+    label: str
+    url: str
+
+
 class AdvisorChatResponse(BaseModel):
     reply: str
     cited_sources: List[CitedSource] = Field(default_factory=list)
@@ -608,6 +718,7 @@ class AdvisorChatResponse(BaseModel):
     recommended_outlets: List[OutletItem] = Field(default_factory=list)
     recommended_labs: List[LabItem] = Field(default_factory=list)
     recommended_competitions: List[CompetitionItem] = Field(default_factory=list)
+    module_links: list[AdvisorModuleLink] = Field(default_factory=list)
     policy_cards: List[Dict[str, str]] = Field(default_factory=list)
     understood_signals: list[str] = Field(default_factory=list)
     excluded_notes: list[str] = Field(default_factory=list)

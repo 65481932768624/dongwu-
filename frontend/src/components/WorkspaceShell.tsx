@@ -4,20 +4,21 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import dynamic from "next/dynamic";
 import {
   Bookmark, BookOpenCheck, Gauge, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
-  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, X,
+  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, UserRound, X,
 } from "lucide-react";
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
-import { sanitizeCorrection } from "@/lib/privacy";
+import { sanitizeCorrection, setPrivateStudent } from "@/lib/privacy";
 import {
   bookmarkKey, emptyManualCredits, goalLabels, grades, majorName, presets, requestError, sanitizeBookmark, sanitizeBookmarks, undergraduateYears,
   sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
 } from "@/lib/workspace";
-import type { PolicyTab } from "@/types/api";
+import type { PolicyTab, StudentAccount } from "@/types/api";
 import { ConversationalHubView, type ChatPrompt, type ResourceTarget } from "./ConversationalHubView";
 import { CourseDagView } from "./CourseDagView";
 import { PrintStudyPlan, StudyPlanList } from "./StudyPlanList";
 import { CommandSearchModal } from "./CommandSearchModal";
+import { StudentAuthModal } from "./StudentAuthModal";
 import { CompareContext, useComparePool } from "./CompareTray";
 import { AchievementContext, BookmarkContext, CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorPicker, Modal, type CorrectionTarget } from "./WorkspaceUI";
 
@@ -52,6 +53,7 @@ const groups = [
 const navigation = groups.flatMap((group) => [...group.items]);
 type View = (typeof navigation)[number]["id"];
 const blankTarget: CorrectionTarget = { type: "other", id: "" };
+const careerTargets = new Set<ResourceTarget["view"]>(["outlets", "directions", "companies", "career_playbooks"]);
 
 export function WorkspaceShell() {
   const [profile, setProfile] = useStoredState<Profile>("soopath-profile", presets[0].profile, sanitizeProfile);
@@ -73,6 +75,10 @@ export function WorkspaceShell() {
   const [target, setTarget] = useState<ResourceTarget>();
   const [context, setContext] = useState("");
   const [correction, setCorrection] = useState<CorrectionTarget>();
+  const [authOpen, setAuthOpen] = useState(false);
+  const [student, setStudent] = useState<StudentAccount | null>(null);
+  const [loginMajor, setLoginMajor] = useState<string>();
+  const authRevision = useRef(0);
   const catalog = useRemote("majors-catalog", () => api.getMajorsCatalog());
   const profileMajor = catalog.data?.majors.find((row) => row.major_id === profile.major);
   const profileMajorName = profileMajor?.major_name ?? majorName(profile.major);
@@ -85,7 +91,7 @@ export function WorkspaceShell() {
   const studyPlan = { profile, majorName: profileMajorName, completedCount: totals?.courses.length ?? completed.length, totalCredits: totals?.total ?? 0 };
   const skills = Array.from(new Set(completedCourses.flatMap((item) => item.skills_gained)));
   const profileContext = String(profile.major) + "-" + profile.grade;
-  const targetId = target?.view === view || (view === "career" && (target?.view === "directions" || target?.view === "outlets")) ? target?.id : undefined;
+  const targetId = target && (target.view === view || (view === "career" && careerTargets.has(target.view))) ? target.id : undefined;
   const courseMajor = view === "courses" && targetId !== "credits" ? catalog.data?.majors.find((row) => row.major_id === targetId) : undefined;
   const courseProfile = courseMajor ? { ...profile, major: courseMajor.major_id, grade: Math.min(profile.grade, undergraduateYears(courseMajor.duration_years)) } : profile;
   const profileDataReady = ready && Boolean(majorPlan.data);
@@ -119,6 +125,37 @@ export function WorkspaceShell() {
     if (competitions.some((item) => (item.tier ?? item.subtitle) === "T0")) unlockBadge("t0_hunter");
   }, [bookmarks, unlockBadge]);
 
+  useEffect(() => {
+    let active = true;
+    const revision = authRevision.current;
+    void api.studentAuth.me().then((account) => {
+      if (active && revision === authRevision.current) {
+        setPrivateStudent(account);
+        setStudent(account);
+      }
+    }).catch(() => {});
+    return () => { active = false; setPrivateStudent(null); };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !loginMajor || !catalog.data) return;
+    const major = catalog.data.majors.find((row) => row.major_id === loginMajor);
+    if (major && profile.major !== major.major_id) {
+      profileSession.current += 1;
+      setTarget(undefined);
+      saveProfile({ ...profile, major: major.major_id, grade: Math.min(profile.grade, undergraduateYears(major.duration_years)),
+        direction: undefined, interviewContext: undefined });
+    }
+    setLoginMajor(undefined);
+  }, [catalog.data, loginMajor, profile, ready, saveProfile]);
+
+  function updateStudent(account: StudentAccount | null, prioritize = false) {
+    authRevision.current += 1;
+    setPrivateStudent(account);
+    setStudent(account);
+    if (prioritize || !account) setLoginMajor(account?.major_id);
+  }
+
   function toggleBookmark(item: BookmarkItem) {
     if (!bookmarksReady) return;
     setBookmarks((previous) => previous.some((row) => bookmarkKey(row) === bookmarkKey(item))
@@ -150,6 +187,7 @@ export function WorkspaceShell() {
   }
 
   function changeMajor(major: string) {
+    setLoginMajor(undefined);
     const duration = catalog.data?.majors.find((row) => row.major_id === major)?.duration_years;
     applyProfile({ ...profile, major, grade: Math.min(profile.grade, undergraduateYears(duration)),
       direction: undefined, interviewContext: undefined });
@@ -169,7 +207,11 @@ export function WorkspaceShell() {
   }
 
   function openResource(resource: ResourceTarget) {
-    navigate(resource.view === "outlets" || resource.view === "directions" ? "career" : resource.view, resource);
+    switch (resource.view) {
+      case "outlets": case "directions": case "companies": case "career_playbooks":
+        navigate("career", resource); break;
+      default: navigate(resource.view, resource);
+    }
   }
 
   function syncPersona(text: string) {
@@ -209,6 +251,10 @@ export function WorkspaceShell() {
         {!counselor && <button type="button" className="studio-button profile-trigger" onClick={() => setEditProfile(true)}
           aria-label="切换学生画像" aria-haspopup="dialog"><GraduationCap size={17} className="shrink-0 text-lake" />
           <span>{grades[profile.grade - 1]} · {profileMajorName}</span><ChevronDown size={14} className="ml-auto shrink-0 text-ink-muted" />
+        </button>}
+        {!counselor && <button type="button" className="studio-button v9-student-trigger" aria-haspopup="dialog" onClick={() => setAuthOpen(true)}>
+          <UserRound size={16} className="shrink-0 text-lake" />
+          <span>{student ? [student.name, student.major_name, student.class_name].join(" · ") : "学号登录 / 导入名单"}</span>
         </button>}
         <div className="role-switch" role="group" aria-label="工作台权限视图">
           <button type="button" aria-pressed={!counselor} onClick={() => setCounselor(false)}>学生端</button>
@@ -253,7 +299,7 @@ export function WorkspaceShell() {
           debateId={target?.view === "play" ? target.debateId : undefined} archetypeId={target?.view === "play" ? target.archetypeId : undefined}
           onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />
         {counselor ? <CounselorDashboardView /> : <>
-          {view === "career" && <CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={targetId ? target : undefined} key={navigationVersion}
+          {view === "career" && <CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={target} key={navigationVersion}
             onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} />}
           {view === "toolbox" && <>
             {majorPlan.error && <Failure message={majorPlan.error} retry={majorPlan.retry} />}
@@ -273,11 +319,14 @@ export function WorkspaceShell() {
           {(view === "grad_paths" || view === "public_party" || view === "awards_academies") &&
             <PoliciesHubView key={view + navigationVersion} section={view}
               initialTab={targetId as PolicyTab | undefined} initialSectionId={policySectionId} grade={profile.grade}
+              majorId={profile.major} majorName={profileMajorName}
+              initial408={target && "exam408" in target ? target.exam408 : undefined}
               initialJargon={target && "jargon" in target ? target.jargon : undefined} onContext={setContext} />}
         </>}
       </main>
     </div>
     <CommandSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openSearchResult} />
+    {!counselor && <StudentAuthModal open={authOpen} onClose={() => setAuthOpen(false)} student={student} onStudent={updateStudent} />}
     <footer className="workspace-footer">
       <span className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-pine" />{disclaimer}</span>
       <button type="button" className="text-link inline-flex shrink-0 items-center gap-1" onClick={() => setCorrection(blankTarget)}>

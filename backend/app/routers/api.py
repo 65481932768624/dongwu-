@@ -1,12 +1,17 @@
+import hmac
+import ipaddress
 import json
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import Lock
+from time import monotonic
 from typing import Annotated, Literal
 from uuid import uuid4
+from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi.concurrency import run_in_threadpool
 
 from ..config import OFFICIAL_MODELS
 from ..data_loader import DataSnapshot, normalized_college
@@ -14,18 +19,22 @@ from ..engines.academic_graph import completion_pct, evaluate_academic
 from ..engines.advisor import conduct_interview
 from ..engines.planner import UnknownPlanTarget, adjust_plan, generate_plan
 from ..engines.recommender import (
-    GOAL_LABELS, contains, key, filter_competitions, filter_labs, filter_outlets, generate_lab_email_draft, list_directions,
+    GOAL_LABELS, contains, key, filter_competitions, filter_graduate_programs, filter_labs, filter_outlets,
+    filter_yrd_companies, generate_lab_email_draft, list_directions,
     match_direction_resources, match_outlet_resources, recommend_pathways,
 )
 from ..schemas import (
-    AcademicEvaluateRequest, AcademicEvaluateResponse, AdvisorChatRequest, AdvisorChatResponse, CompetitionItem,
+    AcademicEvaluateRequest, AcademicEvaluateResponse, AdvisorChatRequest, AdvisorChatResponse, AIRiskLevel,
+    CareerPlaybooksResponse, CompetitionItem, GraduateProgramsResponse,
     AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse,
     CorrectionRequest, CorrectionResponse, CounselorOverviewResponse, DirectionDetailResponse, DirectionsCatalogResponse,
     EmailDraftRequest, EmailDraftResponse,
     LabItem, LabMatchRequest, MajorPlan, MajorSummary, OutletItem, OutletResourcesResponse,
     PathwayRecommendRequest, PathwayRecommendResponse,
     PlannerAdjustRequest, PlannerGenerateRequest, PlannerResponse, PoliciesBundle, TaskItem, WhitelistCatalogMeta,
+    YrdCompanyItem,
 )
+from ..student_auth import MAX_UPLOAD_BYTES, RosterFormatError, StudentLogin, StudentPasswordChange, read_roster, template_csv
 
 router = APIRouter(prefix="/api/v1")
 
@@ -47,6 +56,117 @@ def get_data(request: Request) -> DataSnapshot:
 
 
 Data = Annotated[DataSnapshot, Depends(get_data)]
+
+
+def bearer_token(request: Request) -> str:
+    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+    return token.strip() if scheme.lower() == "bearer" and 0 < len(token) <= 256 else ""
+
+
+PROXY_HEADERS = ("x-forwarded-for", "forwarded", "x-real-ip", "x-forwarded-host")
+AUTH_RATE_WINDOW_SECONDS = 60.0
+AUTH_RATE_LIMIT = 30
+_AUTH_LOCK = Lock()
+_AUTH_ATTEMPTS: dict[str, list[float]] = {}
+
+
+def check_auth_rate_limit(request: Request, bucket: str) -> None:
+    now = monotonic()
+    client = request.client.host if request.client else "unknown"
+    key = f"{bucket}:{client}"
+    with _AUTH_LOCK:
+        recent = [ts for ts in _AUTH_ATTEMPTS.get(key, ()) if now - ts < AUTH_RATE_WINDOW_SECONDS]
+        if len(recent) >= AUTH_RATE_LIMIT:
+            raise HTTPException(status_code=429, detail="请求过于频繁，请稍后再试。")
+        recent.append(now)
+        _AUTH_ATTEMPTS[key] = recent
+
+
+def roster_import_allowed(request: Request) -> bool:
+    configured_token = request.app.state.settings.student_import_token.get_secret_value()
+    if configured_token:
+        return hmac.compare_digest(configured_token.encode("utf-8"), bearer_token(request).encode("utf-8"))
+    try:
+        local_hosts = {"localhost", "127.0.0.1", "::1"}
+        if any(header in request.headers for header in PROXY_HEADERS):
+            return False
+        if (request.client is None or not ipaddress.ip_address(request.client.host).is_loopback
+                or request.url.hostname not in local_hosts):
+            return False
+        # A remote site can submit a multipart form to localhost without a CORS preflight.
+        origin = request.headers.get("Origin")
+        return request.headers.get("Sec-Fetch-Site") != "cross-site" and (
+            origin is None or urlsplit(origin).hostname in local_hosts
+        )
+    except ValueError:
+        return False
+
+
+@router.post("/auth/import")
+async def import_roster(request: Request, response: Response):
+    if not roster_import_allowed(request):
+        raise HTTPException(status_code=403, detail="请在本机导入或提供管理员令牌。")
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="名单文件超过大小限制。")
+        body.extend(chunk)
+    try:
+        records = await run_in_threadpool(read_roster, request.headers.get("Content-Type", ""), bytes(body))
+    except RosterFormatError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    majors = (await run_in_threadpool(get_data, request)).majors_catalog.majors
+    response.headers["Cache-Control"] = "no-store"
+    return await run_in_threadpool(request.app.state.student_auth.import_records, records, majors)
+
+
+@router.post("/auth/login")
+def student_login(payload: StudentLogin, request: Request, response: Response):
+    check_auth_rate_limit(request, f"login:{payload.student_id.strip()}")
+    login = request.app.state.student_auth.login(payload.student_id, payload.password)
+    if not login:
+        raise HTTPException(status_code=401, detail="学号或密码错误。")
+    response.headers["Cache-Control"] = "no-store"
+    return login
+
+
+@router.get("/auth/me")
+def student_me(request: Request, response: Response):
+    token = bearer_token(request)
+    student = request.app.state.student_auth.me(token) if token else None
+    response.headers["Cache-Control"] = "no-store"
+    return {"authenticated": student is not None, "student": student}
+
+
+@router.post("/auth/logout")
+def student_logout(request: Request):
+    if token := bearer_token(request):
+        request.app.state.student_auth.logout(token)
+    return {"authenticated": False}
+
+
+@router.post("/auth/change-password")
+def student_change_password(payload: StudentPasswordChange, request: Request, response: Response):
+    token = bearer_token(request)
+    check_auth_rate_limit(request, f"pw:{token[:12]}")
+    student = (request.app.state.student_auth.change_password(token, payload.current_password, payload.new_password)
+               if token else None)
+    if not student:
+        raise HTTPException(status_code=401, detail="会话已失效或当前密码错误。")
+    response.headers["Cache-Control"] = "no-store"
+    return {"authenticated": True, "student": student}
+
+
+@router.get("/auth/roster/summary")
+def roster_summary(request: Request, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return request.app.state.student_auth.summary()
+
+
+@router.get("/auth/template")
+def roster_template():
+    return Response(content=template_csv(), media_type="text/csv",
+                    headers={"Content-Disposition": 'attachment; filename="suda-roster-template.csv"'})
 
 
 def require_major(major_id: str, data: DataSnapshot) -> MajorPlan:
@@ -130,9 +250,14 @@ def lab_email(payload: EmailDraftRequest, request: Request, data: Data):
 
 @router.get("/outlets", response_model=list[OutletItem])
 def list_outlets(data: Data, major_id: str = "", category: str = "", q: str = "", industry_sector: str = "", skill: str = "",
-                 degree_preference: str = "", cross_major_difficulty: str = "", suzhou_ecosystem_fit: str = ""):
-    return filter_outlets(data, major_id, category, q, industry_sector, skill,
-                          degree_preference, cross_major_difficulty, suzhou_ecosystem_fit)
+                 degree_preference: str = "", cross_major_difficulty: str = "", suzhou_ecosystem_fit: str = "",
+                 ai_risk: AIRiskLevel | None = None, prioritize_major_id: str | None = None,
+                 strict_major: bool | None = None):
+    strict_id = (major_id or prioritize_major_id or "") if strict_major else (major_id if strict_major is None else "")
+    return filter_outlets(data, strict_id, category, q, industry_sector, skill,
+                          degree_preference, cross_major_difficulty, suzhou_ecosystem_fit,
+                          ai_risk=ai_risk or "", prioritize_major_id=prioritize_major_id or (
+                              major_id if strict_major is False else ""))
 
 
 @router.get("/outlets/{outlet_id}/resources", response_model=OutletResourcesResponse)
@@ -156,6 +281,32 @@ def whitelist(data: Data):
 @router.get("/policies", response_model=PoliciesBundle)
 def policies(data: Data):
     return data.policies
+
+
+@router.get("/graduate-programs", response_model=GraduateProgramsResponse)
+def graduate_programs(data: Data, college: str = "", degree_type: str = "", study_mode: str = "",
+                      discipline_category: str = "", uses_408: bool | None = None, math_level: str = "",
+                      major_id: str = "", strict_major: bool = False, q: str = ""):
+    programs = filter_graduate_programs(
+        data, college=college, degree_type=degree_type, study_mode=study_mode, discipline_category=discipline_category,
+        uses_408=uses_408, math_level=math_level, major_id=major_id, strict_major=strict_major, q=q,
+    )
+    return {**data.policies.graduate_programs, "programs": programs, "total": len(programs)}
+
+
+@router.get("/companies", response_model=list[YrdCompanyItem])
+def companies(data: Data, city: str = "", industry_sector: str = "", company_type: str = "",
+              discipline_cluster: str = "", major_id: str = "", strict_major: bool = False, q: str = ""):
+    return filter_yrd_companies(data, city=city, industry_sector=industry_sector, company_type=company_type,
+                                discipline_cluster=discipline_cluster, major_id=major_id, strict_major=strict_major, q=q)
+
+
+@router.get("/career-playbooks", response_model=CareerPlaybooksResponse)
+def career_playbooks(data: Data, major_id: str = ""):
+    catalog = data.career_playbooks
+    playbook_id = catalog.get("major_to_playbook_map", {}).get(major_id)
+    matched = next((row for row in catalog.get("playbooks", []) if row["playbook_id"] == playbook_id), None)
+    return {**catalog, "matched_playbook": matched}
 
 
 @router.get("/experiences")

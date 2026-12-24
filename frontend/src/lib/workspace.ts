@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import type { CompetitionTier, GoalType, PlannerResponse } from "@/types/api";
-import { safeStudentText } from "./privacy";
+import { redactActiveStudent, safeStudentText } from "./privacy";
 
 export const majors = [
   { id: "ai_2025", name: "人工智能" },
@@ -44,9 +44,9 @@ export interface Profile {
 }
 
 export function sanitizeProfile(profile: Profile): Profile {
-  const cleanText = (value: unknown) => typeof value === "string" ? safeStudentText(value) : undefined;
+  const cleanText = (value: unknown) => typeof value === "string" ? safeStudentText(redactActiveStudent(value)) : undefined;
   const cleanList = (values?: string[]) => Array.isArray(values)
-    ? values.filter((value) => typeof value === "string").map((value) => safeStudentText(value))
+    ? values.filter((value) => typeof value === "string").map((value) => safeStudentText(redactActiveStudent(value)))
     : undefined;
   return {
     ...profile,
@@ -367,7 +367,7 @@ export function toggleStoredCheck(previous: Record<string, string[]>, group: str
 }
 
 export async function copyStudentCard(text: string) {
-  await navigator.clipboard.writeText(safeStudentText(text));
+  await navigator.clipboard.writeText(safeStudentText(redactActiveStudent(text)));
 }
 
 export function useAchievements() {
@@ -420,7 +420,7 @@ export function useManualCredits() {
 
 export function buildStudyPlanMarkdown(profile: Profile, majorName: string, bookmarks: BookmarkItem[], completedCount: number, totalCredits: number) {
   const { direction, knownSkills, priorAchievements, interviewContext } = sanitizeProfile(profile);
-  const escape = (value: string) => safeStudentText(value).replace(/[\r\n]+/g, " ").replace(/[<>&]/g, (character) =>
+  const escape = (value: string) => safeStudentText(redactActiveStudent(value)).replace(/[\r\n]+/g, " ").replace(/[<>&]/g, (character) =>
     ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[character] ?? character)).replace(/[\\`*_{}\[\]]/g, "\\$&");
   const lines = ["# 东吴学途规划书", "", `**学籍** ${escape(majorName)} · ${grades[profile.grade - 1] ?? "本科"}`,
     `**目标** ${[...profile.goals.map((goal) => goalLabels[goal]), ...(profile.competition ? ["竞赛"] : [])].join("、") || "探索中"}`,

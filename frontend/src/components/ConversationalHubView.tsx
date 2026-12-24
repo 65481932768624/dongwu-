@@ -5,16 +5,20 @@ import { outletRequiredSkills } from "@/lib/matching";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { ArrowRight, Compass, Send, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
+import { redactActiveStudent } from "@/lib/privacy";
 import { goalLabels, grades, requestError, safeStudentText, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { AdvisorChatResponse, AdvisorIntake, AdvisorInterviewResponse, DirectionItem, GoalType, PolicyCard, PolicyTab } from "@/types/api";
-import { policyTabs } from "@/lib/policyNavigation";
+import { policyDisplayText, policyTabs } from "@/lib/policyNavigation";
 import { LabMatchInsight } from "./LabMatchInsight";
 import { ProvenanceBadge } from "./ProvenanceBadge";
 import { PersonaQuizLoader } from "./PersonaQuiz";
 import { BookmarkButton, BulletList, Failure, Loading, MajorPicker, PageHeading, Source, Tags } from "./WorkspaceUI";
 
-export type ResourceTarget = { view: "directions" | "outlets" | "labs" | "competitions" | "courses"; id: string; sectionId?: string; mode?: "all" | "skill_match" | "undecided_major_infer" }
-  | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string; jargon?: string }
+export type ResourceTarget = { view: "directions" | "labs" | "competitions" | "courses"; id: string; sectionId?: string; mode?: "all" | "skill_match" | "undecided_major_infer" }
+  | { view: "outlets"; id: string; risk?: import("@/types/api").AIRiskLevel }
+  | { view: "companies"; id: string; city?: string }
+  | { view: "career_playbooks"; id: string }
+  | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string; jargon?: string; exam408?: boolean }
   | { view: "play"; id: "simulator" | "quiz" | "debates"; debateId?: string; archetypeId?: string };
 export type ChatPrompt = { text: string; send?: boolean };
 
@@ -96,7 +100,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     const version = requestVersion.current;
     const session = profileSession?.current;
     const isCurrent = () => version === requestVersion.current && session === profileSession?.current;
-    const clean = (value: string) => safeStudentText(value, majorNames);
+    const clean = (value: string) => safeStudentText(redactActiveStudent(value), majorNames);
     const cleaned = clean(supplement.trim());
     const cleanList = (values: string[] = []) => values.map((value) => clean(value).slice(0, 100)).slice(0, 24);
     const safeIntake = { ...intake,
@@ -152,7 +156,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     const input = raw.trim();
     if (!input || inFlight.current) return;
     const version = requestVersion.current;
-    const cleaned = safeStudentText(input, majorNames);
+    const cleaned = safeStudentText(redactActiveStudent(input), majorNames);
     const question = cleaned.slice(0, 1200);
     const prior = retry ? turns.slice(0, -1) : turns;
     const pending = [...prior, { question }];
@@ -164,12 +168,12 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     try {
       let answer = await api.advisorChat({
         major_id: profile.major, grade: profile.grade, goals: profile.goals, message: question,
-        profile_context: [safeStudentText(profile.interviewContext ?? "", majorNames),
-          ...(profile.knownSkills?.length ? ["已会技能：" + profile.knownSkills.map((value) => safeStudentText(value, majorNames)).join("、")] : [])]
+        profile_context: [safeStudentText(redactActiveStudent(profile.interviewContext ?? ""), majorNames),
+          ...(profile.knownSkills?.length ? ["已会技能：" + profile.knownSkills.map((value) => safeStudentText(redactActiveStudent(value), majorNames)).join("、")] : [])]
           .filter(Boolean).join("\n").slice(0, 6000),
         history: prior.flatMap((turn) => turn.answer ? [
-          { role: "user" as const, content: turn.question },
-          { role: "assistant" as const, content: safeStudentText(turn.answer.reply, majorNames).slice(0, 6000) },
+          { role: "user" as const, content: safeStudentText(redactActiveStudent(turn.question), majorNames) },
+          { role: "assistant" as const, content: safeStudentText(redactActiveStudent(turn.answer.reply), majorNames).slice(0, 6000) },
         ] : []).slice(-24),
       });
       if (version !== requestVersion.current) return;
@@ -230,8 +234,8 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
 
   return <div hidden={!active} className="hub-layout">
     <PageHeading title="AI 引导访谈参谋" description="从年级、专业和兴趣出发，制定课程、岗位、科研与升学计划。" />
-    <dl className="knowledge-strip studio-panel">{[["143", "专业计分表"], ["260", "全专业岗位"], ["60", "全学科方向"],
-      ["210", "课题组"], ["175", "竞赛"], ["13", "政策专题"]].map(([number, label]) =>
+    <dl className="knowledge-strip studio-panel">{[["143", "专业计分表"], ["306", "全专业岗位"], ["60", "全学科方向"],
+      ["227", "研究生方向"], ["100", "实习企业"], ["14", "政策专题"]].map(([number, label]) =>
       <div key={label}><dt>{label}</dt><dd className="tabular-nums">{number}</dd></div>)}</dl>
     <nav className="section-tabs studio-panel" aria-label="参谋模式">
       <button type="button" aria-pressed={mode === "interview"} onClick={() => setMode("interview")}>{interviewLabel}</button>
@@ -370,11 +374,29 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   </div>;
 }
 
+function catalogTarget(link: NonNullable<AdvisorChatResponse["module_links"]>[number]): ResourceTarget | undefined {
+  const params = new URLSearchParams(link.url.split("?")[1]);
+  switch (link.module) {
+    case "graduate_programs": return { view: "grad_paths", id: "graduate_programs", exam408: params.get("uses_408") === "true" };
+    case "yrd_companies": return { view: "companies", id: "", city: params.get("city") ?? undefined };
+    case "career_playbooks": return { view: "career_playbooks", id: "" };
+    case "opc_startup": return { view: "awards_academies", id: "opc_startup" };
+    case "ai_risk": {
+      const risk = params.get("ai_risk");
+      return { view: "outlets", id: "", risk: risk === "高冲击预警" || risk === "中度重构" || risk === "低冲击高壁垒" ? risk : undefined };
+    }
+  }
+}
+
 function Reply({ answer, busy, onAsk, onOpen }: {
   answer: AdvisorChatResponse; busy: boolean; onAsk: (text: string) => void; onOpen: (target: ResourceTarget) => void;
 }) {
   const questions = answer.follow_up_questions?.length ? answer.follow_up_questions : answer.suggested_actions;
   const officialLines = new Set(answer.policy_cards.flatMap((card) => card.official_policy_text ? [card.title + "：" + card.official_policy_text] : []));
+  const catalogLinks = (answer.module_links ?? []).flatMap((link) => {
+    const target = catalogTarget(link);
+    return target ? [{ label: link.label, target, key: link.module }] : [];
+  });
   return <div className="space-y-5">
     {!!answer.top_three_actions?.length && <section className="core-actions space-y-2">
       <h3 className="section-title text-dongwu">三行核心行动置顶</h3>
@@ -389,8 +411,11 @@ function Reply({ answer, busy, onAsk, onOpen }: {
     {!!answer.excluded_notes?.length && <div className="studio-callout amber"><h3>已考虑你的排除偏好</h3>
       <BulletList items={answer.excluded_notes} /></div>}
     <p className="max-w-prose whitespace-pre-line text-sm leading-7">
-      {answer.reply.split("\n").map((line) => safeText(line, officialLines.has(line))).join("\n")}
+      {answer.reply.split("\n").map((line) => safeText(policyDisplayText(line), officialLines.has(line), officialLines.has(line))).join("\n")}
     </p>
+    {!!catalogLinks.length && <nav className="flex flex-wrap gap-2" aria-label="参谋推荐资源">
+      {catalogLinks.map(({ target, label, key }) => <ResourceButton key={key} onClick={() => onOpen(target)}>{label}</ResourceButton>)}
+    </nav>}
     {answer.skill_gap_summary && Object.keys(answer.skill_gap_summary).length > 0 &&
       <SkillGapSummary summary={answer.skill_gap_summary} />}
     {Boolean(answer.recommended_outlets?.length) && <section>
@@ -457,8 +482,8 @@ function Reply({ answer, busy, onAsk, onOpen }: {
         {answer.policy_cards.map((row, i) => {
           const target = policyTarget(row);
           return <article key={row.title + i} className="advisor-card">
-          <h4>{safeText(row.title)}</h4>
-          {answer.intent_mode !== "policy_guidance" && <p>{safeText(row.summary, Boolean(row.official_policy_text))}</p>}
+          <h4>{safeText(policyDisplayText(row.title))}</h4>
+          {answer.intent_mode !== "policy_guidance" && <p>{safeText(policyDisplayText(row.summary), Boolean(row.official_policy_text), Boolean(row.official_policy_text))}</p>}
           <ProvenanceBadge compact status={row.confidence_status} sourceUrl={row.source_url} collectedAt={row.collected_at} />
           <BookmarkButton item={{ type: "policy", id: target.id, title: row.title,
             policyView: target.view === "grad_paths" || target.view === "public_party" || target.view === "awards_academies" ? target.view : undefined,

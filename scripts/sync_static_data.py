@@ -37,8 +37,11 @@ from backend.app.engines.recommender import (
 )
 from backend.app.main import create_app
 from backend.app.routers.api import get_data
+from backend.app.schemas import CareerPlaybooksResponse, GraduateProgramsResponse, YrdCompanyItem
 from backend.app.experience_validation import complete_experiences
-from scripts.validate_data import validate_campus_calendar, validate_competitions, validate_outlet_rows, validate_policy_decoders
+from scripts.validate_data import (
+    validate_campus_calendar, validate_competitions, validate_outlet_rows, validate_policy_decoders, validate_v9_catalog,
+)
 
 
 def validate_release(data) -> None:
@@ -57,8 +60,13 @@ def validate_release(data) -> None:
     validate_policy_decoders(data.policies.policy_decoders, missing)
     validate_campus_calendar(data.policies.campus_calendar, missing)
     outlet_ids = validate_outlet_rows(outlets, "outlets", missing)
-    if len(outlet_ids) != 260 or len(set(outlet_ids)) != 260:
-        missing.append(f"unique outlets {len(set(outlet_ids))}/260")
+    if len(outlet_ids) < 300 or len(set(outlet_ids)) != len(outlet_ids):
+        missing.append(f"unique outlets {len(set(outlet_ids))}/{len(outlet_ids)} (minimum 300)")
+    company_rows = [row.model_dump() for row in data.yrd_companies]
+    validate_v9_catalog(data.policies.graduate_programs, "programs", GraduateProgramsResponse, "program_id", 227, missing)
+    validate_v9_catalog({"version": "9.0", "companies": company_rows}, "companies", YrdCompanyItem, "company_id", 100, missing)
+    validate_v9_catalog(data.career_playbooks, "playbooks", CareerPlaybooksResponse, "playbook_id", 6, missing,
+                        major_ids={row.major_id for row in data.majors_catalog.majors})
     if (set(data.majors) != {row.major_id for row in data.majors_catalog.majors}
             or any(not (plan.modules and plan.courses) for plan in data.majors.values())):
         missing.append("major plans")
@@ -74,13 +82,17 @@ def validate_release(data) -> None:
     if not data.intent_taxonomy.get("colloquial_synonyms"):
         missing.append("intent taxonomy")
     major_names = catalog_academic_names(data.majors_catalog.model_dump())
-    for section, payload in (
-        ("competitions", [row.model_dump() for row in data.competitions]),
-        ("outlets", outlets),
-        ("experiences", data.experiences),
+    for section, payload, scan_names, preserve_aid in (
+        ("competitions", [row.model_dump() for row in data.competitions], False, False),
+        ("outlets", outlets, True, False),
+        ("experiences", data.experiences, False, False),
+        ("suda_graduate_programs.json", data.policies.graduate_programs, True, True),
+        ("yrd_internship_companies.json", {"companies": company_rows}, True, False),
+        ("discipline_career_playbooks.json", data.career_playbooks, True, False),
     ):
         missing.extend(f"{section}.{path}: {message}" for path, _, message in catalog_privacy_issues(
-            payload, major_names=major_names if section == "outlets" else None))
+            payload, major_names=major_names, scan_names=scan_names,
+            preserve_scholarship=preserve_aid, catalog_name=section))
     if missing:
         raise ValueError("Incomplete static snapshot: " + ", ".join(missing))
 
@@ -109,13 +121,16 @@ def main() -> int:
         competitions = get("/competitions")
         whitelist_84 = get("/competitions/whitelist-84")
         policies = get("/policies")
+        graduate_programs = get("/graduate-programs")
+        yrd_companies = get("/companies")
+        career_playbooks = get("/career-playbooks")
         counselor = get("/counselor/overview")
         directions = get("/directions")
 
     detailed = [plan for plan in data.majors.values() if plan.has_detailed_dag]
     indexed_policies = policy_index(data.policies)
     snapshot = {
-        "version": "8.0",
+        "version": "9.0",
         "health": {
             "status": "ok",
             "llm_mode": "offline",
@@ -132,6 +147,9 @@ def main() -> int:
         "competitions": competitions,
         "whitelist_84": whitelist_84,
         "policies": policies,
+        "graduate_programs": graduate_programs,
+        "yrd_companies": yrd_companies,
+        "career_playbooks": career_playbooks,
         "experiences": data.experiences,
         "intent_taxonomy": data.intent_taxonomy,
         "counselor": counselor,

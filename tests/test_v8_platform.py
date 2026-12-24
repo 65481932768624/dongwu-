@@ -29,7 +29,7 @@ from test_v7_platform import HOOKS
 ROOT = Path(__file__).resolve().parents[1]
 FRESH_GRAD_FIELDS = {
     "target_grad_profile", "campus_exam_format", "must_pass_core", "resume_plus_points",
-    "not_required_for_fresh_grad", "recruitment_sources",
+    "not_required_for_fresh_grad", "recruitment_sources", "cohort_scope",
 }
 CALENDAR_CATEGORIES = {
     "选课学业", "保研", "考研", "竞赛大创", "就业实习", "考公选调", "党团奖助", "征兵入伍", "国际留学",
@@ -402,13 +402,13 @@ assert.equal(new Set(output.match(/^UID:.+$/gm)).size, 2);
 assert.ok(output.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
 """)
 
-    def test_p2_2_all_thirteen_policy_tabs_render_without_privacy_placeholders(self):
+    def test_p2_2_all_fourteen_policy_tabs_render_without_privacy_placeholders(self):
         self.run_frontend(r"""
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const { PolicyDecoder } = require('./src/components/PolicyDecoder');
 const guides = Object.values(snapshot.policies.policy_decoders.guides);
-assert.equal(guides.length, 13);
+assert.equal(guides.length, 14);
 for (const guide of guides) for (const grade of [1, 2, 3, 4, 5]) {
   for (const {term} of guide.jargon_buster) {
     const html = renderToStaticMarkup(React.createElement(PolicyDecoder, { guide, grade, initialTerm: term }));
@@ -445,7 +445,7 @@ assert.doesNotMatch(html, /稳选调|稳三等奖/);
     def test_policy_decoders_and_calendar(self):
         policies = self.get("/policies")
         decoders = policies["policy_decoders"]
-        self.assertEqual(len(decoders["guides"]), 13)
+        self.assertEqual(len(decoders["guides"]), 14)
         errors = []
         validate_policy_decoders(decoders, errors)
         for tab, guide in decoders["guides"].items():
@@ -453,8 +453,8 @@ assert.doesNotMatch(html, /稳选调|稳三等奖/);
                 self.assertEqual(len(guide["kpi_cards"]), 4)
                 self.assertTrue(all(len(row) == len(guide["comparison_table"]["columns"])
                                     for row in guide["comparison_table"]["rows"]))
-                self.assertIn(len(guide["required_materials_checklist"]), (5, 6))
-                self.assertEqual(len(guide["deep_faq"]), 5)
+                self.assertGreaterEqual(len(guide["required_materials_checklist"]), 6)
+                self.assertGreaterEqual(len(guide["deep_faq"]), 6)
                 self.assertIn(len(guide["jargon_buster"]), (7, 8))
 
         calendar = policies["campus_calendar"]
@@ -465,7 +465,7 @@ assert.doesNotMatch(html, /稳选调|稳三等奖/);
 
     def test_all_outlets_keep_fresh_grad_data_and_academic_labels(self):
         rows = self.get("/outlets")
-        self.assertEqual(len(rows), 260)
+        self.assertEqual(len(rows), 306)
         by_id = {row["outlet_id"]: row for row in rows}
         raw_rows = [row for shard in OUTLET_SHARDS
                     for row in read_json(ROOT / "data/pathways" / shard)["outlets"]]
@@ -476,7 +476,7 @@ assert.doesNotMatch(html, /稳选调|稳三等奖/);
                 requirements = row["fresh_grad_requirements"]
                 self.assertEqual(requirements.keys(), FRESH_GRAD_FIELDS | {"recruitment_source_links"})
                 self.assertTrue(all(requirements.values()))
-                self.assertEqual({key: requirements[key] for key in FRESH_GRAD_FIELDS}, raw["fresh_grad_requirements"])
+                self.assertEqual(requirements, raw["fresh_grad_requirements"])
                 self.assertEqual(requirements["recruitment_source_links"], recruitment_source_links(requirements["recruitment_sources"]))
                 for field in ("related_majors", "must_have_skills", "hard_skills_matrix"):
                     self.assertEqual(row[field], raw[field])
@@ -599,7 +599,7 @@ assert.doesNotMatch(html, /稳选调|稳三等奖/);
 
     def test_static_release_snapshot_and_invalid_records(self):
         snapshot = read_json(ROOT / "frontend/public/demo-snapshot.json")
-        self.assertEqual(snapshot["version"], "8.0")
+        self.assertEqual(snapshot["version"], "9.0")
         for section in ("policy_decoders", "campus_calendar"):
             self.assertEqual(snapshot["policies"][section], self.get("/policies")[section])
         self.assertEqual(snapshot["outlets"], self.get("/outlets"))

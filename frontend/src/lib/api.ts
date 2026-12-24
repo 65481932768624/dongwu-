@@ -19,6 +19,8 @@ import type {
   TaskItem,
   WhitelistCatalogMeta,
   V6Experiences,
+  CareerPlaybooksResponse, CompanyFilters, GraduateProgramFilters, GraduateProgramsResponse, YrdCompanyItem,
+  RosterSummaryResponse, StudentAccount, StudentImportResult,
 } from "@/types/api";
 
 import { completeExperiences, experienceError } from "./experienceValidation";
@@ -26,15 +28,28 @@ import { staticDemoApi } from "./staticDemo";
 import { sanitizeLabFilters } from "./privacy";
 
 const USE_STATIC = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
+const loadStaticAuth = () => import("./staticAuth").then((module) => module.staticAuth);
+const studentTokenKey = "soopath-student-session";
+
+function authHeaders(token = window.sessionStorage.getItem(studentTokenKey)): HeadersInit {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function catalogQuery(path: string, params: Record<string, string | boolean | undefined> = {}) {
+  const query = new URLSearchParams();
+  for (const [field, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") query.set(field, String(value));
+  }
+  return query.size ? `${path}?${query}` : path;
+}
 
 export function getApiBase(): string {
   const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
-    if (host !== "localhost" && host !== "127.0.0.1") {
-      return "/api/v1";
-    }
+    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return `http://${host}:8000/api/v1`;
+    return "/api/v1";
   }
   return "http://localhost:8000/api/v1";
 }
@@ -72,17 +87,21 @@ function errorDetail(body: unknown): string {
   return Array.from(new Set(errors)).slice(0, 3).join("。");
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function fetchApi(path: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  if (!(init?.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const res = await fetch(`${getApiBase()}${path}`, {
     ...init,
     signal: init?.signal ?? AbortSignal.timeout(15000),
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers || {}),
-    },
+    headers,
     cache: "no-store",
   });
   if (!res.ok) throw new ApiError(res.status, errorDetail(await res.json().catch(() => undefined)));
+  return res;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetchApi(path, init);
   return (await res.json()) as T;
 }
 
@@ -144,19 +163,17 @@ export const api = {
 
   listOutlets: (params?: OutletFilters) => {
     if (USE_STATIC) return staticDemoApi.listOutlets(params);
-    const qs = new URLSearchParams();
-    if (params?.major_id) qs.set("major_id", params.major_id);
-    if (params?.category) qs.set("category", params.category);
-    if (params?.industry_sector) qs.set("industry_sector", params.industry_sector);
-    if (params?.skill) qs.set("skill", params.skill);
-    for (const field of ["degree_preference", "cross_major_difficulty", "suzhou_ecosystem_fit"] as const) {
-      const value = params?.[field];
-      if (value) qs.set(field, value);
-    }
-    if (params?.q) qs.set("q", params.q);
-    const suffix = qs.toString() ? `?${qs.toString()}` : "";
-    return request<OutletItem[]>(`/outlets${suffix}`);
+    return request<OutletItem[]>(catalogQuery("/outlets", params));
   },
+
+  listGraduatePrograms: (params?: GraduateProgramFilters) => USE_STATIC ? staticDemoApi.listGraduatePrograms(params)
+    : request<GraduateProgramsResponse>(catalogQuery("/graduate-programs", params)),
+
+  listCompanies: (params?: CompanyFilters) => USE_STATIC ? staticDemoApi.listCompanies(params)
+    : request<YrdCompanyItem[]>(catalogQuery("/companies", params)),
+
+  getCareerPlaybooks: (majorId?: string) => USE_STATIC ? staticDemoApi.getCareerPlaybooks(majorId)
+    : request<CareerPlaybooksResponse>(catalogQuery("/career-playbooks", { major_id: majorId })),
 
   getOutletResources: (outletId: string) => USE_STATIC
     ? staticDemoApi.getOutletResources(outletId)
@@ -268,4 +285,57 @@ export const api = {
   },
   getCounselorOverview: (college = "") => USE_STATIC ? staticDemoApi.getCounselorOverview(college)
     : request<CounselorOverviewResponse>(`/counselor/overview${college ? "?" + new URLSearchParams({ college }) : ""}`),
+
+  studentAuth: {
+    async login(studentId: string, password: string): Promise<StudentAccount> {
+      if (USE_STATIC) return (await loadStaticAuth()).login(studentId, password);
+      const { token, student } = await request<{ token: string; student: StudentAccount }>("/auth/login", {
+        method: "POST", body: JSON.stringify({ student_id: studentId, password }),
+      });
+      window.sessionStorage.setItem(studentTokenKey, token);
+      return student;
+    },
+
+    async me(): Promise<StudentAccount | null> {
+      if (USE_STATIC) return (await loadStaticAuth()).me();
+      if (!window.sessionStorage.getItem(studentTokenKey)) return null;
+      const { student } = await request<{ authenticated: boolean; student: StudentAccount | null }>("/auth/me", { headers: authHeaders() });
+      if (!student) window.sessionStorage.removeItem(studentTokenKey);
+      return student;
+    },
+
+    async logout(): Promise<void> {
+      if (USE_STATIC) return (await loadStaticAuth()).logout();
+      const headers = authHeaders();
+      window.sessionStorage.removeItem(studentTokenKey);
+      await request("/auth/logout", { method: "POST", headers });
+    },
+
+    async changePassword(current: string, next: string): Promise<StudentAccount> {
+      if (USE_STATIC) return (await loadStaticAuth()).changePassword(current, next);
+      const { student } = await request<{ authenticated: boolean; student: StudentAccount }>("/auth/change-password", {
+        method: "POST", headers: authHeaders(), body: JSON.stringify({ current_password: current, new_password: next }),
+      });
+      return student;
+    },
+
+    async importRoster(file: File, adminToken = ""): Promise<StudentImportResult> {
+      if (USE_STATIC) return (await loadStaticAuth()).importRoster(file);
+      const body = new FormData();
+      body.set("file", file);
+      return request<StudentImportResult>("/auth/import", {
+        method: "POST", body, headers: authHeaders(adminToken.trim()), signal: AbortSignal.timeout(300000),
+      });
+    },
+
+    async rosterSummary(): Promise<RosterSummaryResponse> {
+      if (USE_STATIC) return (await loadStaticAuth()).rosterSummary();
+      return request<RosterSummaryResponse>("/auth/roster/summary");
+    },
+
+    async downloadTemplateCsv(): Promise<Blob> {
+      if (USE_STATIC) return (await loadStaticAuth()).downloadTemplateCsv();
+      return (await fetchApi("/auth/template")).blob();
+    },
+  },
 };

@@ -30,7 +30,12 @@ COMMERCIAL_SALARY = re.compile(
     re.IGNORECASE,
 )
 SALARY_BAND = r"(?<![a-z0-9.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k(?![a-z0-9])"
-EXPLICIT_PAY = re.compile(f"{COMMERCIAL_SALARY.pattern}|{SALARY_BAND}", re.IGNORECASE)
+COMMERCIAL_RATE_SHORTHAND = (
+    rf"(?<![a-z0-9.])\d+(?:\.\d+)?{PAY_MODIFIER}*(?:k|w)(?![a-z]){PAY_MODIFIER}*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)"
+    rf"|(?:每月|每年|按月|按年){PAY_MODIFIER}*\d+(?:\.\d+)?\s*(?:k|w)(?![a-z])"
+    rf"|(?<![a-z0-9.])\d+(?:\.\d+)?\s*万\s*(?:[/／每]\s*(?:月|年)|annually|monthly)"
+)
+EXPLICIT_PAY = re.compile(f"{COMMERCIAL_SALARY.pattern}|{SALARY_BAND}|{COMMERCIAL_RATE_SHORTHAND}", re.IGNORECASE)
 SALARY_TERMS = re.compile(
     EXPLICIT_PAY.pattern
     + rf"|\d+(?:\.\d+)?{PAY_MODIFIER}*(?:k|w|千|万|元|人民币){PAY_MODIFIER}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)",
@@ -95,11 +100,16 @@ BARE_PAY = re.compile(
     rf"(?:{PAY_CONTEXT.pattern})(?:期间|工资|待遇|发放|给到?|开到|可达|是|为|{PAY_MODIFIER})*{BARE_AMOUNT}", re.I
 )
 LEADING_AMOUNT = re.compile(rf"{PAY_MODIFIER}*(?:{AMOUNT.pattern}|{BARE_AMOUNT})", re.IGNORECASE)
-ACADEMIC_AID = re.compile(
+LEGACY_ACADEMIC_AID = re.compile(
     r"退役金|学费补偿|学费代偿|贷款代偿|补偿代偿|国奖|国励|国助|生源地贷款|校园地贷款|助学贷款|"
     r"家庭优待金|入伍奖励金|奖学金|助学金|困难补助|学费减免|资助标准|国家教育资助|勤工助学"
 )
-COMMERCIAL_CONTEXT = re.compile(r"薪|工\s*资|总包|年包|实习|转正|试用期|岗位|每小时|招聘|offer|开价|给到|月给|校招给|另外.*[/／每]月", re.I)
+ACADEMIC_AID = re.compile(
+    LEGACY_ACADEMIC_AID.pattern
+    + r"|学费|一次性(?:开业|创业)补贴|场地租金补贴|创业带动就业补贴|(?:创业)?(?:社会保险|社保)补贴"
+      r"|富民创业担保贷款|创业失败社保兜底|算力(?:券|补贴)|高质量数据集"
+)
+COMMERCIAL_CONTEXT = re.compile(r"薪|工\s*资|总包|年包|实习|转正|试用期|岗位|待遇|报酬|每小时|招聘|offer|开价|给到|月给|校招给|另外.*[/／每]月", re.I)
 PERIODIC_PAY = re.compile(
     r"(?:\d[\d,.]*\s*(?:[kw千万元块]|人民币)+|[零一二两三四五六七八九十百千万]+[元块万])"
     r"\s*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)", re.I
@@ -108,9 +118,12 @@ STATUTORY_CONTINUATION = re.compile(
     r"\s*(?:全日制在校)?退役士兵(?:学生)?(?:全部享受|享受|同步提高至|统一为)3700元(?:/生)?/年"
     r"|\s*(?:高校在)?2500[—–-]5000元(?:范围)?内分2[—–-]3档(?:评定)?"
 )
-OFFICIAL_STANDALONE_AMOUNT = re.compile(r"\s*(?:20000|3700|4500)元/年")
+OFFICIAL_STANDALONE_AMOUNT = re.compile(r"\s*(?:20,?000|3,?700|4,?500|8,?000|10,?000[—–-]18,?000)元/年")
+STATUTORY_ANNUAL_AMOUNT = re.compile(r"\d[\d,.]*(?:\s*[/—–-]\s*\d[\d,.]*)*\s*元\s*[/／]\s*(?:生\s*[/／]\s*)?年")
 STRUCTURED_MAJOR_FIELDS = frozenset({
     "related_majors", "suitable_majors", "major_name", "campus_foundations", "recommended_majors",
+    "suited_majors", "covered_major_examples", "related_undergrad_majors", "covered_colleges",
+    "college", "discipline_category",
 })
 
 ACADEMIC_FIELDS = {
@@ -120,6 +133,7 @@ ACADEMIC_FIELDS = {
 }
 OFFICIAL_AID_FILES = {
     "financial_aid_suda.json", "scholarships_suda.json", "military_service_suda.json", "policy_decoder_guides.json",
+    "suda_graduate_programs.json", "entrepreneurship_suda.json",
 }
 SALARY_REDACTION = "[相关内容已隐藏]"
 PHONE_REDACTION = "[已脱敏手机号]"
@@ -147,13 +161,15 @@ class Guardrail:
         self._lock = Lock()
 
     def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True,
-                    major_names=(), preserve_scholarship: bool = False, academic_field=None) -> tuple[str, bool]:
+                    major_names=(), preserve_scholarship: bool = False, academic_field=None,
+                    structured_names=(), statutory_cell: bool = False) -> tuple[str, bool]:
         normalized = normalize("NFKC", text)
         filtered = normalized
         student_ids = emails = names = 0
         if free_text:
             label = filtered.strip().strip("「」『』“”\\\"'").strip()
             if (STANDALONE_NAME.fullmatch(label) and label not in ACADEMIC_LABELS
+                    and not (filtered.strip() == label and label in structured_names)
                     and not (academic_field in STRUCTURED_MAJOR_FIELDS and filtered.strip() == label and label in major_names)):
                 filtered = NAME_REDACTION
                 names += 1
@@ -219,8 +235,12 @@ class Guardrail:
             detached_pay = previous_pay_context and bool(LEADING_AMOUNT.match(part.lstrip()))
             commercial = EXPLICIT_PAY.search(part) or COMMERCIAL_CONTEXT.search(part) or detached_pay
             # Structured aid fields may open with the canonical amount without repeating the label.
-            official_amount = preserve_scholarship and match.start() == 0 and OFFICIAL_STANDALONE_AMOUNT.fullmatch(part)
-            if not commercial and (ACADEMIC_AID.search(part) or STATUTORY_CONTINUATION.fullmatch(part) or official_amount):
+            official_amount = preserve_scholarship and (
+                (match.start() == 0 and OFFICIAL_STANDALONE_AMOUNT.fullmatch(part))
+                or (statutory_cell and STATUTORY_ANNUAL_AMOUNT.search(part))
+            )
+            aid_label = (ACADEMIC_AID if preserve_scholarship else LEGACY_ACADEMIC_AID).search(part)
+            if not commercial and (aid_label or STATUTORY_CONTINUATION.fullmatch(part) or official_amount):
                 previous_pay_context = False
                 return part
             pay_context = bool(PAY_CONTEXT.search(part))

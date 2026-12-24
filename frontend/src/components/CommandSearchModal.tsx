@@ -17,8 +17,9 @@ interface SearchRow {
 }
 
 async function loadIndex(): Promise<Record<string, SearchRow[]>> {
-  const [majors, labs, jobs, competitions, directions, policies, experiences] = await Promise.all([
+  const [majors, labs, jobs, competitions, directions, policies, experiences, graduate, companies] = await Promise.all([
     api.getMajorsCatalog(), api.listLabs(), api.listOutlets(), api.listCompetitions(), api.listDirections(), api.getPolicies(), api.getExperiences(),
+    api.listGraduatePrograms(), api.listCompanies(),
   ]);
   return {
     专业: majors.majors.map((row) => ({ title: row.major_name, detail: row.college, fields: [row.major_code, row.major_id],
@@ -26,9 +27,24 @@ async function loadIndex(): Promise<Record<string, SearchRow[]>> {
     课题组: labs.map((row) => ({ title: row.lab_name, detail: [row.advisor_name, row.college, row.campus].filter(Boolean).join(" · "),
       fields: [...row.research_directions, ...(row.secondary_campuses ?? []), ...Object.values(row.required_skills).flatMap((entry) => entry ?? [])],
       target: { view: "labs", id: row.lab_id } })),
-    岗位: jobs.map((row) => ({ title: row.title, detail: row.category, fields: [row.role_summary, row.industry_sector, row.degree_preference ?? "", row.suzhou_ecosystem_fit ?? "",
-      row.cross_major_difficulty ?? "", ...row.must_have_skills],
-      target: { view: "outlets", id: row.outlet_id } })),
+    岗位: [
+      { title: "工作岗位与 AI 预警（306 岗位）", detail: "就业岗位全库", fields: ["校招", "AI 冲击", "工作岗位"],
+        target: { view: "outlets", id: "" } },
+      ...jobs.map((row): SearchRow => ({ title: row.title, detail: row.category,
+        fields: [row.role_summary, row.industry_sector, row.degree_preference ?? "", row.suzhou_ecosystem_fit ?? "",
+          row.cross_major_difficulty ?? "", row.ai_impact_warning?.risk_level ?? "", ...row.must_have_skills],
+        target: { view: "outlets", id: row.outlet_id } })),
+    ],
+    研究生方向: graduate.programs.map((row) => ({ title: row.program_name, detail: row.program_code + " · " + row.college,
+      fields: [row.degree_type, row.study_mode, ...row.preliminary_subjects, ...row.research_directions, ...row.related_undergrad_majors],
+      target: { view: "grad_paths", id: "graduate_programs", sectionId: row.program_id } })),
+    实习企业: [
+      { title: "江浙沪优质实习企业库（100 家）", detail: "企业目录", fields: ["长三角", "实习公司", "企业库"],
+        target: { view: "companies", id: "" } },
+      ...companies.map((row): SearchRow => ({ title: row.company_name, detail: row.city + " · " + row.district_or_park,
+        fields: [row.short_name, row.company_type, row.industry_sector, ...row.suited_majors, ...row.typical_intern_roles],
+        target: { view: "companies", id: row.company_id } })),
+    ],
     竞赛: competitions.map((row) => ({ title: row.name, detail: row.tier_label, fields: [...(row.aliases ?? []), ...row.required_skills, row.registration_window ?? "",
       row.hard_tech_track ?? "", row.tier_reason ?? "", row.tier],
       target: { view: "competitions", id: row.comp_id } })),
@@ -105,7 +121,7 @@ export function CommandSearchModal({ open, onClose, onOpen }: {
     <div className="space-y-3 p-4">
       <input ref={input} className="studio-input w-full" role="combobox" aria-label="检索苏大学途资源"
         aria-expanded={open} aria-controls={id} aria-autocomplete="list" aria-activedescendant={selected >= 0 ? `${id}-${selected}` : undefined}
-        value={query} autoComplete="off" placeholder="搜专业、导师、岗位、竞赛、政策、辩题或学途原型"
+        value={query} autoComplete="off" placeholder="搜专业、岗位、实习企业、导师、竞赛或政策"
         onChange={(event) => { setQuery(event.target.value); setActive(0); }} onKeyDown={keyboard} />
       {index.loading && !index.previous && <Loading label="正在载入全站索引…" />}
       {index.error && <Failure message={index.error} retry={index.retry} />}

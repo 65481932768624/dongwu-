@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 POLICY_TABS = {
     "domestic_kaoyan", "postgrad_recommendation", "study_abroad", "public_exams", "xuandiao", "grassroots",
     "military_service", "party_youth_league", "student_work_and_volunteer_strategy", "financial_aid",
-    "scholarships", "entrepreneurship", "all_advancement",
+    "scholarships", "entrepreneurship", "all_advancement", "opc_startup",
 }
 EXPERIENCE_MODULES = {
     "life_simulator", "persona_quiz", "crossroads_debates", "college_directory_and_campuses",
@@ -313,7 +313,7 @@ assert.equal(runState.find((value) => value?.events), progress);
         bundle = self.get("/policies")
         self.assertTrue({"military_service", "policy_decoders"} <= bundle["metadata"].keys())
         policy = bundle["military_service"]
-        self.assertEqual(len(policy["policy_highlights"]), 8)
+        self.assertEqual(len(policy["policy_highlights"]), 9)
         self.assertEqual(set(policy["detailed_summary"]), MILITARY_SECTIONS)
         indexed = [row for row in policy_index(self.data.policies) if row["policy_tab"] == "military_service"]
         self.assertEqual(len(indexed), 8)
@@ -466,13 +466,13 @@ assert.equal(runState.find((value) => value?.events), progress);
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             return result.stdout
 
-        self.assertIn("51 个 JSON 文件，0 个错误", run("scripts/validate_data.py"))
+        self.assertIn("54 个 JSON 文件，0 个错误", run("scripts/validate_data.py"))
         self.assertIn("SECURITY SCAN PASSED", run("scripts/security_scan.py"))
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "v6-snapshot.json"
             run("scripts/sync_static_data.py", "--output", str(output))
             snapshot = json.loads(output.read_text(encoding="utf-8"))
-        self.assertEqual(snapshot["version"], "8.0")
+        self.assertEqual(snapshot["version"], "9.0")
         self.assertEqual(len(snapshot["competitions"]), 175)
         self.assertTrue(all(row["campus"] for row in snapshot["labs"]))
         self.assertTrue(EXPERIENCE_MODULES <= snapshot["experiences"].keys())

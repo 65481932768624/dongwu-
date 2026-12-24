@@ -133,6 +133,15 @@ export type MajorCatalogFilters = { college?: string; discipline_category?: stri
 export type OutletFilters = {
   major_id?: string; category?: string; industry_sector?: string; skill?: string; q?: string;
   degree_preference?: string; cross_major_difficulty?: string; suzhou_ecosystem_fit?: string;
+  ai_risk?: AIRiskLevel; prioritize_major_id?: string; strict_major?: boolean;
+};
+export type GraduateProgramFilters = {
+  college?: string; degree_type?: string; study_mode?: string; discipline_category?: string;
+  uses_408?: boolean; math_level?: string; major_id?: string; strict_major?: boolean; q?: string;
+};
+export type CompanyFilters = {
+  city?: string; industry_sector?: string; company_type?: string; discipline_cluster?: string;
+  major_id?: string; strict_major?: boolean; q?: string;
 };
 export type CompetitionFilters = { tier?: string; major_id?: string; q?: string; hard_tech_track?: string };
 
@@ -243,9 +252,11 @@ export interface OutletResourcesResponse {
   matched_competitions: CompetitionItem[];
   matched_labs: LabItem[];
   matched_directions: DirectionItem[];
+  matched_companies: YrdCompanyItem[];
 }
 
 export interface FreshGradRequirements {
+  cohort_scope: string;
   target_grad_profile: string;
   campus_exam_format: string;
   must_pass_core: string[];
@@ -257,6 +268,7 @@ export interface FreshGradRequirements {
 
 export interface OutletItem extends Provenance {
   fresh_grad_requirements?: FreshGradRequirements | null;
+  ai_impact_warning?: AIImpactWarning | null;
   degree_preference?: string;
   degree_note?: string;
   cross_major_difficulty?: string;
@@ -286,6 +298,133 @@ export interface OutletItem extends Provenance {
   internship_timeline: string;
 }
 
+export type AIRiskLevel = "高冲击预警" | "中度重构" | "低冲击高壁垒";
+
+export interface AIImpactWarning {
+  risk_level: AIRiskLevel;
+  risk_score: 1 | 2 | 3 | 4 | 5;
+  summary: string;
+  replaceable_tasks: string[];
+  human_moat: string[];
+  ai_augmented_skills: string[];
+  fresh_grad_action: string;
+  evidence_source: string;
+}
+
+export interface GraduateProgramItem extends Provenance {
+  program_id: string;
+  college: string;
+  program_code: string;
+  program_name: string;
+  degree_type: "学术学位" | "专业学位";
+  study_mode: "全日制" | "非全日制" | "全日制与非全日制";
+  duration_years: string;
+  discipline_category: string;
+  preliminary_subjects: string[];
+  uses_national_408: boolean;
+  math_level: string;
+  reexam_subjects_or_focus: string;
+  research_directions: string[];
+  tuition_note: string;
+  exemption_baoyan_note: string;
+  cross_major_requirements: string;
+  recent_scoreline_note: string;
+  related_undergrad_majors: string[];
+}
+
+export interface DoctoralDisciplineItem {
+  discipline_code: string;
+  discipline_name: string;
+  degree_type: string;
+  college: string;
+  note: string;
+}
+
+export interface GraduateProgramsResponse extends Provenance {
+  version: string;
+  university: string;
+  authority: string;
+  official_url: string;
+  overview: Record<string, unknown>;
+  doctoral_disciplines_overview: DoctoralDisciplineItem[];
+  total: number;
+  colleges: string[];
+  programs: GraduateProgramItem[];
+}
+
+export interface YrdCompanyItem extends Provenance {
+  company_id: string;
+  company_name: string;
+  short_name: string;
+  city: string;
+  district_or_park: string;
+  company_type: string;
+  industry_sector: string;
+  discipline_clusters: string[];
+  suited_majors: string[];
+  typical_intern_roles: string[];
+  company_profile: string;
+  public_highlights: string[];
+  internship_mechanism: string;
+  application_windows: string[];
+  commute_from_suda_note: string;
+  official_careers_url: string;
+  public_channels: string[];
+}
+
+export interface CareerPlaybookItem extends Provenance {
+  playbook_id: string;
+  title: string;
+  subtitle: string;
+  market_reality_tag: string;
+  covered_colleges: string[];
+  covered_major_examples: string[];
+  why_standard_tech_flow_fails: string;
+  core_graduation_paths: { path_name: string; suitability: string; entry_hurdle: string; action_key: string }[];
+  four_year_custom_timeline: { grade: string; focus_theme: string; concrete_actions: string[]; avoid_trap: string }[];
+  cold_or_niche_major_breakthrough: {
+    headline: string;
+    tactics: { tactic_title: string; how_to_execute: string; real_pivot_roles: string[] }[];
+    opc_and_ai_angle: string;
+  };
+  key_certifications_or_portfolios: string[];
+  recommended_yrd_cities_and_hubs: string[];
+  anti_anxiety_reality_check: string;
+}
+
+export interface CareerPlaybooksResponse extends Provenance {
+  version: string;
+  university: string;
+  overview: string;
+  major_to_playbook_map: Record<string, string>;
+  playbooks: CareerPlaybookItem[];
+  matched_playbook: CareerPlaybookItem | null;
+}
+
+export interface StudentAccount {
+  student_id: string;
+  name: string;
+  major_id: string;
+  major_name: string;
+  class_name: string;
+  must_change_password: boolean;
+}
+
+export interface StudentImportResult {
+  imported: number;
+  updated: number;
+  skipped: number;
+  total_roster: number;
+  warnings: string[];
+  default_password_hint: string;
+}
+
+export interface RosterSummaryResponse {
+  total_students: number;
+  by_major: { major_id: string; major_name: string; count: number }[];
+  by_class_count: number;
+}
+
 export interface PoliciesBundle {
   military_service: Record<string, unknown>;
   policy_decoders: PolicyDecoders;
@@ -300,12 +439,13 @@ export interface PoliciesBundle {
   party_youth_league: Record<string, unknown>;
   study_abroad: Record<string, unknown>;
   scholarships_note: string;
+  graduate_programs: Omit<GraduateProgramsResponse, "total" | "colleges">;
   metadata: Partial<Record<PolicyBundleKey, Provenance>>;
 }
 
 export type PolicyBundleKey = "military_service" | "policy_decoders" | "financial_aid" | "campus_calendar" | "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
 export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy"
-  | "domestic_kaoyan" | "public_exams" | "xuandiao" | "grassroots";
+  | "domestic_kaoyan" | "public_exams" | "xuandiao" | "grassroots" | "opc_startup" | "graduate_programs";
 
 export interface CalendarEvent extends Provenance {
   event_id: string;
@@ -530,6 +670,7 @@ export interface AdvisorChatResponse {
   recommended_outlets: OutletItem[];
   recommended_labs: LabItem[];
   recommended_competitions: CompetitionItem[];
+  module_links?: { module: string; label: string; url: string }[];
   policy_cards: PolicyCard[];
 }
 
@@ -620,6 +761,30 @@ export interface ReviewItem extends Provenance {
   reasons: string[];
 }
 
+export interface PolicyEligibilityCondition {
+  condition_name: string;
+  exact_requirement: string;
+  quantitative_threshold: string;
+  veto_or_note: string;
+  applies_to: string;
+}
+
+export interface PolicySubPolicyEntry {
+  sub_policy_title: string;
+  official_basis: string;
+  core_benefit_or_goal: string;
+  exact_conditions: string;
+  key_numbers_or_quota: string;
+  how_to_apply: string;
+  common_trap: string;
+}
+
+export interface PolicyPlainScenario {
+  student_profile: string;
+  can_apply_verdict: string;
+  step_by_step_explanation: string;
+}
+
 export interface PolicyDecoderGuide {
   tab_id: PolicyTab;
   headline: string;
@@ -632,6 +797,9 @@ export interface PolicyDecoderGuide {
   comparison_table?: { title: string; columns: string[]; rows: string[][] };
   required_materials_checklist?: string[];
   deep_faq?: Array<{ q: string; a: string }>;
+  eligibility_conditions_matrix: PolicyEligibilityCondition[];
+  sub_policies_encyclopedia: PolicySubPolicyEntry[];
+  plain_language_scenarios: PolicyPlainScenario[];
 }
 
 export interface PolicyDecoders {

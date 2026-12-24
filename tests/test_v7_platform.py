@@ -173,7 +173,7 @@ class V7PlatformTests(unittest.TestCase):
 
     def test_all_outlets_survive_guardrails_and_loading(self):
         rows = self.get("/outlets")
-        self.assertEqual(len(rows), 260)
+        self.assertEqual(len(rows), 306)
         loaded = {row.outlet_id: row.model_dump() for row in self.data.outlets}
         self.assertEqual(loaded, {row["outlet_id"]: row for row in rows})
         checked = set()
@@ -383,7 +383,7 @@ class V7PlatformTests(unittest.TestCase):
 
     def test_static_snapshot_matches_live_v7_catalogs(self):
         snapshot = read_json(ROOT / "frontend/public/demo-snapshot.json")
-        self.assertEqual(snapshot["version"], "8.0")
+        self.assertEqual(snapshot["version"], "9.0")
         for section in ("competitions", "outlets", "experiences"):
             with self.subTest(section=section):
                 self.assertEqual(snapshot[section], self.get(f"/{section}"))

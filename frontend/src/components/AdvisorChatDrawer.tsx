@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUp, BookOpen, PanelRightClose, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
+import { redactActiveStudent } from "@/lib/privacy";
 import { grades, majorName, offlineModel, requestError, safeStudentText, safeText, type Profile } from "@/lib/workspace";
 import type { AdvisorChatResponse } from "@/types/api";
 import { CorrectionContext, disclaimer, Failure, Loading, Modal, Source } from "./WorkspaceUI";
@@ -26,16 +27,16 @@ export function AdvisorChatDrawer({ open, onClose, profile, onPlan }: {
 
   async function send(message: string) {
     if (!message.trim() || pending) return;
-    const question = safeStudentText(message.trim());
+    const question = safeStudentText(redactActiveStudent(message.trim()));
     setPending(question);
     setInput("");
     setError("");
     try {
       const answer = await api.advisorChat({
         major_id: profile.major, grade: profile.grade, goals: profile.goals, message: question.slice(0, 1200),
-        profile_context: safeStudentText(profile.interviewContext ?? "").slice(0, 6000),
+        profile_context: safeStudentText(redactActiveStudent(profile.interviewContext ?? "")).slice(0, 6000),
         history: turns.slice(-4).flatMap((turn) => [
-          { role: "user", content: safeStudentText(turn.question) }, { role: "assistant", content: safeStudentText(turn.answer.reply) },
+          { role: "user", content: safeStudentText(redactActiveStudent(turn.question)) }, { role: "assistant", content: safeStudentText(redactActiveStudent(turn.answer.reply)) },
         ]),
       });
       setTurns((old) => [...old, { question, answer: {

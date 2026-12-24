@@ -4,8 +4,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { checklistItemKey, grades, safeStudentText, usePolicyMaterials } from "@/lib/workspace";
 import type { PolicyDecoderGuide } from "@/types/api";
+import { CatalogFacts } from "./V9CatalogUI";
+import { policyDisplayText } from "@/lib/policyNavigation";
 
-const policyText = (value: string) => safeStudentText(value, undefined, true);
+const policyText = (value: string) => safeStudentText(policyDisplayText(value), undefined, true);
+const aidText = (value: string, label: string) => safeStudentText(policyDisplayText(value), undefined, true,
+  /学费|奖学金|助学金|助学贷款|国助|国奖|国励|退役金|租金补贴|创业补贴|社保补贴|算力券/.test(label) &&
+  !/薪|工资|实习|转正|试用期|岗位|待遇|报酬|招聘|offer/i.test(label));
+
+function scenarioTone(verdict: string) {
+  if (/暂不能|暂不符合|直接丧失|高危警示|好险及时发现/.test(verdict)) return ["dongwu", "暂不符合/需补条件"];
+  if (/条件受限|终核|最稳|务必分清|跑出付费客户/.test(verdict)) return ["ginkgo", "条件受限/注意互斥"];
+  return ["pine", "可以申请"];
+}
 
 export function PolicyDecoder({ guide, grade, initialTerm, overviewHighlights }: {
   guide: PolicyDecoderGuide; grade?: number; initialTerm?: string; overviewHighlights?: ReactNode;
@@ -22,6 +33,9 @@ export function PolicyDecoder({ guide, grade, initialTerm, overviewHighlights }:
   const table = guide.comparison_table;
   const materials = guide.required_materials_checklist ?? [];
   const faq = guide.deep_faq ?? [];
+  const conditions = guide.eligibility_conditions_matrix ?? [];
+  const subPolicies = guide.sub_policies_encyclopedia ?? [];
+  const scenarios = guide.plain_language_scenarios ?? [];
   const materialKey = (item: string) => guide.tab_id + ":" + checklistItemKey(item);
   const count = materials.filter((item) => checks[materialKey(item)]).length;
 
@@ -33,6 +47,9 @@ export function PolicyDecoder({ guide, grade, initialTerm, overviewHighlights }:
   }, [initialTerm]);
 
   const sections = [
+    ["eligibility", "硬性申报条件与门槛总表", conditions.length > 0],
+    ["encyclopedia", "细分政策全覆盖百科", subPolicies.length > 0],
+    ["scenarios", "大白话真实情境对照", scenarios.length > 0],
     ["personas", "按年级决策", Boolean(persona)], ["comparison", "多轨对比表", Boolean(table)],
     ["journey", "闯关路线", true], ["materials", "必备材料清单", materials.length > 0],
     ["pitfalls", "5大避坑", true], ["jargon", "黑话词典", true], ["faq", "高频深问", faq.length > 0],
@@ -43,7 +60,7 @@ export function PolicyDecoder({ guide, grade, initialTerm, overviewHighlights }:
       <h2 className="v8-headline">{policyText(guide.headline)}</h2>
       {!!guide.kpi_cards?.length && <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {guide.kpi_cards.map(({ label, value, note, tone }) => <div className="v8-kpi" data-tone={tone} key={label}>
-          <dt>{policyText(label)}</dt><dd className="v8-metric">{policyText(value)}</dd><dd>{policyText(note)}</dd>
+          <dt>{policyText(label)}</dt><dd className="v8-metric">{aidText(value, label)}</dd><dd>{aidText(note, label)}</dd>
         </div>)}
       </dl>}
       <p className="max-w-[76ch] text-sm leading-7 sm:text-base">{policyText(guide.plain_tldr.what_is_it)}</p>
@@ -61,6 +78,51 @@ export function PolicyDecoder({ guide, grade, initialTerm, overviewHighlights }:
         if (official instanceof HTMLDetailsElement) official.open = true;
       }}>{label}</a>)}
     </nav>
+
+    {!!conditions.length && <section id="policy-eligibility" className="studio-panel v8-panel v8-anchor space-y-3">
+      <h3 className="section-title" id="policy-eligibility-title">硬性申报条件与门槛总表</h3>
+      <div className="table-scroll" role="region" tabIndex={0} aria-labelledby="policy-eligibility-title">
+        <table className="studio-table v9-policy-matrix">
+          <thead><tr>{["条件项目", "具体要求", "量化硬门槛", "一票否决 / 例外提示", "适用人群"]
+            .map((label) => <th scope="col" key={label}>{label}</th>)}</tr></thead>
+          <tbody>{conditions.map((row, index) => <tr key={index}>
+            <th scope="row">{policyText(row.condition_name)}</th>
+            <td>{aidText(row.exact_requirement, row.condition_name)}</td>
+            <td className="v9-threshold">{aidText(row.quantitative_threshold, row.condition_name)}</td>
+            <td>{policyText(row.veto_or_note)}</td><td>{policyText(row.applies_to)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </section>}
+
+    {!!subPolicies.length && <section id="policy-encyclopedia" className="studio-panel v8-panel v8-anchor space-y-3">
+      <h3 className="section-title">细分政策全覆盖百科</h3>
+      <div className="v9-card-grid">{subPolicies.map((row, index) => <article className="v8-action space-y-3" key={index}>
+        <h4 className="font-semibold">{policyText(row.sub_policy_title)}</h4>
+        <CatalogFacts fields={[
+          ["政策依据", policyText(row.official_basis)],
+          ["核心目标与资助/作用", aidText(row.core_benefit_or_goal, row.sub_policy_title)],
+          ["必须满足的条件", aidText(row.exact_conditions, row.sub_policy_title)],
+          ["核心数字与名额口径", aidText(row.key_numbers_or_quota, row.sub_policy_title)],
+          ["申请办理方式", policyText(row.how_to_apply)],
+          ["高频避坑点", policyText(row.common_trap)],
+        ]} />
+      </article>)}</div>
+    </section>}
+
+    {!!scenarios.length && <section id="policy-scenarios" className="studio-panel v8-panel v8-anchor space-y-3">
+      <h3 className="section-title">大白话真实情境对照</h3>
+      <div className="v9-card-grid">{scenarios.map((row, index) => {
+        const [tone, verdict] = scenarioTone(row.can_apply_verdict);
+        return <article className="v8-action space-y-3" key={index}>
+          <span className={"studio-tag studio-tag-" + tone}>{verdict}</span>
+          <h4 className="font-semibold">{policyText(row.student_profile)}</h4>
+          {row.can_apply_verdict !== verdict && <p className="font-semibold">{policyText(row.can_apply_verdict)}</p>}
+          {row.step_by_step_explanation.split(/(?<=[。！？])\s*(?=第[一二三四五六七八九十]步|下一步)/).map((step, i) =>
+            <p key={i}>{policyText(step)}</p>)}
+        </article>;
+      })}</div>
+    </section>}
 
     {persona && <section id="policy-personas" className="studio-panel v8-panel v8-anchor space-y-4">
       <h3 className="section-title">按年级决策</h3>
@@ -83,7 +145,7 @@ export function PolicyDecoder({ guide, grade, initialTerm, overviewHighlights }:
         <table className="studio-table v8-table min-w-[32rem]" aria-labelledby="policy-comparison-title">
           <thead><tr>{table.columns.map((column) => <th key={column} scope="col">{policyText(column)}</th>)}</tr></thead>
           <tbody>{table.rows.map(([label, ...cells], index) => <tr key={index}>
-            <th scope="row">{policyText(label)}</th>{cells.map((cell, column) => <td key={column}>{policyText(cell)}</td>)}
+            <th scope="row">{policyText(label)}</th>{cells.map((cell, column) => <td key={column}>{aidText(cell, label)}</td>)}
           </tr>)}</tbody>
         </table>
       </div>
@@ -144,7 +206,7 @@ export function PolicyDecoder({ guide, grade, initialTerm, overviewHighlights }:
       <h3 className="section-title">高频深问</h3>
       {faq.map(({ q, a }, index) => <details className="v8-details rounded-panel border border-stone" key={q} open={index === 0}>
         <summary><strong className="flex-1">{policyText(q)}</strong><ChevronDown aria-hidden="true" size={17} /></summary>
-        <p className="px-4 pb-4 text-sm leading-7 text-ink-secondary">{policyText(a)}</p>
+        <p className="px-4 pb-4 text-sm leading-7 text-ink-secondary">{aidText(a, q)}</p>
       </details>)}
     </section>}
   </section>;

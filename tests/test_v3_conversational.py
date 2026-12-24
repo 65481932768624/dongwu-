@@ -38,7 +38,7 @@ class ConversationalUpgradeTest(unittest.TestCase):
         self.assertEqual(len(catalog["directions"]), 60)
         self.assertEqual(len(catalog["domain_groups"]), 17)
         self.assertEqual(len(self.get("/majors")), 143)
-        self.assertEqual(len(self.get("/outlets")), 260)
+        self.assertEqual(len(self.get("/outlets")), 306)
         labs = self.get("/labs")
         self.assertEqual(len({row["lab_id"] for row in labs}), 210)
         self.assertEqual(len({row["college"] for row in labs}), 29)
@@ -108,12 +108,12 @@ class ConversationalUpgradeTest(unittest.TestCase):
         self.assertEqual(set(bundle["metadata"]), {
             "advancement", "all_advancement", "party_youth_league", "study_abroad", "scholarships", "entrepreneurship",
             "curriculum_credit_rules", "financial_aid", "campus_calendar",
-            "military_service", "policy_decoders",
+            "military_service", "policy_decoders", "graduate_programs",
         })
         self.assertEqual(len(bundle["all_advancement"]["sections"]), 6)
         self.assertEqual(len(bundle["party_youth_league"]["party_membership"]["five_stages"]), 5)
-        self.assertEqual(len(bundle["study_abroad"]["overseas_grad_tracks"]), 4)
-        self.assertEqual(len(bundle["scholarships"]), 7)
+        self.assertEqual(len(bundle["study_abroad"]["overseas_grad_tracks"]), 5)
+        self.assertEqual(len(bundle["scholarships"]), 8)
         for question, tab, phrase in (
             ("研支团和行政保研有什么区别？", "postgrad_recommendation", "行政专项保研"),
             ("退役士兵考研需要什么材料？", "exams", "退役大学生士兵专项"),

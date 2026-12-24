@@ -391,7 +391,8 @@ def fresh_grad_search_fields(outlet: OutletItem) -> tuple[str, ...]:
 
 def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q: str = "",
                    industry_sector: str = "", skill: str = "", degree_preference: str = "",
-                   cross_major_difficulty: str = "", suzhou_ecosystem_fit: str = "") -> list[OutletItem]:
+                   cross_major_difficulty: str = "", suzhou_ecosystem_fit: str = "", *,
+                   ai_risk: str = "", prioritize_major_id: str = "") -> list[OutletItem]:
     major = next((row for row in data.majors_catalog.majors
                   if key(major_id) in (key(row.major_id), key(row.major_name))), None) or data.majors.get(major_id)
     matches = [outlet for outlet in data.outlets
@@ -402,11 +403,85 @@ def filter_outlets(data: DataSnapshot, major_id: str = "", category: str = "", q
                and (not key(degree_preference) or key(degree_preference) == key(outlet.degree_preference))
                and (not key(cross_major_difficulty) or key(cross_major_difficulty) == key(outlet.cross_major_difficulty))
                and (not key(suzhou_ecosystem_fit) or key(suzhou_ecosystem_fit) == key(outlet.suzhou_ecosystem_fit))
+               and (not ai_risk or outlet.ai_impact_warning and outlet.ai_impact_warning.risk_level == ai_risk)
                and contains(q, outlet.title, outlet.outlet_id, outlet.role_summary, outlet.category, outlet.industry_sector,
                             outlet.degree_note, outlet.suzhou_cluster_note, *outlet.daily_workflow, *outlet.career_ladder,
                             *outlet_skills(outlet), *outlet.related_majors, *outlet.jd_core_requirements,
                             *outlet.recommended_projects, *outlet.typical_employers, *fresh_grad_search_fields(outlet))]
-    return sorted(matches, key=lambda outlet: not contains(q, outlet.title))
+    priority = data.majors.get(prioritize_major_id)
+    return sorted(matches, key=lambda outlet: (
+        -major_fit(outlet.related_majors, prioritize_major_id, priority.major_name if priority else prioritize_major_id)
+        if prioritize_major_id else 0,
+        not contains(q, outlet.title),
+    ))
+
+
+def filter_graduate_programs(data: DataSnapshot, *, college="", degree_type="", study_mode="", discipline_category="",
+                             uses_408=None, math_level="", major_id="", strict_major=False, q=""):
+    rows = data.policies.graduate_programs.get("programs", [])
+    fit = catalog_major_rank(data, major_id)
+    matches = []
+    for row in rows:
+        if not all(not value or key(value) == key(row[field]) for field, value in (
+            ("college", college), ("degree_type", degree_type), ("discipline_category", discipline_category),
+            ("math_level", math_level),
+        )):
+            continue
+        mode = key(row["study_mode"])
+        if study_mode and key(study_mode) != mode and key(study_mode) not in mode.split("与"):
+            continue
+        if uses_408 is not None and uses_408 != row["uses_national_408"]:
+            continue
+        if not contains(q, row["program_name"], row["program_code"], row["program_id"], row["college"],
+                        *row["preliminary_subjects"], *row["research_directions"], *row["related_undergrad_majors"]):
+            continue
+        score = fit(row["related_undergrad_majors"])
+        if not (strict_major and major_id) or score:
+            matches.append((score, row))
+    return [row for _, row in sorted(matches, key=lambda match: -match[0])]
+
+
+def filter_yrd_companies(data: DataSnapshot, *, city="", industry_sector="", company_type="", discipline_cluster="",
+                         major_id="", strict_major=False, q=""):
+    fit = catalog_major_rank(data, major_id)
+    playbook_id = data.career_playbooks.get("major_to_playbook_map", {}).get(major_id, "") if major_id else ""
+    matches = []
+    for row in data.yrd_companies:
+        if not all(not value or key(value) == key(getattr(row, field)) for field, value in (
+            ("city", city), ("industry_sector", industry_sector), ("company_type", company_type),
+        )):
+            continue
+        if discipline_cluster and key(discipline_cluster) not in {key(cluster) for cluster in row.discipline_clusters}:
+            continue
+        if not contains(q, row.company_name, row.short_name, row.company_id, row.city, row.district_or_park,
+                        row.industry_sector, row.company_type, row.company_profile, *row.suited_majors,
+                        *row.typical_intern_roles, *row.public_highlights):
+            continue
+        score = fit(row.suited_majors)
+        if not score and playbook_id and key(playbook_id) in {key(cluster) for cluster in row.discipline_clusters}:
+            score = 1
+        if not (strict_major and major_id) or score:
+            matches.append((score, row))
+    return [row for _, row in sorted(matches, key=lambda match: -match[0])]
+
+
+def catalog_major_rank(data: DataSnapshot, major_id: str):
+    major = data.majors.get(major_id)
+    name = major.major_name if major else major_id
+    labels = {key(row.major_name) for row in data.majors_catalog.majors if row.major_id != major_id}
+    identity = {key(major_id), key(name)} - {""}
+
+    def score(related):
+        if not identity:
+            return 0
+        if related and key(related[0]) in identity:
+            return 5
+        if any(key(label) in identity for label in related):
+            return 4
+        # Keep informal aliases while respecting separate catalog entries such as the teacher-training track.
+        return major_fit([label for label in related if key(label) not in labels], major_id, name)
+
+    return score
 
 
 COMPETITION_ALIASES = {
@@ -453,6 +528,29 @@ def match_outlet_resources(outlet: OutletItem, data: DataSnapshot) -> OutletReso
     majors = {key(major) for major in outlet.related_majors if key(major)} - {"全专业", "全学科", "不限"}
     discipline = OUTLET_RESOURCE_SUBJECTS.get("语言服务与本地化" if "本地化" in topic else outlet.category)
 
+    playbook_map = data.career_playbooks.get("major_to_playbook_map", {})
+    if outlet.category == "公共管理与体制内" and not any(
+        key(row.major_name) in majors for row in data.majors_catalog.majors
+    ):
+        # Government hiring has no company employer. Find related internships in governance and compliance.
+        majors.update({"公共事业管理", "行政管理", "法学", "知识产权", "社会学", "社会工作"})
+    clusters = {playbook_map[row.major_id] for row in data.majors_catalog.majors
+                if row.major_id in playbook_map and {key(row.major_id), key(row.major_name)} & majors}
+    sector = key(outlet.industry_sector)
+    sector_tokens = tokens((outlet.industry_sector.replace("/", " ").replace("·", " "),))
+    companies = []
+    for company in data.yrd_companies:
+        overlap = len(majors & {key(major) for major in company.suited_majors})
+        cluster_fit = bool(clusters.intersection(company.discipline_clusters))
+        sector_fit = bool(sector and contains(sector, company.industry_sector))
+        role_tokens = tokens((company.industry_sector, *company.typical_intern_roles))
+        subject_fit = bool(discipline and discipline.search(key(" ".join(
+            (company.industry_sector, *company.typical_intern_roles)))))
+        score = (5 * min(3, overlap) + 5 * sector_fit + 4 * subject_fit
+                 + 3 * len(topic & role_tokens) + 2 * len(sector_tokens & role_tokens) + 2 * cluster_fit)
+        if score:
+            companies.append((score, company))
+
     def rank(rows, fields, limit, *, tiebreak=lambda row: 0):
         scored = []
         for row in rows:
@@ -490,6 +588,7 @@ def match_outlet_resources(outlet: OutletItem, data: DataSnapshot) -> OutletReso
              *DIRECTION_ALIASES.get(row.direction_id, ())),
             row.suitable_majors,
         ), 4),
+        matched_companies=[row for _, row in sorted(companies, key=lambda match: -match[0])[:6]],
     )
 
 

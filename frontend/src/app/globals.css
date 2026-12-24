@@ -512,3 +512,56 @@
 @media (prefers-reduced-motion: reduce) {
   .v8-details > summary svg { transition: none; }
 }
+
+@layer components {
+  .workspace-top .top-tools { @apply min-w-0 flex-wrap; }
+  .v9-student-trigger { @apply max-w-full text-left sm:max-w-[16rem]; }
+  .v9-student-trigger > span { @apply min-w-0; overflow-wrap: anywhere; }
+  .v9-auth, .v9-resource-card, .v9-policy-matrix, .v9-facts { overflow-wrap: anywhere; }
+  .v9-catalog-header { @apply border-t-2 border-t-lake; }
+  .v9-filters { @apply grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3; }
+  .v9-field { @apply grid min-w-0 content-start gap-1 text-sm font-semibold; }
+  .v9-field > .studio-input { @apply w-full min-w-0; }
+  .v9-chip-group { @apply min-w-0 space-y-1; }
+  .v9-chip-group legend, .v9-field-title { @apply mb-1 text-sm font-semibold text-ink; }
+  .v9-chip-group .filter-chip, .v9-auth .filter-chip { @apply min-h-9 max-w-full flex-wrap text-left; white-space: normal; }
+  .v9-card-grid { @apply grid min-w-0 gap-3 lg:grid-cols-2; }
+  .v9-resource-grid { @apply items-start; }
+  .v9-resource-card { @apply flex min-w-0 flex-col border-t-2 border-t-lake; }
+  .v9-resource-card:focus-visible { @apply outline outline-2 outline-offset-2 outline-lake; }
+  .v9-card-details { @apply rounded-chip border border-stone bg-canvas; }
+  .v9-card-details > .v9-facts { @apply px-3 pb-3; }
+  .v9-card-footer { @apply mt-auto flex min-w-0 flex-wrap items-start justify-between gap-2 border-t border-stone pt-3 text-sm; }
+  .v9-subjects { @apply flex flex-wrap gap-1.5; }
+  .v9-subjects li { @apply max-w-full text-left; }
+  .v9-facts { @apply grid min-w-0 gap-2 text-sm leading-6; }
+  .v9-facts > div { @apply min-w-0 border-b border-stone pb-2 last:border-b-0; }
+  .v9-facts dt { @apply font-semibold text-ink; }
+  .v9-facts dd { @apply text-ink-secondary; }
+  .v9-auth .v9-facts { @apply grid-cols-2; }
+  .v9-auth .v9-facts > div { @apply border-b-0; }
+  .v9-doctoral-table { min-width: 34rem; }
+  .v9-policy-matrix { min-width: 44rem; }
+  .v9-policy-matrix thead { @apply bg-lake-soft text-lake; }
+  .v9-policy-matrix :is(th, td) { @apply align-top; }
+  .v9-policy-matrix th:first-child { min-width: 7rem; }
+  .v9-policy-matrix th:last-child { min-width: 6rem; }
+  .v9-policy-matrix .v9-threshold { @apply font-bold text-dongwu; }
+  .v9-job-group { @apply border-b border-stone bg-lake-soft px-4 py-2 text-sm font-semibold text-lake; }
+  .v9-job-list { @apply max-w-full; overflow-wrap: anywhere; }
+  .v9-risk { white-space: normal; }
+  .v9-risk-panel { @apply min-w-0 border-t-2 text-sm leading-6; overflow-wrap: anywhere; }
+  .v9-risk-panel[data-tone="dongwu"] { @apply border-t-dongwu; }
+  .v9-risk-panel[data-tone="ginkgo"] { @apply border-t-ginkgo; }
+  .v9-risk-panel[data-tone="pine"] { @apply border-t-pine; }
+  .studio-callout.pine { @apply border-pine-border border-l-pine bg-pine-soft; }
+  .studio-callout.ginkgo { @apply border-ginkgo-border border-l-ginkgo bg-ginkgo-soft; }
+}
+
+@media (max-width: 767px) {
+  .workspace-top { position: relative; }
+  .workspace-top .v9-student-trigger { max-width: 100%; }
+  .v9-resource-card, .v9-auth { max-width: 100%; }
+  .v9-policy-matrix { min-width: 39rem; }
+  .v8-anchor, .job-detail { scroll-margin-top: 1rem; }
+}

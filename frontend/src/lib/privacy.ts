@@ -1,26 +1,28 @@
 import type { LabFilters } from "@/types/api";
 
 export function sanitizeLabFilters(params: LabFilters): LabFilters {
-  const cleanList = (values?: string[]) => values?.slice(0, 256).map((value) => safeStudentText(value).slice(0, 160));
+  const clean = (value: string) => safeStudentText(redactActiveStudent(value));
+  const cleanList = (values?: string[]) => values?.slice(0, 256).map((value) => clean(value).slice(0, 160));
   return {
     ...params,
-    campus: params.campus && safeStudentText(params.campus).slice(0, 160),
-    skill: params.skill && safeStudentText(params.skill).slice(0, 160),
-    q: params.q && safeStudentText(params.q).slice(0, 1200),
+    campus: params.campus && clean(params.campus).slice(0, 160),
+    skill: params.skill && clean(params.skill).slice(0, 160),
+    q: params.q && clean(params.q).slice(0, 1200),
     known_skills: cleanList(params.known_skills),
     completed_skills: cleanList(params.completed_skills),
     interests: cleanList(params.interests),
   };
 }
 
-export function safeText(value: string, preserveAid = false) {
+export function safeText(value: string, preserveAid = false, statutoryCell = false) {
   const modifier = String.raw`(?:约莫|大约|大概|大致|约为|约|将近|接近|左右|上下|[:=\s])`;
   const moneyStart = String.raw`[¥$￥\d零一二两三四五六七八九十百千万]`;
   const dayOrHour = String.raw`(?:天|日|小时|钟头|时|h(?:ou)?rs?\b|hours?\b|days?\b)`;
   const rateAmount = String.raw`(?:[¥$]\s*)?(?:\d[\d,.]*|[零一二两三四五六七八九十百千万]+)`;
   const rate = String.raw`(?<![a-z0-9])${rateAmount}\s*(?:人民币|元|块钱?|[kw千万元])?\s*[/／]\s*(?:${dayOrHour}|月|months?\b)|(?:日给|时给|日结|月结|每天|每日|每小时|按天给|按小时给|月给)\s*(?:给|发)?${modifier}*${rateAmount}\s*(?:元|块钱?|人民币|[kw千万元](?![a-z])|(?=$|[，。！？；,!?;）)]))|${rateAmount}\s*(?:元|块钱?|人民币)\s*(?:一|每)\s*(?:${dayOrHour}|个?月)|\b(?:day|daily|hourly|monthly)[ -]+(?:pay[ -]+)?rate\b|(?:日给|时给|日结|月结|按天给|按小时给|每天给|每小时给|每日给)\s*${modifier}*${rateAmount}`;
   const commercial = new RegExp(String.raw`薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|实习|税前|税后|基本|总)薪|授薪|带薪|工\s*资|薪金|薪俸|总包|年包|年终奖|劳务报酬|劳动报酬|(?:月|年|日)(?:收入|入账|入(?=${modifier}*${moneyStart}))|${rate}|\d+\s*薪|\b(?:salar(?:y|ies)|wages?|payroll|compensation|remuneration|stipends?|earnings|base\s*pay|take[- ]home pay|pay\s*(?:grade|band|range|rate|scale|package)|paid\s+per)\b|(?:到手|税前|税后)(?=${modifier}*${moneyStart})`, "i");
-  const explicitPay = new RegExp(commercial.source + String.raw`|(?<![a-z0-9.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k(?![a-z0-9])`, "i");
+  const commercialRateShorthand = String.raw`(?<![a-z0-9.])\d+(?:\.\d+)?${modifier}*(?:k|w)(?![a-z])${modifier}*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)|(?:每月|每年|按月|按年)${modifier}*\d+(?:\.\d+)?\s*(?:k|w)(?![a-z])|(?<![a-z0-9.])\d+(?:\.\d+)?\s*万\s*(?:[/／每]\s*(?:月|年)|annually|monthly)`;
+  const explicitPay = new RegExp(commercial.source + String.raw`|(?<![a-z0-9.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k(?![a-z0-9])|${commercialRateShorthand}`, "i");
   const restricted = new RegExp(explicitPay.source + String.raw`|\d+(?:\.\d+)?${modifier}*(?:k|w|千|万|元|人民币)${modifier}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)`, "i");
   const periodicPay = /(?:\d[\d,.]*\s*(?:[kw千万元块]|人民币)+|[零一二两三四五六七八九十百千万]+[元块万])\s*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)/i;
   const amount =
@@ -42,10 +44,14 @@ export function safeText(value: string, preserveAid = false) {
     const text = part;
     const detached = previousPay && leadingAmount.test(text.trimStart());
     const aid = /退役金|学费代偿|补偿代偿|国奖|国励|国助|生源地贷款|校园地贷款|家庭优待金|入伍奖励金|奖学金|助学金|助学贷款|困难补助|学费减免|学费补偿|贷款代偿|资助标准|国家教育资助|勤工助学/;
-    const commercial = explicitPay.test(text) || /薪|工\s*资|总包|年包|实习|转正|试用期|岗位|每小时|招聘|offer|开价|给到|月给|校招给|另外.*[/／每]月/i.test(text) || detached;
+    const officialAid = /学费|一次性(?:开业|创业)补贴|场地租金补贴|创业带动就业补贴|(?:社会保险|社保)补贴|富民创业担保贷款|创业失败社保兜底|算力(?:券|补贴)|高质量数据集/;
+    const commercial = explicitPay.test(text) || /薪|工\s*资|总包|年包|实习|转正|试用期|岗位|待遇|报酬|每小时|招聘|offer|开价|给到|月给|校招给|另外.*[/／每]月/i.test(text) || detached;
     const statutory = /^\s*(?:(?:全日制在校)?退役士兵(?:学生)?(?:全部享受|享受|同步提高至|统一为)3700元(?:\/生)?\/年|(?:高校在)?2500[—–-]5000元(?:范围)?内分2[—–-]3档(?:评定)?)$/;
-    const officialAmount = preserveAid && offset === 0 && /^\s*(?:20000|3700|4500)元\/年$/.test(text);
-    if (!commercial && (aid.test(text) || statutory.test(text) || officialAmount)) {
+    const officialAmount = preserveAid && (
+      (offset === 0 && /^\s*(?:20,?000|3,?700|4,?500|8,?000|10,?000[—–-]18,?000)元\/年$/.test(text)) ||
+      (statutoryCell && /\d[\d,.]*\s*元\s*[/／]\s*(?:生\s*[/／]\s*)?年/.test(text))
+    );
+    if (!commercial && (aid.test(text) || preserveAid && officialAid.test(text) || statutory.test(text) || officialAmount)) {
       previousPay = false;
       return part;
     }
@@ -84,7 +90,7 @@ export function isStandaloneStudentName(value: string, majorNames?: ReadonlySet<
   return standaloneName.test(label) && !academicLabels.has(label) && !majorNames?.has(label);
 }
 
-export function safeStudentText(value: string, majorNames?: ReadonlySet<string>, preserveAid = false) {
+export function safeStudentText(value: string, majorNames?: ReadonlySet<string>, preserveAid = false, statutoryCell = false) {
   if (isStandaloneStudentName(value, majorNames)) return "[已脱敏姓名]";
   const normalized = value.normalize("NFKC");
   const withoutContacts = normalized
@@ -114,11 +120,15 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>,
         ? match : `${intro}[已脱敏姓名]`
     )
     .replace(
-      /(?:各位|所有|全体|本科|大[一二三四]|新生|本校|在校|参军|迷茫|优秀|困难|退役|转专业)(?=同学)|((?:欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶])(?:(?!同学)[\u3400-\u9fff]){1,3})(?=同学)/g,
-      (match, name?: string) => name && !/[的们位名届级]|(?:各位|所有|全体|本科|大[一二三四]|新生|本校|在校|参军|迷茫|优秀|困难|退役|转专业)$/.test(name)
-        ? "[已脱敏姓名]" : match
+      new RegExp(String.raw`(?:各位|所有|全体|本科|大[一二三四]|新生|本校|在校|参军|迷茫|优秀|困难|退役|转专业)(?=同学)|((?:${commonSurname})(?:(?!同学)[\u3400-\u9fff]){1,3})(?=同学)`, "g"),
+      (match, name: string | undefined, offset: number, source: string) => {
+        const prefix = source.slice(Math.max(0, offset + match.length - 8), offset + match.length);
+        const academicSuffix = /(?:理工或经管|高分子|工程管理|冶金与力学|文商背景|英语强背景|文商跨转|非视觉方向|公共卫生)$/;
+        return name && !/[的们位名届级]|(?:各位|所有|全体|本科|大[一二三四]|新生|本校|在校|参军|迷茫|优秀|困难|退役|转专业)$/.test(name) && !academicSuffix.test(prefix)
+          ? "[已脱敏姓名]" : match;
+      }
     );
-  return safeText(cleaned === normalized ? value : cleaned, preserveAid);
+  return safeText(cleaned === normalized ? value : cleaned, preserveAid, statutoryCell);
 }
 
 const privateUrlKey = /email|mail|phone|mobile|tel|student.?id|name|token|secret|password|session|credential|auth|学号|姓名|邮箱|手机/i;
@@ -166,11 +176,40 @@ export interface CorrectionPayload {
   suggested_source_url?: string;
 }
 
+let activeStudent: { student_id: string; name: string } | null = null;
+
+export function setPrivateStudent(student: { student_id: string; name: string } | null) {
+  activeStudent = student && { student_id: student.student_id, name: student.name };
+}
+
+export function redactActiveStudent(value: string) {
+  if (!activeStudent) return value;
+  const rawFields: Array<[string, string, boolean]> = [
+    [activeStudent.student_id, "[已脱敏学号]", true],
+    [activeStudent.name, "[已脱敏姓名]", false],
+  ];
+  const fields = rawFields.sort(([a], [b]) => b.length - a.length);
+  const normalized = value.normalize("NFKC");
+  let cleaned = normalized;
+  for (const [field, label, isId] of fields) {
+    const trimmed = field.normalize("NFKC").trim();
+    if (!trimmed) continue;
+    const isAsciiToken = /^[A-Za-z0-9._-]+$/.test(trimmed);
+    if (isId && isAsciiToken && trimmed.length < 2) continue;
+    const literal = trimmed.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = isAsciiToken ? `(?<![A-Za-z0-9])${literal}(?![A-Za-z0-9])` : literal;
+    cleaned = cleaned.replace(new RegExp(pattern, "giu"), label);
+  }
+  return cleaned === normalized ? value : cleaned;
+}
+
 export function sanitizeCorrection(payload: CorrectionPayload, majorNames?: ReadonlySet<string>) {
-  const target = safeStudentText(payload.target_id.trim(), majorNames);
-  const description = safeStudentText(payload.issue_description.trim(), majorNames);
+  const target = safeStudentText(redactActiveStudent(payload.target_id.trim()), majorNames);
+  const description = safeStudentText(redactActiveStudent(payload.issue_description.trim()), majorNames);
   const type = safeStudentText(payload.target_type, majorNames);
-  const url = safeSourceUrl(payload.suggested_source_url?.trim() ?? "");
+  const source = payload.suggested_source_url?.trim() ?? "";
+  const decoded = decodedUrlPart(source.replaceAll("+", " "));
+  const url = redactActiveStudent(decoded) === decoded ? safeSourceUrl(source) : { url: "", passed: false, invalid: false };
   const passed = type === payload.target_type && target === payload.target_id.trim() && description === payload.issue_description.trim() && url.passed;
   return { passed, invalidUrl: Boolean(url.invalid), fields: {
     target_type: type, target_id: target.slice(0, 150),

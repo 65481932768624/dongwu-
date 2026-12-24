@@ -219,7 +219,7 @@ function interleave<T>(groups: T[][], getId: (row: T) => string): T[] {
 
 export function chatFromSnapshot(data: AdvisorCatalog, payload: AdvisorChatRequest): AdvisorChatResponse {
   const majorNames = new Set(data.majors_catalog.majors.map((row) => row.major_name));
-  const clean = (value: string, preserveAid = false) => safeStudentText(value, majorNames, preserveAid);
+  const clean = (value: string, preserveAid = false) => safeStudentText(value, majorNames, preserveAid, preserveAid);
   const message = clean(payload.message);
   const history = payload.history.map((turn) => ({ ...turn, content: clean(turn.content).slice(0, 6000) }));
   const context = clean(payload.profile_context ?? "").slice(0, 6000);
@@ -601,7 +601,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     goal_revision_pattern, level_pattern } = data.advisor.interview;
   const majors = data.majors_catalog.majors;
   const majorNames = new Set(majors.map((row) => row.major_name));
-  const clean = (value: string, preserveAid = false) => safeStudentText(value, majorNames, preserveAid);
+  const clean = (value: string, preserveAid = false) => safeStudentText(value, majorNames, preserveAid, preserveAid);
   const answer = clean(payload.user_input ?? "").slice(0, 1200).trim();
   const query = searchKey(answer);
   const selected = original.major_id ? majors.find((row) => searchKey(row.major_id) === searchKey(clean(original.major_id!))) : undefined;

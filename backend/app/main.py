@@ -10,13 +10,15 @@ from .data_loader import DataLoader
 from .llm.guardrail import Guardrail
 from .llm.provider import LLMProvider
 from .routers.api import CorrectionLog, router
+from .student_auth import StudentAuth
 
 
 def create_app(settings: Settings | None = None, *, correction_log_path: Path | None = None) -> FastAPI:
     settings = settings or Settings()
-    app = FastAPI(title="东吴学途参谋 SooPath Advisor", version="4.0")
+    app = FastAPI(title="东吴学途参谋 SooPath Advisor", version="9.0")
     app.state.settings = settings
     app.state.loader = DataLoader(settings.data_dir)
+    app.state.student_auth = StudentAuth(settings.student_db_path)
     app.state.guardrail = Guardrail()
     app.state.provider = LLMProvider(settings, app.state.guardrail)
     app.state.correction_log = CorrectionLog(correction_log_path or BACKEND_DIR / "corrections_log.jsonl")

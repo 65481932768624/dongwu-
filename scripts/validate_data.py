@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-v8.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
+v9.0 Data validation gate for 东吴学途参谋 (SooPath Advisor).
 Validates:
 - Valid JSON syntax across data/{majors,labs,competitions,pathways,policies}
 - Mandatory provenance fields (source_url, collected_at, confidence_status)
@@ -20,6 +20,9 @@ from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from typing import Any, List, Tuple
 from unicodedata import normalize
+from urllib.parse import urlsplit
+
+from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
@@ -32,13 +35,15 @@ from backend.app.catalog_privacy import catalog_academic_names, catalog_privacy_
 from backend.app.data_loader import MAJOR_CATALOG
 from backend.app.engines.advisor import policy_destination
 from backend.app.llm.guardrail import EMAIL, OFFICIAL_AID_FILES, Guardrail, PHONE, SALARY_REDACTION
-from backend.app.schemas import FreshGradRequirements
+from backend.app.schemas import (
+    AIImpactWarning, CareerPlaybooksResponse, FreshGradRequirements, GraduateProgramsResponse, YrdCompanyItem,
+)
 
 VALID_CONFIDENCE = {"已核实", "待核实", "未检索到"}
 POLICY_DECODER_TABS = {
     "domestic_kaoyan", "postgrad_recommendation", "study_abroad", "public_exams", "xuandiao", "grassroots",
     "military_service", "party_youth_league", "student_work_and_volunteer_strategy", "financial_aid",
-    "scholarships", "entrepreneurship", "all_advancement",
+    "scholarships", "entrepreneurship", "all_advancement", "opc_startup",
 }
 KPI_TONES = {"dongwu", "lake", "pine", "ginkgo"}
 CALENDAR_CATEGORIES = {"选课学业", "保研", "考研", "竞赛大创", "就业实习", "考公选调", "党团奖助", "征兵入伍", "国际留学"}
@@ -78,7 +83,7 @@ CATALOG_MODULES = {
 def scan_text_compliance(path: Path, data: Any, errors: List[str], *, major_names=None) -> None:
     rel = path.relative_to(ROOT)
     if is_student_catalog(path) or path.parent.name == "labs":
-        if path.parent.name == "pathways":
+        if path.parent.name in {"pathways", "policies"}:
             if major_names is None:
                 major_names = read_major_names()
         else:
@@ -87,7 +92,8 @@ def scan_text_compliance(path: Path, data: Any, errors: List[str], *, major_name
                       for location, category, message in catalog_privacy_issues(data, major_names=major_names,
                           preserve_scholarship=path.name in OFFICIAL_AID_FILES,
                           scan_names=path.parent.name in {"pathways", "policies"},
-                          verified_labs=(path.parent.name, path.name) == ("labs", "labs_suda.json")))
+                          verified_labs=(path.parent.name, path.name) == ("labs", "labs_suda.json"),
+                          catalog_name=path.name))
         return
     guardrail = Guardrail()
     official_aid = path.parent == DATA_DIR / "policies" and path.name in OFFICIAL_AID_FILES
@@ -254,6 +260,20 @@ def validate_outlet_rows(rows: Any, label: str, errors: List[str]) -> list[str]:
                 valid = nonempty_text if spec.annotation is str else nonempty_text_list
                 if not valid(fresh_grad.get(field)):
                     errors.append(f"[OUTLETS] {item}: 缺少有效 fresh_grad_requirements.{field}")
+            cohort_scope = fresh_grad.get("cohort_scope")
+            if isinstance(cohort_scope, str) and not (
+                re.search(r"2025\s*[–—-]\s*2028", cohort_scope)
+                or all(str(year) in cohort_scope for year in range(2025, 2029))
+            ):
+                errors.append(f"[OUTLETS] {item}: cohort_scope 必须覆盖 2025–2028 届")
+        try:
+            warning = AIImpactWarning.model_validate(row.get("ai_impact_warning"))
+            if not all(map(nonempty_text, (warning.summary, warning.fresh_grad_action, warning.evidence_source))) or not all(
+                map(nonempty_text_list, (warning.replaceable_tasks, warning.human_moat, warning.ai_augmented_skills))
+            ):
+                raise ValueError("blank warning field")
+        except ValueError:
+            errors.append(f"[OUTLETS] {item}: 缺少有效 ai_impact_warning")
         rounds = row.get("interview_rounds")
         if not has_rows(rounds, 3) or len(rounds) != 3 or any(
             not all(nonempty_text(stage.get(field)) for field in ("round", "focus"))
@@ -269,10 +289,10 @@ def validate_outlet_rows(rows: Any, label: str, errors: List[str]) -> list[str]:
 def validate_policy_decoders(data: Any, errors: List[str]) -> None:
     guides = data.get("guides") if isinstance(data, dict) else None
     if not isinstance(guides, dict) or guides.keys() != POLICY_DECODER_TABS:
-        errors.append("[POLICIES] policy_decoder_guides.json 必须包含全部 13 个政策标签")
+        errors.append("[POLICIES] policy_decoder_guides.json 必须包含全部 14 个政策标签")
         return
-    if data.get("version") != "8.0":
-        errors.append("[POLICIES] policy_decoder_guides.json 版本必须为 8.0")
+    if data.get("version") != "9.0":
+        errors.append("[POLICIES] policy_decoder_guides.json 版本必须为 9.0")
     for tab, guide in guides.items():
         if not isinstance(guide, dict):
             errors.append(f"[POLICIES] {tab}: 无效政策解读条目")
@@ -298,10 +318,80 @@ def validate_policy_decoders(data: Any, errors: List[str]) -> None:
                 errors.append(f"[POLICIES] {tab}: comparison_table 的每行必须与列宽一致")
         if not nonempty_text_list(guide.get("required_materials_checklist"), 4):
             errors.append(f"[POLICIES] {tab}: required_materials_checklist 至少需 4 项")
-        for field, minimum, keys in (("deep_faq", 4, ("q", "a")), ("jargon_buster", 7, ("term", "plain_meaning"))):
+        for field, minimum, keys in (
+            ("deep_faq", 4, ("q", "a")),
+            ("jargon_buster", 7, ("term", "plain_meaning")),
+            ("eligibility_conditions_matrix", 1, (
+                "condition_name", "exact_requirement", "quantitative_threshold", "veto_or_note", "applies_to")),
+            ("sub_policies_encyclopedia", 1, (
+                "sub_policy_title", "official_basis", "core_benefit_or_goal", "exact_conditions",
+                "key_numbers_or_quota", "how_to_apply", "common_trap")),
+            ("plain_language_scenarios", 3, ("student_profile", "can_apply_verdict", "step_by_step_explanation")),
+        ):
             rows = guide.get(field)
             if not has_rows(rows, minimum) or any(not all(nonempty_text(row.get(key)) for key in keys) for row in rows):
                 errors.append(f"[POLICIES] {tab}: {field} 至少需 {minimum} 条完整记录")
+
+
+def https_url(value) -> bool:
+    if not isinstance(value, str) or not value.startswith("https://") or any(char.isspace() for char in value):
+        return False
+    try:
+        return bool(urlsplit(value).hostname and Guardrail().filter_url(value, audit=False)[1])
+    except ValueError:
+        return False
+
+
+def validate_catalog_provenance(row, label, errors):
+    check_provenance(row, label, errors)
+    if not https_url(row.get("source_url")):
+        errors.append(f"[PROVENANCE] {label}: source_url 必须为有效 HTTPS URL")
+    try:
+        value = row.get("collected_at")
+        if date.fromisoformat(value).isoformat() != value:
+            raise ValueError
+    except (TypeError, ValueError):
+        errors.append(f"[PROVENANCE] {label}: collected_at 必须为 ISO 日期")
+
+
+def validate_v9_catalog(data, collection, model, id_field, minimum, errors, *, major_ids=()):
+    label = f"[V9] {collection}"
+    rows = data.get(collection) if isinstance(data, dict) else None
+    if not has_rows(rows, minimum):
+        errors.append(f"{label}: 至少需 {minimum} 条有效记录")
+        return 0
+    if data.get("version") != "9.0":
+        errors.append(f"{label}: 版本必须为 9.0")
+    ids = {row[id_field] for row in rows if nonempty_text(row.get(id_field))}
+    if len(ids) != len(rows):
+        errors.append(f"{label}: {id_field} 必须有效且唯一")
+    if collection == "companies":
+        for index, row in enumerate(rows):
+            try:
+                model.model_validate(row)
+            except ValidationError:
+                errors.append(f"{label}[{index}]: 企业字段结构无效")
+            if not https_url(row.get("official_careers_url")):
+                errors.append(f"{label}[{index}]: official_careers_url 必须为有效 HTTPS URL")
+    else:
+        try:
+            model.model_validate(data)
+        except ValidationError as exc:
+            errors.extend(f"{label}: {'.'.join(map(str, error['loc']))} 字段结构无效" for error in exc.errors())
+        validate_catalog_provenance(data, label, errors)
+    for index, row in enumerate(rows):
+        validate_catalog_provenance(row, f"{label}[{index}]", errors)
+    if collection == "programs":
+        if len({row["college"] for row in rows if nonempty_text(row.get("college"))}) != 29:
+            errors.append(f"{label}: 必须覆盖 29 个学院")
+        if not has_rows(data.get("doctoral_disciplines_overview"), 35):
+            errors.append(f"{label}: 缺少 35 个博士学位授权点")
+    if collection == "playbooks":
+        mapping = data.get("major_to_playbook_map")
+        if (len(rows) != 6 or not isinstance(mapping, dict) or set(mapping) != set(major_ids)
+                or len(mapping) != 143 or not all(map(nonempty_text, mapping.values())) or set(mapping.values()) != ids):
+            errors.append(f"{label}: 6 个求职攻略须覆盖全部 143 个专业")
+    return len(rows)
 
 
 def validate_campus_calendar(data: Any, errors: List[str]) -> None:
@@ -367,6 +457,7 @@ def main() -> int:
     detail_dags = set()
     deep_outlet_ids = []
     major_names = read_major_names()
+    major_ids = set()
 
     json_files = sorted(DATA_DIR.rglob("*.json"))
     if not json_files:
@@ -374,9 +465,11 @@ def main() -> int:
         return 1
     for name in ("competitions/core_competitions.json", "policies/military_service_suda.json",
                  "policies/policy_decoder_guides.json", "policies/campus_calendar_suda.json", "interactive/v6_experiences.json",
+                 "policies/suda_graduate_programs.json", "pathways/yrd_internship_companies.json",
+                 "pathways/discipline_career_playbooks.json",
                  *[f"pathways/{name}" for name in sorted(OUTLET_SHARDS)]):
         if DATA_DIR / name not in json_files:
-            errors.append(f"[SCHEMA] 缺少 v8.0 数据文件 {name}")
+            errors.append(f"[SCHEMA] 缺少 v9.0 数据文件 {name}")
 
     for jf in json_files:
         rel = jf.relative_to(DATA_DIR)
@@ -427,7 +520,13 @@ def main() -> int:
             if jf.name == "core_competitions.json":
                 validate_competitions(parsed.get("competitions") if isinstance(parsed, dict) else None, errors)
         elif top == "pathways":
-            count = validate_list_or_wrapped(jf, parsed, "outlets", errors)
+            if jf.name == "yrd_internship_companies.json":
+                count = validate_v9_catalog(parsed, "companies", YrdCompanyItem, "company_id", 100, errors)
+            elif jf.name == "discipline_career_playbooks.json":
+                count = validate_v9_catalog(parsed, "playbooks", CareerPlaybooksResponse, "playbook_id", 6, errors,
+                                            major_ids=major_ids)
+            else:
+                count = validate_list_or_wrapped(jf, parsed, "outlets", errors)
             if jf.name in OUTLET_SHARDS:
                 rows = parsed.get("outlets") if isinstance(parsed, dict) else parsed
                 deep_outlet_ids.extend(validate_outlet_rows(rows, jf.name, errors))
@@ -437,6 +536,9 @@ def main() -> int:
             count = validate_list_or_wrapped(jf, parsed, "scholarships", errors)
             if jf.name == "policy_decoder_guides.json":
                 validate_policy_decoders(parsed, errors)
+                count = len(parsed["guides"]) if isinstance(parsed, dict) and isinstance(parsed.get("guides"), dict) else 0
+            elif jf.name == "suda_graduate_programs.json":
+                count = validate_v9_catalog(parsed, "programs", GraduateProgramsResponse, "program_id", 227, errors)
             elif jf.name == "campus_calendar_suda.json":
                 validate_campus_calendar(parsed, errors)
                 if isinstance(parsed, dict) and isinstance(parsed.get("events"), list):
@@ -453,9 +555,9 @@ def main() -> int:
 
     if len(detail_dags - {None}) != 28 or detail_dags != catalog_dags:
         errors.append("[DAG] 目录标记必须与 28 个详细培养方案逐一对应")
-    if len(deep_outlet_ids) != 260 or len(set(deep_outlet_ids)) != 260:
-        errors.append("[OUTLETS] 四个岗位库分片必须合计包含 260 条唯一岗位")
-    print("=== 东吴学途参谋 v8.0 数据合规与结构校验报告 ===")
+    if len(deep_outlet_ids) < 300 or len(set(deep_outlet_ids)) != len(deep_outlet_ids):
+        errors.append("[OUTLETS] 四个岗位库分片必须合计包含至少 300 条唯一岗位")
+    print("=== 东吴学途参谋 v9.0 数据合规与结构校验报告 ===")
     for name, count in stats:
         print(f"  - {name}: {count} 条")
 

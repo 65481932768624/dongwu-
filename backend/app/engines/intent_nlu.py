@@ -31,9 +31,16 @@ POLICY_PATTERNS = {
     "party_youth_league": r"入党|入团|团推优|团籍|团组织|智慧团建",
     "study_abroad": r"留学|海外|交换生|校际交换|出国|访学|csc",
     "entrepreneurship": r"大创|双创|创新创业|孵化",
+    "opc_startup": r"(?<![a-z0-9])opc(?![a-z0-9])|一人公司|休学创业|算力券|词元券",
     "postgrad_recommendation": r"推免|保研|研支团|夏令营",
     "exams": r"考研|硕士研究生招生|考公|公务员|选调|西部计划|三支一扶|军队文职",
     "all_advancement": r"转专业|辅修|书院|双学位|学业预警|补考|重修|微专业",
+}
+MODULE_PATTERNS = {
+    "graduate_programs": r"研究生招生目录|研究生招生专业|研究生专业全库|研招(?:目录|专业)|硕士(?:招生目录|专业目录)",
+    "yrd_companies": r"(?:江浙沪|长三角).{0,8}实习|实习(?:企业|公司|单位)(?:库)?",
+    "ai_risk": r"ai\s*(?:冲击|风险|替代|取代)|高冲击预警|中度重构|低冲击高壁垒",
+    "career_playbooks": r"冷门专业.{0,10}(?:求职|就业|找工作|出路)|冷门(?:求职|就业)|分学科.{0,8}(?:求职|攻略)|求职攻略",
 }
 COMPETITION_SHORTCUTS = {
     "临床技能": ("临床", "技能"), "蓝桥": ("蓝桥杯",), "电赛": ("电子设计竞赛",),
@@ -244,6 +251,7 @@ def understand_query(message: str, data: DataSnapshot, *, major_id: str | None =
         signals.append("识别到校招面试备考需求")
     canonicals = list(dict.fromkeys(entry["canonical"] for entry in entries if entry["intent"] != "negative"))
     signals.extend(f"识别到：{label}" for label in canonicals[:5])
+    catalog_modules = [module for module, pattern in MODULE_PATTERNS.items() if re.search(pattern, masked)]
     return {
         "intents": list(dict.fromkeys([*(entry["intent"] for entry in entries),
                                       *(["competition"] if competition_ids else []),
@@ -251,7 +259,7 @@ def understand_query(message: str, data: DataSnapshot, *, major_id: str | None =
                                       *(["exploration"] if EXPLORE_PATTERN.search(text) else [])])),
         "canonical_intents": canonicals, "matched_phrases": [trigger for trigger, _ in hits],
         "keywords": collect(entries, "keywords"), "direction_ids": collect(entries, "direction_ids"),
-        "policy_tabs": tabs, "competition_ids": competition_ids, "competition_tracks": tracks,
+        "policy_tabs": tabs, "catalog_modules": catalog_modules, "competition_ids": competition_ids, "competition_tracks": tracks,
         "career_filters": career_filters, "excluded_career_filters": excluded_career_filters, "interview_prep": interview_prep,
         "excluded_tags": [row["constraint_id"] for row in constraints],
         "downweight_direction_ids": excluded_ids, "downweight_keywords": collect(constraints, "downweight_keywords"),

@@ -6,11 +6,12 @@ import { api } from "@/lib/api";
 import { copyStudentCard, majorName as defaultMajorName, safeText, toggleStoredCheck, useDebounced, useInterviewMastery, usePortfolioChecks, useRemote, useStoredState, type Profile } from "@/lib/workspace";
 import { explainOutletSkillMatches, freshGradReference, majorFit, majorKey, outletRequiredSkills } from "@/lib/matching";
 import { safeSourceUrl } from "@/lib/privacy";
-import type { CourseItem, OutletItem } from "@/types/api";
+import type { AIImpactWarning, AIRiskLevel, CourseItem, OutletFilters, OutletItem } from "@/types/api";
 import type { ResourceTarget } from "./ConversationalHubView";
 import { ScenarioFilters, matchesScenario } from "./ScenarioFilters";
 import { CompareButton, CompareTray, outletCompare, type CompareState } from "./CompareTray";
-import { AchievementContext, BookmarkButton, BulletList, DataNote, Empty, Failure, Loading, MajorPicker, Meter, Source, Tags } from "./WorkspaceUI";
+import { AchievementContext, BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, MajorPicker, Meter, Source, Tags } from "./WorkspaceUI";
+import { CatalogChips } from "./V9CatalogUI";
 
 const sectors: ReadonlyArray<readonly [string, RegExp]> = [
   ["软件互联网", /软件与后端/],
@@ -29,6 +30,8 @@ const matrixLabels = {
   must_have: "必备硬技能", tools_and_frameworks: "工具与框架", bonus_skills: "进阶加分", campus_foundations: "校内基础课",
 };
 const jobTabs = ["岗位全景与差距", "四年路线与作品集", "校招笔面试实战", "晋升通道与苏大资源联动"];
+const riskOptions = [["", "全部 AI 风险"], ["高冲击预警", "高冲击预警"], ["中度重构", "中度重构"], ["低冲击高壁垒", "低冲击高壁垒"]] as const;
+const riskTone: Record<AIRiskLevel, string> = { 高冲击预警: "dongwu", 中度重构: "ginkgo", 低冲击高壁垒: "pine" };
 type OpenResource = (target: ResourceTarget) => void;
 
 function DecisionBadges({ row, compact = false }: { row: OutletItem; compact?: boolean }) {
@@ -39,6 +42,13 @@ function DecisionBadges({ row, compact = false }: { row: OutletItem; compact?: b
     {row.cross_major_difficulty && (!compact || row.cross_major_difficulty === "跨专业友好") &&
       <span className="studio-tag studio-tag-ginkgo">{row.cross_major_difficulty}</span>}
     {region && (!compact || region === "苏州集群") && <span className="studio-tag studio-tag-pine">{region}</span>}
+    {row.ai_impact_warning && <RiskBadge warning={row.ai_impact_warning} />}
+  </span>;
+}
+
+function RiskBadge({ warning }: { warning: AIImpactWarning }) {
+  return <span className={"studio-tag v9-risk studio-tag-" + riskTone[warning.risk_level]}>
+    {warning.risk_level} · 风险值 {warning.risk_score}/5
   </span>;
 }
 
@@ -75,11 +85,13 @@ export function careerRadar(outlets: OutletItem[], id: string, name: string, sco
 const noCourses: CourseItem[] = [];
 const noSkills: string[] = [];
 
-export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profile.major), courses = noCourses, skills = noSkills, initialId, onAsk, onContext, onOpen, compare }: {
-  profile: Profile; majorName?: string; courses?: CourseItem[]; skills?: string[]; initialId?: string; onAsk: (text: string) => void; onContext: (text: string) => void;
+export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profile.major), courses = noCourses, skills = noSkills, initialId, initialRisk, onAsk, onContext, onOpen, compare }: {
+  profile: Profile; majorName?: string; courses?: CourseItem[]; skills?: string[]; initialId?: string; initialRisk?: AIRiskLevel; onAsk: (text: string) => void; onContext: (text: string) => void;
   onOpen: OpenResource; compare: CompareState;
 }) {
-  const [major, setMajor] = useState(initialId === "major" ? profile.major : "");
+  const [major, setMajor] = useState(profile.major);
+  const [strictMajor, setStrictMajor] = useState(false);
+  const [risk, setRisk] = useState<"" | AIRiskLevel>(initialRisk ?? "");
   const [selected, setSelected] = useState(initialId ?? "");
   const [sector, setSector] = useState("");
   const [industry, setIndustry] = useState("");
@@ -89,14 +101,21 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
   const [sort, setSort] = useState<"match" | "industry">("match");
   const [decisions, setDecisions] = useState({ degree_preference: "", cross_major_difficulty: "", suzhou_ecosystem_fit: "" });
   const detail = useRef<HTMLElement>(null);
-  const [focusId, setFocusId] = useState("");
-  const filters = { ...decisions, major_id: major, industry_sector: industry, q: useDebounced(keyword), skill: useDebounced(skill) };
+  const [focusId, setFocusId] = useState(initialId === "major" ? "" : initialId ?? "");
+  const majorCatalog = useRemote("career-majors", () => api.getMajorsCatalog());
+  const prioritizedName = majorCatalog.data?.majors.find((row) => row.major_id === major)?.major_name
+    ?? (major === profile.major ? majorName : defaultMajorName(major));
+  const filters: OutletFilters = { ...decisions, prioritize_major_id: major, strict_major: strictMajor, ai_risk: risk || undefined,
+    industry_sector: industry, q: useDebounced(keyword), skill: useDebounced(skill) };
   const filtered = Object.values(filters).some(Boolean);
   const results = useRemote(JSON.stringify(filters), () => api.listOutlets(filters), filtered);
   const all = useRemote("outlet-sectors", () => api.listOutlets());
   const listing = filtered ? results : all;
   const pattern = sectors.find(([label]) => label === sector)?.[1];
-  const outlets = (listing.data ?? []).filter((row) => (!pattern || pattern.test(row.category)) && matchesScenario(scenario, row));
+  const priorityFit = (row: OutletItem) => major ? disciplineFit(row, major, prioritizedName) : 0;
+  const isPriority = (row: OutletItem) => priorityFit(row) >= 2;
+  const outlets = (listing.data ?? []).filter((row) => (!pattern || pattern.test(row.category)) && matchesScenario(scenario, row)
+    && (!strictMajor || !major || priorityFit(row) >= 1));
   const industries = Array.from(new Set((all.data ?? []).filter((row) => !pattern || pattern.test(row.category))
     .map((row) => row.industry_sector).filter(Boolean))).sort();
   const sources = useMemo(() => {
@@ -118,12 +137,16 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
   const score = (row: OutletItem) => scores.get(row.outlet_id)?.percent ?? 0;
   const compositeScore = (row: OutletItem) => score(row) * 0.70 + fit(row) * 10;
   const rank = (a: OutletItem, b: OutletItem) => compositeScore(b) - compositeScore(a) || fit(b) - fit(a);
-  const qualifies = (row: OutletItem) => fit(row) > 0 || score(row) > 0;
   const radar = careerRadar(all.data ?? [], profile.major, majorName, score);
-  const matchingFilter = Boolean(filtered || sector || scenario);
-  const ranked = outlets.filter((row) => matchingFilter || qualifies(row) || row.outlet_id === selected).sort(rank);
-  const groups = sort === "match" ? [["", ranked] as const] :
-    Array.from(new Set(outlets.map((item) => item.category))).map((category) => [category, outlets.filter((row) => row.category === category)] as const);
+  const matchingFilter = Boolean(major !== profile.major || strictMajor || risk || industry || keyword || skill || sector || scenario
+    || Object.values(decisions).some(Boolean));
+  const ranked = [...outlets].sort((a, b) => priorityFit(b) - priorityFit(a) || rank(a, b));
+  const preferred = ranked.filter(isPriority);
+  const other = ranked.filter((row) => !isPriority(row));
+  const groups = major ? [
+    { id: "preferred", title: "本专业对口优先（" + preferred.length + " 个岗位）", rows: preferred, priority: true },
+    ...(!strictMajor ? [{ id: "other", title: "其他专业与跨界可看（" + other.length + " 个岗位）", rows: other, priority: false }] : []),
+  ] : [{ id: "all", title: "", rows: ranked, priority: false }];
   const { unlockBadge } = useContext(AchievementContext);
   const [milestones, updateMilestones, milestonesReady] = useStoredState<string[]>("soopath-career-milestones", []);
   function recordMilestone(id: string) {
@@ -137,8 +160,9 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
   useEffect(() => {
     if (milestones.includes("filtered") && milestones.includes("interview")) unlockBadge("career_ready");
   }, [milestones, unlockBadge]);
+  const firstGroup = preferred.length ? preferred : ranked;
   const outlet = outlets.find((row) => row.outlet_id === selected) ??
-    groups.flatMap(([, rows]) => rows).find((row) => profile.direction && row.title.includes(profile.direction)) ?? groups[0]?.[1][0];
+    firstGroup.find((row) => profile.direction && row.title.includes(profile.direction)) ?? firstGroup[0];
   const title = outlet?.title;
   useEffect(() => { if (title) onContext(title); }, [onContext, title]);
 
@@ -151,7 +175,7 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
 
   function pick(row: OutletItem, reset = false) {
     if (reset) {
-      setMajor(""); setSector(""); setIndustry(""); setScenario(""); setKeyword(""); setSkill("");
+      setMajor(profile.major); setStrictMajor(false); setRisk(""); setSector(""); setIndustry(""); setScenario(""); setKeyword(""); setSkill("");
       setDecisions({ degree_preference: "", cross_major_difficulty: "", suzhou_ecosystem_fit: "" });
     }
     setSelected(row.outlet_id);
@@ -165,13 +189,17 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
         <button type="button" className="filter-chip" aria-pressed={sort === "industry"} onClick={() => setSort("industry")}>按行业分类浏览</button>
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="岗位快筛">
-        <button className="filter-chip" type="button" aria-pressed={major === profile.major} onClick={() => setMajor(major === profile.major ? "" : profile.major)}>
-          仅看本专业对口{all.data ? "（" + all.data.filter((row) => fit(row) >= 2).length + "）" : ""}
-        </button>
+        {major && <>
+          <button type="button" className="filter-chip" aria-pressed={!strictMajor} onClick={() => setStrictMajor(false)}>
+            优先置顶（全库 306 岗位均可见）
+          </button>
+          <button type="button" className="filter-chip" aria-pressed={strictMajor} onClick={() => setStrictMajor(!strictMajor)}>仅看本专业对口</button>
+        </>}
         {([["degree_preference", "本科直通"], ["cross_major_difficulty", "跨专业友好"], ["suzhou_ecosystem_fit", "苏州优势集群"]] as const).map(([key, label]) =>
           <button className="filter-chip" type="button" key={key} aria-pressed={decisions[key] === label}
             onClick={() => setDecisions({ ...decisions, [key]: decisions[key] === label ? "" : label })}>{label}</button>)}
       </div>
+      <CatalogChips label="AI 冲击风险" value={risk} options={riskOptions} onChange={setRisk} />
       <ScenarioFilters value={scenario} onChange={setScenario} />
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <select className="studio-input min-w-0" aria-label="行业板块" value={sector} onChange={(event) => { setSector(event.target.value); setIndustry(""); }}>
@@ -192,8 +220,8 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
         <datalist id="roadmap-skills">{["Python", "SQL", "Java", "Unity", "FPGA", "Figma", "计量经济学", "法律检索"].map((item) =>
           <option key={item} value={item} />)}</datalist>
       </div>
-      <details open={major ? true : undefined}><summary className="mb-2 cursor-pointer text-sm font-medium">按关联专业筛选</summary>
-        <MajorPicker label="岗位关联专业" value={major} onChange={setMajor} allowAll />
+      <details><summary className="mb-2 cursor-pointer text-sm font-medium">按关联专业置顶/筛选{major ? " · " + prioritizedName : ""}</summary>
+        <MajorPicker label="岗位关联专业" value={major} onChange={(id) => { setMajor(id); setStrictMajor(false); setSelected(""); }} allowAll />
       </details>
     </section>
     {radar.length > 0 && <section className="studio-panel v7-stack">
@@ -209,16 +237,24 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
     {listing.data && !outlet && <Empty>暂无匹配岗位。可缩短关键词或调整行业、技能与专业筛选。</Empty>}
     {outlet && <div className="master-grid career-grid studio-panel">
       <nav aria-label="就业方向" className="master-list">
-        <div className="section-bar"><h2 className="section-title">岗位目录</h2><span className="text-xs text-ink-muted">{groups.reduce((total, [, rows]) => total + rows.length, 0)} 个岗位</span></div>
-        <div className="master-scroll">{groups.map(([category, rows]) => <div key={category}>
-          {category && <h3 className="border-b border-stone bg-canvas px-4 py-2 text-xs font-medium text-ink-muted">{safeText(category)}</h3>}
-          {rows.map((row) => <button className="master-option" aria-current={outlet.outlet_id === row.outlet_id ? "true" : undefined} key={row.outlet_id}
-            type="button" onClick={() => pick(row)}>
-            <span className="flex flex-wrap items-center justify-between gap-2"><span>{safeText(row.title)}</span>
-              {sources.size > 0 && <span className="studio-tag studio-tag-pine" aria-label={score(row) + "% 技能匹配，" + outletRequiredSkills(row).length + " 项必备技能"}>{score(row)}%</span>}</span>
-            <DecisionBadges row={row} compact />
-          </button>)}
-        </div>)}</div>
+        <div className="section-bar"><h2 className="section-title">岗位目录</h2><span className="text-xs text-ink-muted">{outlets.length} 个岗位</span></div>
+        <div className="master-scroll v9-job-list">{groups.map(({ id, title, rows, priority }) => {
+          const categories = sort === "industry" ? Array.from(new Set(rows.map((row) => row.category))) : [""];
+          return <div key={id}>
+            {title && <h3 className="v9-job-group">{title}</h3>}
+            {categories.map((category) => <div key={category}>
+              {category && <h4 className="border-b border-stone bg-canvas px-4 py-2 text-xs font-medium text-ink-muted">{safeText(category)}</h4>}
+              {rows.filter((row) => !category || row.category === category).map((row) =>
+                <button className="master-option" aria-current={outlet.outlet_id === row.outlet_id ? "true" : undefined} key={row.outlet_id}
+                  type="button" onClick={() => pick(row)}>
+                  <span className="flex flex-wrap items-center gap-2"><span>{safeText(row.title)}</span>
+                    {priority && <span className="studio-tag studio-tag-pine">本专业优先</span>}
+                    {sources.size > 0 && <span className="studio-tag studio-tag-pine" aria-label={score(row) + "% 技能匹配，" + outletRequiredSkills(row).length + " 项必备技能"}>{score(row)}%</span>}</span>
+                  <DecisionBadges row={row} compact />
+                </button>)}
+            </div>)}
+          </div>;
+        })}</div>
       </nav>
       <article ref={detail} tabIndex={-1} className="job-detail min-w-0 divide-y divide-stone">
         <header className="v7-stack">
@@ -246,6 +282,7 @@ export function FreshGradCard({ requirements }: { requirements: NonNullable<Outl
   return <section className="studio-panel policy-editorial v8-panel space-y-4" aria-label="应届生校招要求">
     <header className="space-y-2">
       <h3 className="section-title">应届生校招核心备考参考</h3>
+      {requirements.cohort_scope && <p className="studio-callout lake text-sm">{safeText(requirements.cohort_scope)}</p>}
       <p>{freshGradReference.slice(freshGradReference.indexOf("（") + 1, -1)}。</p>
       <div className="flex flex-wrap gap-2" aria-label="官方招聘核验入口">
         {requirements.recruitment_source_links.map(({ name, url }) => {
@@ -296,6 +333,19 @@ function JobCockpit({ outlet, match, sources, onOpen, onInterview }: {
       }}>{label}</button>)}</nav>
     {tab === 0 && <section className="v7-stack">
       <p className="text-sm leading-6">{safeText(outlet.role_summary)}</p>
+      {outlet.ai_impact_warning && <section className="studio-panel v8-panel v9-risk-panel space-y-3" data-tone={riskTone[outlet.ai_impact_warning.risk_level]}>
+        <div className="flex flex-wrap items-center gap-2"><h3 className="section-title">AI 冲击与岗位风险预警雷达</h3>
+          <RiskBadge warning={outlet.ai_impact_warning} /></div>
+        <p>{safeText(outlet.ai_impact_warning.summary)}</p>
+        <div className="grid gap-3 lg:grid-cols-3">
+          {([["易被 AI 替代任务", outlet.ai_impact_warning.replaceable_tasks],
+            ["人类不可替代壁垒", outlet.ai_impact_warning.human_moat],
+            ["AI 协同增值技能", outlet.ai_impact_warning.ai_augmented_skills]] as const).map(([label, items]) =>
+            <div className="v8-action" key={label}><h4 className="font-semibold">{label}</h4><BulletList items={items} /></div>)}
+        </div>
+        <div className="studio-callout lake"><h4>给苏大同学的防替代破局动作</h4><p>{safeText(outlet.ai_impact_warning.fresh_grad_action)}</p></div>
+        <p className="text-xs text-ink-secondary">评估依据 · {safeText(outlet.ai_impact_warning.evidence_source)}</p>
+      </section>}
       <h3 className="section-title">必备技能匹配 · {matched.length} / {required.length}</h3>
       <Meter value={percent} label="必备技能匹配率" />
       <div className="grid gap-3">
@@ -406,6 +456,15 @@ function JobResources({ outlet, onOpen }: { outlet: OutletItem; onOpen: OpenReso
     {links.loading && <Loading label="正在匹配苏大资源…" />}
     {links.error && <Failure message={links.error} retry={links.retry} />}
     {links.data && <>
+      {cards("江浙沪优质实习企业推荐", links.data.matched_companies.map((row) =>
+        <article className="studio-v7-card" key={row.company_id}>
+          <strong>{row.company_name}</strong><p>{row.city} · {row.district_or_park}</p>
+          <Tags items={row.typical_intern_roles} color="pine" />
+          <External url={row.official_careers_url}>官方校招/实习入口</External>
+          <button className="studio-button" type="button" onClick={() => onOpen({ view: "companies", id: row.company_id })}>
+            打开江浙沪优质实习企业库
+          </button>
+        </article>))}
       {cards("推荐冲刺竞赛", links.data.matched_competitions.map((row) =>
         <button className="studio-v7-card text-left" key={row.comp_id} type="button" onClick={() => onOpen({ view: "competitions", id: row.comp_id })}>
           <strong>{safeText(row.name)}</strong><Tags items={[row.tier, row.hard_tech_track ?? ""].filter(Boolean)} color={row.tier === "T0" ? "dongwu" : "lake"} />

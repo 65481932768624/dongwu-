@@ -1,0 +1,5232 @@
+{
+  "version": "9.0",
+  "collected_at": "2026-12-24",
+  "region": "江浙沪（长三角）",
+  "description": "面向苏州大学全学科本科生与研究生的江浙沪优质实习企业公开信息库，覆盖IT/AI、半导体制造、生物医药、新材料纺织、金融经管、律所咨询、传媒文旅、教育出版与建筑设计等全领域。",
+  "companies": [
+    {
+      "company_id": "yrd_sz_microsoft",
+      "company_name": "微软（中国）有限公司苏州分公司",
+      "short_name": "微软（苏州）",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 独墅湖科教创新区",
+      "company_type": "跨国科技巨头研发中心",
+      "industry_sector": "云计算与人工智能",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "人工智能",
+        "数据科学与大数据技术",
+        "电子信息工程",
+        "英语",
+        "工业设计"
+      ],
+      "typical_intern_roles": [
+        "软件开发工程师（SDE）实习生",
+        "人工智能与机器学习实习生",
+        "产品经理实习生",
+        "用户体验设计（UX）实习生",
+        "本地化与技术文档实习生"
+      ],
+      "company_profile": "微软亚太研发集团苏州园区于2013年正式启用，位于苏州工业园区独墅湖科教创新区，是微软在中国最重要的研发基地之一及海外发展迅速的创新中心。园区深度参与Azure云计算、Office办公套件、Bing搜索、人工智能、自然语言处理及硬件生态等全球核心产品的研发与工程交付，持续推进园区扩容与前沿技术生态建设。",
+      "public_highlights": [
+        "微软亚太研发集团在华核心研发基地之一，持续扩容建设三期园区",
+        "深度参与Azure、Office、Bing及AI大模型应用等全球核心产品研发",
+        "紧邻独墅湖高教区，与苏州大学及多所高校保持长期校企技术交流"
+      ],
+      "internship_mechanism": "实行全球统一的工程导师（Mentor）一对一带教机制，实习生直接进入真实产品研发或研究团队参与代码评审、需求设计及上线交付。暑期实习通常持续10—12周，日常实习建议3—6个月；表现优异者可进入校招Return Offer评审与直通考核通道。",
+      "application_windows": [
+        "春季暑期实习（1—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "距苏大独墅湖校区步行或骑行约10—20分钟，乘轨交2号线或公交直达，独墅湖校区学生通勤极为便捷。",
+      "official_careers_url": "https://careers.microsoft.com/",
+      "public_channels": [
+        "微软全球招聘官网",
+        "微软中国招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/校园宣讲会"
+      ],
+      "source_url": "https://careers.microsoft.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_huawei",
+      "company_name": "华为技术有限公司苏州研究所",
+      "short_name": "华为苏州研究所",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 桑田岛",
+      "company_type": "全球ICT与智能终端龙头研发机构",
+      "industry_sector": "ICT基础设施与智能计算",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "通信工程",
+        "电子信息工程",
+        "自动化",
+        "数学与应用数学",
+        "物理学"
+      ],
+      "typical_intern_roles": [
+        "通用软件开发实习生",
+        "算法工程师实习生",
+        "硬件/芯片工程实习生",
+        "测试开发实习生",
+        "技术服务与解决方案实习生"
+      ],
+      "company_profile": "华为苏州研究所位于苏州工业园区桑田岛区域，是华为面向华东及全球布局的重要研发中心之一。依托华为在信息与通信技术基础设施、云计算、智能终端及数字能源等领域的全球平台，苏研所聚集了大批软件架构、通信协议、人工智能与企业级业务研发团队，是苏南地区高校理工科人才的重要实习与科研合作载体。",
+      "public_highlights": [
+        "华为华东核心研发载体之一，位于桑田岛人工智能与科技研发集聚区",
+        "覆盖企业业务、云计算、智能软件、AI算法等多条核心研发管线",
+        "拥有完善的技术培训、导师制培养体系与开放校园技术竞赛活动"
+      ],
+      "internship_mechanism": "纳入华为全国“勇敢新世界”校招与实习生培养体系，配备业务专家与思想导师双轨辅导，参与真实版本开发、测试验证或研究课题。建议实习时长不少于2—3个月；暑期实习考核通过者可获得秋季校园招聘优先录用资格。",
+      "application_windows": [
+        "春季暑期实习（2—5月）",
+        "秋季校招（8—11月）",
+        "日常研究型实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "距苏大独墅湖校区乘轨交2号线直达桑田岛方向约20—30分钟，交通顺畅。",
+      "official_careers_url": "https://career.huawei.com/",
+      "public_channels": [
+        "华为官方招聘官网",
+        "华为招聘微信公众号",
+        "苏大就业信息网/91job",
+        "校园宣讲会与机考专场"
+      ],
+      "source_url": "https://career.huawei.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_aispeech",
+      "company_name": "思必驰科技股份有限公司",
+      "short_name": "思必驰",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 人工智能产业园",
+      "company_type": "对话式人工智能平台型科技企业",
+      "industry_sector": "人工智能与大模型",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "软件工程",
+        "电子信息工程",
+        "自动化",
+        "汉语言文学",
+        "外国语言文学"
+      ],
+      "typical_intern_roles": [
+        "语音与大模型算法实习生",
+        "嵌入式/后端开发实习生",
+        "AI产品经理实习生",
+        "语言学与语料标注策划实习生",
+        "解决方案实习生"
+      ],
+      "company_profile": "思必驰创立于2007年，总部位于苏州工业园区人工智能产业园，是国内知名的对话式人工智能平台型企业。公司布局“云+芯”全链路智能语音与语言大模型技术，核心方案广泛赋能智能汽车、智能家居、办公会议及数字政企等场景，构建了覆盖算法研发、自研语音芯片与行业应用落地的完整技术矩阵。",
+      "public_highlights": [
+        "总部扎根苏州人工智能产业园，布局“云+芯”全链路语音与大模型技术",
+        "拥有DFM行业大模型及智能车载、物联网终端等成熟商业化平台",
+        "兼具技术研发岗与自然语言语料/计算语言学交叉人文实习机会"
+      ],
+      "internship_mechanism": "采用项目制小团队带教模式，由一线算法或产品负责人直接指导，实习生参与模型训练优化、端侧部署测试或语料体系搭建。日常实习建议持续3—6个月，优秀实习生在秋招阶段可优先进入技术复试及转正评估。",
+      "application_windows": [
+        "春季实习与春招（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "距苏大独墅湖校区乘公交或轨交约20—30分钟，位于园区金鸡湖大道沿线，通勤便利。",
+      "official_careers_url": "https://aispeech.zhiye.com/Campus",
+      "public_channels": [
+        "思必驰官方招聘门户",
+        "官方招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/实习僧"
+      ],
+      "source_url": "https://www.aispeech.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_ly",
+      "company_name": "同程网络科技股份有限公司",
+      "short_name": "同程旅行",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 金鸡湖东/星湖街",
+      "company_type": "港股上市互联网文旅平台",
+      "industry_sector": "在线旅游与互联网平台",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "软件工程",
+        "数据科学与大数据技术",
+        "工商管理",
+        "市场营销",
+        "旅游管理",
+        "新闻传播学",
+        "统计学"
+      ],
+      "typical_intern_roles": [
+        "Java/前端开发实习生",
+        "数据分析与算法实习生",
+        "互联网产品运营实习生",
+        "新媒体内容与策划实习生",
+        "供应链与商务拓展实习生"
+      ],
+      "company_profile": "同程旅行是中国领先的在线旅游服务平台，总部位于苏州工业园区，并于香港联交所上市。公司依托机票、火车票、酒店住宿、景区门票及休闲度假等多元出行服务场景，打造了覆盖大众出行市场的数字化旅行生态，在苏州本地互联网企业中具备突出的技术研发与综合业务规模。",
+      "public_highlights": [
+        "总部位于苏州工业园区的港股上市头部在线旅游平台",
+        "业务横跨大数据、AI客服、出行供应链、内容营销与文旅生态",
+        "对苏大经管、文传、旅游管理及计算机专业本科生与研究生均开放丰富岗位"
+      ],
+      "internship_mechanism": "设立“程长计划”等青年人才培养与实习机制，配有清晰的新人入职课程与部门业务导师一对一带教。建议日常实习3—6个月、暑期实习至少2个月；实习期间完成阶段性述职且评定优秀者可获得校招直通或优先转正机会。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（8—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "距苏大独墅湖校区车程约15—25分钟，距天赐庄校区乘轨交1号线转公交约30—40分钟。",
+      "official_careers_url": "https://mhr.ly.com/recruit/portal/index.html",
+      "public_channels": [
+        "同程旅行招聘官网",
+        "同程旅行招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/实习僧"
+      ],
+      "source_url": "https://mhr.ly.com/recruit/portal/index.html",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_ecovacs",
+      "company_name": "科沃斯机器人股份有限公司",
+      "short_name": "科沃斯",
+      "city": "苏州",
+      "district_or_park": "苏州吴中区 · 郭巷/友翔路总部基地",
+      "company_type": "A股上市服务机器人龙头",
+      "industry_sector": "智能机器人与智能家电",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "自动化",
+        "机器人工程",
+        "机械工程",
+        "计算机科学与技术",
+        "工业设计",
+        "市场营销",
+        "国际经济与贸易"
+      ],
+      "typical_intern_roles": [
+        "SLAM与导航算法实习生",
+        "机械结构/硬件实习生",
+        "工业设计与视觉传达实习生",
+        "海外营销与电商运营实习生",
+        "供应链计划实习生"
+      ],
+      "company_profile": "科沃斯创立于1998年，总部位于苏州吴中区，并于上海证券交易所主板上市。集团旗下拥有科沃斯（ECOVACS）服务机器人与添可（TINECO）智能生活电器双品牌，长期深耕家庭及商用清洁机器人、智能烹饪及护理电器研发制造，产品远销全球众多国家和地区。",
+      "public_highlights": [
+        "A股上市全球服务机器人与高端智能生活电器龙头企业",
+        "拥有完整的机器人算法、电控、模具、工业设计与全球营销全链路体系",
+        "吴中区总部及研发基地距苏大天赐庄与独墅湖校区均较近"
+      ],
+      "internship_mechanism": "建立系统化的管培生与实习生双轨带教机制，提供机器人产品知识培训、跨部门协作实践及导师阶段性评估反馈。建议实习时长3—6个月；暑期及毕业学年实习表现突出者，可直接进入“科沃斯未来星”校招转正通道。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "距苏大独墅湖校区与天赐庄校区乘轨交或车程约25—35分钟，在苏南制造科技企业中通勤优势明显。",
+      "official_careers_url": "https://hr.ecovacs.cn/",
+      "public_channels": [
+        "科沃斯HR招聘官网",
+        "科沃斯招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://hr.ecovacs.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_dreame",
+      "company_name": "追觅科技（苏州）有限公司",
+      "short_name": "追觅科技",
+      "city": "苏州",
+      "district_or_park": "苏州吴中区 · 东太湖科技金融城/吴中总部",
+      "company_type": "全球化智能科技消费电子企业",
+      "industry_sector": "智能清洁与具身智能硬件",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "机械工程",
+        "自动化",
+        "电子信息工程",
+        "计算机科学与技术",
+        "工业设计",
+        "英语",
+        "法语/德语",
+        "市场营销"
+      ],
+      "typical_intern_roles": [
+        "高速电机/结构研发实习生",
+        "嵌入式与AI算法实习生",
+        "工业设计/CMF设计实习生",
+        "跨境电商与小语种海外运营实习生",
+        "品牌公关与内容实习生"
+      ],
+      "company_profile": "追觅科技创立于2017年，全球总部位于苏州吴中区，是聚焦高速数字马达、智能算法与流体力学等核心技术的全球化智能家电科技企业。产品覆盖智能扫地机器人、洗地机、无线吸尘器及个护家电等品类，广泛进入欧美、日韩、东南亚等百余个国家与地区市场。",
+      "public_highlights": [
+        "高速数字马达与智能算法驱动的苏州本土全球化科技独角兽代表",
+        "高度注重全球化出海，长期吸纳小语种、新闻传播及品牌设计人才",
+        "总部研发中心年轻化程度高，项目迭代节奏快、动手实践密度大"
+      ],
+      "internship_mechanism": "实施“追光者”校招与实习培养计划，强调实战课题驱动，实习生可在研发实验室、海外电商平台或设计中心直接参与产品全周期项目。建议实习时长3—6个月；通过答辩评估的实习生可获得秋招优先录用及转正机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州吴中区，距苏大天赐庄及独墅湖校区车程约25—40分钟，亦可通过轨交接驳抵达。",
+      "official_careers_url": "https://dreame.zhiye.com/",
+      "public_channels": [
+        "追觅科技招聘官网",
+        "追觅招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/实习僧"
+      ],
+      "source_url": "https://dreame.zhiye.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_qcc",
+      "company_name": "企查查科技股份有限公司",
+      "short_name": "企查查",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 东平街/独墅湖附近",
+      "company_type": "企业征信与大数据服务龙头",
+      "industry_sector": "大数据与数据要素服务",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "数据科学与大数据技术",
+        "统计学",
+        "法学",
+        "金融学",
+        "信息管理与信息系统"
+      ],
+      "typical_intern_roles": [
+        "大数据/NLP算法实习生",
+        "Java/Python后端开发实习生",
+        "企业数据产品实习生",
+        "法律合规与数据标注研究实习生",
+        "商业分析实习生"
+      ],
+      "company_profile": "企查查总部位于苏州工业园区，创立于2014年，是中国知名的企业信用信息查询与大数据征信服务平台。公司依托海量工商、司法诉讼、知识产权、投融资与招投标等公开多维数据，为金融机构、律所、科研院所及企业客户提供风控、尽调与商业智能数据服务。",
+      "public_highlights": [
+        "总部紧邻独墅湖科教创新区的国内头部企业征信与商业大数据平台",
+        "业务融合大数据挖掘、法律图谱与金融风控，跨学科匹配度高",
+        "非常适合苏大计算机、数据科学、法学及经管专业学生开展实务实习"
+      ],
+      "internship_mechanism": "实行研发或产品组资深成员带教模式，实习生围绕真实企业数据治理、检索算法调优、司法文书结构化分析或B端解决方案展开工作。建议实习3—6个月，考核良好者可在毕业季优先衔接校招全职岗位。",
+      "application_windows": [
+        "春季实习招募（2—4月）",
+        "秋季校招（8—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区独墅湖周边，距苏大独墅湖校区通勤仅需约15—25分钟。",
+      "official_careers_url": "https://www.qcc.com/",
+      "public_channels": [
+        "企查查官方网站",
+        "苏大就业信息网/91job",
+        "BOSS直聘/猎聘",
+        "实习僧"
+      ],
+      "source_url": "https://www.qcc.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_inovance",
+      "company_name": "苏州汇川技术有限公司",
+      "short_name": "汇川技术（苏州）",
+      "city": "苏州",
+      "district_or_park": "苏州吴中区 · 越溪总部基地",
+      "company_type": "A股上市工业自动化与新能源电控龙头",
+      "industry_sector": "工业自动化与新能源汽车动力",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "自动化",
+        "电气工程及其自动化",
+        "机械工程",
+        "控制科学与工程",
+        "电子信息工程",
+        "计算机科学与技术"
+      ],
+      "typical_intern_roles": [
+        "嵌入式软件开发实习生",
+        "电力电子/硬件测试实习生",
+        "伺服与控制算法实习生",
+        "工业机器人应用实习生",
+        "技术支持与项目管理实习生"
+      ],
+      "company_profile": "汇川技术是中国工业自动化控制与驱动领域的领军上市企业，苏州汇川是其最重要的研发、制造与华东运营基地之一，坐落于苏州吴中区。公司核心业务涵盖通用变频器、伺服系统、PLC、工业机器人、电梯一体化及新能源汽车电驱电控系统，在智能制造核心部件领域享有广泛行业影响力。",
+      "public_highlights": [
+        "国产工业自动化与新能源车电驱控制领军企业华东核心研发基地",
+        "配备电力电子、控制仿真、电机驱动等高规格研发测试实验室",
+        "对苏大自动化、电气、机电、计算机等工科专业人才需求稳定且集中"
+      ],
+      "internship_mechanism": "依托汇川企业大学与研发导师体系，为实习生提供工业自动化与电力电子基础训练、实验室安全认证及工程项目实操带教。建议实习3—6个月；暑期实习通过考核者可获得秋招绿色通道及留用评估机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州吴中区越溪板块，距苏大天赐庄及独墅湖校区车程约30—40分钟，轨交4号线可达附近。",
+      "official_careers_url": "https://recruit.inovance.com/",
+      "public_channels": [
+        "汇川技术官方招聘官网",
+        "汇川技术招聘微信公众号",
+        "苏大就业信息网/91job",
+        "校园宣讲会"
+      ],
+      "source_url": "https://www.inovance.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_bosch",
+      "company_name": "博世汽车部件（苏州）有限公司",
+      "short_name": "博世（苏州）",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 苏虹西路/现代大道板块",
+      "company_type": "世界500强外资研发与制造基地",
+      "industry_sector": "汽车电子与智能驾驶",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "自动化",
+        "机械工程",
+        "车辆工程",
+        "电子信息工程",
+        "计算机科学与技术",
+        "物流管理",
+        "德语/英语"
+      ],
+      "typical_intern_roles": [
+        "自动驾驶与软件开发实习生",
+        "汽车电子硬件/测试实习生",
+        "工业工程（IE）实习生",
+        "供应链与物流计划实习生",
+        "质量管理与项目管理实习生"
+      ],
+      "company_profile": "博世汽车部件（苏州）有限公司成立于1999年，是博世集团在中国规模最大的研发与制造基地之一，位于苏州工业园区。公司业务涵盖底盘控制系统、汽车电子、智能驾驶与互联出行解决方案等领域，并设有博世中国创新与软件开发相关团队，长期获评行业灯塔工厂与智能制造示范标杆。",
+      "public_highlights": [
+        "德国博世集团在华规模最大的综合研发与智能制造核心基地之一",
+        "获评世界经济论坛“灯塔工厂”，智能制造与汽车软件实力突出",
+        "国际化工作环境，适合工程技术、供应链及德语/英语背景同学"
+      ],
+      "internship_mechanism": "执行规范的外资企业实习生培养标准，提供跨国团队协作氛围、EHS安全规范培训及专属业务导师带教，定期开展实习生技术沙龙与汇报。建议持续实习4—6个月；表现优异者可优先推荐参加博世毕业生管理培训生（JMP）及校招流程。",
+      "application_windows": [
+        "春季暑期及半年期实习（2—5月）",
+        "秋季实习及校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区核心区，距苏大天赐庄与独墅湖校区车程/轨交约25—35分钟。",
+      "official_careers_url": "https://jobs.bosch.com/",
+      "public_channels": [
+        "博世全球招聘官网",
+        "博世中国人才苑微信公众号",
+        "苏大就业信息网/91job",
+        "实习僧/LinkedIn"
+      ],
+      "source_url": "https://www.bosch.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_siemens",
+      "company_name": "西门子电器有限公司（苏州）",
+      "short_name": "西门子（苏州）",
+      "city": "苏州",
+      "district_or_park": "苏州高新区 · 珠江路/狮山板块",
+      "company_type": "世界500强工业电气与数字化企业",
+      "industry_sector": "工业电气与数字化制造",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "电气工程及其自动化",
+        "自动化",
+        "机械工程",
+        "材料科学与工程",
+        "工业工程",
+        "供应链管理",
+        "国际经济与贸易"
+      ],
+      "typical_intern_roles": [
+        "电气产品研发与测试实习生",
+        "精益制造/IE实习生",
+        "数字化与IT支持实习生",
+        "采购与供应链运营实习生",
+        "财务分析与人力资源实习生"
+      ],
+      "company_profile": "西门子电器有限公司位于苏州高新区，是西门子在华重要的低压电气产品研发与制造中心之一，并布局有相关数字化与智能工厂创新能力。依托西门子全球工业技术标准与可持续发展理念，基地长期服务于能源、工业自动化、智能楼宇及基础设施建设领域，拥有成熟的跨国研发与运营体系。",
+      "public_highlights": [
+        "西门子全球核心低压电气研发与智能制造示范基地，深耕苏州高新区多年",
+        "融合精益生产、工业数字化与绿色低碳工厂建设最佳实践",
+        "对苏大电气、机械、材料、经管及外语类专业均保持稳定实习需求"
+      ],
+      "internship_mechanism": "采用德国制造企业规范的“导师制+职能轮岗认知”培养方式，提供西门子内部学习平台课程资源及跨文化沟通实践机会。建议实习时长3—6个月；表现突出者可在校招季优先推荐至西门子各业务部门及培训生项目。",
+      "application_windows": [
+        "春季实习（2—4月）",
+        "秋季校招与实习（9—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州高新区，距苏大天赐庄校区乘轨交1号线转公交约35—45分钟。",
+      "official_careers_url": "https://www.siemens.com/global/en/company/jobs.html",
+      "public_channels": [
+        "西门子全球招聘官网",
+        "西门子中国招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/实习僧"
+      ],
+      "source_url": "https://www.siemens.com/global/en/company/jobs.html",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_papegames",
+      "company_name": "苏州叠纸网络科技股份有限公司",
+      "short_name": "叠纸游戏",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 苏州中心/星海街周边",
+      "company_type": "头部互动娱乐与内容创作企业",
+      "industry_sector": "数字游戏与互动娱乐",
+      "discipline_clusters": [
+        "arts_design_arch_sports",
+        "hot_tech_hardcore",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "数字媒体艺术",
+        "动画",
+        "视觉传达设计",
+        "计算机科学与技术",
+        "软件工程",
+        "汉语言文学",
+        "外国语言文学"
+      ],
+      "typical_intern_roles": [
+        "3D角色/场景与原画美术实习生",
+        "游戏客户端/引擎开发实习生",
+        "系统/文案策划实习生",
+        "本地化与海外社区运营实习生",
+        "UI/UX设计实习生"
+      ],
+      "company_profile": "叠纸游戏创立于2013年，总部发源于苏州工业园区并在上海设有大型研发中心，是国内极具代表性的互动娱乐与内容创作企业。公司成功打造了《暖暖》系列、《恋与制作人》、《恋与深空》等全球化知名IP，在3D渲染技术、剧情叙事、角色美术与精细化长线运营方面处于行业领先梯队。",
+      "public_highlights": [
+        "发源于苏州工业园区的国内头部女性向及3D动作内容游戏厂商",
+        "拥有多款全球发行的标杆级原创IP，美术、叙事与技术研发实力兼备",
+        "高度契合苏大艺术设计、数字媒体、计算机、汉语言及外语类人才"
+      ],
+      "internship_mechanism": "配备资深制作人、主美或核心技术骨干担任实习导师，实习生直接进入正式项目组参与管线研发、美术资产制作、剧情策划或海外本地化工作。建议实习时长3—6个月；考核优异者拥有校招绿色通道及转正机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州办公室位于工业园区金鸡湖板块，距苏大天赐庄及独墅湖校区乘轨交1号线或公交约20—30分钟。",
+      "official_careers_url": "https://career.papegames.com/campus/position/list",
+      "public_channels": [
+        "叠纸游戏官方招聘官网",
+        "叠纸招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/艺术设计招聘平台"
+      ],
+      "source_url": "https://career.papegames.com/campus/position/list",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_innolight",
+      "company_name": "苏州旭创科技有限公司（中际旭创）",
+      "short_name": "中际旭创",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 胜浦/中际旭创园区",
+      "company_type": "A股上市全球光模块龙头",
+      "industry_sector": "光通信与AI算力基础设施",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "光电信息科学与工程",
+        "电子信息工程",
+        "通信工程",
+        "物理学",
+        "自动化",
+        "材料科学与工程",
+        "机械工程"
+      ],
+      "typical_intern_roles": [
+        "光电子器件/封装研发实习生",
+        "高速电路硬件开发实习生",
+        "嵌入式软件与测试实习生",
+        "光学工艺与质量工程实习生",
+        "供应链与海外市场助理"
+      ],
+      "company_profile": "中际旭创股份有限公司核心业务主体苏州旭创科技扎根苏州工业园区，是全球领先的高速光互连解决方案提供商。公司专注于云计算数据中心与AI算力基础设施所需的高速光收发模块研发、设计与制造，在100G至800G及1.6T光模块技术迭代与全球市场份额方面均位居行业前列。",
+      "public_highlights": [
+        "全球AI算力与云数据中心高速光模块领域的标杆龙头上市公司",
+        "核心研发与智能制造总部位于苏州工业园区，光学研发实验室资源雄厚",
+        "与苏大光电、电子、物理及材料学科群高度契合"
+      ],
+      "internship_mechanism": "实行技术导师与项目主管联合指导机制，实习生可在高速光通信实验室、可靠性测试平台或自动化产线参与研发验证与工艺优化。建议实习3—6个月；表现优秀者可优先获得秋招技术岗与管培生转正评审资格。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区东部板块，距苏大独墅湖校区车程约25—35分钟。",
+      "official_careers_url": "https://www.zj-innolight.com/",
+      "public_channels": [
+        "中际旭创官方网站",
+        "中际旭创招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.zj-innolight.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_nanomicro",
+      "company_name": "苏州纳微科技股份有限公司",
+      "short_name": "纳微科技",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 纳米城",
+      "company_type": "科创板上市微球材料隐形冠军",
+      "industry_sector": "高性能新材料与生物分离",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "clinical_med_pharma"
+      ],
+      "suited_majors": [
+        "化学",
+        "高分子材料与工程",
+        "材料科学与工程",
+        "应用化学",
+        "药学",
+        "生物技术",
+        "化学工程与工艺"
+      ],
+      "typical_intern_roles": [
+        "纳米微球合成研发实习生",
+        "色谱/层析应用研究实习生",
+        "分析检测与QC实习生",
+        "产品技术支持实习生",
+        "工艺工程与质量管理实习生"
+      ],
+      "company_profile": "纳微科技成立于2007年，总部位于苏州工业园区纳米城，并于上交所科创板上市。公司是全球少数能够大规模生产单分散纳米微球材料的国家级专精特新“小巨人”企业，核心产品涵盖生物制药色谱填料/层析介质、体外诊断微球以及平板显示与半导体应用材料，有力支撑国产高端分离纯化材料自主可控。",
+      "public_highlights": [
+        "科创板上市高性能纳米微球材料龙头及国家级专精特新“小巨人”",
+        "核心业务横跨高分子合成、化学分析与生物制药纯化工艺两大高景气赛道",
+        "位于苏州工业园区纳米城，研发实验室仪器与表征平台完备"
+      ],
+      "internship_mechanism": "由资深研发研究员或博士导师一对一带教，围绕微球制备、色谱分析方法开发或生物大分子纯化应用开展课题实践，支持本科毕业设计与硕士联合培养。建议实习时长3—6个月，考核优秀者可直通校园招聘留用。",
+      "application_windows": [
+        "春季实习与毕业设计（2—4月）",
+        "秋季校招（8—11月）",
+        "日常研发实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区金鸡湖大道纳米城，距苏大独墅湖校区乘轨交或公交约20—30分钟。",
+      "official_careers_url": "https://www.nanomicrotech.com/",
+      "public_channels": [
+        "纳微科技官方网站",
+        "纳微科技招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.nanomicrotech.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_maxwell",
+      "company_name": "苏州迈为科技股份有限公司",
+      "short_name": "迈为股份",
+      "city": "苏州",
+      "district_or_park": "苏州吴江区 · 芦荡路总部基地",
+      "company_type": "创业板上市高端智能装备龙头",
+      "industry_sector": "光伏/显示/半导体智能装备",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "机械工程",
+        "电气工程及其自动化",
+        "自动化",
+        "光电信息科学与工程",
+        "软件工程",
+        "物理学",
+        "新能源材料与器件"
+      ],
+      "typical_intern_roles": [
+        "机械结构设计实习生",
+        "电气控制开发实习生",
+        "机器视觉与运动控制软件实习生",
+        "光伏HJT工艺研究实习生",
+        "IT/SAP与供应链实习生"
+      ],
+      "company_profile": "迈为股份成立于2010年，总部位于苏州吴江区，于深交所创业板上市。公司立足真空镀膜、激光与精密制造技术，主营业务覆盖太阳能异质结（HJT）高效光伏电池整线智能装备、OLED显示面板激光装备及半导体封装高端装备，是国内泛半导体智能装备领域的重要标杆企业。",
+      "public_highlights": [
+        "深交所创业板上市的光伏HJT整线及泛半导体高端装备领军企业",
+        "融合机械、电气、机器视觉、真空物理与新能源电池工艺多学科研发",
+        "面向苏大机电、光电、物理、能源材料等工科学生提供硬核工程实践"
+      ],
+      "internship_mechanism": "建立“工程导师+项目实践”培养模式，实习生可在装配测试中心或研发中心跟随核心项目团队参与图纸设计、设备调试及工艺验证。建议实习3—6个月；表现优异者可纳入校招储备人才并进入优先转正考核。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州吴江区，距苏大独墅湖校区乘轨交4号线或车程约40—50分钟。",
+      "official_careers_url": "https://www.maxwell-gp.com.cn/",
+      "public_channels": [
+        "迈为股份官方网站",
+        "迈为股份招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.maxwell-gp.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_tztek",
+      "company_name": "苏州天准科技股份有限公司",
+      "short_name": "天准科技",
+      "city": "苏州",
+      "district_or_park": "苏州高新区 · 科技城",
+      "company_type": "科创板首批上市工业AI与机器视觉企业",
+      "industry_sector": "机器视觉与智能装备",
+      "discipline_clusters": [
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "软件工程",
+        "光电信息科学与工程",
+        "机械工程",
+        "自动化",
+        "数学与应用数学"
+      ],
+      "typical_intern_roles": [
+        "AI/机器视觉算法实习生",
+        "C++/C#软件开发实习生",
+        "光学系统设计实习生",
+        "精密机械/电气设计实习生",
+        "项目管理与售前支持实习生"
+      ],
+      "company_profile": "天准科技创立于2005年，总部位于苏州高新区科技城，是首批登陆上交所科创板的企业之一。公司以机器视觉与工业AI为核心技术底座，为消费电子、半导体量检测、PCB、光伏及智能网联汽车领域提供高精度视觉测量、检测装备与智能域控制器产品，致力于推动工业数字化与智能化升级。",
+      "public_highlights": [
+        "首批科创板上市的工业机器视觉与半导体量检测装备代表企业",
+        "扎根苏州科技城，构建起光学、算法、软件、机械协同创新研发中心",
+        "高度适合计算机视觉、光电、自动化与精密仪器方向本科及硕士生"
+      ],
+      "internship_mechanism": "采用研发工程师一对一带教机制，实习生将围绕真实工业视觉算法验证、光学成像测试或设备软件开发开展课题任务。建议实习3—6个月；暑期实习通过考核者可在秋招中免除部分初筛流程并获优先录用评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州高新区科技城，乘轨交接驳有轨电车或自驾约40—55分钟。",
+      "official_careers_url": "https://www.tztek.com/",
+      "public_channels": [
+        "天准科技官方网站",
+        "天准科技招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/BOSS直聘"
+      ],
+      "source_url": "https://www.tztek.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_hengtong",
+      "company_name": "亨通集团有限公司",
+      "short_name": "亨通集团",
+      "city": "苏州",
+      "district_or_park": "苏州吴江区 · 东太湖/七都总部",
+      "company_type": "中国企业500强综合科技制造集团",
+      "industry_sector": "光通信与能源互联",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "光电信息科学与工程",
+        "通信工程",
+        "电气工程及其自动化",
+        "材料科学与工程",
+        "机械工程",
+        "国际经济与贸易",
+        "财务管理"
+      ],
+      "typical_intern_roles": [
+        "光纤光缆/海洋通信研发实习生",
+        "电气与能源工程实习生",
+        "智能制造工艺实习生",
+        "国际市场营销与外贸实习生",
+        "财务/法务与综合职能实习生"
+      ],
+      "company_profile": "亨通集团总部位于苏州吴江区，是服务于光纤光网、智能电网、海洋通信与能源互联领域的大型科技产业集团，连续多年位列中国企业500强与全球光纤通信前三强。旗下拥有上市公司亨通光电及多个国家级企业技术中心、博士后科研工作站，业务遍及全球百余个国家和地区。",
+      "public_highlights": [
+        "全球光纤通信与海洋能源互联领军集团，苏州本土千亿级标杆企业",
+        "建有国家级企业技术中心、国家技术创新示范企业及博士后工作站",
+        "岗位矩阵覆盖光网研发、电网电气、国际贸易与财务法务等多元学科"
+      ],
+      "internship_mechanism": "依托亨通管理学院与导师带教制度，针对不同学科实施工程研发或职能管培专项培养，定期组织厂区观摩、业务培训与导师评议。建议实习时长3—6个月；表现优秀者可直接衔接“亨通星”校招项目。",
+      "application_windows": [
+        "春季实习与春招（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "吴江区总部及园区研发中心距苏大独墅湖校区车程约40—55分钟。",
+      "official_careers_url": "https://www.hengtonggroup.com/",
+      "public_channels": [
+        "亨通集团官网英才招聘",
+        "亨通集团招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/应届生求职网"
+      ],
+      "source_url": "https://www.hengtonggroup.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_shenghong",
+      "company_name": "盛虹控股集团有限公司",
+      "short_name": "盛虹集团",
+      "city": "苏州",
+      "district_or_park": "苏州吴江区 · 盛泽总部（另设连云港石化基地）",
+      "company_type": "世界500强石化与新材料纺织集团",
+      "industry_sector": "高端化工新材料与化纤纺织",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "纺织工程",
+        "轻化工程",
+        "化学工程与工艺",
+        "高分子材料与工程",
+        "化学",
+        "自动化",
+        "国际经济与贸易"
+      ],
+      "typical_intern_roles": [
+        "绿色纤维/功能面料研发实习生",
+        "高分子材料与化工工艺实习生",
+        "印染与环保技术实习生",
+        "供应链与大宗商品分析实习生",
+        "企业职能与法务实习生"
+      ],
+      "company_profile": "盛虹控股集团创立于1992年，总部位于苏州吴江盛泽镇，是石化炼化、新能源、新材料与高端纺织全产业链协同发展的世界500强国际化企业集团。旗下拥有东方盛虹（A股上市）、盛虹石化、先进功能纤维创新中心等核心载体，在超细纤维、再生环保纤维及新能源化工材料领域处于全国领先地位。",
+      "public_highlights": [
+        "扎根苏州吴江的世界500强石化新材料与高端纺织全产业链巨头",
+        "拥有国家先进功能纤维创新中心，与苏大纺织与服装工程学院渊源深厚",
+        "适合纺织、材料、化工、环境、能源及经管国贸类学生深入产业一线"
+      ],
+      "internship_mechanism": "实行“校企联合实训+双导师带教”机制，依托国家级创新中心及研发研究院开展纤维改性、绿色印染或材料表征课题。建议实习时长2—6个月；表现优秀者可优先获得集团校招研发及储备干部录用资格。",
+      "application_windows": [
+        "春季实习与春招（2—4月）",
+        "秋季校招（8—11月）",
+        "暑期社会实践/认知实习（6—8月）"
+      ],
+      "commute_from_suda_note": "吴江盛泽总部距苏大天赐庄及独墅湖校区车程约50—70分钟，苏大纺织材料相关专业常有校企专车对接。",
+      "official_careers_url": "https://www.shenghongholding.com/",
+      "public_channels": [
+        "盛虹控股集团官网",
+        "盛虹集团招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.shenghongholding.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_bosideng",
+      "company_name": "波司登国际控股有限公司",
+      "short_name": "波司登",
+      "city": "苏州",
+      "district_or_park": "苏州常熟市 · 波司登工业园",
+      "company_type": "港股上市全球知名服饰品牌集团",
+      "industry_sector": "时尚服装与品牌零售",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "arts_design_arch_sports",
+        "biz_finance_law",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "服装设计与工程",
+        "服装与服饰设计",
+        "纺织工程",
+        "视觉传达设计",
+        "市场营销",
+        "电子商务",
+        "供应链管理"
+      ],
+      "typical_intern_roles": [
+        "服装设计/打版研发实习生",
+        "面料科技与检测实习生",
+        "电商直播与短视频运营实习生",
+        "商品企划与零售管理实习生",
+        "品牌公关与新媒体实习生"
+      ],
+      "company_profile": "波司登创立于1976年，总部位于苏州常熟市，并于香港联交所上市，是中国羽绒服行业及防寒服时尚科技领域的代表性领军品牌。集团持续推动服装功能科技化、设计时装化与运营数字化升级，在上海及常熟设有双研发设计中心，拥有覆盖全国的零售网络与快速发展的全渠道电商业务。",
+      "public_highlights": [
+        "港股上市中国羽绒服行业龙头，与苏大纺织服装与设计学科高度契合",
+        "常熟总部与上海研发设计中心联动，覆盖面料科研、时装设计与电商营销",
+        "拥有国家级工业设计中心及完善的产品研发测试实验室"
+      ],
+      "internship_mechanism": "实施“波司登青年人才实习培养计划”，由资深设计师、商品企划师或电商负责人带教，参与当季新品开发、面料性能测试或直播运营实战。建议实习时长2—6个月；考核优异者可直通集团管培生及秋招终面。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州常熟市，距苏大市区校区车程约60—75分钟，或乘城际/公交衔接前往，适合暑期集中实习。",
+      "official_careers_url": "https://www.bosideng.com/",
+      "public_channels": [
+        "波司登集团官网",
+        "波司登集团招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/BOSS直聘"
+      ],
+      "source_url": "https://www.bosideng.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_hyc",
+      "company_name": "苏州华兴源创科技股份有限公司",
+      "short_name": "华兴源创",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 青丘街总部",
+      "company_type": "科创板“第一股”检测设备企业",
+      "industry_sector": "半导体与平板显示检测装备",
+      "discipline_clusters": [
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "电子信息工程",
+        "自动化",
+        "机械工程",
+        "光电信息科学与工程",
+        "软件工程",
+        "测控技术与仪器",
+        "物理学"
+      ],
+      "typical_intern_roles": [
+        "半导体测试软件/FPGA实习生",
+        "硬件电路开发实习生",
+        "机器视觉与图像处理实习生",
+        "精密机械/电气设计实习生",
+        "测试工程与FAE实习生"
+      ],
+      "company_profile": "华兴源创成立于2005年，总部位于苏州工业园区，是上交所科创板上市公司（证券代码688001）。公司专注于平板显示、集成电路半导体、新能源汽车电子及智能穿戴领域的检测设备与整线测试系统研发制造，凭借持续高强度的研发投入在高端工业测试设备赛道形成显著竞争力。",
+      "public_highlights": [
+        "扎根苏州工业园区的科创板首批标杆企业，代码688001",
+        "横跨半导体ATE测试、显示检测与新能源电子检测三大硬科技领域",
+        "研发团队占比高，非常适合电子信息、测控、自动化、软件专业学生"
+      ],
+      "internship_mechanism": "推行研发中心导师责任制，实习生有机会进入半导体或显示测试实验室参与板卡调试、FPGA/上位机开发及自动化测试验证。建议实习3—6个月；表现良好者可在毕业学年获得秋招优先面试及转正机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区青丘街，距苏大独墅湖校区车程约25—35分钟。",
+      "official_careers_url": "https://www.hyc.com/",
+      "public_channels": [
+        "华兴源创官方网站",
+        "华兴源创招聘微信公众号",
+        "苏大就业信息网/91job",
+        "Moka招聘/猎聘"
+      ],
+      "source_url": "https://www.hyc.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_dsbj",
+      "company_name": "苏州东山精密制造股份有限公司",
+      "short_name": "东山精密",
+      "city": "苏州",
+      "district_or_park": "苏州吴中区 · 东山/太湖新城基地",
+      "company_type": "A股上市全球电子电路与精密制造龙头",
+      "industry_sector": "电子电路PCB与新能源汽车组件",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "电子信息工程",
+        "材料科学与工程",
+        "化学工程与工艺",
+        "机械工程",
+        "自动化",
+        "工业工程",
+        "财务管理"
+      ],
+      "typical_intern_roles": [
+        "电子电路工艺研发实习生",
+        "精密结构与模具设计实习生",
+        "自动化与质量工程实习生",
+        "PMC/供应链计划实习生",
+        "财务与数据分析实习生"
+      ],
+      "company_profile": "东山精密创立于1980年，总部位于苏州吴中区，于深交所上市（002384）。公司聚焦电子电路（FPC/PCB）、触控显示模组、LED显示器件及新能源汽车精密制造三大板块，是全球知名的核心电子器件制造商，客户广泛覆盖消费电子、智能汽车与通信设备头部品牌。",
+      "public_highlights": [
+        "深交所上市的苏州本土千亿营收级全球电子电路与精密制造领军企业",
+        "兼具消费电子精密器件与新能源汽车结构件双成长引擎",
+        "面向电子、材料、化工、机械、IE及财会管理专业开放多元岗位"
+      ],
+      "internship_mechanism": "实施“雏鹰计划”及制造业管培实习机制，由车间工艺主管、研发工程师或职能经理担任带教导师，注重一线制造流程与数据改进实践。建议实习3—6个月；表现优秀者优先转正进入校招储备队列。",
+      "application_windows": [
+        "春季实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州吴中区，距苏大天赐庄与独墅湖校区车程约35—50分钟。",
+      "official_careers_url": "https://cn.dsbj.com/",
+      "public_channels": [
+        "东山精密官方网站",
+        "东山精密招聘门户",
+        "苏大就业信息网/91job",
+        "前程无忧/BOSS直聘"
+      ],
+      "source_url": "https://cn.dsbj.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_bozhon",
+      "company_name": "博众精工科技股份有限公司",
+      "short_name": "博众精工",
+      "city": "苏州",
+      "district_or_park": "苏州吴江区 · 经济技术开发区",
+      "company_type": "科创板上市智能制造系统集成龙头",
+      "industry_sector": "工业自动化装备与AI机器人",
+      "discipline_clusters": [
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "机械工程",
+        "自动化",
+        "机器人工程",
+        "电子信息工程",
+        "计算机科学与技术",
+        "光电信息科学与工程",
+        "软件工程"
+      ],
+      "typical_intern_roles": [
+        "非标自动化机械设计实习生",
+        "PLC与运动控制实习生",
+        "机器视觉算法与软件实习生",
+        "半导体装备研发实习生",
+        "AI机器人测试实习生"
+      ],
+      "company_profile": "博众精工成立于2006年，总部位于苏州吴江经济技术开发区，是上交所科创板上市公司（688097）。公司长期深耕工业自动化设备与智能制造整线解决方案，业务广泛覆盖消费类电子、数字新能源、半导体封装装备及AI智能机器人等方向，是长三角高端装备制造领域的代表性企业。",
+      "public_highlights": [
+        "科创板上市工业自动化装备及智能工厂整线集成方案领军企业",
+        "积极布局消费电子、新能源装备、半导体与AI机器人前沿业务",
+        "设有高标准研发制造基地，为工科同学提供完整装备开发闭环锻炼"
+      ],
+      "internship_mechanism": "配备专业技术导师与项目经理双指导，实习生参与从机械建模、电气仿真到整机联调的全流程工程实践。建议实习3—6个月；经答辩评价优秀者可获得秋季校招直通与留用机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州吴江经开区，距苏大独墅湖校区乘轨交4号线或车程约35—50分钟。",
+      "official_careers_url": "https://www.bozhon.com/",
+      "public_channels": [
+        "博众精工官方网站",
+        "博众精工北森招聘门户",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.bozhon.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_csisolar",
+      "company_name": "阿特斯阳光电力集团股份有限公司",
+      "short_name": "阿特斯阳光电力",
+      "city": "苏州",
+      "district_or_park": "苏州高新区 · 鹿山路总部",
+      "company_type": "科创板上市全球光储领军企业",
+      "industry_sector": "光伏新能源与储能系统",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "新能源材料与器件",
+        "物理学",
+        "化学",
+        "材料科学与工程",
+        "电气工程及其自动化",
+        "能源与动力工程",
+        "国际经济与贸易"
+      ],
+      "typical_intern_roles": [
+        "光伏电池/组件研发实习生",
+        "储能系统电气与测试实习生",
+        "海外项目商务与营销实习生",
+        "质量体系与EHS实习生",
+        "财务/法务与供应链实习生"
+      ],
+      "company_profile": "阿特斯阳光电力集团（CSI）创立于2001年，总部位于苏州高新区，是上交所科创板上市公司（688472）及全球知名的光伏组件与大型储能系统制造商。公司在全球布局有研发中心、生产基地及营销服务网络，深度参与全球清洁能源电站建设与绿色低碳转型。",
+      "public_highlights": [
+        "总部位于苏州高新区的全球光储一体化领军上市企业",
+        "拥有跨国业务网络与高规格光伏材料及储能研发测试中心",
+        "兼容物理材料新能源科研、电气工程及国际化商务法务人才"
+      ],
+      "internship_mechanism": "实施结构化导师辅导与跨部门轮岗见习，注重国际化光伏储能技术规范与项目管理能力培养。建议实习3—6个月；暑期实习考核优异者可优先推荐至校招研发、工程及海外商务岗位。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州高新区鹿山路板块，距苏大天赐庄校区车程/轨交约35—50分钟。",
+      "official_careers_url": "https://www.csisolar.com/",
+      "public_channels": [
+        "阿特斯官方职业发展网",
+        "阿特斯招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.csisolar.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_innovent",
+      "company_name": "信达生物制药（苏州）有限公司",
+      "short_name": "信达生物",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · BioBAY生物医药产业园",
+      "company_type": "港股上市生物医药龙头",
+      "industry_sector": "生物医药与创新药",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "药学",
+        "生物技术",
+        "生物制药",
+        "临床医学",
+        "化学",
+        "生物信息学",
+        "公共卫生"
+      ],
+      "typical_intern_roles": [
+        "药物发现与CMC研发实习生",
+        "临床试验协调/CRA助理",
+        "注册事务（RA）实习生",
+        "生物信息分析实习生",
+        "质量控制（QC/QA）实习生"
+      ],
+      "company_profile": "信达生物成立于2011年，总部位于苏州工业园区BioBAY生物医药产业园，并于香港联交所上市。公司致力于研发、生产和销售肿瘤、自身免疫、代谢、眼科等重大疾病领域的高品质创新药物，已有多款单克隆及双特异性抗体药物获批上市，是国内生物制药国际化与产业化标杆企业。",
+      "public_highlights": [
+        "总部扎根苏州BioBAY的港股上市创新生物药领军企业",
+        "建有符合国际GMP标准的大规模生物药产业化基地及全球化临床管线",
+        "与苏大药学院、医学部、生科院高度契合，属黄金近距离实习阵地"
+      ],
+      "internship_mechanism": "配备资深科学家、临床项目经理或质量负责人担任一对一带教导师，实习生参与细胞培养、分析检测、临床数据核查或注册资料整理等规范化流程。建议实习时长3—6个月；表现优秀者可优先获得秋招评估与留用转正机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "距苏大独墅湖校区车程或地铁约15—25分钟，独墅湖医学、药学与生命科学同学通勤极其便利。",
+      "official_careers_url": "https://en.innoventbio.com/",
+      "public_channels": [
+        "信达生物官方网站",
+        "信达生物招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://en.innoventbio.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_cstone",
+      "company_name": "基石药业（苏州）有限公司",
+      "short_name": "基石药业",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · BioBAY生物医药产业园",
+      "company_type": "港股上市肿瘤创新药企业",
+      "industry_sector": "生物医药与肿瘤精准治疗",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "药学",
+        "临床医学",
+        "生物制药",
+        "生物技术",
+        "基础医学",
+        "统计学",
+        "化学"
+      ],
+      "typical_intern_roles": [
+        "转化医学与药理研究实习生",
+        "临床运营（CTA）实习生",
+        "药物警戒与医学事务实习生",
+        "质量保证（QA/QC）实习生",
+        "生物统计与数据管理实习生"
+      ],
+      "company_profile": "基石药业是一家专注于研究开发及商业化创新肿瘤免疫治疗及精准治疗药物的生物制药企业，于香港联交所上市并在苏州工业园区设有核心研发与产业化基地。公司已建立起涵盖肿瘤精准治疗、免疫治疗及ADC等前沿方向的丰富研发管线，并持续深化全球注册与临床开发合作。",
+      "public_highlights": [
+        "港股上市创新肿瘤免疫与精准治疗药企，苏州BioBAY核心企业之一",
+        "拥有多款获批上市精准靶向药物及国际多中心临床研究经验",
+        "临床运营、药理分析及药物警戒等岗位非常适合医学药学硕博生"
+      ],
+      "internship_mechanism": "采用部门专业导师一对一指导，实习生接受GCP/GMP合规规范培训后进入研发实验室、临床运营或医学事务团队开展实务工作。建议实习3—6个月；表现突出者可在秋招季优先进入正式招聘评估通道。",
+      "application_windows": [
+        "春季实习招募（2—4月）",
+        "秋季校招（8—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区BioBAY，距苏大独墅湖校区车程或公交约15—25分钟。",
+      "official_careers_url": "https://www.cstonepharma.com/",
+      "public_channels": [
+        "基石药业官方网站",
+        "基石药业招聘微信公众号",
+        "苏大就业信息网/91job",
+        "猎聘/实习僧"
+      ],
+      "source_url": "https://www.cstonepharma.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_ascentage",
+      "company_name": "亚盛医药（苏州亚盛药业有限公司）",
+      "short_name": "亚盛医药",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 全球总部及研发生产基地",
+      "company_type": "港股/美股两地上市创新药企业",
+      "industry_sector": "生物医药与原研小分子新药",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "药学",
+        "药物化学",
+        "临床医学",
+        "生物技术",
+        "化学",
+        "毒理学",
+        "公共卫生"
+      ],
+      "typical_intern_roles": [
+        "药物化学/合成研发实习生",
+        "药理毒理研究实习生",
+        "临床试验助理（CTA）实习生",
+        "分析研发与QC实习生",
+        "医学信息与注册实习生"
+      ],
+      "company_profile": "亚盛医药是一家立足中国、面向全球的原研创新生物医药企业，已于香港联交所和美国纳斯达克实现双重上市，全球总部、研发中心及产业化基地位于苏州工业园区。公司聚焦肿瘤及细胞凋亡通路靶向新药研发，在BCR-ABL、Bcl-2等难治靶点领域拥有多项国际原创突破。",
+      "public_highlights": [
+        "港股与美股双重上市的原研创新药企业，全球总部落户苏州工业园区",
+        "深耕细胞凋亡及靶向激酶抑制剂原创研究，国际学术影响突出",
+        "为苏大药学、化学、医学研究生提供高水平实验室与临床开发锻炼"
+      ],
+      "internship_mechanism": "配备研发PI或临床总监团队导师辅导，提供国际ICH/GCP合规理念与新药研发全链条实践。建议实习3—6个月；经课题汇报考核合格者，优先进入校园招聘正式录用通道。",
+      "application_windows": [
+        "春季实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常科研实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区，距苏大独墅湖校区车程或公交约15—25分钟。",
+      "official_careers_url": "https://www.ascentage.cn/",
+      "public_channels": [
+        "亚盛医药官方网站",
+        "亚盛医药官方招聘微信公众号",
+        "苏大就业信息网/91job",
+        "猎聘/高校双选会"
+      ],
+      "source_url": "https://www.ascentage.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_alphamab",
+      "company_name": "苏州康宁杰瑞生物科技有限公司",
+      "short_name": "康宁杰瑞",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 金鸡湖东/星龙街",
+      "company_type": "港股上市双抗与ADC创新药企业",
+      "industry_sector": "生物医药与大分子抗体药物",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "生物制药",
+        "生物技术",
+        "药学",
+        "免疫学",
+        "化学",
+        "临床医学",
+        "生物工程"
+      ],
+      "typical_intern_roles": [
+        "抗体工程与分子生物学实习生",
+        "上下游工艺开发（CMC）实习生",
+        "质量分析/检验实习生",
+        "临床运营与数据支持实习生",
+        "知识产权与法规注册实习生"
+      ],
+      "company_profile": "康宁杰瑞位于苏州工业园区，是一家专注于肿瘤大分子靶向药物、双特异性抗体、多功能蛋白及抗体偶联药物（ADC）研究、开发与产业化的创新生物制药企业。公司自主构建了多个差异化蛋白质工程技术平台，推进多款创新生物药的国内外临床试验与商业化落地。",
+      "public_highlights": [
+        "深耕苏州工业园区的双特异性抗体与ADC大分子创新药领军企业",
+        "具备从蛋白质设计、细胞株构建到符合国际标准GMP生产的全流程平台",
+        "非常契合苏大生科、药学、生物工程与医学相关专业学生"
+      ],
+      "internship_mechanism": "实行实验室项目导师制，实习生接受严格的生物安全与质量管理体系培训后，直接参与实验检测、工艺放大或临床文档协作。建议实习3—6个月；考核优秀者可衔接校招全职留用评审。",
+      "application_windows": [
+        "春季实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区星龙街/生物医药板块，距苏大独墅湖校区车程约20—30分钟。",
+      "official_careers_url": "https://www.alphamab.com/",
+      "public_channels": [
+        "康宁杰瑞官方网站",
+        "康宁杰瑞招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.alphamab.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_peijia",
+      "company_name": "沛嘉医疗科技（苏州）有限公司",
+      "short_name": "沛嘉医疗",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 桑田街/BioBAY周边",
+      "company_type": "港股上市高端介入医疗器械企业",
+      "industry_sector": "高端医疗器械与心血管介入",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "生物医学工程",
+        "机械工程",
+        "材料科学与工程",
+        "临床医学",
+        "药学",
+        "高分子材料与工程",
+        "工业工程"
+      ],
+      "typical_intern_roles": [
+        "介入器械研发工程师实习生",
+        "高分子/金属材料测试实习生",
+        "临床试验监查助理（CRA）",
+        "注册法规（RA）实习生",
+        "生产工艺与质量工程实习生"
+      ],
+      "company_profile": "沛嘉医疗成立于2012年，总部位于苏州工业园区，并于香港联交所上市。公司专注于结构性心脏病（经导管瓣膜治疗）和神经介入等高壁垒医疗器械的研发、生产与商业化，多款产品获得国家药监局创新医疗器械特别审查并实现临床广泛应用，是国产高端介入器械的代表企业。",
+      "public_highlights": [
+        "港股上市国产心脏瓣膜与神经介入高端医疗器械领军企业",
+        "拥有多款获批国家创新医疗器械资质产品及洁净工程研发中心",
+        "同时吸纳生物医学工程、材料机械及临床医学多学科实习生"
+      ],
+      "internship_mechanism": "采用研发/临床双线导师带教，提供ISO 13485医疗器械质量体系及洁净车间实操认知培训，参与原型验证、动物实验支持或临床数据整理。建议实习3—6个月；表现优秀者优先推荐参加校招留用评审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区，距苏大独墅湖校区乘轨交或车程约15—25分钟。",
+      "official_careers_url": "https://www.peijiamedical.com/",
+      "public_channels": [
+        "沛嘉医疗官网职业发展",
+        "沛嘉医疗招聘微信公众号",
+        "苏大就业信息网/91job",
+        "猎聘/BOSS直聘"
+      ],
+      "source_url": "https://www.peijiamedical.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_magassist",
+      "company_name": "心擎医疗（苏州）股份有限公司",
+      "short_name": "心擎医疗",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · BioBAY/东长路",
+      "company_type": "硬科技高端生命支持器械企业",
+      "industry_sector": "急重症生命支持医疗器械",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "生物医学工程",
+        "机械工程",
+        "自动化",
+        "电子信息工程",
+        "临床医学",
+        "流体力学/力学",
+        "软件工程"
+      ],
+      "typical_intern_roles": [
+        "磁悬浮/流体仿真研发实习生",
+        "嵌入式软硬件测试实习生",
+        "医疗器械结构设计实习生",
+        "临床试验与动物实验支持实习生",
+        "质量与注册事务实习生"
+      ],
+      "company_profile": "心擎医疗（magAssist）总部位于苏州工业园区，由国际知名微创人工心脏及机械循环辅助专家团队创立。公司专注于急重症场景下的新一代体外生命支持平台研发与产业化，布局体外全磁悬浮人工心脏、ECMO人工肺及器官保护系统等国家重点攻关高端医疗器械领域。",
+      "public_highlights": [
+        "聚焦人工心脏与ECMO等国家急需高壁垒生命支持器械的苏州硬科技标杆",
+        "高度融合生物医学工程、流体力学、磁悬浮控制与临床医学",
+        "扁平化研发氛围，实习生能深度接触前沿医疗器械工程样机测试"
+      ],
+      "internship_mechanism": "由一线研发主管或临床专家直接带教，围绕血泵流场分析、软硬件可靠性验证或法规文档开展实战课题。建议实习时长3—6个月；综合表现优秀者可优先获得全职校招面试及留用机会。",
+      "application_windows": [
+        "春季实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区生物医药集聚区，距苏大独墅湖校区车程约15—25分钟。",
+      "official_careers_url": "https://www.magassist.tech/",
+      "public_channels": [
+        "心擎医疗官方网站",
+        "苏大就业信息网/91job",
+        "BOSS直聘/猎聘",
+        "行业校园专场招聘"
+      ],
+      "source_url": "https://www.magassist.tech/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_wuxiapptec",
+      "company_name": "苏州药明康德新药开发有限公司",
+      "short_name": "药明康德（苏州）",
+      "city": "苏州",
+      "district_or_park": "苏州吴中区 · 经济技术开发区",
+      "company_type": "A+H股上市全球医药研发CRO/CDMO龙头",
+      "industry_sector": "医药研发外包与安评测试（CRO）",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "药学",
+        "药物制剂",
+        "毒理学",
+        "临床医学",
+        "生物技术",
+        "化学",
+        "动物医学"
+      ],
+      "typical_intern_roles": [
+        "毒理/药代动力学（DMPK）实验实习生",
+        "分析化学与QC检测实习生",
+        "GLP实验室质量保证（QA）实习生",
+        "项目管理助理",
+        "实验数据整理与报告编写实习生"
+      ],
+      "company_profile": "苏州药明康德是全球领先的医药研发与生产赋能平台药明康德的重要测试与安全评价基地，坐落于苏州吴中区。基地建有符合中国NMPA、美国FDA、欧盟EMA等多国GLP标准的新药临床前安全性评价中心与生物分析实验室，为全球数千家创新药企提供新药研发关键验证服务。",
+      "public_highlights": [
+        "药明康德全球核心临床前测试与GLP安全评价中心之一",
+        "符合FDA/EMA/NMPA多重国际质量认证，行业规范训练价值极高",
+        "长期面向苏大药学、医学、化学、生物及公卫专业大量招收实习生"
+      ],
+      "internship_mechanism": "执行严格规范的GLP/SOP入职培训及带教导师制度，实习生可在规范化科研测试环境中系统掌握新药安评、生物分析或质量核查技能。建议实习3—6个月；经转正答辩考核合格后可留任正式实验研究员或项目岗。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州吴中区，距苏大独墅湖与天赐庄校区车程约30—45分钟，周边交通与园区通勤线路完备。",
+      "official_careers_url": "https://portal.zhiye.com/wuxiapptec",
+      "public_channels": [
+        "药明康德官方招聘门户",
+        "药明康德招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.wuxiapptec.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_portonbio",
+      "company_name": "苏州博腾生物制药有限公司",
+      "short_name": "博腾生物",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 桑田岛/生物医药产业园",
+      "company_type": "基因与细胞治疗CDMO专业平台",
+      "industry_sector": "细胞与基因治疗（CGT）",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "生物技术",
+        "生物制药",
+        "生物工程",
+        "药学",
+        "免疫学",
+        "化学",
+        "临床医学"
+      ],
+      "typical_intern_roles": [
+        "病毒载体/细胞治疗工艺实习生",
+        "分析方法开发与QC实习生",
+        "QA质量体系实习生",
+        "项目管理与客户支持实习生",
+        "生产工艺技术实习生"
+      ],
+      "company_profile": "博腾生物总部位于苏州工业园区，是上市公司博腾股份旗下专注于基因与细胞治疗（CGT）领域的端到端CDMO服务平台。公司建设有高标准质粒、病毒载体与细胞治疗研发生产GMP车间，致力于为全球创新生物医药企业提供从工艺开发、分析检测、临床样品生产到注册申报的全周期服务。",
+      "public_highlights": [
+        "扎根苏州工业园区的细胞与基因治疗（CGT）前沿CDMO服务平台",
+        "具备国际标准GMP洁净车间与质粒/病毒载体全流程研发技术平台",
+        "紧密匹配苏大生物工程、生命科学及药学专业前沿产业实习需求"
+      ],
+      "internship_mechanism": "实施“GMP规范入门+工艺/分析岗位导师带教”模式，实习生可在前沿CGT实验室积累质粒构建、流式检测或细胞工艺实战经验。建议实习3—6个月；考核优秀者可优先转正加入正式研发或质量团队。",
+      "application_windows": [
+        "春季实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区生物医药板块，距苏大独墅湖校区乘轨交或车程约15—25分钟。",
+      "official_careers_url": "https://www.portonbio.com/",
+      "public_channels": [
+        "博腾生物官方网站",
+        "博腾股份招聘微信公众号",
+        "苏大就业信息网/91job",
+        "猎聘/BOSS直聘"
+      ],
+      "source_url": "https://www.portonbio.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_sdfyy",
+      "company_name": "苏州大学附属第一医院",
+      "short_name": "苏大附一院",
+      "city": "苏州",
+      "district_or_park": "苏州姑苏区 · 平海路总院 / 十梓街院区",
+      "company_type": "江苏省直属三甲综合性研究型医院",
+      "industry_sector": "临床医疗与医学科研",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "临床医学",
+        "护理学",
+        "药学",
+        "医学检验技术",
+        "公共卫生",
+        "生物信息学",
+        "生物医学工程"
+      ],
+      "typical_intern_roles": [
+        "临床科室见习/实习生",
+        "临床试验GCP研究助理",
+        "医院药学部实习生",
+        "检验与医学科研实验实习生",
+        "医疗信息化与病案统计实习生"
+      ],
+      "company_profile": "苏州大学附属第一医院创立于1883年，是江苏省卫生健康委员会直属的三级甲等综合性医院及国家血液系统疾病临床医学研究中心依托单位。医院集医疗、教学、科研于一体，在血液病、骨科、心血管、神经外科及临床研究转化等领域享誉全国，是苏大医学生与药学、生科研究生的核心实践平台。",
+      "public_highlights": [
+        "百年名院、国家血液系统疾病临床医学研究中心，综合实力位居全国前列",
+        "拥有丰富的GCP临床试验项目与高水平医学转化研究平台",
+        "苏大直属附属医院，校院培养衔接顺畅，十梓街院区紧邻天赐庄校区"
+      ],
+      "internship_mechanism": "严格依托临床教学管理体系与科室主任/高年资医师带教制度开展轮转见习、临床研究协作或科研课题训练，定期举行病例讨论与学术讲座。临床实习按教学培养方案推进，科研助理实习建议持续3—6个月。",
+      "application_windows": [
+        "按学期临床轮转安排",
+        "春季/暑期科研见习（2—6月）",
+        "年度公开招聘（参照院方公告）"
+      ],
+      "commute_from_suda_note": "十梓街院区紧邻苏大天赐庄校区步行约10分钟，平海路总院乘轨交2号线或4号线约25—35分钟可达。",
+      "official_careers_url": "https://www.sdfyy.cn/",
+      "public_channels": [
+        "苏大附一院官方网站",
+        "江苏卫生人才网",
+        "苏州大学医学部官网",
+        "医院官微公告"
+      ],
+      "source_url": "https://www.sdfyy.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_suzhoubank",
+      "company_name": "苏州银行股份有限公司",
+      "short_name": "苏州银行",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 金鸡湖金融商务区/钟园路",
+      "company_type": "A股上市法人城市商业银行",
+      "industry_sector": "商业银行与金融科技",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "金融学",
+        "会计学",
+        "经济学",
+        "法学",
+        "计算机科学与技术",
+        "数据科学与大数据技术",
+        "统计学"
+      ],
+      "typical_intern_roles": [
+        "总行金融科技/数据分析实习生",
+        "风险管理与信贷审查助理",
+        "公司/零售金融业务实习生",
+        "资产管理与投研助理",
+        "法律合规与内审实习生"
+      ],
+      "company_profile": "苏州银行是总部位于苏州工业园区的A股上市城商行（002966），也是苏州地区唯一一家具备独立法人资格的上市城市商业银行。银行立足苏州、深耕江苏、服务长三角，持续推进科创金融、绿色金融与数字化转型，旗下设有苏新基金、苏州金融租赁等综合化金融子公司。",
+      "public_highlights": [
+        "A股上市苏州本土法人城商行，总行大楼矗立金鸡湖金融商务核心区",
+        "积极布局科创金融与金融科技，同时覆盖传统金融、法务与IT研发",
+        "在苏大东吴商学院、法学院及计算机学院校友基础深厚"
+      ],
+      "internship_mechanism": "开设寒暑期“苏行新锐”实习生及日常总行部门实习项目，由业务骨干担任导师，辅以金融合规通识培训与岗位实务演练。建议实习2—4个月；实习考核表现优秀者可在秋招中获得免笔试或直通复试机会。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（8—11月）",
+        "寒假实习（12—1月）"
+      ],
+      "commute_from_suda_note": "总行位于金鸡湖东，距苏大独墅湖校区及天赐庄校区乘轨交1号线或公交约20—35分钟。",
+      "official_careers_url": "https://suzhoubank.zhiye.com/",
+      "public_channels": [
+        "苏州银行人才招聘平台",
+        "苏州银行招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/银行校招网"
+      ],
+      "source_url": "https://suzhoubank.zhiye.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_dwzq",
+      "company_name": "东吴证券股份有限公司",
+      "short_name": "东吴证券",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 星阳街总部",
+      "company_type": "A股上市全国性综合类证券公司",
+      "industry_sector": "证券投行与资产管理",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "金融学",
+        "经济学",
+        "会计学",
+        "法学",
+        "统计学",
+        "计算机科学与技术",
+        "财务管理"
+      ],
+      "typical_intern_roles": [
+        "投资银行（IBD）尽调实习生",
+        "研究所行业研究实习生",
+        "资产管理与固定收益实习生",
+        "法律合规与风控实习生",
+        "金融科技与量化开发实习生"
+      ],
+      "company_profile": "东吴证券创立于1993年，总部位于苏州工业园区，并于上海证券交易所主板上市（601555）。作为立足长三角、辐射全国的综合类上市券商，公司构建了涵盖投资银行、财富管理、资产管理、机构研究、固定收益及海外业务在内的全牌照证券服务体系，在区域科创企业IPO及北交所业务方面特色鲜明。",
+      "public_highlights": [
+        "总部扎根苏州工业园区的A股上市综合类全牌照证券公司",
+        "与苏州大学深度开展产学研及人才培养合作，设有东吴证券相关实践通道",
+        "研究、投行、固收、法务合规与量化IT实习矩阵非常完整"
+      ],
+      "internship_mechanism": "实施总部业务团队导师制带教，投行与研究部门强调行业报告撰写、底稿整理、财务建模与合规尽调实操训练。日常实习建议持续3—6个月；暑期实习通过答辩考核者可进入“东吴星”校招留用评审池。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "总部位于星阳街金鸡湖畔，距苏大天赐庄及独墅湖校区乘轨交或公交约20—30分钟。",
+      "official_careers_url": "https://www.dwzq.com.cn/",
+      "public_channels": [
+        "东吴证券官方网站",
+        "东吴证券招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧校招专区"
+      ],
+      "source_url": "https://www.dwzq.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_szmtr",
+      "company_name": "苏州轨道交通集团有限公司",
+      "short_name": "苏州轨道交通",
+      "city": "苏州",
+      "district_or_park": "苏州姑苏区 · 干将西路/智慧大厦",
+      "company_type": "市属大型国有基础设施企业",
+      "industry_sector": "城市轨道交通与智慧基建",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "轨道交通信号与控制",
+        "电气工程及其自动化",
+        "土木工程",
+        "自动化",
+        "计算机科学与技术",
+        "财务管理",
+        "城乡规划"
+      ],
+      "typical_intern_roles": [
+        "机电与信号工程认知实习生",
+        "运营管理与调度辅助实习生",
+        "土建与规划管理助理",
+        "财务审计与招采实习生",
+        "数字化信息系统实习生"
+      ],
+      "company_profile": "苏州轨道交通集团有限公司是苏州市属大型国有企业，负责苏州城市轨道交通项目的规划、建设、运营、资源开发及多元业务拓展。截至近年，苏州已形成多线成网、连接昆山对接上海的现代轨道交通网络，集团同时积极布局智慧地铁、TOD站城融合开发及绿色低碳交通生态。",
+      "public_highlights": [
+        "苏州市属核心公用事业国企，轨道网络与上海实现跨省无缝衔接",
+        "涵盖机电工程、土木规划、TOD商业开发、财务法律与智慧IT等全链条",
+        "规范化国企管理与安全培训体系，非常适合本科及硕士校企见习"
+      ],
+      "internship_mechanism": "依托苏州轨道交通培训基地及专业部门导师体系，按规章制度开展安全生产教育、设备认识实践、业务流程参与及项目文档辅助工作。建议实习时长2—4个月，具体留用与应届招录须以年度国企公开招聘公告及笔面试考核为准。",
+      "application_windows": [
+        "春季实习与春招（2—4月）",
+        "秋季校招（9—12月）",
+        "暑期大学生实践（6—8月）"
+      ],
+      "commute_from_suda_note": "总部及主要基地位于姑苏区干将路及园区沿线，距苏大天赐庄校区轨交1号线直达约15—25分钟。",
+      "official_careers_url": "https://www.sz-mtr.com/",
+      "public_channels": [
+        "苏州轨道交通集团官网",
+        "苏州轨道交通官方微信公众号",
+        "苏大就业信息网/91job",
+        "苏州国资招聘公告"
+      ],
+      "source_url": "https://www.sz-mtr.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_tusdesign",
+      "company_name": "启迪设计集团股份有限公司",
+      "short_name": "启迪设计",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 旺墩路/金鸡湖东",
+      "company_type": "创业板上市国有控股综合设计集团",
+      "industry_sector": "建筑设计与城乡规划",
+      "discipline_clusters": [
+        "arts_design_arch_sports",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "建筑学",
+        "城乡规划",
+        "风景园林",
+        "土木工程",
+        "环境设计",
+        "给排水科学与工程",
+        "电气工程及其自动化"
+      ],
+      "typical_intern_roles": [
+        "建筑方案设计实习生",
+        "城乡规划与城市更新实习生",
+        "室内与景观设计实习生",
+        "结构/机电（BIM）助理工程师",
+        "绿色建筑咨询实习生"
+      ],
+      "company_profile": "启迪设计集团创建于1953年（前身为苏州市建筑设计研究院），总部位于苏州工业园区，并于深交所创业板上市。集团拥有建筑工程、城乡规划、风景园林等多项甲级资质，业务聚焦人居环境全过程集成服务、城市更新、医疗教育建筑及双碳绿色节能设计，在长三角建筑设计行业极具声誉。",
+      "public_highlights": [
+        "始创于1953年的苏州本土老牌国有控股上市甲级综合设计院",
+        "深耕城市更新、绿色低碳建筑、BIM数字化及公建医疗设计领域",
+        "与苏大金螳螂建筑学院保持长期学术交流与实习生联合培养传统"
+      ],
+      "internship_mechanism": "采取“主创建筑师/专业总工一对一师徒制”带教模式，实习生直接进入设计创作所参与方案推敲、模型制作、图纸绘制及汇报文本排版。建议实习时长2—6个月；暑期及毕业实习优秀者可获校招优先复试资格。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（9—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区金鸡湖东旺墩路，距苏大独墅湖校区及天赐庄校区乘轨交约20—35分钟。",
+      "official_careers_url": "https://www.siad-c.com/",
+      "public_channels": [
+        "启迪设计官方网站",
+        "启迪设计招聘微信公众号",
+        "苏大就业信息网/91job",
+        "建筑英才网/校园宣讲"
+      ],
+      "source_url": "https://www.siad-c.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_szlad",
+      "company_name": "苏州园林设计院股份有限公司",
+      "short_name": "苏州园林设计院",
+      "city": "苏州",
+      "district_or_park": "苏州姑苏区 · 白塔东路/古城核心区",
+      "company_type": "甲级风景园林与古建设计名院",
+      "industry_sector": "风景园林与文化遗产保护",
+      "discipline_clusters": [
+        "arts_design_arch_sports",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "风景园林",
+        "建筑学",
+        "环境设计",
+        "城乡规划",
+        "艺术设计",
+        "历史学",
+        "旅游管理"
+      ],
+      "typical_intern_roles": [
+        "景观规划与施工图设计实习生",
+        "古典园林与古建保护研究实习生",
+        "生态修复与植物配置实习生",
+        "文旅策划与设计文案实习生",
+        "三维可视化与模型实习生"
+      ],
+      "company_profile": "苏州园林设计院股份有限公司成立于1982年，坐落于苏州姑苏古城核心区，具有风景园林工程设计甲级资质及多项文化保护设计资质。公司以“香山帮”非遗技艺传承与中国传统园林文化现代演绎为特色，业务涵盖古典园林修复、国内外苏州园林输出、城市公园与生态文旅综合景观设计。",
+      "public_highlights": [
+        "传承世界非遗“苏州古典园林”营造技艺的全国标杆甲级设计院",
+        "承担多项国内外知名园林营建、古城微更新及生态景观规划项目",
+        "极度契合苏大建筑、风景园林、环境设计及历史文旅相关专业"
+      ],
+      "internship_mechanism": "实施传统匠心与现代设计结合的“设计师带教制”，实习生可参与现场踏勘、古典纹样与植物资料整理、CAD/PS/SU方案深化及文本制作。建议实习2—4个月；表现出色且专业作品集突出者可衔接校招推荐。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（9—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于姑苏区白塔东路一带，距苏大天赐庄校区步行或骑行约15—25分钟。",
+      "official_careers_url": "https://www.szlad.com/",
+      "public_channels": [
+        "苏州园林设计院官网",
+        "苏州园林集团官方公众号",
+        "苏大就业信息网/91job",
+        "院系校企实习推荐"
+      ],
+      "source_url": "https://www.szlad.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_goldmantis",
+      "company_name": "苏州金螳螂建筑装饰股份有限公司",
+      "short_name": "金螳螂",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 金鸡湖西/西环路基地",
+      "company_type": "A股上市中国建筑装饰行业龙头",
+      "industry_sector": "建筑装饰与室内设计工程",
+      "discipline_clusters": [
+        "arts_design_arch_sports",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "环境设计",
+        "建筑学",
+        "视觉传达设计",
+        "土木工程",
+        "工程管理",
+        "会计学",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "室内装饰设计/深化设计实习生",
+        "软装与陈设艺术实习生",
+        "BIM/工程造价与成本助理",
+        "项目施工管理实习生",
+        "法务合规与财务审计实习生"
+      ],
+      "company_profile": "金螳螂成立于1993年，总部位于苏州，是中国建筑装饰行业首家上市公司（002081），长期稳居中国建筑装饰百强企业前列。公司以室内设计为核心，涵盖高端酒店、公共建筑、文化场馆、商业空间及EPC总承包全产业链，并深度联合苏州大学共建金螳螂建筑学院，具有深厚的校企协同渊源。",
+      "public_highlights": [
+        "中国建筑装饰行业首家A股上市龙头，与苏州大学共建金螳螂建筑学院",
+        "拥有覆盖设计、BIM、软装、幕墙、EPC总承包的全球大型项目资源",
+        "为设计类、土木工程管理、法学及财务同学提供成熟产业实践平台"
+      ],
+      "internship_mechanism": "依托校企共建“金螳螂班”及全国校园“雄鹰计划”，配备首席设计师或项目总工导师辅导，开展设计深化、效果图制作或成本造价全流程实操。建议实习3—6个月；优异者可获校招优先转正及留用名额。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州总部及设计院距苏大天赐庄与独墅湖校区车程/轨交约20—35分钟，校企合作紧密。",
+      "official_careers_url": "https://www.goldmantis.com/",
+      "public_channels": [
+        "金螳螂官方网站",
+        "金螳螂招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧校招专区"
+      ],
+      "source_url": "https://www.goldmantis.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_csztv",
+      "company_name": "苏州市广播电视总台",
+      "short_name": "苏州广电总台",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 南施街广电现代传媒广场",
+      "company_type": "市属主流融媒体文化机构",
+      "industry_sector": "广播电视与数字融媒体",
+      "discipline_clusters": [
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "新闻学",
+        "传播学",
+        "广播电视编导",
+        "播音与主持艺术",
+        "汉语言文学",
+        "数字媒体艺术",
+        "广告学"
+      ],
+      "typical_intern_roles": [
+        "新闻采编与出镜记者实习生",
+        "短视频编导与剪辑实习生",
+        "新媒体矩阵运营实习生",
+        "大型活动/文化IP策划实习生",
+        "视觉包装与平面设计实习生"
+      ],
+      "company_profile": "苏州市广播电视总台是苏州最具影响力的市级主流媒体机构之一，总部位于苏州工业园区现代传媒广场。总台以“看苏州”客户端为核心抓手，构建起涵盖广播电视、新媒体短视频、文旅演艺、会展活动及文化产业投资在内的全媒体传播矩阵，在地文化传播与城市品牌塑造能力全国领先。",
+      "public_highlights": [
+        "地市级融媒体改革标杆，坐拥苏州工业园区现代传媒广场核心载体",
+        "旗下“看苏州”APP及新媒体矩阵在长三角城市传播领域影响力突出",
+        "极佳契合苏大传媒学院新闻传播、播音编导、中文及数字媒体艺术学生"
+      ],
+      "internship_mechanism": "采用一线资深记者、制片人或新媒体主编一对一传帮带机制，实习生可在真实新闻现场、专题栏目或大型文旅直播中完成采访、剪辑及选题策划训练。建议连续实习2—4个月，优秀作品可署名发表；正式招聘需按事业单位/总台公开招考程序进行。",
+      "application_windows": [
+        "寒暑假集中实习（12月/5月）",
+        "春秋两季实习招募",
+        "日常新媒体实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区南施街，乘轨交1号线南施街站直达，距苏大天赐庄与独墅湖校区约25—35分钟。",
+      "official_careers_url": "https://www.csztv.cn/",
+      "public_channels": [
+        "苏州广电总台官网",
+        "名城苏州网/看苏州APP",
+        "苏大传媒学院实习推荐",
+        "苏大就业信息网/91job"
+      ],
+      "source_url": "https://www.csztv.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_dacheng",
+      "company_name": "北京大成（苏州）律师事务所",
+      "short_name": "大成苏州",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 金鸡湖金融商务区/苏州中心",
+      "company_type": "大型综合性头部律所分所",
+      "industry_sector": "法律服务与商事合规",
+      "discipline_clusters": [
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "法学",
+        "知识产权",
+        "法律硕士",
+        "金融学",
+        "英语",
+        "会计学"
+      ],
+      "typical_intern_roles": [
+        "商事诉讼与仲裁团队实习生",
+        "资本市场与投融资非诉实习生",
+        "破产重整与合规尽调实习生",
+        "知识产权法律研究实习生",
+        "涉外法律翻译与检索助理"
+      ],
+      "company_profile": "北京大成（苏州）律师事务所成立于2012年，是大成律师事务所在苏州设立的核心分所，办公地点位于苏州工业园区高端商务楼宇。依托大成全国一体化网络与全球合作生态，大成苏州在公司商事、资本证券、跨境投资、并购重组、争议解决、破产管理及知识产权等领域位居苏州律所市场第一梯队。",
+      "public_highlights": [
+        "苏州本土规模与综合实力名列前茅的全国性大型综合性律师事务所分所",
+        "深度服务园区上市公司、跨国药企及金融机构，案源质量与实务水平高",
+        "苏大王健法学院学生开展法务实务与留用考察的重点目标律所"
+      ],
+      "internship_mechanism": "遵循合伙人团队带教模式，实习生跟随主办律师参与法律检索、尽职调查底稿核查、合同起草审查、案例备忘录编写及开庭文书准备。建议持续实习3—6个月；表现优秀且通过法考的应届法学硕博或本科生可获优先留用考核。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季律师助理招募（9—11月）",
+        "日常法律实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区金鸡湖商务区，距苏大天赐庄及独墅湖校区乘轨交1号线或公交约20—30分钟。",
+      "official_careers_url": "https://www.dachenglaw.com/",
+      "public_channels": [
+        "大成律师事务所官网",
+        "大成苏州官方微信公众号",
+        "苏大王健法学院就业信息",
+        "智合/法询/实习僧"
+      ],
+      "source_url": "https://www.dachenglaw.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sz_yingke",
+      "company_name": "北京市盈科（苏州）律师事务所",
+      "short_name": "盈科苏州",
+      "city": "苏州",
+      "district_or_park": "苏州工业园区 · 金鸡湖东商务区",
+      "company_type": "全球化大型综合性律所分所",
+      "industry_sector": "法律服务与涉外商事",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "法学",
+        "知识产权",
+        "法律硕士",
+        "英语",
+        "国际经济与贸易",
+        "金融学"
+      ],
+      "typical_intern_roles": [
+        "民商事诉讼法律实习生",
+        "公司并购与合规非诉实习生",
+        "涉外法务与英文合同翻译实习生",
+        "知识产权与数据合规助理",
+        "市场品牌与法律新媒体实习生"
+      ],
+      "company_profile": "北京市盈科（苏州）律师事务所是全球化法律服务机构盈科律师事务所在苏州设立的大型分所。依托盈科覆盖全球及全国的专业部门资源，盈科苏州深耕公司治理、投融资并购、涉外贸易、知识产权、合规风控及民商事争议解决业务，汇聚了众多具备跨学科背景的专业法律服务团队。",
+      "public_highlights": [
+        "依托盈科全球化法律服务网络，在苏州具备突出的专业化规模优势",
+        "兼顾传统民商事诉讼与涉外、数据合规、知识产权等新兴法学赛道",
+        "常年吸纳法学专业及具备良好英语读写能力的复合型实习生"
+      ],
+      "internship_mechanism": "实行专业委员会及合伙人律师带教制，定期举办模拟法庭、案例研讨及青年律师实务培训，实习生参与文书起草、案例检索与客户沟通协助。建议实习3—6个月；经律师团队综合评估优秀者可在毕业季留用为授证前律师助理。",
+      "application_windows": [
+        "春季实习（2—5月）",
+        "秋季律师助理招募（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于苏州工业园区商务核心区，距苏大天赐庄与独墅湖校区乘轨交或公交约20—30分钟。",
+      "official_careers_url": "https://www.yingkelawyer.com/",
+      "public_channels": [
+        "盈科律师事务所官网",
+        "盈科苏州官方微信公众号",
+        "苏大王健法学院就业通道",
+        "法律招聘垂直平台"
+      ],
+      "source_url": "https://www.yingkelawyer.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_xiaohongshu",
+      "company_name": "行吟信息科技（上海）有限公司（小红书）",
+      "short_name": "小红书",
+      "city": "上海",
+      "district_or_park": "上海黄浦区 · 新天地/复兴SOHO",
+      "company_type": "头部生活方式内容社区平台",
+      "industry_sector": "互联网内容社区与电商",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "humanities_social_edu_lang",
+        "biz_finance_law",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "新闻传播学",
+        "汉语言文学",
+        "视觉传达设计",
+        "市场营销",
+        "统计学"
+      ],
+      "typical_intern_roles": [
+        "推荐算法/大模型研发实习生",
+        "社区内容运营与策划实习生",
+        "产品经理与商业化实习生",
+        "UI/品牌视觉设计实习生",
+        "数据分析与策略实习生"
+      ],
+      "company_profile": "小红书创立于2013年，总部位于上海黄浦区，是国内最具影响力的年轻生活方式内容分享社区与种草消费决策平台。平台覆盖时尚、美妆、文旅、数码、家居、职场与学术等多元生活垂类，融合图文短视频UGC生态、搜索推荐算法与内容电商闭环，成为文科、设计与理工学生向往的实习高地。",
+      "public_highlights": [
+        "总部位于上海新天地的国民级生活方式内容社区与电商平台",
+        "搜推算法、多模态AI与内容生态运营岗位兼具深度与年轻活力",
+        "高度适合苏大计算机、新闻传播、中文、设计及商科类跨学科学生"
+      ],
+      "internship_mechanism": "实施“REDstar/日常实习”双轨培养，配备资深Mentor一对一带教，鼓励实习生独立负责专题策划、功能实验或算法指标优化。建议日常实习3—6个月、暑期实习至少2—3个月；考核优异者可进入校招转正通道。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（7—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州站/苏州园区站高铁至上海虹桥或上海站约25—35分钟，再换乘上海地铁约30—40分钟可达新天地。",
+      "official_careers_url": "https://campus.xiaohongshu.com/",
+      "public_channels": [
+        "小红书校园招聘官网",
+        "小红书招聘微信公众号",
+        "牛客网/实习僧",
+        "苏大就业信息网/校园内推"
+      ],
+      "source_url": "https://campus.xiaohongshu.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_bilibili",
+      "company_name": "上海宽娱数码科技有限公司（哔哩哔哩）",
+      "short_name": "哔哩哔哩（B站）",
+      "city": "上海",
+      "district_or_park": "上海杨浦区 · 五角场互联宝地",
+      "company_type": "美股/港股上市青年视频社区",
+      "industry_sector": "长视频社区、数字内容与游戏",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "广播电视编导",
+        "新闻传播学",
+        "数字媒体艺术",
+        "动画",
+        "外国语言文学"
+      ],
+      "typical_intern_roles": [
+        "音视频/推荐系统开发实习生",
+        "UP主运营与内容策划实习生",
+        "视频编导与剪辑包装实习生",
+        "游戏策划/美术实习生",
+        "广告商业化与数据分析实习生"
+      ],
+      "company_profile": "哔哩哔哩（B站）总部位于上海杨浦区五角场，是美股和港股双重上市的国内标志性年轻人文化社区与视频平台。平台汇聚科技、知识、人文、二次元、音乐、游戏及生活等上千个兴趣圈层，并在国创动画、纪录片、自研游戏与音视频云技术方面具备突出原创影响力。",
+      "public_highlights": [
+        "总部位于上海杨浦五角场的新世代文化视频社区与双重上市公司",
+        "兼备硬核音视频工程/AI研发与多元内容策展、国创动画及游戏生态",
+        "社区文化包容度高，对人文、传播、艺术设计及技术学生均极具吸引力"
+      ],
+      "internship_mechanism": "推行部门导师带教与B站新星/B-UP技术项目培养，实习生有机会深度参与产品版本发布、大型活动（如跨年/BML）策划或AI字幕/音视频研发。建议实习3—6个月；暑期实习表现突出者可进入转正答辩池。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（7—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海站约25—30分钟，换乘轨交3/10号线约30—40分钟可达五角场园区。",
+      "official_careers_url": "https://jobs.bilibili.com/",
+      "public_channels": [
+        "哔哩哔哩官方招聘官网",
+        "哔哩哔哩招聘微信公众号",
+        "牛客网/实习僧",
+        "高校双选与宣讲会"
+      ],
+      "source_url": "https://jobs.bilibili.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_mihoyo",
+      "company_name": "上海米哈游网络科技股份有限公司",
+      "short_name": "米哈游",
+      "city": "上海",
+      "district_or_park": "上海徐汇区 · 宜山路/漕河泾开发区",
+      "company_type": "全球化头部原创游戏与内容科技企业",
+      "industry_sector": "原创游戏研发与前沿渲染技术",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "arts_design_arch_sports",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "数字媒体艺术",
+        "动画",
+        "音乐学",
+        "汉语言文学",
+        "外国语言文学"
+      ],
+      "typical_intern_roles": [
+        "图形渲染/引擎开发实习生",
+        "原画/3D建模/特效美术实习生",
+        "剧情文案与系统策划实习生",
+        "音乐音频设计实习生",
+        "全球化本地化与运营实习生"
+      ],
+      "company_profile": "米哈游创立于2011年，总部位于上海徐汇区，是以“技术宅拯救世界”为理念的全球化互动娱乐与内容科技企业。公司原创打造的《原神》《崩坏：星穹铁道》《绝区零》等现象级作品风靡全球，在卡通渲染技术、工业化游戏管线、原创交响音乐创作及跨语言全球发行方面达到世界一流水平。",
+      "public_highlights": [
+        "总部位于上海徐汇区的全球顶尖原创IP游戏与前沿图形渲染科技公司",
+        "高度注重原创美术、剧情叙事、音乐音频与跨文化全球化本地化",
+        "对技术研发、艺术设计、音乐表演及中文外语类人才开放高水准实践"
+      ],
+      "internship_mechanism": "采用正式项目组资深导师一对一深度带教，实习生需提交专业作品集或通过严格技术笔试面试，直接参与工业化研发管线或IP内容创作。建议实习3—6个月；暑期实习考核优异者可获秋招留用转正机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（7—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海虹桥约25分钟，换乘轨交9/10号线约25—35分钟可达徐汇漕河泾总部。",
+      "official_careers_url": "https://jobs.mihoyo.com/",
+      "public_channels": [
+        "米哈游招聘官网",
+        "米哈游校招官网",
+        "米哈游招聘微信公众号",
+        "牛客网/艺术垂直平台"
+      ],
+      "source_url": "https://jobs.mihoyo.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_pinduoduo",
+      "company_name": "上海寻梦信息技术有限公司（拼多多）",
+      "short_name": "拼多多",
+      "city": "上海",
+      "district_or_park": "上海长宁区 · 金虹桥国际中心",
+      "company_type": "美股上市全球化电商平台龙头",
+      "industry_sector": "电商平台、供应链与跨境零售",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "统计学",
+        "工商管理",
+        "市场营销",
+        "国际经济与贸易",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "服务端/客户端/算法开发实习生",
+        "数据分析与风控策略实习生",
+        "电商运营与品类规划实习生",
+        "跨境业务（Temu）运营/招商实习生",
+        "法律合规与知识产权实习生"
+      ],
+      "company_profile": "拼多多创立于2015年，总部位于上海长宁区金虹桥，是美股上市的全球大型电商平台与农产品上行数字化领军企业。公司依托创新拼团社交电商模式与快速拓展的跨境电商业务（Temu），在分布式高并发架构、推荐算法、跨境供应链履约及农业科技赋能方面保持极强竞争实力。",
+      "public_highlights": [
+        "总部位于上海长宁区的美股上市头部电商及全球化跨境零售巨头",
+        "业务覆盖高并发后端算法、跨境履约供应链、数据分析与电商法务合规",
+        "实践节奏快、业务颗粒度直接，适合追求高成长密度的实习生"
+      ],
+      "internship_mechanism": "采用紧凑高效的“导师带教+独立模块负责制”，实习生直接切入真实线上流量、商户治理、跨境出海运营或高并发服务开发场景。建议实习时长3—6个月；暑期及日常实习转正评估机会相对丰富。",
+      "application_windows": [
+        "春季暑期实习（2—5月）",
+        "秋季校招（7—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海虹桥站约25分钟，换乘轨交2号线约15分钟即达长宁娄山关路金虹桥总部。",
+      "official_careers_url": "https://www.pddglobalhr.com/",
+      "public_channels": [
+        "拼多多全球招聘官网",
+        "拼多多招聘微信公众号",
+        "牛客网/校园宣讲会",
+        "苏大就业信息网/内推"
+      ],
+      "source_url": "https://www.pddglobalhr.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_trip",
+      "company_name": "携程计算机技术（上海）有限公司",
+      "short_name": "携程集团",
+      "city": "上海",
+      "district_or_park": "上海长宁区 · 凌空SOHO总部",
+      "company_type": "美股/港股上市全球领先旅游服务集团",
+      "industry_sector": "在线旅游与全球化数字服务",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "数据科学与大数据技术",
+        "旅游管理",
+        "市场营销",
+        "英语/日语/韩语",
+        "财务管理",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "研发/测试/算法工程师实习生",
+        "国际业务产品与本地化实习生",
+        "目的地营销与内容策划实习生",
+        "商业分析与收益管理实习生",
+        "法务合规与财务审计实习生"
+      ],
+      "company_profile": "携程集团创立于1999年，总部位于上海长宁区凌空SOHO，于美国纳斯达克与香港联交所双重上市。集团旗下拥有携程、Trip.com、去哪儿、天巡等全球知名品牌，提供覆盖住宿预订、交通票务、团队游与商旅管理的一站式旅行服务，是长三角数字化文旅与全球化服务的标杆企业。",
+      "public_highlights": [
+        "总部位于上海虹桥枢纽旁的全球领先一站式在线旅游集团",
+        "高度注重全球化业务与小语种服务，与外语、旅游、商科及IT高度匹配",
+        "距苏州通勤便利，高铁抵虹桥后仅需短途地铁即可抵达凌空SOHO"
+      ],
+      "internship_mechanism": "实施“Trip.com青苗/暑期实习生”培养体系，提供完善的入职课程、导师定期面谈与跨文化团队协作体验。建议实习3—6个月；暑期实习通过考核者可获得秋季校招直通终面或正式录用评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "从苏州乘高铁约25分钟至上海虹桥，再乘轨交2号线至淞虹路站仅需约10分钟，双城通勤极其顺畅。",
+      "official_careers_url": "https://careers.trip.com/",
+      "public_channels": [
+        "携程全球招聘官网",
+        "携程招聘微信公众号",
+        "牛客网/实习僧",
+        "苏大就业信息网/91job"
+      ],
+      "source_url": "https://careers.trip.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_sensetime",
+      "company_name": "上海商汤智能科技有限公司",
+      "short_name": "商汤科技",
+      "city": "上海",
+      "district_or_park": "上海徐汇区 · 西岸国际人工智能中心",
+      "company_type": "港股上市人工智能软件领军企业",
+      "industry_sector": "人工智能大模型与计算机视觉",
+      "discipline_clusters": [
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "软件工程",
+        "自动化",
+        "数学与应用数学",
+        "电子信息工程",
+        "统计学"
+      ],
+      "typical_intern_roles": [
+        "多模态大模型/CV算法实习生",
+        "智算基础设施与CUDA开发实习生",
+        "智能汽车感知/规控实习生",
+        "AI产品经理与解决方案实习生",
+        "AI伦理与数据治理实习生"
+      ],
+      "company_profile": "商汤科技创立于2014年，是港股上市的领先人工智能软件与算力基础设施公司，上海总部位于徐汇西岸国际人工智能中心。公司自主建设了SenseCore大装置算力底座，推出“日日新”大模型体系，业务涵盖生成式AI、智能汽车绝影平台以及传统行业计算机视觉数字化赋能。",
+      "public_highlights": [
+        "港股上市人工智能领军企业，总部坐落上海徐汇西岸AI核心地标",
+        "拥有自建SenseCore智算大装置及前沿多模态大模型研究团队",
+        "非常适合人工智能、计算机视觉、数学及智能汽车方向硕博与高年级本科生"
+      ],
+      "internship_mechanism": "采用研究院科学家与工程导师双轨指导制，鼓励研究型实习生参与顶会论文复现探索、模型微调及真实场景POC落地。建议实习时长3—6个月；表现优秀者可优先进入校招“未来学者”及核心研发岗转正评审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常研究型实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海南站或虹桥站后换乘地铁约30—45分钟可达徐汇西岸。",
+      "official_careers_url": "https://hr.sensetime.com/",
+      "public_channels": [
+        "商汤科技官方招聘官网",
+        "商汤科技招聘微信公众号",
+        "牛客网/学术会议招募",
+        "实习僧"
+      ],
+      "source_url": "https://hr.sensetime.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_minimax",
+      "company_name": "上海稀宇科技有限公司（MiniMax）",
+      "short_name": "MiniMax",
+      "city": "上海",
+      "district_or_park": "上海徐汇区 · 漕河泾/模速空间周边",
+      "company_type": "全球化通用人工智能大模型代表企业",
+      "industry_sector": "生成式AI与多模态大模型",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "软件工程",
+        "数学与应用数学",
+        "统计学",
+        "语言学/汉语言文学",
+        "英语"
+      ],
+      "typical_intern_roles": [
+        "大模型预训练/后训练算法实习生",
+        "推理加速与Infra系统实习生",
+        "AI应用产品经理实习生",
+        "内容安全与模型评估实习生",
+        "全球化增长与社区运营实习生"
+      ],
+      "company_profile": "MiniMax（稀宇科技）成立于2021年，总部位于上海徐汇区，是国内领先的通用人工智能大模型科技企业。公司自主研发了覆盖文本、语音、图像与视频的多模态通用大模型矩阵，并推出海螺AI、星野/Talkie等面向海内外用户的标杆AI原生应用，在多模态生成与全球化AI产品创新领域备受瞩目。",
+      "public_highlights": [
+        "上海大模型创新生态核心代表企业，聚焦多模态通用AI原生应用",
+        "团队扁平极客、研发密度极高，可近距离接触前沿大模型训练与部署",
+        "同步吸纳AI算法工程、产品经理以及人文语料/模型评估交叉人才"
+      ],
+      "internship_mechanism": "实行强实战导师制，实习生直接加入模型或产品小组，与核心研发共同推进实验迭代与产品上线。建议连续实习3—6个月；考核优异者拥有极高机会转正加入正式校招核心团队。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海虹桥约25分钟，换乘地铁约25—35分钟可达徐汇办公区。",
+      "official_careers_url": "https://www.minimaxi.com/join-us",
+      "public_channels": [
+        "MiniMax官方加入我们页面",
+        "飞书官方投递系统",
+        "牛客网/技术社区内推",
+        "官方微信公众号"
+      ],
+      "source_url": "https://www.minimaxi.com/join-us",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_dewu",
+      "company_name": "上海识装信息科技有限公司（得物App）",
+      "short_name": "得物App",
+      "city": "上海",
+      "district_or_park": "上海杨浦区 · 互联宝地",
+      "company_type": "头部潮流网购与品质鉴别社区平台",
+      "industry_sector": "潮流电商、社区与AI视觉鉴别",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "arts_design_arch_sports",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "数据科学与大数据技术",
+        "视觉传达设计",
+        "时尚与服装设计",
+        "市场营销",
+        "物流管理",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "后端/AI视觉算法实习生",
+        "数据分析与策略产品实习生",
+        "潮流内容与社媒运营实习生",
+        "视觉与交互设计实习生",
+        "供应链与品质管理实习生"
+      ],
+      "company_profile": "得物App总部位于上海杨浦区，是新一代潮流网购社区与“先鉴别，后发货”品质电商模式的开创者。平台聚焦运动户外、潮鞋服饰、数码美妆与艺术潮玩等品类，依托AI视觉鉴别、大数据定价及年轻化社区生态，成长为上海互联网科技与新消费领域极具活力的代表企业。",
+      "public_highlights": [
+        "上海杨浦区标志性新消费电商与年轻潮流社区平台",
+        "融合AI图像鉴别、高并发电商架构、时尚设计与供应链管理多维场景",
+        "对技术、设计、商科运营及体育时尚相关背景学生均开放丰富岗位"
+      ],
+      "internship_mechanism": "实施专业Mentor一对一带教及定期复盘机制，重视数据驱动与用户体验思维培养，设有完整的产品、研发与运营新人训练营。建议实习3—6个月；暑期实习考核优异者可进入校招转正答辩流程。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海站约25—30分钟，换乘地铁约30—40分钟可达杨浦互联宝地总部。",
+      "official_careers_url": "https://poizon.jobs.feishu.cn/",
+      "public_channels": [
+        "得物飞书官方招聘官网",
+        "得物招聘微信公众号",
+        "牛客网/实习僧",
+        "高校双选会"
+      ],
+      "source_url": "https://www.dewu.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_smic",
+      "company_name": "中芯国际集成电路制造有限公司",
+      "short_name": "中芯国际",
+      "city": "上海",
+      "district_or_park": "上海浦东新区 · 张江高科技园区",
+      "company_type": "A+H股上市晶圆代工国家龙头",
+      "industry_sector": "半导体晶圆制造与工艺研发",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "微电子科学与工程",
+        "集成电路设计与集成系统",
+        "物理学",
+        "材料科学与工程",
+        "化学",
+        "自动化",
+        "机械工程"
+      ],
+      "typical_intern_roles": [
+        "半导体工艺研发/集成实习生",
+        "良率分析与器件测试实习生",
+        "光刻/刻蚀/薄膜工程实习生",
+        "厂务自动化与IE实习生",
+        "供应链与品质管理实习生"
+      ],
+      "company_profile": "中芯国际创立于2000年，总部位于上海浦东新区张江高科技园区，是中国大陆技术最先进、规模最大的集成电路晶圆代工龙头企业（A+H股上市）。公司面向全球客户提供多节点、多平台的集成电路晶圆制造与配套服务，是国家半导体产业自主创新的核心支柱平台。",
+      "public_highlights": [
+        "中国大陆规模最大、技术领先的A+H股上市集成电路晶圆代工龙头",
+        "拥有国际一流洁净晶圆厂与完整半导体工艺/器件研发体系",
+        "高度契合苏大微电子、物理、化学、材料及自动化工程类本硕博学生"
+      ],
+      "internship_mechanism": "严格执行晶圆厂安全规范培训及“工程师导师一对一”带教机制，实习生可系统理解半导体制造全工艺流程、良率分析及SPC统计过程控制方法。建议实习时长2—6个月；暑期实习通过考核者可获得秋招优先录用资格。",
+      "application_windows": [
+        "春季暑期实习（2—5月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海站或虹桥后换乘轨交2号线直达张江高科，总耗时约80—95分钟，适合暑期集中实习。",
+      "official_careers_url": "https://careers.smics.com/",
+      "public_channels": [
+        "中芯国际官方招聘系统",
+        "中芯招聘微信公众号",
+        "苏大就业信息网/91job",
+        "集成电路专场宣讲会"
+      ],
+      "source_url": "https://careers.smics.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_nio",
+      "company_name": "蔚来汽车科技（上海）有限公司",
+      "short_name": "蔚来汽车",
+      "city": "上海",
+      "district_or_park": "上海嘉定区安亭 / 闵行区漕河泾研发中心",
+      "company_type": "美股/港股/新交所上市智能电动汽车龙头",
+      "industry_sector": "新能源汽车、智能驾驶与数字座舱",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "arts_design_arch_sports",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "车辆工程",
+        "计算机科学与技术",
+        "人工智能",
+        "电子信息工程",
+        "自动化",
+        "工业设计",
+        "市场营销"
+      ],
+      "typical_intern_roles": [
+        "智能驾驶/座舱软件算法实习生",
+        "三电系统/整车测试实习生",
+        "汽车造型与数字体验设计实习生",
+        "用户运营与品牌传播实习生",
+        "供应链计划与商业分析实习生"
+      ],
+      "company_profile": "蔚来创立于2014年，全球总部及主要研发中心设于上海（嘉定安亭及闵行漕河泾），是在纽约、香港、新加坡三地上市的全球化高端智能电动汽车企业。公司聚焦全栈自研智能驾驶、数字座舱、换电补能网络及整车设计美学，是长三角智能网联汽车人才聚集的核心标杆。",
+      "public_highlights": [
+        "三地上市高端智能电动汽车领军企业，核心研发中心深耕上海嘉定/漕河泾",
+        "智能驾驶、自研芯片、数字座舱与NIO House用户设计美学齐头并进",
+        "上海嘉定安亭紧邻苏州昆山，在苏沪跨城通勤中地理位置极佳"
+      ],
+      "internship_mechanism": "推行“NIO Seeds”校招与实习人才培养项目，配备业务导师定期辅导与跨团队项目分享，鼓励实习生在真实量产车型研发或用户社区运营中发挥创造力。建议实习3—6个月；表现优秀者可进入校招转正评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "嘉定安亭基地紧邻昆山花桥，乘苏州轨交11号线转上海11号线或高铁至虹桥换乘可达，跨城通勤便利。",
+      "official_careers_url": "https://www.nio.cn/join-us",
+      "public_channels": [
+        "蔚来官方加入我们页面",
+        "蔚来招聘微信公众号",
+        "牛客网/实习僧",
+        "高校宣讲与内推"
+      ],
+      "source_url": "https://www.nio.cn/join-us",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_saic",
+      "company_name": "上海汽车集团股份有限公司",
+      "short_name": "上汽集团",
+      "city": "上海",
+      "district_or_park": "上海静安区 / 嘉定区安亭研发创新港",
+      "company_type": "世界500强大型国有汽车集团",
+      "industry_sector": "汽车制造、电动智能化与出行服务",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "车辆工程",
+        "机械工程",
+        "自动化",
+        "计算机科学与技术",
+        "材料科学与工程",
+        "市场营销",
+        "财务管理"
+      ],
+      "typical_intern_roles": [
+        "整车/动力总成研发实习生",
+        "智能网联与车联网软件实习生",
+        "新能源汽车测试与工艺实习生",
+        "品牌营销与海外市场实习生",
+        "财务法务与战略研究实习生"
+      ],
+      "company_profile": "上汽集团是国内产销规模领先的上市大型国有汽车集团（600104），连续多年位列世界500强。集团业务覆盖整车（上汽大众、上汽通用、上汽乘用车、智己等）、核心零部件、移动出行及国际经营，正全力向电动化、智能网联化、共享化与国际化转型，拥有完善的国家级工程研发体系。",
+      "public_highlights": [
+        "世界500强中国汽车工业领军国企，创新研究开发总院扎根上海安亭",
+        "旗下合资与自主新能源矩阵齐全，技术体系规范且培养链条完整",
+        "岗位横跨车辆机电、软件AI、材料电池、国际经营及财会法务"
+      ],
+      "internship_mechanism": "依托上汽集团及各子企业规范的校招见习与导师带教机制，提供系统化的汽车工程规范培训、实验台架观摩及项目管理实战。建议实习时长2—4个月；暑期实习考核合格者可优先进入秋招录用评审。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "安亭汽车城毗邻昆山，经苏州轨交11号线无缝对接上海11号线即可抵达核心研发园区。",
+      "official_careers_url": "https://zhaopin.saicmotor.com/",
+      "public_channels": [
+        "上汽集团官方招聘网",
+        "上汽招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧校招专区"
+      ],
+      "source_url": "https://zhaopin.saicmotor.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_unitedimaging",
+      "company_name": "上海联影医疗科技股份有限公司",
+      "short_name": "联影医疗",
+      "city": "上海",
+      "district_or_park": "上海嘉定区 · 城北路联影总部园区",
+      "company_type": "科创板上市高端医学影像设备龙头",
+      "industry_sector": "高端医疗影像设备与AI医疗",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "生物医学工程",
+        "物理学",
+        "医学影像学",
+        "计算机科学与技术",
+        "自动化",
+        "机械工程",
+        "电子信息工程"
+      ],
+      "typical_intern_roles": [
+        "医学影像重建/AI算法实习生",
+        "CT/MR/PET系统研发实习生",
+        "临床应用与图像评估实习生",
+        "精密机械与硬件测试实习生",
+        "海外技术支持与产品经理实习生"
+      ],
+      "company_profile": "联影医疗成立于2011年，总部位于上海嘉定区，是上交所科创板上市公司（688271）。公司致力于为全球客户提供全线自主研发的高性能医学影像诊断（MR、CT、MI、XR）与放射治疗设备、生命科学仪器及医疗AI数字化解决方案，是国产高端大型医疗设备突破国际垄断的标杆代表。",
+      "public_highlights": [
+        "科创板上市国产高端医学影像与放疗设备龙头，总部坐落上海嘉定",
+        "高度融合核物理、医学影像、AI算法、电子硬件与精密机械学科",
+        "距苏州近在咫尺，非常适合苏大放射医学、医学部及理工硕博生"
+      ],
+      "internship_mechanism": "配备资深研发工程师或临床科学家担任导师，实习生参与成像物理仿真、医疗软件开发、临床测试数据分析或法规文档验证。建议实习3—6个月；暑期实习表现优异者可直通校园招聘终面与转正机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "总部位于上海嘉定区，距苏州园区/昆山方向车程约45—60分钟，亦可通过高铁转嘉定公交/地铁抵达。",
+      "official_careers_url": "https://www.united-imaging.com/",
+      "public_channels": [
+        "联影医疗官方招聘官网",
+        "联影集团招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.united-imaging.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_fosunpharma",
+      "company_name": "上海复星医药（集团）股份有限公司",
+      "short_name": "复星医药",
+      "city": "上海",
+      "district_or_park": "上海长宁区 / 浦东新区张江研发中心",
+      "company_type": "A+H股上市全球化医药健康产业集团",
+      "industry_sector": "生物医药、医疗器械与医疗服务",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "药学",
+        "临床医学",
+        "生物制药",
+        "生物技术",
+        "化学",
+        "市场营销",
+        "国际经济与贸易"
+      ],
+      "typical_intern_roles": [
+        "小分子/生物药研发实习生",
+        "医学事务与临床运营助理",
+        "药品注册与药物警戒实习生",
+        "医药BD/战略投资实习生",
+        "医疗营销与合规内审实习生"
+      ],
+      "company_profile": "复星医药创立于1994年，总部位于上海，是A+H股上市的创新驱动型全球化医药健康产业集团。业务涵盖制药、医疗器械与医学诊断、医疗健康服务及医药商业四大板块，在肿瘤、免疫、抗感染等领域布局多款重磅创新药，并建有国际化研发、临床及商业化网络。",
+      "public_highlights": [
+        "A+H股上市全球化医药健康产业龙头，研发中心覆盖张江与长宁核心区",
+        "兼具创新药研发、医疗器械、医药BD投资及商业运营多条职业路径",
+        "体系规范且具备国际合作视野，非常适合药学、医学与商科复合人才"
+      ],
+      "internship_mechanism": "依托“星动力”青年人才计划及导师制带教，涵盖研发实验、临床项目协作、市场准入及医药投资分析等多元方向。建议实习3—6个月；暑期实习考核优异者可优先推荐至集团及成员企业校招岗位。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "长宁总部距上海虹桥站极近，苏州高铁抵达虹桥后换乘地铁约15—25分钟即可到达。",
+      "official_careers_url": "https://www.fosun.com/",
+      "public_channels": [
+        "复星集团人才发展官网",
+        "复星医药招聘微信公众号",
+        "苏大就业信息网/91job",
+        "猎聘/前程无忧"
+      ],
+      "source_url": "https://www.fosun.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_roche",
+      "company_name": "罗氏（中国）投资有限公司",
+      "short_name": "罗氏（中国）",
+      "city": "上海",
+      "district_or_park": "上海浦东新区 · 张江高科技园区",
+      "company_type": "全球医药与体外诊断跨国巨头",
+      "industry_sector": "跨国制药研发与体外诊断",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "药学",
+        "临床医学",
+        "生物技术",
+        "公共卫生",
+        "生物信息学",
+        "英语",
+        "工商管理"
+      ],
+      "typical_intern_roles": [
+        "研发中心药物发现实验实习生",
+        "临床试验与数据科学实习生",
+        "医学事务与药物警戒实习生",
+        "商业分析与市场准入实习生",
+        "法务合规与企业传播实习生"
+      ],
+      "company_profile": "罗氏集团是全球领先的生物技术与体外诊断跨国企业，罗氏中国创新中心（RIC）及制药/诊断中国总部坐落于上海浦东张江。作为罗氏全球少数集早期研发、临床开发、生产制造与商业运营于一体的全产业链中心，罗氏在肿瘤、免疫、眼科与精准诊断领域具有重要全球影响力。",
+      "public_highlights": [
+        "跨国药企标杆，张江拥有完整药物早期研发至商业化全产业链布局",
+        "国际化多元团队氛围，注重医学伦理、循证医学与合规职业素养",
+        "极具含金量的生物医药与诊断行业外企实习背书"
+      ],
+      "internship_mechanism": "执行全球统一的实习生发展体系，配有业务导师、学习课程库与跨部门沟通交流机会。建议持续实习4—6个月；表现优秀者可优先参与罗氏“启航者”管理培训生及校招评估流程。",
+      "application_windows": [
+        "春季实习与管理培训生（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁抵上海后换乘轨交2号线直达张江高科，适合暑期或毕业学年脱产实习。",
+      "official_careers_url": "https://www.roche.com.cn/",
+      "public_channels": [
+        "罗氏中国官方招聘平台",
+        "罗氏中国招聘微信公众号",
+        "LinkedIn/实习僧",
+        "高校药学与医学就业通道"
+      ],
+      "source_url": "https://www.roche.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_gtja",
+      "company_name": "国泰君安证券股份有限公司",
+      "short_name": "国泰君安",
+      "city": "上海",
+      "district_or_park": "上海静安区 · 南京西路/陆家嘴",
+      "company_type": "A+H股上市头部综合券商",
+      "industry_sector": "证券投行、资管与金融研究",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "金融学",
+        "经济学",
+        "会计学",
+        "法学",
+        "统计学",
+        "计算机科学与技术",
+        "数学与应用数学"
+      ],
+      "typical_intern_roles": [
+        "投行部（IBD）尽调与承做实习生",
+        "研究所卖方行业研究实习生",
+        "固定收益/量化衍生品实习生",
+        "法律合规与风险控制实习生",
+        "金融科技与软件开发实习生"
+      ],
+      "company_profile": "国泰君安是中国证券行业历史悠久、综合实力位居前列的A+H股上市头部综合券商，总部位于上海静安区与陆家嘴金融圈。公司拥有投资银行、财富管理、机构与交易、投资管理及国际业务等完整金融牌照体系，在资本市场研究、IPO保荐承销及金融科技创新方面长期保持领先地位。",
+      "public_highlights": [
+        "总部位于上海核心金融圈的国内综合实力顶尖A+H股上市券商",
+        "研究、投行、资管、风控及金融科技实习体系高度成熟且认可度极高",
+        "极度契合苏大金融、会计、法学、数学统计与计算机复合背景学生"
+      ],
+      "internship_mechanism": "实行团队资深VP/总监导师带教制，暑期核心实习项目提供业务培训、课题研究答辩及正式转正留用评审通道。建议日常实习3—6个月；暑期留用考核优秀者可在秋招中获得正式录用机会。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海站约25分钟，换乘轨交1/2号线约15—25分钟可达南京西路总部。",
+      "official_careers_url": "https://www.gtja.com/",
+      "public_channels": [
+        "国泰君安官方网站",
+        "国泰君安招聘微信公众号",
+        "高校宣讲与金融求职平台",
+        "实习僧"
+      ],
+      "source_url": "https://www.gtja.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_htffund",
+      "company_name": "汇添富基金管理股份有限公司",
+      "short_name": "汇添富基金",
+      "city": "上海",
+      "district_or_park": "上海黄浦区 / 浦东新区陆家嘴",
+      "company_type": "国内头部公募基金管理公司",
+      "industry_sector": "公募基金与资产管理",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "金融学",
+        "经济学",
+        "会计学",
+        "统计学",
+        "数学与应用数学",
+        "计算机科学与技术",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "权益/固收行业研究实习生",
+        "量化投资与金融工程实习生",
+        "基金产品与渠道市场实习生",
+        "合规稽核与风险管理实习生",
+        "金融科技开发与数据实习生"
+      ],
+      "company_profile": "汇添富基金成立于2005年，总部位于上海，是中国综合实力位居前列的头部公募基金管理公司，也是行业公认的“选股专家”。公司构建了覆盖主动权益、固定收益、指数与量化、跨境投资、养老金及基金投顾在内的完整资产管理产品线，在长期价值投资研究方面享有广泛声誉。",
+      "public_highlights": [
+        "总部位于上海核心金融区的国内一流头部公募基金管理公司",
+        "投研文化严谨扎实，注重深度基本面研究与长期培养人才",
+        "对金融、经济、数学统计、法学合规及生物医药/科技复合背景极具吸引力"
+      ],
+      "internship_mechanism": "实施“添富星”暑期与日常实习培养机制，由经验丰富的基金经理助理、行业研究员或业务骨干一对一带教，开展深度行业课题研究与汇报答辩。建议实习3—6个月；暑期答辩表现突出者可直通校招终面与转正留用。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（8—11月）",
+        "日常投研实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海站或虹桥站后换乘地铁约25—35分钟可达黄浦/陆家嘴办公区。",
+      "official_careers_url": "https://htffund.zhiye.com/",
+      "public_channels": [
+        "汇添富基金官方网申系统",
+        "汇添富基金官网诚邀加盟",
+        "汇添富招聘微信公众号",
+        "高校宣讲会"
+      ],
+      "source_url": "https://www.99fund.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_pwc",
+      "company_name": "普华永道中天会计师事务所（特殊普通合伙）",
+      "short_name": "普华永道（PwC）",
+      "city": "上海",
+      "district_or_park": "上海黄浦区 · 企业天地（新天地）",
+      "company_type": "全球四大会计师事务所之一",
+      "industry_sector": "审计、税务与管理咨询",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "会计学",
+        "审计学",
+        "财务管理",
+        "金融学",
+        "法学",
+        "信息管理与信息系统",
+        "英语"
+      ],
+      "typical_intern_roles": [
+        "审计与鉴证（Assurance）实习生",
+        "税务与商务咨询实习生",
+        "交易咨询与并购尽调实习生",
+        "风险及控制服务实习生",
+        "数字化与IT审计实习生"
+      ],
+      "company_profile": "普华永道（PwC）是全球领先的专业服务机构之一，中国大陆总部核心载体普华永道中天会计师事务所位于上海黄浦区新天地。公司围绕审计及鉴证、税务服务、管理咨询及交易服务四大核心业务线，长期为跨国公司、大型国企与拟上市科创企业提供高标准专业服务。",
+      "public_highlights": [
+        "全球顶尖四大会计师事务所之一，中国业务核心枢纽扎根上海",
+        "高度规范的项目制审计/咨询训练体系，专业履历通用认可度极高",
+        "兼顾商科财会法学以及具备数据分析与IT背景的跨学科学生"
+      ],
+      "internship_mechanism": "开设寒假实习（Winter Intern）、暑期实习（Summer Intern）与俱乐部探索计划，配备入职专业培训与项目经理/高级审计师带教。实习考核优秀者通常可获得校招直通或Return Offer评估机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季寒假实习与校招（8—11月）",
+        "日常项目实习（按季开放）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海站约25—30分钟，换乘轨交1号线至新天地/黄陂南路站约20分钟即达。",
+      "official_careers_url": "https://www.pwc.com/gx/en/careers.html",
+      "public_channels": [
+        "PwC官方求职官网",
+        "普华永道PwC招聘微信公众号",
+        "高校宣讲会与商学院职业中心",
+        "实习僧"
+      ],
+      "source_url": "https://www.pwc.com/gx/en/careers.html",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_deloitte",
+      "company_name": "德勤华永会计师事务所（特殊普通合伙）",
+      "short_name": "德勤（Deloitte）",
+      "city": "上海",
+      "district_or_park": "上海黄浦区 · 外滩中心",
+      "company_type": "全球四大会计师事务所之一",
+      "industry_sector": "审计、税务、风险与管理咨询",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "会计学",
+        "审计学",
+        "财务管理",
+        "经济学",
+        "法学",
+        "计算机科学与技术",
+        "数据科学与大数据技术"
+      ],
+      "typical_intern_roles": [
+        "审计与鉴证实习生",
+        "税务与法律咨询实习生",
+        "管理咨询与数字化转型实习生",
+        "财务咨询与并购估值实习生",
+        "风险咨询与网络安全实习生"
+      ],
+      "company_profile": "德勤（Deloitte）是全球规模最大的专业服务网络之一，德勤华永总部位于上海外滩中心，并在苏州、杭州、南京等长三角核心城市设有分支机构。业务覆盖审计与鉴证、管理咨询、财务咨询、风险咨询以及税务与商务咨询五大板块，持续赋能企业资本运作与数字化转型。",
+      "public_highlights": [
+        "上海外滩中心总部联动苏州等长三角多地办公室，地域选择灵活",
+        "管理咨询、风险技术与财税审计并重，专业能力培养全面",
+        "拥有德勤俱乐部（Deloitte Club）等面向低年级学生的早期探索通道"
+      ],
+      "internship_mechanism": "实施“德勤俱乐部—寒暑期实习—全职校招”阶梯式培养路径，实习生在团队经理指导下参与实际企业审计底稿、行业尽调报告或数字化解决方案设计。实习期满且评估优异者可获得优先转正发Offer机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季寒假实习与校招（8—11月）",
+        "德勤俱乐部招募（按年开启）"
+      ],
+      "commute_from_suda_note": "苏州高铁抵上海站后换乘地铁约25分钟可达外滩中心；同时亦可关注德勤苏州办公室岗位。",
+      "official_careers_url": "https://www2.deloitte.com/cn/zh/pages/careers/careers.html",
+      "public_channels": [
+        "德勤中国官方招聘官网",
+        "德勤招聘微信公众号",
+        "高校宣讲与商学院职业发展中心",
+        "前程无忧"
+      ],
+      "source_url": "https://www2.deloitte.com/cn/zh/pages/careers/careers.html",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_kwm",
+      "company_name": "北京市金杜律师事务所上海分所",
+      "short_name": "金杜律师事务所",
+      "city": "上海",
+      "district_or_park": "上海徐汇区 · 环贸广场（IAPM）",
+      "company_type": "中国顶尖“红圈”律师事务所",
+      "industry_sector": "高端商事法律服务",
+      "discipline_clusters": [
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "法学",
+        "法律硕士",
+        "知识产权",
+        "国际法",
+        "英语",
+        "金融学"
+      ],
+      "typical_intern_roles": [
+        "证券与资本市场团队实习生",
+        "并购与跨境投资实习生",
+        "争议解决与商事仲裁实习生",
+        "银行金融与破产重组实习生",
+        "知识产权与数据合规实习生"
+      ],
+      "company_profile": "金杜律师事务所是享誉国际的顶尖综合性“红圈”律师事务所，上海分所坐落于徐汇环贸广场（IAPM），是金杜华东及跨境业务的核心重镇。凭借横跨亚洲、欧洲、澳洲与北美的全球化执业网络，金杜上海在重大资本市场交易、跨境并购、反垄断合规、国际仲裁及生命科学法律服务等领域长期领跑市场。",
+      "public_highlights": [
+        "中国顶级“红圈所”代表，全球化平台与高端交易项目资源极其稀缺",
+        "专业部门精细分工，覆盖金融证券、跨境并购、知产与国际争议解决",
+        "苏大王健法学院优秀本科生与研究生冲刺高端非诉/诉讼的核心目标"
+      ],
+      "internship_mechanism": "采用合伙人及高年级律师一对一带教模式，开展严格的法律检索、中英文合同审查、尽调报告撰写与案例分析训练。建议实习3—6个月；表现突出且通过律所综合考核者可获留用评审资格。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常专业实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至上海站或虹桥站后换乘轨交1/10号线至陕西南路站直达环贸广场，总耗时约65—80分钟。",
+      "official_careers_url": "https://www.kwm.com/cn/zh",
+      "public_channels": [
+        "金杜律师事务所官网",
+        "金杜KWM官方微信公众号",
+        "苏大王健法学院就业通道",
+        "智合/法律垂直招聘"
+      ],
+      "source_url": "https://www.kwm.com/cn/zh",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_junhe",
+      "company_name": "北京市君合律师事务所上海分所",
+      "short_name": "君合律师事务所",
+      "city": "上海",
+      "district_or_park": "上海静安区 · 石门一路兴业太古汇",
+      "company_type": "中国顶尖“红圈”律师事务所",
+      "industry_sector": "高端商事法律服务",
+      "discipline_clusters": [
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "法学",
+        "法律硕士",
+        "知识产权",
+        "英语",
+        "金融学",
+        "会计学"
+      ],
+      "typical_intern_roles": [
+        "公司并购与外商投资实习生",
+        "资本市场与私募基金实习生",
+        "争议解决与合规调查实习生",
+        "劳动法与医药健康合规实习生",
+        "涉外合同审查与检索助理"
+      ],
+      "company_profile": "君合律师事务所创立于1989年，是中国最早的合伙制律所之一与顶尖“红圈所”标杆。上海分所位于静安区兴业太古汇，汇聚了一大批具备海外名校及国内外双法域背景的优秀律师，在公司并购、资本市场、基础设施、生命健康合规、反腐败及跨境争议解决领域享有崇高市场口碑。",
+      "public_highlights": [
+        "中国首家大型合伙制“红圈所”，以一体化管理及严谨文书标准著称",
+        "高度注重英文法律写作、实务检索能力与法律职业共同体文化传承",
+        "提供系统的实习生法律实务培训与规范化考核留用机制"
+      ],
+      "internship_mechanism": "实行公司化一体管理下的实习生培养，配备带教律师逐篇批改备忘录、尽调清单与英文文书，并定期开放内部实务讲座。建议持续实习3—6个月；经考核评定优秀者可获得留用面试及正式录用机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁抵上海站后换乘轨交2/12/13号线可达南京西路兴业太古汇，交通极为便利。",
+      "official_careers_url": "https://www.junhe.com/",
+      "public_channels": [
+        "君合律师事务所招聘专栏",
+        "君合官方微信公众号",
+        "高校法学院招聘公告",
+        "智合/实习僧"
+      ],
+      "source_url": "https://www.junhe.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_fangda",
+      "company_name": "上海市方达律师事务所",
+      "short_name": "方达律师事务所",
+      "city": "上海",
+      "district_or_park": "上海静安区 · 南京西路兴业太古汇",
+      "company_type": "总部位于上海的顶尖“红圈”律所",
+      "industry_sector": "高端商事与跨境法律服务",
+      "discipline_clusters": [
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "法学",
+        "法律硕士",
+        "国际法",
+        "知识产权",
+        "英语",
+        "金融学"
+      ],
+      "typical_intern_roles": [
+        "资本市场与私募股权实习生",
+        "重大商事争议解决实习生",
+        "反垄断与合规监管实习生",
+        "知识产权诉讼/非诉实习生",
+        "跨境并购尽调实习生"
+      ],
+      "company_profile": "方达律师事务所创立于1993年，总部位于上海静安区兴业太古汇，是国际权威律所榜单公认的中国顶尖“红圈所”代表。方达长期深度参与国内外极具代表性的跨境投融资、IPO、高难度商事诉讼仲裁、反垄断及监管合规事务，以精英化人才培养体系与高强度实务锻炼闻名法律界。",
+      "public_highlights": [
+        "总部扎根上海的顶尖“红圈所”，以高标准跨境交易与争议解决见长",
+        "高度国际化、系统化的法律研究与英汉双语法律文书训练体系",
+        "为有志于从事一流商事律师职业的法学硕博及优秀本科生提供顶级平台"
+      ],
+      "internship_mechanism": "开设官方暑期实习项目与日常专业实习，采用导师律师负责制及全流程反馈考核，强调法律分析深度与执行细致度。建议实习时长2—6个月；暑期项目表现卓越者可进入校招正式留用终审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常专业实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于上海南京西路商圈，苏州高铁抵上海站后换乘地铁约20分钟即达，适合集中脱产实习。",
+      "official_careers_url": "https://www.fangdalaw.com/",
+      "public_channels": [
+        "方达律师事务所官网人才页",
+        "方达律师事务所订阅号",
+        "高校法学院宣讲",
+        "官方招聘渠道"
+      ],
+      "source_url": "https://www.fangdalaw.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_sumg",
+      "company_name": "上海报业集团",
+      "short_name": "上海报业集团",
+      "city": "上海",
+      "district_or_park": "上海静安区 · 威海路报业大厦",
+      "company_type": "大型省部级主流媒体融媒体集团",
+      "industry_sector": "新闻出版、深度报道与数字媒体",
+      "discipline_clusters": [
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "新闻学",
+        "传播学",
+        "汉语言文学",
+        "编辑出版学",
+        "历史学",
+        "数字媒体艺术",
+        "英语"
+      ],
+      "typical_intern_roles": [
+        "新闻采编与深度报道实习生",
+        "澎湃/界面新闻编辑运营实习生",
+        "融媒体视频与播客策划实习生",
+        "财经与国际新闻编译实习生",
+        "视觉信息图与平面设计实习生"
+      ],
+      "company_profile": "上海报业集团是国内最具影响力的现代新型主流报业传媒集团之一，总部位于上海静安区威海路。集团旗下拥有《解放日报》《文汇报》《新民晚报》三大传统名报，以及澎湃新闻、界面财联社、上观新闻、Shanghai Daily等国内标杆数字媒体集群，深度引领全国媒体融合与智库传播。",
+      "public_highlights": [
+        "旗下汇集解放日报、澎湃新闻、界面财联社、上观新闻等顶级媒体矩阵",
+        "兼具深厚人文财经报道传统与全国领先的新媒体短视频、数据新闻能力",
+        "苏大新闻传播、中文、外语及设计学科学生提升内容履历的黄金平台"
+      ],
+      "internship_mechanism": "采用编辑部资深记者/编辑传帮带制度，实习生参与线索搜集、实地采访、数据核查、编译或短视频策划剪辑，优秀作品有机会在主端署名发表。建议连续实习2—4个月；正式岗位遵循集团统一校招网申与笔面试录用。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（9—11月）",
+        "各子媒体日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁抵上海站约25分钟，换乘轨交1/2/12号线约15—20分钟可达威海路总部。",
+      "official_careers_url": "https://www.jfdaily.com/",
+      "public_channels": [
+        "上海报业集团在线招聘网（career.sumg.com.cn）",
+        "各子媒体官方招聘公众号",
+        "高校新闻学院就业推荐",
+        "实习僧"
+      ],
+      "source_url": "https://www.jfdaily.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_smg",
+      "company_name": "上海广播电视台、上海文化广播影视集团有限公司",
+      "short_name": "SMG上海广播电视台",
+      "city": "上海",
+      "district_or_park": "上海静安区 · 威海路/南京西路广播电视大厦",
+      "company_type": "全国领先综合视听与文创传媒集团",
+      "industry_sector": "广播影视、财经传媒与演艺文创",
+      "discipline_clusters": [
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "广播电视编导",
+        "新闻学",
+        "传播学",
+        "播音与主持艺术",
+        "数字媒体艺术",
+        "戏剧影视文学",
+        "经济学"
+      ],
+      "typical_intern_roles": [
+        "电视/融媒体栏目编导实习生",
+        "第一财经采编与研究实习生",
+        "短视频与纪录片后期制作实习生",
+        "节目视觉包装与宣发实习生",
+        "演艺与文化IP活动策划实习生"
+      ],
+      "company_profile": "SMG是中国最具规模和影响力的综合广播电视与文化传媒集团之一，总部位于上海。旗下涵盖东方卫视、第一财经、看看新闻、百视通、真实传媒（纪录片）及演艺文化板块，在综艺纪录片制作、财经信息服务、超高清视听技术与国际文化交流方面长期稳居全国第一梯队。",
+      "public_highlights": [
+        "旗下拥有东方卫视、第一财经、看看新闻等国民级传媒内容品牌",
+        "横跨新闻采编、财经研究、纪录片创作、舞台演艺与数字视听科技",
+        "为苏大传媒、艺术、中文、音乐及金融新闻交叉方向提供广阔实践舞台"
+      ],
+      "internship_mechanism": "由栏目制片人、导演或资深记者担任指导老师，实习生深入节目录制现场、编辑室或新媒体工作室开展全流程实战锻炼。建议连续实习2—4个月；正式应届校招按年度“SMG同路人”统一网申考核推进。",
+      "application_windows": [
+        "春季实习招募（2—5月）",
+        "秋季校招（9—12月）",
+        "日常栏目实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "总部位于上海静安区威海路/南京西路，距上海站地铁约15—20分钟，沪苏双城往返顺畅。",
+      "official_careers_url": "https://www.smg.cn/",
+      "public_channels": [
+        "SMG官方网站",
+        "SMG同路人官方微信公众号",
+        "前程无忧校招专区",
+        "高校传媒学院实习渠道"
+      ],
+      "source_url": "https://www.smg.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_arcplus",
+      "company_name": "华东建筑集团股份有限公司（华建集团）",
+      "short_name": "华建集团",
+      "city": "上海",
+      "district_or_park": "上海黄浦区 · 汉口路/南苏州路",
+      "company_type": "A股上市国有大型建筑设计集团",
+      "industry_sector": "建筑工程设计、城市规划与咨询",
+      "discipline_clusters": [
+        "arts_design_arch_sports",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "建筑学",
+        "城乡规划",
+        "土木工程",
+        "风景园林",
+        "环境设计",
+        "工程管理",
+        "给排水科学与工程"
+      ],
+      "typical_intern_roles": [
+        "建筑方案与深化设计实习生",
+        "城市规划与历史建筑保护实习生",
+        "结构/机电/暖通工程助理",
+        "BIM数字设计与智慧建筑实习生",
+        "室内与景观设计实习生"
+      ],
+      "company_profile": "华建集团（Arcplus）是以工程设计咨询为核心的A股上市国有大型设计集团（600629），旗下汇聚华东建筑设计研究院、上海建筑设计研究院、上海市水利院等全国顶尖甲级院所。集团深度参与国内外超高层地标、大型交通枢纽、文体场馆及城市更新项目，是华东地区建筑规划设计领域的旗舰平台。",
+      "public_highlights": [
+        "A股上市国有大型工程设计咨询龙头，承接众多国家级地标建筑项目",
+        "下属华东院、上海院等顶尖设计院所，设计科研与总师资源雄厚",
+        "极度适合苏大建筑学、城乡规划、土木工程及风景园林学子"
+      ],
+      "internship_mechanism": "遵循国家一级注册建筑师/结构师与总工导师带教传统，实习生参与真实地标或公建项目的方案推敲、竞赛文本制作、模型与图纸深化。建议实习时长2—6个月；暑期实习表现优异者优先推荐进入各院校招终面。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（9—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "总部位于上海黄浦区，苏州高铁抵上海站后换乘地铁约20分钟即达。",
+      "official_careers_url": "https://www.arcplus.com.cn/",
+      "public_channels": [
+        "华建集团官方网站",
+        "华建集团/华东院招聘微信公众号",
+        "前程无忧校招专区",
+        "苏大建筑学院就业推荐"
+      ],
+      "source_url": "https://www.arcplus.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_sh_tjad",
+      "company_name": "同济大学建筑设计研究院（集团）有限公司",
+      "short_name": "同济大学建筑设计研究院",
+      "city": "上海",
+      "district_or_park": "上海杨浦区 · 四平路同济大学旁",
+      "company_type": "顶尖高校背景大型甲级综合设计院",
+      "industry_sector": "建筑设计、市政规划与工程咨询",
+      "discipline_clusters": [
+        "arts_design_arch_sports",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "建筑学",
+        "城乡规划",
+        "风景园林",
+        "土木工程",
+        "环境设计",
+        "电气工程及其自动化",
+        "工程管理"
+      ],
+      "typical_intern_roles": [
+        "建筑创作与方案设计实习生",
+        "城乡规划与生态景观实习生",
+        "结构设计与防灾研究实习生",
+        "给排水/暖通/电气设计助理",
+        "数字化BIM与参数化设计实习生"
+      ],
+      "company_profile": "同济大学建筑设计研究院（TJAD）始建于1958年，是全国知名的高校背景大型甲级综合设计研究集团。依托同济大学建筑与土木学科顶尖学术支撑，TJAD在超高层建筑、文化博览、体育场馆、医疗教育、历史建筑保护及市政交通等领域创作了大量国家级获奖作品。",
+      "public_highlights": [
+        "全国顶尖高校背景甲级综合设计院，学术气息浓厚且工程创新突出",
+        "与苏大建筑及土木相关学科保持紧密学术互动与人才培养认可度",
+        "拥有丰富的竞赛方案创作与重大地标项目全周期设计锻炼机会"
+      ],
+      "internship_mechanism": "采用学院派总建筑师/主任工程师带教机制，提供开放的设计评图交流、学术讲座及实际项目设计图纸深化训练。建议实习2—6个月；暑期实习考核表现优异者可优先衔接年度校园招聘评审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（9—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "位于上海杨浦区四平路，苏州高铁抵上海站后换乘轨交4/10号线约25—35分钟可达。",
+      "official_careers_url": "https://careers.tjad.cn/",
+      "public_channels": [
+        "同济设计官方人才招聘网",
+        "TJAD同济设计招聘微信公众号",
+        "苏大建筑学院实习推荐",
+        "建筑类校招专场"
+      ],
+      "source_url": "https://careers.tjad.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_alibaba",
+      "company_name": "阿里巴巴（中国）有限公司",
+      "short_name": "阿里巴巴",
+      "city": "杭州",
+      "district_or_park": "杭州余杭区 · 未来科技城西溪园区",
+      "company_type": "全球领先科技与数字商业集团",
+      "industry_sector": "云计算、AI大模型与数字电商",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "软件工程",
+        "数据科学与大数据技术",
+        "工商管理",
+        "设计学",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "研发/算法工程师实习生",
+        "通义大模型研究实习生",
+        "淘天电商产品与运营实习生",
+        "体验设计与交互实习生",
+        "法务合规与商业分析实习生"
+      ],
+      "company_profile": "阿里巴巴集团创立于1999年，总部位于杭州余杭区西溪园区，是港股与美股双重上市的全球领先科技与数字商业巨头。集团核心业务涵盖淘天集团、阿里云智能集团（含通义大模型家族）、国际数字商业、菜鸟及高德等板块，构建起覆盖全球消费者与企业数字化转型的基础设施生态。",
+      "public_highlights": [
+        "长三角最具代表性的全球互联网与云计算AI基础设施领军巨头",
+        "阿里云与通义大模型、淘天电商、全球化业务全面开放高规格实习",
+        "苏大各学科毕业生在阿里技术、产品、设计及职能条线拥有广泛校友群"
+      ],
+      "internship_mechanism": "实施经典的“师兄制”导师培养体系，配有新人入职“百年阿里”文化启航、技术学院公开课与真实线上项目答辩。建议暑期实习至少2个月、日常实习3—6个月；暑期转正评审通过率长期作为校招主力来源。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（7—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州站或苏州北站乘高铁至杭州东/杭州西站约1.5小时，再换乘地铁直达未来科技城西溪园区。",
+      "official_careers_url": "https://career.aliyun.com/",
+      "public_channels": [
+        "阿里巴巴/阿里云官方招聘官网",
+        "阿里巴巴集团招聘微信公众号",
+        "牛客网/校园宣讲会",
+        "校友内推"
+      ],
+      "source_url": "https://career.aliyun.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_antgroup",
+      "company_name": "蚂蚁科技集团股份有限公司",
+      "short_name": "蚂蚁集团",
+      "city": "杭州",
+      "district_or_park": "杭州西湖区 · 西溪谷A空间/Z空间",
+      "company_type": "全球领先金融科技与数字支付平台",
+      "industry_sector": "金融科技、隐私计算与AI服务",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "人工智能",
+        "信息安全",
+        "金融学",
+        "统计学",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "后端/分布式数据库（OceanBase）实习生",
+        "安全风控与大模型算法实习生",
+        "金融产品与商业分析实习生",
+        "数据科学与精算分析实习生",
+        "法律合规与知识产权实习生"
+      ],
+      "company_profile": "蚂蚁集团总部位于杭州西湖区，是支付宝平台的母公司及全球领先的开放型数字金融科技平台。集团长期深耕分布式数据库OceanBase、隐私计算、区块链、风控安全及AI医疗/金融智能体技术，持续推动全球普惠金融服务与数字化生活创新。",
+      "public_highlights": [
+        "总部位于杭州西湖区的全球金融科技与底层基础软件标杆企业",
+        "在分布式数据库、AI安全风控、蚂蚁国际跨境支付领域技术全球领先",
+        "兼顾高精尖计算机安全研发与金融精算、法务合规多元实习需求"
+      ],
+      "internship_mechanism": "实行“师姐/师兄+主管”双辅导制度，并面向硕博设蚂蚁技术研究院研究型实习生通道。暑期实习持续8—12周，通过技术与业务答辩者可获秋季校招正式转正录用评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（7—10月）",
+        "日常实习/研究型实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东或杭州西约1.5小时，换乘地铁约30—40分钟可达西湖区总部园区。",
+      "official_careers_url": "https://join.antgroup.com/",
+      "public_channels": [
+        "蚂蚁集团官方招聘官网",
+        "蚂蚁集团招聘微信公众号",
+        "牛客网/高校专场",
+        "蚂蚁技术研究院通道"
+      ],
+      "source_url": "https://join.antgroup.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_netease",
+      "company_name": "网易（杭州）网络有限公司",
+      "short_name": "网易（杭州）",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 · 网商路网易园区",
+      "company_type": "美股/港股上市互联网与游戏巨头",
+      "industry_sector": "精品游戏研发、云音乐与智能教育",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "arts_design_arch_sports",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "数字媒体艺术",
+        "动画",
+        "音乐学",
+        "教育学",
+        "汉语言文学"
+      ],
+      "typical_intern_roles": [
+        "游戏引擎/AI/后端开发实习生",
+        "游戏策划与原画/3D美术实习生",
+        "网易云音乐产品与内容运营实习生",
+        "有道智能教育/语言算法实习生",
+        "用户体验（UX）与视觉设计实习生"
+      ],
+      "company_profile": "网易杭州园区坐落于滨江区，是网易集团极其重要的核心研发总部，汇聚了网易雷火游戏事业群、网易云音乐、网易有道（部分）、网易严选及伏羲人工智能实验室等重磅团队。公司以精品自研游戏研发实力、优质人文音乐社区氛围及前沿AI应用技术而广受大学生欢迎。",
+      "public_highlights": [
+        "汇聚网易雷火、伏羲AI实验室、网易云音乐等核心业务的杭州研发重镇",
+        "技术极客与内容人文审美兼备，尤其契合艺术设计、音乐及教育类人才",
+        "园区研发环境与食堂文化口碑突出，实习生项目参与度高"
+      ],
+      "internship_mechanism": "配备游戏制作人、主美或核心架构师带教，设立“网易伏羲/雷火暑期实习生”及日常实习通道。建议实习3—6个月；暑期实习通过最终述职评审后可直接获得校招正式Offer。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（7—10月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁至杭州东站约1.5小时，换乘杭州轨交约30分钟可达滨江区网商路园区。",
+      "official_careers_url": "https://hr.163.com/",
+      "public_channels": [
+        "网易官方招聘官网",
+        "网易互娱/雷火校招官网",
+        "网易招聘微信公众号",
+        "牛客网/实习僧"
+      ],
+      "source_url": "https://hr.163.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_hikvision",
+      "company_name": "杭州海康威视数字技术股份有限公司",
+      "short_name": "海康威视",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 · 物联网街总部基地",
+      "company_type": "A股上市全球智能物联龙头",
+      "industry_sector": "智能物联（AIoT）与智慧安防",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "电子信息工程",
+        "自动化",
+        "人工智能",
+        "光电信息科学与工程",
+        "市场营销"
+      ],
+      "typical_intern_roles": [
+        "嵌入式/C++/Java开发实习生",
+        "机器视觉与大模型算法实习生",
+        "硬件/光学与结构设计实习生",
+        "智能制造与测试实习生",
+        "国内/海外营销与解决方案实习生"
+      ],
+      "company_profile": "海康威视成立于2001年，总部位于杭州滨江区，是深交所主板上市的全球领先智能物联（AIoT）与视频感知技术企业（002415）。公司依托可见光、红外热成像、毫米波雷达及多模态观澜大模型技术，广泛赋能城市治理、智能制造、能源交通与医疗健康等数字化转型场景。",
+      "public_highlights": [
+        "全球智能物联与机器视觉感知行业领军者，研发人员规模位居行业前列",
+        "旗下萤石网络、海康机器人、海康微影等创新业务矩阵多点开花",
+        "在杭州及全国高校工科生校招规模大，培训规范且技术平台扎实"
+      ],
+      "internship_mechanism": "实施“海康星”实习与校招培养体系，配备研发工程师导师一对一带教及嵌入式/AIoT实训课程。建议实习时长2—6个月；暑期实习通过考核者可获得秋招优先录用及绿色通道。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁抵杭州东站后换乘地铁约30—35分钟可达滨江区物联网街总部。",
+      "official_careers_url": "https://talent.hikvision.com/",
+      "public_channels": [
+        "海康威视招聘官网",
+        "海康威视校园招聘平台",
+        "海康威视招聘微信公众号",
+        "苏大就业信息网/校园宣讲"
+      ],
+      "source_url": "https://talent.hikvision.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_dahua",
+      "company_name": "浙江大华技术股份有限公司",
+      "short_name": "大华股份",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 · 滨安路总部",
+      "company_type": "A股上市全球智慧物联解决方案商",
+      "industry_sector": "视频物联与人工智能解决方案",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "电子信息工程",
+        "计算机科学与技术",
+        "软件工程",
+        "自动化",
+        "通信工程",
+        "光学工程",
+        "国际经济与贸易"
+      ],
+      "typical_intern_roles": [
+        "软件/嵌入式开发实习生",
+        "视觉算法与AI工程实习生",
+        "硬件研发与可靠性测试实习生",
+        "海外技术支持与销售实习生",
+        "供应链与品质管理实习生"
+      ],
+      "company_profile": "大华股份总部位于杭州滨江区，是深交所上市的全球领先以视频为核心的智慧物联解决方案提供商和运营服务商（002236）。公司以技术创新为核心驱动力，围绕城市数智化与企业数字化两大业务主线，服务全球超过180个国家和地区，并积极布局机器视觉与智能汽车电子等新兴赛道。",
+      "public_highlights": [
+        "总部位于杭州物联网核心区的全球视频物联双雄之一",
+        "高度国际化，覆盖海外解决方案、小语种市场及硬核软硬件研发",
+        "设有完善的研发实验室体系和面向理工应届生的成熟培养方案"
+      ],
+      "internship_mechanism": "推行部门资深工程师带教制，实习生直接参与产品研发、测试平台搭建或海外项目技术方案支持。建议实习3—6个月；表现优秀者可在秋季校招中优先进入复试及转正评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州高铁抵杭州东站后换乘轨交约30—40分钟可达滨江区总部基地。",
+      "official_careers_url": "https://join.dahuatech.com/",
+      "public_channels": [
+        "大华股份官方招聘官网",
+        "大华招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/校园宣讲会"
+      ],
+      "source_url": "https://join.dahuatech.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_geely",
+      "company_name": "浙江吉利控股集团有限公司",
+      "short_name": "吉利控股",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 / 杭州湾新区研发基地",
+      "company_type": "世界500强全球化汽车科技集团",
+      "industry_sector": "新能源汽车、智能出行与低空科技",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "arts_design_arch_sports",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "车辆工程",
+        "机械工程",
+        "自动化",
+        "软件工程",
+        "工业设计",
+        "国际经济与贸易",
+        "财务管理"
+      ],
+      "typical_intern_roles": [
+        "整车/智能座舱/智驾开发实习生",
+        "动力电池与三电测试实习生",
+        "汽车造型与交互设计实习生",
+        "全球营销与跨境业务实习生",
+        "财务法务与供应链实习生"
+      ],
+      "company_profile": "吉利控股集团总部位于杭州，是连续多年位列世界500强的全球化创新型科技汽车企业集团。旗下拥有吉利、领克、极氪、沃尔沃、极星、路特斯等多元汽车品牌矩阵，并前瞻布局低轨卫星通信、醇氢新能源及智能飞行汽车生态，在长三角拥有庞大的研发工程网络。",
+      "public_highlights": [
+        "杭州总部领衔的世界500强全球汽车集团，多品牌矩阵协同发力",
+        "智能电动化、造型设计及海外并购整合平台极为广阔",
+        "涵盖车辆机电、软件AI、工业设计及经管法务外语全学科实习方向"
+      ],
+      "internship_mechanism": "实施“吉利星计划”校园招聘及暑期实习训练营，由核心工程团队或品牌部门主管带教，提供完整的智能电动汽车研发测试流程认知。建议实习2—6个月；表现优异者可获秋招优先录用评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东站约1.5小时，换乘地铁约25—35分钟可达滨江吉利总部大厦。",
+      "official_careers_url": "https://www.geelyautogroup.com/",
+      "public_channels": [
+        "吉利汽车集团招聘官网",
+        "吉利科技招聘官网",
+        "吉利招聘微信公众号",
+        "苏大就业信息网/校园宣讲"
+      ],
+      "source_url": "https://www.geelyautogroup.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_unitree",
+      "company_name": "杭州宇树科技有限公司",
+      "short_name": "宇树科技",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 · 东流路总部",
+      "company_type": "全球四足与人形机器人领军独角兽",
+      "industry_sector": "具身智能与通用机器人",
+      "discipline_clusters": [
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "机器人工程",
+        "自动化",
+        "机械工程",
+        "人工智能",
+        "计算机科学与技术",
+        "电子信息工程",
+        "控制科学与工程"
+      ],
+      "typical_intern_roles": [
+        "机器人运动控制/强化学习实习生",
+        "嵌入式与硬件电路研发实习生",
+        "机械结构与传动设计实习生",
+        "SLAM/感知算法实习生",
+        "机器人测试与海外技术支持实习生"
+      ],
+      "company_profile": "宇树科技（Unitree Robotics）创立于2016年，总部位于杭州滨江区，是全球著名的消费级与行业级高性能四足及通用人形机器人研发制造企业。公司坚持电机、减速器、控制器、激光雷达及运动控制算法全栈自研，代表性产品多次亮相全球顶级科技舞台与科研院校实验室。",
+      "public_highlights": [
+        "享誉全球的“杭州六小龙”代表，四足与通用人形机器人领军企业",
+        "全栈自研动力关节与强化学习运控算法，硬核科研密度极高",
+        "极具吸引力的具身智能前沿实践高地，适合机器人与AI理工学子"
+      ],
+      "internship_mechanism": "实行小团队极客导师制，实习生直接进入研发小组接触真实机器狗与人形机器人样机联调、仿真训练与测试迭代。建议实习时长3—6个月；考核优异者可直接衔接校招核心研发团队留用。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常研发实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东站约1.5小时，换乘地铁可达滨江区总部园区，适合寒暑假集中实习。",
+      "official_careers_url": "https://unitree.zhiye.com/",
+      "public_channels": [
+        "宇树科技官方招聘官网",
+        "宇树科技官方微信公众号",
+        "牛客网/BOSS直聘",
+        "高校机器人实验室对接"
+      ],
+      "source_url": "https://www.unitree.com/cn",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_brainco",
+      "company_name": "浙江强脑科技有限公司",
+      "short_name": "强脑科技（BrainCo）",
+      "city": "杭州",
+      "district_or_park": "杭州余杭区 · 未来科技城人工智能小镇",
+      "company_type": "全球非侵入式脑机接口领军企业",
+      "industry_sector": "脑机接口与智能康养器械",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "clinical_med_pharma",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "生物医学工程",
+        "人工智能",
+        "电子信息工程",
+        "自动化",
+        "机械工程",
+        "工业设计",
+        "康复治疗/心理学"
+      ],
+      "typical_intern_roles": [
+        "脑电信号/AI算法实习生",
+        "仿生手机械结构与电子实习生",
+        "嵌入式固件开发实习生",
+        "医疗注册与临床测试实习生",
+        "产品设计与用户体验实习生"
+      ],
+      "company_profile": "强脑科技（BrainCo）创立于2015年，国内总部位于杭州未来科技城人工智能小镇，是全球非侵入式脑机接口技术与脑控智能仿生硬件领域的标杆企业。公司核心产品覆盖智能仿生手、智能仿生腿、神经调控与睡眠健康设备等前沿交叉领域，致力于用脑机科技赋能医疗康复与人机协同。",
+      "public_highlights": [
+        "“杭州六小龙”代表之一，全球非侵入式脑机接口创新领军企业",
+        "融合生物医学信号、人工智能、机器人仿生机械与工业设计",
+        "极度适合苏大生医工、计算机、机电、心理及康复康养相关专业"
+      ],
+      "internship_mechanism": "采用跨学科项目导师带教，鼓励实习生在真实脑电采集、传感器调试、临床试用反馈或产品原型优化中独立推进课题。建议实习3—6个月；表现突出者拥有优先转正与校招内推机会。",
+      "application_windows": [
+        "春季实习招募（2—4月）",
+        "秋季校招（8—11月）",
+        "日常研发实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州西站/东站约1.5小时，再乘地铁可达未来科技城人工智能小镇。",
+      "official_careers_url": "https://www.brainco.cn/",
+      "public_channels": [
+        "强脑科技官方网站",
+        "BrainCo强脑科技公众号",
+        "BOSS直聘/猎聘",
+        "高校宣讲与科研对接"
+      ],
+      "source_url": "https://www.brainco.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_deeprobotics",
+      "company_name": "杭州云深处科技有限公司",
+      "short_name": "云深处科技",
+      "city": "杭州",
+      "district_or_park": "杭州西湖区 · 浙大科技园周边",
+      "company_type": "具身智能与行业四足机器人先锋企业",
+      "industry_sector": "具身智能与特种巡检机器人",
+      "discipline_clusters": [
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "机器人工程",
+        "自动化",
+        "计算机科学与技术",
+        "人工智能",
+        "机械工程",
+        "电气工程及其自动化"
+      ],
+      "typical_intern_roles": [
+        "运控与感知导航算法实习生",
+        "C++/ROS系统开发实习生",
+        "关节与整机硬件研发实习生",
+        "机械仿真与测试实习生",
+        "行业应用解决方案实习生"
+      ],
+      "company_profile": "云深处科技（DEEP Robotics）总部位于杭州西湖区，核心团队源自浙江大学等国内外知名高校，是国内领先的具身智能与行业级四足/人形机器人研发企业。旗下“绝影”系列机器人在电力巡检、消防应急、复杂地形科考与建筑测绘等特种工业场景实现规模化落地应用。",
+      "public_highlights": [
+        "“杭州六小龙”代表之一，行业应用级四足机器人领军科技企业",
+        "核心研发聚焦强化学习运动控制、自主导航与恶劣环境高可靠本体设计",
+        "工程实战氛围浓郁，实习生可直接接触真机算法部署与现场场景测试"
+      ],
+      "internship_mechanism": "采用一线资深算法与硬件工程师带教制，支持本科毕设及硕士联合研究型实习。建议实习3—6个月；经代码与项目评审优秀者，可获秋招核心研发岗位优先录用评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东站或杭州西站约1.5小时，再换乘地铁约30分钟可达西湖区。",
+      "official_careers_url": "https://www.deeprobotics.cn/",
+      "public_channels": [
+        "云深处科技官方网站",
+        "Moka官方招聘通道",
+        "牛客网/猎聘",
+        "官方微信公众号"
+      ],
+      "source_url": "https://www.deeprobotics.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_hundsun",
+      "company_name": "恒生电子股份有限公司",
+      "short_name": "恒生电子",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 · 江南大道恒生大厦",
+      "company_type": "A股上市金融科技软件龙头",
+      "industry_sector": "金融软件与资本市场IT基础设施",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "信息管理与信息系统",
+        "金融学",
+        "金融工程",
+        "数学与应用数学"
+      ],
+      "typical_intern_roles": [
+        "Java/C++/前端开发实习生",
+        "金融软件测试与自动化实习生",
+        "金融产品经理实习生",
+        "金融AI大模型应用实习生",
+        "券商/基金项目实施顾问实习生"
+      ],
+      "company_profile": "恒生电子成立于1995年，总部位于杭州滨江区，是上交所主板上市的国内金融科技软件龙头企业（600570）。公司专注于为证券、基金、银行、保险、期货等金融机构提供核心交易、资产管理、财富管理及风险控制软件解决方案，深度支撑中国资本市场数字化底座建设。",
+      "public_highlights": [
+        "总部位于杭州滨江的国内头部金融机构核心交易系统IT龙头",
+        "同时融合硬核软件工程架构与金融资本市场业务知识",
+        "非常契合苏大计算机、软件、金融工程与信息管理专业同学"
+      ],
+      "internship_mechanism": "实施“恒生训练营+研发/产品导师带教”体系，实习生接受证券资管业务入门培训并参与真实金融软件迭代。建议实习时长3—6个月；暑期实习考核合格者可获得秋招绿色通道与留用机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东站约1.5小时，换乘地铁约30分钟可达滨江江南大道。",
+      "official_careers_url": "https://job.hundsun.com/",
+      "public_channels": [
+        "恒生电子官方招聘官网",
+        "恒生招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/校园宣讲会"
+      ],
+      "source_url": "https://job.hundsun.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_10jqka",
+      "company_name": "浙江核新同花顺网络信息股份有限公司",
+      "short_name": "同花顺",
+      "city": "杭州",
+      "district_or_park": "杭州余杭区 · 未来科技城同花顺大楼",
+      "company_type": "创业板上市互联网金融信息服务龙头",
+      "industry_sector": "金融信息服务与AI投研",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "人工智能",
+        "数据科学与大数据技术",
+        "金融学",
+        "统计学",
+        "新闻传播学"
+      ],
+      "typical_intern_roles": [
+        "AI大模型/NLP算法实习生",
+        "C++/Java/客户端开发实习生",
+        "金融数据分析与iFinD产品实习生",
+        "金融信息编辑与内容运营实习生",
+        "量化研究实习生"
+      ],
+      "company_profile": "同花顺成立于1995年，总部位于杭州余杭区，是国内互联网金融信息服务行业首家创业板上市公司（300033）。公司以“同花顺”APP、iFinD金融数据终端及问财AI大模型为核心矩阵，广泛服务亿级个人投资者与海内外专业金融机构，是“AI+金融”赛道的标杆代表。",
+      "public_highlights": [
+        "创业板上市的国内互联网金融信息服务领军企业",
+        "问财大模型、iFinD金融数据及C端炒股软件生态完善",
+        "为计算机AI、金融统计及财经新媒体专业学生提供高匹配实习"
+      ],
+      "internship_mechanism": "实行技术/产品双线Mentor制，鼓励实习生在高频行情处理、金融语料理解、智能投顾或内容产品运营中开展实战验证。建议实习3—6个月；表现优秀者可优先转正加入正式校招团队。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东/西站约1.5小时，再乘地铁至未来科技城即可抵达。",
+      "official_careers_url": "https://job.10jqka.com.cn/",
+      "public_channels": [
+        "同花顺官方招聘官网",
+        "同花顺招聘微信公众号",
+        "牛客网/实习僧",
+        "高校双选会"
+      ],
+      "source_url": "https://job.10jqka.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_dxy",
+      "company_name": "丁香园（观澜网络（杭州）有限公司）",
+      "short_name": "丁香园",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 · 江南大道/长河板块",
+      "company_type": "国内领先数字医疗健康平台",
+      "industry_sector": "数字医疗、医学内容与生命科学服务",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "humanities_social_edu_lang",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "临床医学",
+        "药学",
+        "公共卫生",
+        "新闻传播学",
+        "计算机科学与技术",
+        "市场营销",
+        "设计学"
+      ],
+      "typical_intern_roles": [
+        "医学编辑与科普内容策划实习生",
+        "药企数字化营销项目助理",
+        "医疗互联网产品运营实习生",
+        "后端/前端/AI健康研发实习生",
+        "视觉与新媒体创意实习生"
+      ],
+      "company_profile": "丁香园创立于2000年，总部位于杭州滨江区，是中国极具影响力的数字医疗健康科技企业，旗下拥有面向医生专业交流的丁香园社区、大众健康科普矩阵“丁香医生”、线上问诊及丁香人才网等核心平台。公司长期连接专业临床医学资源、医药企业与亿级公众用户，兼具医学专业性与新媒体传播力。",
+      "public_highlights": [
+        "国内医生专业社区与大众健康科普IP“丁香医生”的标杆平台",
+        "兼具医学/药学学术内容深度与互联网新媒体传播运营基因",
+        "非常适合苏大医学、药学、公卫学生拓展“非临床”数字医疗视野"
+      ],
+      "internship_mechanism": "采用专业医学编辑/资深运营导师带教模式，实习生接受循证医学科普规范培训后参与选题调研、学术内容审校或数字产品策划。建议实习3—6个月；表现优秀者可在秋招季优先进入正式录用流程。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东站约1.5小时，换乘地铁约30分钟可达滨江区总部。",
+      "official_careers_url": "https://www.dxy.cn/",
+      "public_channels": [
+        "丁香园官网",
+        "丁香人才网/丁香园招聘公众号",
+        "实习僧/猎聘",
+        "医学院校实习推荐"
+      ],
+      "source_url": "https://www.dxy.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_tigermed",
+      "company_name": "杭州泰格医药科技股份有限公司",
+      "short_name": "泰格医药",
+      "city": "杭州",
+      "district_or_park": "杭州滨江区 · 江南大道泰格医药总部",
+      "company_type": "A+H股上市临床CRO龙头",
+      "industry_sector": "临床试验研究与医药外包（CRO）",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "临床医学",
+        "药学",
+        "公共卫生",
+        "护理学",
+        "生物统计学",
+        "英语",
+        "生命科学"
+      ],
+      "typical_intern_roles": [
+        "临床监查助理（CRA Intern）",
+        "临床协调助理（CTA/CRC）",
+        "医学写作与翻译实习生",
+        "生物统计与数据管理实习生",
+        "药物警戒（PV）实习生"
+      ],
+      "company_profile": "泰格医药成立于2004年，总部位于杭州滨江区，是A+H股上市的中国领先一体化临床试验合同研究组织（CRO）。公司为全球创新药与医疗器械企业提供Ⅰ—Ⅳ期临床试验技术服务、数据管理与统计分析、注册申报及药物警戒服务，在苏州、上海及亚太欧美均设有多中心执行团队。",
+      "public_highlights": [
+        "A+H股上市亚洲领先临床CRO龙头，医药临床开发行业“黄埔军校”",
+        "在苏州、上海均设有业务中心，实习经验跨城就业认可度极高",
+        "非常适合苏大临床医学、药学、公卫、护理及生物统计专业同学"
+      ],
+      "internship_mechanism": "配备规范的GCP法规入门课程与临床项目经理一对一带教，系统训练临床研究伦理、数据核查与EDC系统实操能力。建议实习3—6个月；经结业考评优秀者可直通“泰格星”校招转正通道。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "杭州总部乘高铁约1.5—2小时可达；同时可留意其在苏州与上海的项目执行中心实习机会。",
+      "official_careers_url": "https://www.tigermedgrp.com/",
+      "public_channels": [
+        "泰格医药官方网站",
+        "泰格医药招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.tigermedgrp.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_zjpub",
+      "company_name": "浙江出版联合集团有限公司",
+      "short_name": "浙江出版联合集团",
+      "city": "杭州",
+      "district_or_park": "杭州拱墅区 · 体育场路",
+      "company_type": "省属大型国有独资文化出版集团",
+      "industry_sector": "图书出版、数字教育与文化传媒",
+      "discipline_clusters": [
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "汉语言文学",
+        "编辑出版学",
+        "历史学",
+        "教育学",
+        "外国语言文学",
+        "新闻传播学",
+        "视觉传达设计"
+      ],
+      "typical_intern_roles": [
+        "图书策划与文字编辑实习生",
+        "少儿/教育出版数字产品助理",
+        "书籍装帧与视觉设计实习生",
+        "新媒体营销与图书电商运营实习生",
+        "版权贸易与外语审校实习生"
+      ],
+      "company_profile": "浙江出版联合集团是浙江省属大型国有独资文化企业，位列全国出版发行行业第一梯队，旗下控股A股上市公司浙版传媒（601921），汇聚浙江人民出版社、浙江文艺出版社、浙江教育出版社、浙江少儿出版社等十余家全国知名专业出版品牌，并持续推进融合数字出版与国际版权合作。",
+      "public_highlights": [
+        "全国一流大型出版发行集团，旗下拥有多家百佳及国家级品牌出版社",
+        "兼具深厚人文学术/教育出版底蕴与现代数字融合出版创新平台",
+        "极大契合苏大文学院、教育学院、外国语学院及设计艺术学子"
+      ],
+      "internship_mechanism": "遵循老中青资深编辑“传帮带”传统，实习生参与选题论证、文稿编校、营销文案撰写或装帧设计协作。建议连续实习2—4个月；正式应届校招严格遵循省属文化国企统一网申及笔面试考核程序。",
+      "application_windows": [
+        "春季校招与实习（2—4月）",
+        "秋季校招（9—11月）",
+        "寒暑假各社编辑实习"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至杭州东站约1.5小时，换乘地铁约20分钟可达杭州市中心体育场路办公区。",
+      "official_careers_url": "https://www.zjcb.com/",
+      "public_channels": [
+        "集团官方渠道及公告",
+        "前程无忧校招专区",
+        "各旗下出版社微信公众号",
+        "高校人文学院就业网"
+      ],
+      "source_url": "https://www.zjcb.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_hz_songcheng",
+      "company_name": "宋城演艺发展股份有限公司",
+      "short_name": "宋城演艺",
+      "city": "杭州",
+      "district_or_park": "杭州西湖区 · 之江路宋城景区",
+      "company_type": "创业板上市中国文化演艺龙头",
+      "industry_sector": "文旅演艺、舞美设计与景区运营",
+      "discipline_clusters": [
+        "arts_design_arch_sports",
+        "humanities_social_edu_lang",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "音乐表演",
+        "舞蹈/戏剧影视",
+        "环境设计",
+        "旅游管理",
+        "新闻传播学",
+        "市场营销",
+        "广播电视编导"
+      ],
+      "typical_intern_roles": [
+        "舞美/导演/演艺制作助理实习生",
+        "文旅活动策划与新媒体运营实习生",
+        "景区品牌营销与渠道助理",
+        "空间视觉与IP文创设计实习生",
+        "文旅财务与项目运营实习生"
+      ],
+      "company_profile": "宋城演艺创立于1994年，总部位于杭州西湖区，是深交所创业板上市的全球大型主题公园及旅游演艺领军企业（300144）。公司以“千古情”系列大型实景演艺为核心IP，已在杭州、三亚、西安、上海、桂林等地构建全国连锁演艺矩阵，成功打通艺术创作、舞美科技与商业文旅全链条。",
+      "public_highlights": [
+        "中国演艺第一股，在“文化+科技+旅游”商业融合领域具有行业标杆地位",
+        "拥有覆盖音乐舞蹈、编导舞美、空间设计与文旅运营的多元实习赛道",
+        "非常适合苏大音乐学院、艺术学院、旅游管理及传媒学子积累实战履历"
+      ],
+      "internship_mechanism": "采用演艺制作团队或文旅运营总监带教制，实习生可参与大型演出排练统筹、舞台技术支持、游客体验策划或新媒体矩阵内容生产。建议实习2—4个月；表现优秀者可优先进入校招演艺管理或运营储干培养。",
+      "application_windows": [
+        "春季实习与春招（2—4月）",
+        "暑期文旅旺季实习（5—8月）",
+        "秋季校招（9—11月）"
+      ],
+      "commute_from_suda_note": "苏州高铁至杭州东站后换乘轨交可达西湖区之江路总部，适合寒暑假及毕业季实习。",
+      "official_careers_url": "https://www.songcn.com/",
+      "public_channels": [
+        "宋城演艺官方网站",
+        "宋城演艺招聘微信公众号",
+        "猎聘/高校双选会",
+        "文旅院校校企合作"
+      ],
+      "source_url": "https://www.songcn.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_nari",
+      "company_name": "南瑞集团有限公司（国网电力科学研究院）",
+      "short_name": "南瑞集团",
+      "city": "南京",
+      "district_or_park": "南京江宁区 · 诚信大道南瑞园区",
+      "company_type": "国家电网直属科研与产业龙头央企",
+      "industry_sector": "新型电力系统、自动化与能源IT",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "电气工程及其自动化",
+        "自动化",
+        "计算机科学与技术",
+        "软件工程",
+        "电子信息工程",
+        "信息安全",
+        "能源与动力工程"
+      ],
+      "typical_intern_roles": [
+        "电力系统仿真与科研助理",
+        "嵌入式软件/Java开发实习生",
+        "电网自动化与继电保护实习生",
+        "工业网络安全实习生",
+        "新能源控制工程实习生"
+      ],
+      "company_profile": "南瑞集团是国家电网有限公司直属科研产业单位，总部位于南京江宁区，是我国能源电力及工业控制领域的领军央企，旗下核心上市平台为国电南瑞（600406）。集团长期深耕特高压直流、智能电网调度、新能源并网控制、轨道交通自动化及电力信息化，承担了大量国家重大科技专项。",
+      "public_highlights": [
+        "国家电网直属科研产业标杆，新型电力系统自动化绝对领军央企",
+        "融合电气工程、控制科学、软件开发与能源互联网等硬核方向",
+        "研发平台与实验条件全国一流，对工科硕博及优秀本科生认可度极高"
+      ],
+      "internship_mechanism": "依托国家重点实验室与南瑞研发中心导师制，支持高校科研联合培养及暑期工程见习。建议实习2—4个月；正式应届录用严格通过国家电网及南瑞集团统一校园招聘考试与面试程序。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季一批校招（9—11月）",
+        "春季补录/二批（2—4月）"
+      ],
+      "commute_from_suda_note": "苏州站或苏州北站乘高铁至南京南站约1—1.5小时，再换乘轨交1号线/3号线约20分钟即达江宁南瑞园区。",
+      "official_careers_url": "https://www.sari.sgcc.com.cn/",
+      "public_channels": [
+        "南瑞集团官网",
+        "国家电网统一招聘平台",
+        "南瑞招聘微信公众号",
+        "苏大就业信息网/校园宣讲"
+      ],
+      "source_url": "https://www.sari.sgcc.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_zte",
+      "company_name": "中兴通讯股份有限公司（南京研发中心）",
+      "short_name": "中兴通讯（南京）",
+      "city": "南京",
+      "district_or_park": "南京雨花台区 · 紫荆花路软件谷",
+      "company_type": "A+H股上市全球ICT与通信龙头",
+      "industry_sector": "5G/6G通信、算力基础设施与芯片",
+      "discipline_clusters": [
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "通信工程",
+        "电子信息工程",
+        "计算机科学与技术",
+        "软件工程",
+        "集成电路设计",
+        "自动化",
+        "数学与应用数学"
+      ],
+      "typical_intern_roles": [
+        "无线/核心网通信研发实习生",
+        "C++/Java/云计算开发实习生",
+        "IC设计与验证实习生",
+        "AI大模型与网络算法实习生",
+        "软件测试与交付工程实习生"
+      ],
+      "company_profile": "中兴通讯是全球领先的综合通信与信息技术解决方案提供商，南京研发中心是其国内规模最大的核心研发基地之一，位于南京雨花台区中国（南京）软件谷。基地汇聚无线通信、有线网络、云计算基础设施、数据库、人工智能及微电子研发力量，是华东地区通信与软件人才的重点聚集地。",
+      "public_highlights": [
+        "中国（南京）软件谷标志性通信与算力研发重镇，研发人数规模庞大",
+        "核心方向覆盖5G/6G通信协议、分布式操作系统、数据库与自研芯片",
+        "与江苏省内重点高校保持紧密科研与校园招聘合作关系"
+      ],
+      "internship_mechanism": "实施“蓝剑/未来领军”及常规实习生导师带教机制，提供规范化的通信与软件开发流程训练。建议暑期实习至少2个月、日常实习3—6个月；实习考核优异者可获得秋招免笔试或优先录用机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至南京南站约1—1.5小时，南京南站距雨花台软件谷仅需打车或地铁约15分钟。",
+      "official_careers_url": "https://job.zte.com.cn/",
+      "public_channels": [
+        "中兴通讯官方招聘官网",
+        "中兴通讯招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/校园宣讲"
+      ],
+      "source_url": "https://job.zte.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_shein",
+      "company_name": "南京希音电子商务有限公司（SHEIN）",
+      "short_name": "希音（SHEIN南京）",
+      "city": "南京",
+      "district_or_park": "南京江宁区 · 秣陵街道/软件大道周边",
+      "company_type": "全球化时尚与生活方式跨境电商巨头",
+      "industry_sector": "跨境电商、数字供应链与全球化科技",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law",
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "数据科学与大数据技术",
+        "供应链管理",
+        "国际经济与贸易",
+        "英语/法语/西班牙语",
+        "服装设计与工程",
+        "市场营销"
+      ],
+      "typical_intern_roles": [
+        "推荐算法/全栈研发实习生",
+        "数据分析与增长策略实习生",
+        "全球用户运营与小语种本地化实习生",
+        "跨境供应链计划实习生",
+        "时尚企划与视觉设计实习生"
+      ],
+      "company_profile": "SHEIN（希音）发源于南京，是全球领先的时尚和生活方式在线零售巨头，南京是其极重要的研发、产品设计与全球运营中心之一。公司依托“按需生产、小单快返”的柔性数字化供应链体系与强大的全球化线上营销能力，业务覆盖全球超过150个国家和地区。",
+      "public_highlights": [
+        "发源于南京的全球化跨境电商标杆，南京保留核心研发与运营总部",
+        "高度国际化工作语境，大量吸纳IT研发、小语种、供应链与服装设计人才",
+        "完美对接苏大外语、服装设计、国际贸易、统计与计算机多学院学生"
+      ],
+      "internship_mechanism": "采用跨境业务资深导师一对一带教，实习生可参与全球站点活动运营、多语言本地化审校、供应链数据建模或电商核心研发。建议实习3—6个月；表现优异者可优先衔接全球校园招聘转正评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至南京南站约1—1.5小时，再乘地铁约20—30分钟可达江宁研发及运营中心。",
+      "official_careers_url": "https://www.sheincareers.cn/",
+      "public_channels": [
+        "SHEIN中国官方招聘官网",
+        "SHEIN招聘微信公众号",
+        "牛客网/实习僧",
+        "高校双选会"
+      ],
+      "source_url": "https://www.sheincareers.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_simcere",
+      "company_name": "先声药业集团有限公司",
+      "short_name": "先声药业",
+      "city": "南京",
+      "district_or_park": "南京栖霞区 · 玄武大道研发总部",
+      "company_type": "港股上市创新药与全国重点实验室依托企业",
+      "industry_sector": "生物医药与神经/肿瘤创新药",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "药学",
+        "临床医学",
+        "药物化学",
+        "生物技术",
+        "生命科学",
+        "化学",
+        "生物信息学"
+      ],
+      "typical_intern_roles": [
+        "转化医学与药理研究实习生",
+        "药物发现合成实习生",
+        "临床试验运营（CTA）助理",
+        "医学事务与药物警戒实习生",
+        "注册事务与质量管理实习生"
+      ],
+      "company_profile": "先声药业总部位于南京，于香港联交所上市，是一家以创新为驱动的综合性制药龙头企业，也是“神经与肿瘤药物研发全国重点实验室”的建设依托单位。公司聚焦神经系统、肿瘤、自身免疫及抗感染四大治疗领域，拥有覆盖早研、临床开发、生产制造及商业化推广的完整医药产业链。",
+      "public_highlights": [
+        "港股上市江苏医药龙头，建有“神经与肿瘤药物研发全国重点实验室”",
+        "与苏大药学院、神经科学及医学部研究方向高度互补",
+        "拥有先声管培生及研发科学家双轨导师体系，规范化程度高"
+      ],
+      "internship_mechanism": "实施“科学家/医学总监一对一带教”，实习生参与实验平台操作、文献与竞品追踪、临床项目文档核查及质量研究。建议实习3—6个月；暑期考核优秀者可直通校园招聘留用面试。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常科研实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至南京或南京南站约1.5小时，再换乘地铁可达栖霞区总部及研发园。",
+      "official_careers_url": "https://www.simcere.com/",
+      "public_channels": [
+        "先声药业官网",
+        "先声药业招聘微信公众号",
+        "苏大就业信息网/91job",
+        "医药垂直招聘平台"
+      ],
+      "source_url": "https://www.simcere.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_njsteel",
+      "company_name": "南京钢铁集团有限公司",
+      "short_name": "南京钢铁（南钢）",
+      "city": "南京",
+      "district_or_park": "南京江北新区 · 卸甲甸南钢工业园",
+      "company_type": "大型高端特钢与数智化制造企业",
+      "industry_sector": "先进金属材料与工业互联网",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "材料科学与工程",
+        "冶金工程",
+        "金属材料工程",
+        "机械工程",
+        "自动化",
+        "计算机科学与技术",
+        "化学工程与工艺"
+      ],
+      "typical_intern_roles": [
+        "特种钢与金属材料研发实习生",
+        "工艺优化与质量检测实习生",
+        "工业互联网与智能制造IT实习生",
+        "设备电气与自动化实习生",
+        "供应链与绿色环保技术实习生"
+      ],
+      "company_profile": "南京钢铁（南钢）创立于1958年，是中信集团旗下重点钢铁骨干企业，位居中国先进钢铁材料与中厚板精品基地前列。公司建有国家级企业技术中心及博士后科研工作站，旗下数智化子公司金恒科技积极赋能工业互联网与黑灯工厂建设，是传统重工业绿色智能转型的全国标杆。",
+      "public_highlights": [
+        "中信集团旗下高端特钢领军基地，国家级智能制造示范工厂标杆",
+        "融合金属材料科研、环保化工与工业互联网大数据两大特色方向",
+        "非常契合苏大沙钢钢铁学院、材料与化学化工及机电自动化学生"
+      ],
+      "internship_mechanism": "依托校企合作基地及企业研究院导师体系，开展特钢实验室检测、轧制工艺实习或工业AI软件项目实践。建议实习2—4个月；表现优秀者可优先推荐至集团研发及金恒科技校招岗位。",
+      "application_windows": [
+        "春季实习与春招（2—4月）",
+        "暑期专业认识/生产实习",
+        "秋季校招（9—11月）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至南京站或南京南站约1.5小时，再乘地铁至江北新区南钢园区，适合暑期集中实践。",
+      "official_careers_url": "https://www.njsteel.com.cn/",
+      "public_channels": [
+        "南钢集团官方网站",
+        "南钢招聘微信公众号",
+        "苏大就业信息网/91job",
+        "金恒科技校招公告"
+      ],
+      "source_url": "https://www.njsteel.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_jsbc",
+      "company_name": "江苏省广播电视总台",
+      "short_name": "江苏广电总台",
+      "city": "南京",
+      "district_or_park": "南京玄武区 · 北京东路荔枝广场",
+      "company_type": "省级一流主流综合融媒体集团",
+      "industry_sector": "广播电视、数字媒体与文化产业",
+      "discipline_clusters": [
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports"
+      ],
+      "suited_majors": [
+        "新闻学",
+        "传播学",
+        "广播电视编导",
+        "播音与主持艺术",
+        "汉语言文学",
+        "数字媒体艺术",
+        "广告学"
+      ],
+      "typical_intern_roles": [
+        "新闻采编与荔枝新闻运营实习生",
+        "电视/网络综艺栏目编导实习生",
+        "短视频剪辑与视觉包装实习生",
+        "大型文化活动策划实习生",
+        "融媒体广告与品牌推广实习生"
+      ],
+      "company_profile": "江苏省广播电视总台（集团）总部位于南京玄武区荔枝广场，是全国综合实力位居前列的省级主流媒体集团。旗下拥有江苏卫视、江苏新闻、荔枝新闻、我苏客户端以及幸福蓝海影视、荔枝文创等全媒体生态，在内容精品创作、主流新闻报道与视听技术创新方面享誉全国。",
+      "public_highlights": [
+        "全国顶尖省级广电集团之一，江苏卫视与荔枝新闻具备全国级影响力",
+        "苏大新闻传播、中文、编导、播音及艺术设计学子的江苏省内梦想平台",
+        "涵盖新闻深度采编、影视综艺创作、数字视听技术与文化商业运营"
+      ],
+      "internship_mechanism": "采用台内频道部门资深制片人及记者导师带教，实习生深度参与选题会、外景采访、稿件编辑或节目录制前期筹备。建议实习2—4个月；正式校招录用须参加年度“JSBC招聘”统一笔面试考核。",
+      "application_windows": [
+        "春季暑期实习招募（3—6月）",
+        "秋季校招（9—12月）",
+        "日常频道栏目实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至南京站约1.5小时，换乘地铁3/4号线约15分钟即达北京东路荔枝广场总部。",
+      "official_careers_url": "https://zhaopin.jsbc.com/",
+      "public_channels": [
+        "江苏广电官方招聘网站",
+        "JSBC招聘微信公众号",
+        "苏大就业信息网/91job",
+        "传媒学院实践基地"
+      ],
+      "source_url": "https://zhaopin.jsbc.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_ppmg",
+      "company_name": "凤凰出版传媒集团有限公司",
+      "short_name": "凤凰出版传媒",
+      "city": "南京",
+      "district_or_park": "南京鼓楼区 · 湖南路凤凰广场",
+      "company_type": "省属大型国有文化出版旗舰企业",
+      "industry_sector": "图书出版、教育数字化与文旅",
+      "discipline_clusters": [
+        "humanities_social_edu_lang",
+        "arts_design_arch_sports",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "汉语言文学",
+        "编辑出版学",
+        "历史学",
+        "教育学",
+        "英语",
+        "新闻传播学",
+        "视觉传达设计"
+      ],
+      "typical_intern_roles": [
+        "图书编辑与文字校对实习生",
+        "教育数字教材与产品助理",
+        "译著审校与国际版权助理",
+        "新媒体阅读推广运营实习生",
+        "图书装帧与插画设计实习生"
+      ],
+      "company_profile": "凤凰出版传媒集团是中国出版发行行业规模与综合实力稳居前列的旗舰文化国企，总部位于南京湖南路凤凰广场，核心上市平台为凤凰传媒（601928）。集团汇聚译林出版社、江苏人民出版社、江苏凤凰教育出版社、江苏凤凰文艺出版社等全国知名出版机构，在人文社科、文学翻译及教育出版领域声誉卓著。",
+      "public_highlights": [
+        "江苏文化强省名片，旗下译林、凤美、凤教等出版社全国知名度极高",
+        "高度契合苏大文学院、外国语、教育、历史、传播及视觉设计专业",
+        "积极探索AI数字教材、融媒体知识服务与国际版权贸易新模式"
+      ],
+      "internship_mechanism": "遵循名社资深编辑一对一传帮带机制，实习生参与书稿初审、文学翻译核校、数字教育资源建设或新媒体书评策划。建议实习2—4个月；正式岗位录用按春秋季集团统一公开招聘考核执行。",
+      "application_windows": [
+        "春季校招与实习（2—4月）",
+        "秋季校招（9—11月）",
+        "寒暑假各出版社编辑实习"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至南京站约1.5小时，换乘地铁约20分钟即达鼓楼区凤凰广场。",
+      "official_careers_url": "https://www.ppmg.cn/",
+      "public_channels": [
+        "凤凰出版传媒集团官网",
+        "各旗下出版社微信公众号",
+        "苏大就业信息网/91job",
+        "智联招聘校招专区"
+      ],
+      "source_url": "https://www.ppmg.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nj_jsbchina",
+      "company_name": "江苏银行股份有限公司",
+      "short_name": "江苏银行",
+      "city": "南京",
+      "district_or_park": "南京建邺区 · 河西金融城总部",
+      "company_type": "A股上市全国系统重要性城商行",
+      "industry_sector": "商业银行、绿色金融与金融科技",
+      "discipline_clusters": [
+        "biz_finance_law",
+        "hot_tech_hardcore"
+      ],
+      "suited_majors": [
+        "金融学",
+        "经济学",
+        "会计学",
+        "法学",
+        "计算机科学与技术",
+        "数据科学与大数据技术",
+        "统计学"
+      ],
+      "typical_intern_roles": [
+        "总行信息科技/数据建模实习生",
+        "投行/资管与公司金融助理",
+        "风险管理与信贷审批实习生",
+        "法律合规与内控实习生",
+        "苏州分行综合业务实习生"
+      ],
+      "company_profile": "江苏银行总部位于南京建邺区河西金融城，是A股上市银行（600919）及我国系统重要性银行之一，综合实力长期领跑全国城商行第一梯队。银行在长三角、珠三角、环渤海三大经济圈设有广泛网点（含苏州分行），在绿色金融、科创小微及智慧银行建设方面特色突出。",
+      "public_highlights": [
+        "资产规模领跑全国的A股上市城商行龙头，系统重要性银行标杆",
+        "南京总行金融科技与苏州分行区域金融业务联动，选择空间宽广",
+        "规范化校招与金融培训体系，苏大经管、法学及计算机校友众多"
+      ],
+      "internship_mechanism": "开设寒暑期“苏银青年”实习营及总分行日常实习项目，安排业务导师指导开展客户尽调支持、数据分析或厅堂金融业务认知。建议实习2—4个月；实习考核表现优异者在秋招中可获优先面试资格。",
+      "application_windows": [
+        "春季暑期实习（3—5月）",
+        "秋季校招（8—11月）",
+        "寒假实习（12—1月）"
+      ],
+      "commute_from_suda_note": "南京总行距南京南站地铁约25分钟；同时亦可在苏州市内关注江苏银行苏州分行实习机会。",
+      "official_careers_url": "https://hr.jsbchina.cn/zp",
+      "public_channels": [
+        "江苏银行官方招聘官网",
+        "江苏银行招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧校招专区"
+      ],
+      "source_url": "https://hr.jsbchina.cn/zp",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_wx_wuxibio",
+      "company_name": "药明生物技术有限公司",
+      "short_name": "药明生物",
+      "city": "无锡",
+      "district_or_park": "无锡滨湖区 · 马山生物医药基地",
+      "company_type": "港股上市全球生物药CRDMO龙头",
+      "industry_sector": "生物药研发与生产赋能（CRDMO）",
+      "discipline_clusters": [
+        "clinical_med_pharma",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "生物制药",
+        "生物技术",
+        "药学",
+        "生物工程",
+        "化学工程与工艺",
+        "生命科学",
+        "自动化"
+      ],
+      "typical_intern_roles": [
+        "细胞株与抗体工艺开发实习生",
+        "分析科学（QC/AD）检测实习生",
+        "GMP质量保证（QA）实习生",
+        "生物反应器与自动化工程实习生",
+        "项目管理助理"
+      ],
+      "company_profile": "药明生物总部及核心研发生产基地坐落于无锡马山，并于香港联交所上市，是全球领先的开放式生物制药技术平台与CRDMO企业。公司为全球制药及生物技术公司提供从概念发现到商业化生产的一体化大分子生物药服务，涵盖单抗、双抗、ADC及疫苗等前沿领域。",
+      "public_highlights": [
+        "港股上市全球领先大分子生物药CRDMO龙头，基地距苏州极近",
+        "拥有国际顶级GMP原液与制剂生产平台及完备质量认证体系",
+        "非常适合苏大生物工程、药学、生命科学及自动化工程类毕业生"
+      ],
+      "internship_mechanism": "配备规范的GMP合规培训与专业导师带教机制，实习生直接进入工艺开发、分析检测或质量管理团队进行实操训练。建议实习3—6个月；经考核答辩优秀者可直通校园招聘正式留用。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州站乘高铁至无锡站约15—20分钟，再乘公交/打车至无锡马山基地，是极佳的苏锡同城化选择。",
+      "official_careers_url": "https://www.wuxibiologics.com.cn/",
+      "public_channels": [
+        "药明生物官方网站",
+        "药明生物人才微讯公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.wuxibiologics.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_wx_jcet",
+      "company_name": "江苏长电科技股份有限公司",
+      "short_name": "长电科技",
+      "city": "无锡",
+      "district_or_park": "无锡江阴市 / 无锡新吴区研发生产基地",
+      "company_type": "A股上市全球芯片封测领军企业",
+      "industry_sector": "集成电路先进封装与测试",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "微电子科学与工程",
+        "集成电路设计",
+        "材料科学与工程",
+        "机械工程",
+        "自动化",
+        "电子信息工程",
+        "化学"
+      ],
+      "typical_intern_roles": [
+        "先进封装工艺研发实习生",
+        "半导体测试工程实习生",
+        "仿真分析与可靠性测试实习生",
+        "设备自动化与IE实习生",
+        "品质与供应链管理实习生"
+      ],
+      "company_profile": "长电科技创立于1972年，总部位于江苏无锡江阴，并在无锡新吴区建有大型研发与先进封测基地，是上交所上市的全球领先集成电路制造与技术服务商（600584）。公司业务覆盖晶圆级先进封装、系统级封装（SiP）、汽车电子与高性能计算芯片封测，位居全球封测行业第一梯队。",
+      "public_highlights": [
+        "A股上市全球芯片封测领军企业，无锡与江阴基地规模居全球前列",
+        "拥有国家级企业技术中心及高水平先进封装（Chiplet/2.5D/3D）平台",
+        "高度契合苏大微电子、材料、化学、机械与自动化工程专业学生"
+      ],
+      "internship_mechanism": "实施“芯火计划”校园招聘及暑期工程实训体系，安排一线工艺/测试工程师一对一带教，掌握先进封装设计及失效分析方法。建议实习2—6个月；表现优秀者优先获得秋招录用评审机会。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至无锡新区站/无锡站约15—20分钟，换乘地铁或公交即可抵达新吴区核心园区。",
+      "official_careers_url": "https://www.jcetglobal.com/",
+      "public_channels": [
+        "长电科技官方网站",
+        "长电科技招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧校招专区"
+      ],
+      "source_url": "https://www.jcetglobal.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_wx_crmicro",
+      "company_name": "华润微电子有限公司",
+      "short_name": "华润微电子",
+      "city": "无锡",
+      "district_or_park": "无锡滨湖区 / 新吴区国家高新区",
+      "company_type": "科创板上市央企背景功率半导体龙头",
+      "industry_sector": "功率半导体与集成电路IDM",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "微电子科学与工程",
+        "电子信息工程",
+        "物理学",
+        "材料科学与工程",
+        "自动化",
+        "电气工程及其自动化",
+        "化学"
+      ],
+      "typical_intern_roles": [
+        "功率器件/IC设计研发实习生",
+        "晶圆制造工艺工程实习生",
+        "封装测试与良率分析实习生",
+        "应用工程（FAE）实习生",
+        "质量体系与厂务工程实习生"
+      ],
+      "company_profile": "华润微电子是华润集团旗下负责微电子业务投资、发展与经营管理的高科技央企控股平台，总部及主要晶圆制造基地位于无锡，并于上交所科创板上市（688396）。公司具备芯片设计、掩模制造、晶圆制造及封装测试全产业链一体化（IDM）运营能力，在功率半导体与传感器领域位居国内领先地位。",
+      "public_highlights": [
+        "央企华润集团旗下科创板上市半导体IDM全产业链龙头企业",
+        "扎根无锡微电子产业高地，具备稀缺的晶圆代工与器件研发双平台",
+        "苏锡同城通勤优势突出，特别契合苏大物理、材料与微电子学子"
+      ],
+      "internship_mechanism": "依托央企规范的导师培养体系及洁净厂房安全培训，实习生可参与半导体器件仿真、晶圆工艺优化及可靠度测试验证。建议实习2—4个月；表现优异者可优先推荐参加校招笔面试。",
+      "application_windows": [
+        "春季实习招募（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州站乘高铁约15—20分钟即达无锡站/无锡新区站，苏锡高铁通勤极为便捷。",
+      "official_careers_url": "https://www.crmicro.com/",
+      "public_channels": [
+        "华润微电子官方人才发展页",
+        "国聘网/华润招聘公众号",
+        "苏大就业信息网/91job",
+        "校园宣讲会"
+      ],
+      "source_url": "https://www.crmicro.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_wx_longshine",
+      "company_name": "朗新科技集团股份有限公司",
+      "short_name": "朗新科技",
+      "city": "无锡",
+      "district_or_park": "无锡新吴区 · 朗新科技产业园",
+      "company_type": "创业板上市能源数字化龙头",
+      "industry_sector": "能源互联网、电力软件与AI调度",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "人工智能",
+        "数据科学与大数据技术",
+        "电气工程及其自动化",
+        "信息管理与信息系统"
+      ],
+      "typical_intern_roles": [
+        "Java/前端/大数据开发实习生",
+        "能源AI与负荷预测算法实习生",
+        "软件测试与运维实习生",
+        "数字化产品经理助理",
+        "行业解决方案与项目实施实习生"
+      ],
+      "company_profile": "朗新科技成立于1996年，总部位于无锡新吴区，是深交所创业板上市的能源数字化领军企业（300682）。公司长期服务国家电网、南方电网等能源客户，并依托“新电途”聚合充电平台与AI能源大模型，推动电力营销数字化、虚拟电厂及绿色低碳城市生活服务平台建设。",
+      "public_highlights": [
+        "总部位于无锡的能源数字化与聚合充电平台创业板龙头企业",
+        "融合电力行业知识、企业级软件工程及AI大模型预测调度",
+        "距离苏州极近，园区化办公环境现代，实习岗位对软件类学生友好"
+      ],
+      "internship_mechanism": "实施“朗新青蓝”实习培养机制，由资深技术经理或产品负责人带教，参与能源软件模块研发、平台数据可视化及需求梳理。建议实习3—6个月；暑期实习考核合格者可获秋招留用评估资格。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至无锡新区站仅约12—15分钟，出站后短途打车或公交即可到达朗新科技产业园。",
+      "official_careers_url": "https://www.longshine.com/",
+      "public_channels": [
+        "朗新科技官方网站",
+        "朗新北森招聘门户",
+        "朗新招聘微信公众号",
+        "苏大就业信息网/91job"
+      ],
+      "source_url": "https://www.longshine.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_wx_leadchina",
+      "company_name": "无锡先导智能装备股份有限公司",
+      "short_name": "先导智能",
+      "city": "无锡",
+      "district_or_park": "无锡新吴区 · 新锡路总部基地",
+      "company_type": "创业板上市全球新能源装备龙头",
+      "industry_sector": "锂电/光伏/氢能高端智能装备",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "机械工程",
+        "自动化",
+        "电气工程及其自动化",
+        "计算机科学与技术",
+        "光电信息科学与工程",
+        "新能源材料与器件"
+      ],
+      "typical_intern_roles": [
+        "机械结构设计实习生",
+        "电气控制与PLC研发实习生",
+        "机器视觉与上位机软件实习生",
+        "锂电/光伏工艺研究实习生",
+        "供应链与项目管理助理"
+      ],
+      "company_profile": "先导智能成立于2002年，总部位于无锡新吴区，是深交所创业板上市的全球新能源智能装备领军企业（300450）。公司业务覆盖锂电池整线智能装备、光伏智能装备、3C智能制造、氢能装备及智能物流系统，是全球主要动力电池与储能电池龙头企业的核心装备战略合作伙伴。",
+      "public_highlights": [
+        "创业板上市的全球锂电池与新能源高端智能装备绝对领军企业",
+        "拥有高规格研发测试中心与全球化海外项目交付工程体系",
+        "与苏大机电、自动化、软件及能源材料学院就业对接高度密切"
+      ],
+      "internship_mechanism": "实施“先导星”校招与实习生导师培养体系，注重从图纸设计、电气联调到整线验收的完整工程能力训练。建议实习3—6个月；暑期实习答辩优秀者可直通秋招优先录用评审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至无锡新区站约12—15分钟，再转公交/打车约15—20分钟即达先导智能总部。",
+      "official_careers_url": "https://leadchina.zhiye.com/",
+      "public_channels": [
+        "先导智能官方招聘系统",
+        "先导智能招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.leadintelligent.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_wx_heilan",
+      "company_name": "海澜之家集团股份有限公司",
+      "short_name": "海澜集团",
+      "city": "无锡",
+      "district_or_park": "无锡江阴市 · 新桥镇海澜工业园",
+      "company_type": "A股上市国内国民服饰零售龙头",
+      "industry_sector": "时尚服装品牌、纺织供应链与数字零售",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "arts_design_arch_sports",
+        "biz_finance_law",
+        "humanities_social_edu_lang"
+      ],
+      "suited_majors": [
+        "服装设计与工程",
+        "纺织工程",
+        "服装与服饰设计",
+        "视觉传达设计",
+        "市场营销",
+        "电子商务",
+        "供应链管理"
+      ],
+      "typical_intern_roles": [
+        "服装企划与面料研发实习生",
+        "视觉陈列与平面设计实习生",
+        "抖音/天猫电商直播运营实习生",
+        "品牌营销与内容创意实习生",
+        "商品管理与零售管培实习生"
+      ],
+      "company_profile": "海澜集团总部位于无锡江阴新桥镇，旗下核心上市平台海澜之家（600398）是中国家喻户晓的大型服饰零售与品牌运营集团。集团构建了涵盖男装、女装、童装、运动及生活家居在内的多品牌矩阵，并拥有现代化的服装智慧物流园、面料创新研发中心及全渠道新零售运营体系。",
+      "public_highlights": [
+        "A股上市中国服饰零售标杆，距苏大所在的苏州常熟与市区均不远",
+        "拥有全产业链数字化供应链与大规模直播电商/新零售运营团队",
+        "高度匹配苏大纺织服装、视觉设计、电商营销与工商管理专业"
+      ],
+      "internship_mechanism": "配备部门主管与资深买手/设计师带教，安排品牌运营、面料检测、陈列视觉或电商数据分析实操锻炼。建议实习2—6个月；表现优秀者可纳入集团管理培训生校招选拔通道。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "江阴新桥总部紧邻苏州张家港与常熟，距苏大城区车程约60分钟左右，适合暑期集中实习。",
+      "official_careers_url": "https://www.hla.com.cn/",
+      "public_channels": [
+        "海澜之家官方网站",
+        "海澜招聘微信公众号",
+        "苏大就业信息网/91job",
+        "前程无忧校招专区"
+      ],
+      "source_url": "https://www.hla.com.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nb_gongniu",
+      "company_name": "公牛集团股份有限公司",
+      "short_name": "公牛集团",
+      "city": "宁波",
+      "district_or_park": "宁波慈溪市（另设上海研发中心）",
+      "company_type": "A股上市民用电工与新能源充电龙头",
+      "industry_sector": "民用电工、智能照明与新能源充电",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "arts_design_arch_sports",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "机械工程",
+        "电气工程及其自动化",
+        "电子信息工程",
+        "工业设计",
+        "材料科学与工程",
+        "市场营销",
+        "供应链管理"
+      ],
+      "typical_intern_roles": [
+        "结构/电子硬件研发实习生",
+        "工业设计/交互设计实习生",
+        "新能源充电桩测试实习生",
+        "电商与渠道市场营销实习生",
+        "精益制造与质量工程实习生"
+      ],
+      "company_profile": "公牛集团创立于1995年，总部位于浙江宁波慈溪，并于上海证券交易所主板上市（603195）。公司是国内民用电工行业绝对领军企业，核心业务覆盖电连接（转换器）、智能电工照明以及新能源汽车充电桩与储能三大板块，在全国及海外拥有极高的品牌信赖度与渠道覆盖率。",
+      "public_highlights": [
+        "A股上市中国民用电工与新能源充电桩双赛道标杆品牌企业",
+        "慈溪总部制造基地与上海研发营销中心联动，研发设计体系成熟",
+        "拥有国家级工业设计中心，对机电、工业设计与市场营销极度友好"
+      ],
+      "internship_mechanism": "实施“牛顿计划/公牛新星”校招与实习生培养机制，配备导师指导参与新品结构验证、用户体验研究或渠道数据分析。建议实习3—6个月；暑期实习考核优异者可直通秋招终面评审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至余姚北/宁波站约2—2.5小时；上海研发设计岗亦可通过沪苏高铁便捷前往。",
+      "official_careers_url": "https://www.gongniu.cn/",
+      "public_channels": [
+        "公牛集团官网招贤纳士",
+        "公牛招聘微信公众号",
+        "苏大就业信息网/91job",
+        "北森官方招聘门户"
+      ],
+      "source_url": "https://www.gongniu.cn/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nb_sunnyoptical",
+      "company_name": "舜宇光学科技（集团）有限公司",
+      "short_name": "舜宇光学科技",
+      "city": "宁波",
+      "district_or_park": "宁波余姚市 · 阳明街道总部基地",
+      "company_type": "港股上市全球综合光学零件及产品龙头",
+      "industry_sector": "精密光学、车载镜头与XR光电",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng"
+      ],
+      "suited_majors": [
+        "光电信息科学与工程",
+        "物理学",
+        "测控技术与仪器",
+        "机械工程",
+        "自动化",
+        "材料科学与工程",
+        "计算机科学与技术"
+      ],
+      "typical_intern_roles": [
+        "光学设计与仿真研发实习生",
+        "车载镜头/XR模组测试实习生",
+        "图像处理与视觉算法实习生",
+        "精密模具与自动化工程实习生",
+        "质量体系与项目管理实习生"
+      ],
+      "company_profile": "舜宇光学科技创立于1984年，总部位于浙江宁波余姚，是香港联交所上市的全球领先综合光学零件及产品制造商。公司在手机镜头、车载镜头与摄像模组、显微仪器以及AR/VR光学传感领域长期占据全球领先市场份额，是长三角光电科技产业集群的标杆名企。",
+      "public_highlights": [
+        "全球车载镜头与综合光学模组领军上市公司，研发实验室实力雄厚",
+        "积极布局智能汽车视觉、机器人感知与XR空间计算前沿光电赛道",
+        "极其契合苏大光电科学与工程学院、物理学院及机电工程学生"
+      ],
+      "internship_mechanism": "依托舜宇研究院与各业务子公司导师体系，开展光学仿真软件（Zemax等）实操、成像评测或自动化产线课题研究。建议实习3—6个月；表现优秀者可优先纳入校招研发岗位评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至余姚北站约2—2.5小时，适合寒暑假集中式研发实习或毕业季对接。",
+      "official_careers_url": "https://www.sunnyoptical.com/",
+      "public_channels": [
+        "舜宇光学官网",
+        "舜宇Moka校招/社招平台",
+        "舜宇招聘微信公众号",
+        "苏大就业信息网/91job"
+      ],
+      "source_url": "https://www.sunnyoptical.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_nb_shenzhou",
+      "company_name": "申洲国际集团控股有限公司",
+      "short_name": "申洲国际",
+      "city": "宁波",
+      "district_or_park": "宁波北仑区 · 大碶街道总部基地",
+      "company_type": "港股上市全球纵向一体化针织服饰龙头",
+      "industry_sector": "功能性纺织面料与高端服饰制造",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "arts_design_arch_sports",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "纺织工程",
+        "轻化工程",
+        "服装设计与工程",
+        "高分子材料与工程",
+        "工业工程",
+        "国际经济与贸易",
+        "英语/日语"
+      ],
+      "typical_intern_roles": [
+        "功能性面料研发与印染实习生",
+        "服装版型与工艺工程实习生",
+        "工业工程（IE）与精益生产实习生",
+        "海外客户对接与跟单实习生",
+        "低碳环保与ESG数据分析实习生"
+      ],
+      "company_profile": "申洲国际是中国规模最大的纵向一体化针织制造商之一，总部位于宁波北仑区，并于香港联交所上市。公司集面料研发、织造、染整、印花、绣花与成衣制造于一体，长期为全球顶级运动及休闲品牌提供核心创新产品，在绿色节能染整与运动功能面料科技方面全球领先。",
+      "public_highlights": [
+        "港股上市全球顶级运动与休闲服饰纵向一体化制造巨头",
+        "拥有国际一流环保面料实验室及海外跨国供应链管理视野",
+        "极度匹配苏大纺织工程、轻化工程、服装设计与国贸外语专业"
+      ],
+      "internship_mechanism": "实施“申洲校招储干与研发实习”带教机制，提供面料检测、染整工艺创新、精益生产改进及外贸沟通实战机会。建议实习2—4个月；经考核评定优秀者可优先转正进入全球化生产或研发团队。",
+      "application_windows": [
+        "春季实习招募（2—4月）",
+        "暑期专业实践（6—8月）",
+        "秋季校招（9—11月）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至宁波站约2—2.5小时，再乘宁波地铁1号线可达北仑基地，适合暑期集中实习。",
+      "official_careers_url": "https://www.shenzhouintl.com/",
+      "public_channels": [
+        "申洲国际官方网站",
+        "申洲招聘微信公众号",
+        "苏大纺织学院/就业网推荐",
+        "前程无忧/猎聘"
+      ],
+      "source_url": "https://www.shenzhouintl.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_cz_lixiang",
+      "company_name": "理想汽车（江苏理想汽车有限公司常州基地）",
+      "short_name": "理想汽车（常州基地）",
+      "city": "常州",
+      "district_or_park": "常州武进国家高新区 · 龙资路制造基地",
+      "company_type": "美股/港股上市头部智能电动车企",
+      "industry_sector": "新能源汽车整车智造与智能驾驶",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "车辆工程",
+        "机械工程",
+        "自动化",
+        "电气工程及其自动化",
+        "工业工程",
+        "材料科学与工程",
+        "物流管理"
+      ],
+      "typical_intern_roles": [
+        "智能制造工艺工程实习生",
+        "质量工程与整车检测实习生",
+        "自动化/设备维护实习生",
+        "供应链与生产计划（PMC）实习生",
+        "数据数字化与IT支持实习生"
+      ],
+      "company_profile": "理想汽车是国内领先的新能源智能电动汽车企业，常州基地坐落于常州武进国家高新区，是理想汽车最早建成、高度自动化的核心整车制造标杆基地。基地拥有冲压、焊装、涂装、总装四大高自动化智慧车间，同时联动北京与上海研发中心，代表了长三角新能源汽车“新质生产力”制造高地。",
+      "public_highlights": [
+        "头部新势力车企理想汽车的核心整车智能制造标杆基地",
+        "高度自动化智慧工厂与严谨的精益质量管理体系，距苏州高铁极近",
+        "非常适合苏大车辆、机械、自动化、材料与供应链管理专业学生"
+      ],
+      "internship_mechanism": "纳入理想汽车全国校招与实习生“理想星”培养体系，由资深制造工程师或主管一对一带教，参与车间节拍优化、质量缺陷分析或数字化看板建设。建议实习3—6个月；表现突出者可获校招转正评估。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州站乘高铁至常州站约35—45分钟，换乘地铁或打车可达武进国家高新区基地，双城往返顺畅。",
+      "official_careers_url": "https://join.lixiang.com/",
+      "public_channels": [
+        "理想汽车官方招聘官网",
+        "理想汽车招聘微信公众号",
+        "苏大就业信息网/91job",
+        "牛客网/校园宣讲会"
+      ],
+      "source_url": "https://join.lixiang.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_cz_trinasolar",
+      "company_name": "天合光能股份有限公司",
+      "short_name": "天合光能",
+      "city": "常州",
+      "district_or_park": "常州新北区 · 天合光伏产业园总部",
+      "company_type": "科创板上市全球光储智慧能源龙头",
+      "industry_sector": "光伏组件、储能系统与智慧能源",
+      "discipline_clusters": [
+        "basic_science_traditional_eng",
+        "hot_tech_hardcore",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "新能源材料与器件",
+        "物理学",
+        "材料科学与工程",
+        "化学",
+        "电气工程及其自动化",
+        "能源与动力工程",
+        "国际经济与贸易"
+      ],
+      "typical_intern_roles": [
+        "高效光伏电池/组件研发实习生",
+        "储能系统研发与测试实习生",
+        "光伏科学与技术实验室助理",
+        "海外解决方案与商务助理",
+        "ESG可持续发展与法务实习生"
+      ],
+      "company_profile": "天合光能创立于1997年，总部位于江苏常州新北区，并于上交所科创板上市（688599）。公司依托“光伏科学与技术全国重点实验室”，构建起光伏组件、支架、储能系统及智慧能源整体解决方案的全球化生态，多次刷新太阳电池转换效率世界纪录，是中国新能源出海的标志性龙头企业。",
+      "public_highlights": [
+        "科创板上市全球光储龙头，拥有“光伏科学与技术全国重点实验室”",
+        "研发创新能力与全球化出海程度极高，多次创造光伏效率世界纪录",
+        "距苏州仅需约40分钟高铁，高度适合能源材料、物理化学及商科学生"
+      ],
+      "internship_mechanism": "实施“旭日计划”及全国重点实验室科研见习，配备技术专家导师带教，提供先进光伏测试与储能验证平台实践。建议实习2—6个月；表现优秀者可优先推荐参加校招终面与留用评审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常科研实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至常州北站约35—45分钟，打车约15—20分钟即达常州新北区天合光能总部。",
+      "official_careers_url": "https://www.trinasolar.com/",
+      "public_channels": [
+        "天合光能官网加入我们",
+        "天合光能招聘微信公众号",
+        "国聘网/苏大就业信息网",
+        "校园宣讲会"
+      ],
+      "source_url": "https://www.trinasolar.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    },
+    {
+      "company_id": "yrd_cz_starcharge",
+      "company_name": "星星充电（万帮数字能源股份有限公司）",
+      "short_name": "星星充电",
+      "city": "常州",
+      "district_or_park": "常州武进国家高新区 · 龙惠路总部",
+      "company_type": "新能源充电网与微电网领军独角兽",
+      "industry_sector": "新能源汽车充电、储能与数字微电网",
+      "discipline_clusters": [
+        "hot_tech_hardcore",
+        "basic_science_traditional_eng",
+        "biz_finance_law"
+      ],
+      "suited_majors": [
+        "电气工程及其自动化",
+        "自动化",
+        "计算机科学与技术",
+        "软件工程",
+        "能源与动力工程",
+        "市场营销",
+        "法学"
+      ],
+      "typical_intern_roles": [
+        "电力电子/硬件研发实习生",
+        "嵌入式与充电物联网软件实习生",
+        "微电网与储能算法实习生",
+        "充电网络运营与商业分析实习生",
+        "法务合规与海外市场实习生"
+      ],
+      "company_profile": "星星充电（万帮数字能源）总部位于江苏常州武进高新区，是国内新能源汽车充电设施、微电网及移动能源互联网领域的代表性领军企业。公司围绕“云管端”布局大功率液冷超充设备、光储充一体化微电网与数字能源运营平台，积极助力长三角交通电动化与双碳目标实现。",
+      "public_highlights": [
+        "总部位于常州的国内充电桩运营与数字微电网领军独角兽企业",
+        "融合电力电子硬件、物联网云平台软件及新能源生态商业运营",
+        "与苏大电气、机电、计算机、能源及商科经管学生高度匹配"
+      ],
+      "internship_mechanism": "采用部门导师带教与实战项目历练机制，实习生参与充电桩测试验证、软件接口研发或场站运营数据分析。建议实习3—6个月；暑期实习考核良好者可优先进入秋招正式录用评审。",
+      "application_windows": [
+        "春季暑期实习（2—4月）",
+        "秋季校招（8—11月）",
+        "日常实习（全年滚动）"
+      ],
+      "commute_from_suda_note": "苏州乘高铁至常州站约35—45分钟，换乘地铁或打车可达武进高新区总部园区。",
+      "official_careers_url": "https://cn.starcharge.com/",
+      "public_channels": [
+        "星星充电官方网站",
+        "万帮数字能源招聘公众号",
+        "北森官方招聘门户",
+        "苏大就业信息网/91job"
+      ],
+      "source_url": "https://cn.starcharge.com/",
+      "collected_at": "2026-12-24",
+      "confidence_status": "已核实"
+    }
+  ]
+}

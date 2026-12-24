@@ -18,11 +18,11 @@ from .career_sources import recruitment_source_links
 from .catalog_privacy import catalog_academic_names, catalog_privacy_issues, is_student_catalog
 from .llm.guardrail import OFFICIAL_AID_FILES, Guardrail
 from .schemas import (
-    AllMajorsCatalogResponse, CatalogMajorItem, CompetitionItem, CourseItem, CrossMajorRole,
+    AllMajorsCatalogResponse, CareerPlaybooksResponse, CatalogMajorItem, CompetitionItem, CourseItem, CrossMajorRole,
     DirectionItem, DirectionsCatalogResponse, FreshGradRequirements, InterviewQuestionItem, InterviewRoundItem,
-    LabItem, MajorPlan, ModuleRequirement,
+    GraduateProgramsResponse, LabItem, MajorPlan, ModuleRequirement,
     OutletItem, PaperItem, PoliciesBundle, RoadmapStage, TransferEquivalence, TransferRules,
-    WhitelistCatalogMeta, WhitelistSummaryItem,
+    WhitelistCatalogMeta, WhitelistSummaryItem, YrdCompanyItem,
 )
 
 logger = logging.getLogger(__name__)
@@ -42,6 +42,8 @@ CATALOG_PATHS = (
     "nlu/intent_taxonomy.json",
     "policies/military_service_suda.json", "policies/policy_decoder_guides.json",
     "interactive/v6_experiences.json",
+    "policies/suda_graduate_programs.json", "pathways/yrd_internship_companies.json",
+    "pathways/discipline_career_playbooks.json",
 )
 MAJOR_CATALOG = "suda_all_majors_catalog.json"
 LEGACY_OUTLET_MINIMUMS = {
@@ -355,6 +357,8 @@ class DataSnapshot:
     intent_taxonomy: dict[str, Any] = field(default_factory=dict)
     experiences: dict[str, Any] = field(default_factory=dict)
     stale_review_items: list[dict[str, Any]] = field(default_factory=list)
+    yrd_companies: list[YrdCompanyItem] = field(default_factory=list)
+    career_playbooks: dict[str, Any] = field(default_factory=dict)
 
 
 class DataLoader:
@@ -374,14 +378,15 @@ class DataLoader:
             raise ValueError("Incomplete v7.0 experiences")
         if is_student_catalog(path):
             is_pathway = path.parent.name == "pathways"
-            if is_pathway and major_names is None:
+            if path.parent.name in {"pathways", "policies"} and major_names is None:
                 catalog_path = self.data_dir / "majors" / MAJOR_CATALOG
                 catalog = json.loads(catalog_path.read_text(encoding="utf-8-sig")) if catalog_path.is_file() else {}
                 major_names = catalog_academic_names(catalog)
             if issues := catalog_privacy_issues(
-                raw, major_names=major_names if is_pathway else (),
+                raw, major_names=major_names or (),
                 preserve_scholarship=path.name in OFFICIAL_AID_FILES,
                 scan_names=path.parent.name in {"pathways", "policies"},
+                catalog_name=path.name,
             ):
                 if not strict and (is_pathway or path.parent.name == "policies"):
                     # Preserve live availability for legacy outlet imports after removing the private prose.
@@ -467,13 +472,35 @@ class DataLoader:
                         majors[plan.major_id] = plan
             (labs_raw, comps_raw, catalog_raw, outlets_raw, advancement, scholarships, entrepreneurship,
              directions_raw, all_advancement, party_youth_league, study_abroad, credit_rules,
-             financial_aid, campus_calendar, taxonomy, military_service, policy_decoders, experiences_raw) = (
+             financial_aid, campus_calendar, taxonomy, military_service, policy_decoders, experiences_raw,
+             graduate_raw, companies_raw, playbooks_raw) = (
                 loaded.get(path) for path in catalog_paths
             )
 
             def load_rows(raw, key, convert):
                 return [item for row in items(raw, key)
                         if (item := convert({**row, **provenance(row, today, raw)}))]
+
+            graduate = validated(GraduateProgramsResponse, graduate_raw) if graduate_raw is not None else None
+            playbooks = validated(CareerPlaybooksResponse, playbooks_raw) if playbooks_raw is not None else None
+            companies = load_rows(companies_raw, "companies", lambda row: validated(YrdCompanyItem, row))
+            if (graduate_raw is not None and not graduate or playbooks_raw is not None and not playbooks
+                    or companies_raw is not None and (
+                        not isinstance(companies_raw, dict) or not isinstance(companies_raw.get("companies"), list)
+                        or len(companies) != len(companies_raw["companies"]))):
+                if strict:
+                    raise ValueError("Invalid structure in a v9.0 catalog")
+                if self._snapshot is not None:
+                    return self._snapshot
+                failed = True
+            for bundle, collection in ((graduate, "programs"), (playbooks, "playbooks")):
+                if bundle:
+                    bundle.stale_warning = provenance(bundle.model_dump(), today)["stale_warning"]
+                    for row in getattr(bundle, collection):
+                        row.stale_warning = provenance(row.model_dump(), today)["stale_warning"]
+            if graduate:
+                graduate.total = len(graduate.programs)
+                graduate.colleges = list(dict.fromkeys(row.college for row in graduate.programs))
 
             experiences = experiences_raw if isinstance(experiences_raw, dict) else {}
             directory = items(experiences.get("college_directory_and_campuses"))
@@ -575,6 +602,9 @@ class DataLoader:
                 ("competitions", competitions, "comp_id", "name"),
                 ("outlets", outlets, "outlet_id", "title"),
                 ("directions", direction_rows, "direction_id", "name"),
+                ("graduate_programs", graduate.programs if graduate else [], "program_id", "program_name"),
+                ("yrd_companies", companies, "company_id", "company_name"),
+                ("career_playbooks", playbooks.playbooks if playbooks else [], "playbook_id", "title"),
             ):
                 for entry in entries:
                     count(entry.model_dump(include=set(PROVENANCE)), collection,
@@ -651,20 +681,23 @@ class DataLoader:
                 **{key: policy_group(raw, key) for key, raw in groups.items()},
                 scholarships=policy_tree(items(scholarships, "scholarships", "policies"), scholarships, path="scholarships"),
                 scholarships_note=str(scholarships_root.get("note", "")),
+                graduate_programs=graduate.model_dump() if graduate else {},
                 scholarships_meta=policy_tree({name: scholarships_root[name]
                                                for name in ("policy_highlights", "detailed_summary", "note")
                                                if name in scholarships_root}, scholarships_root,
                                               path="scholarships_meta") if scholarships_root else {},
                 metadata={key: provenance(with_aliases(raw, source_url=("official_url", "url")) if isinstance(raw, dict)
                                           else {}, today)
-                          for key, raw in {**groups, "scholarships": scholarships}.items() if raw},
+                          for key, raw in {**groups, "scholarships": scholarships,
+                                           "graduate_programs": graduate_raw if graduate else None}.items() if raw},
             )
             snapshot = DataSnapshot(majors, labs, competitions, outlets, whitelist, policies, dict(freshness), directions,
                                     majors_catalog, taxonomy if isinstance(taxonomy, dict) else {}, experiences,
                                     sorted(review_items, key=lambda row: (
                                         "stale" not in row["reasons"], "due_soon" not in row["reasons"],
                                         -(row["age_days"] or 0), row["collection"], row["record_id"],
-                                    )))
+                                    )), yrd_companies=companies,
+                                    career_playbooks=playbooks.model_dump(exclude={"matched_playbook"}) if playbooks else {})
             if self._snapshot is not None and major_catalog_path in self._signature[1]:
                 previous = self._snapshot
                 if (any(path not in loaded for path in {major_catalog_path, *catalog_paths, *deep_paths} & self._signature[1].keys())
@@ -672,6 +705,9 @@ class DataLoader:
                             (majors_catalog.majors, previous.majors_catalog.majors), (labs, previous.labs),
                             (competitions, previous.competitions), (direction_rows, previous.directions.directions),
                             (whitelist.items, previous.whitelist.items), (policies.scholarships, previous.policies.scholarships),
+                            (policies.graduate_programs.get("programs", []), previous.policies.graduate_programs.get("programs", [])),
+                            (companies, previous.yrd_companies),
+                            (snapshot.career_playbooks.get("playbooks", []), previous.career_playbooks.get("playbooks", [])),
                         )) or any(not getattr(policies, field) for field in previous.policies.metadata)
                         or previous.intent_taxonomy and not snapshot.intent_taxonomy
                         or previous.experiences.keys() - snapshot.experiences.keys()):

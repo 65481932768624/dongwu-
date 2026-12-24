@@ -38,6 +38,8 @@ class Settings(BaseSettings):
         default="Qwen3.8-flash", validation_alias=AliasChoices("DEFAULT_MODEL", "LLM_MODEL_FAST")
     )
     data_dir: Path = BACKEND_DIR.parent / "data"
+    student_db_path: Path = BACKEND_DIR / "runtime" / "students.db"
+    student_import_token: SecretStr = SecretStr("")
     cors_origins_raw: str = Field(default="http://localhost:3000,*", validation_alias="CORS_ORIGINS")
 
     @property
