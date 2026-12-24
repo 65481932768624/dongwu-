@@ -9,8 +9,12 @@ import {
   Moon,
   Sparkles,
   Timer,
+  Volume2,
+  VolumeX,
+  Wand2,
   X,
   EyeOff,
+  ScrollText,
 } from "lucide-react";
 import { HopeCornerModal } from "./HopeCornerModal";
 
@@ -57,6 +61,40 @@ const SPEECH_BY_ACTION: Record<PetAction, string[]> = {
   ],
 };
 
+const FORTUNE_SLIPS = [
+  "【上上签 · 扶摇直上】今日效率拉满，专业核心课与推免/考研重点一击即破！",
+  "【大吉 · 银杏护体】数学/专业课难题迎刃而解，模考手感火热！",
+  "【鸿运 · 东吴贵人】进组套磁或竞赛组队运极佳，大胆迈出第一步吧！",
+  "【中吉 · 静水流深】适合啃硬骨头章节，安静深潜 25 分钟胜过焦躁一整天！",
+  "【星火 · 逆风翻盘】每一个看似平凡的今天，都在悄悄拉大你与昨天的差距！",
+  "【文曲 · 妙笔生花】论文文献、申论写作与代码架构灵感在线，快去落笔！",
+];
+
+function playPentatonicChime(freq = 587.33) {
+  if (typeof window === "undefined") return;
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.004, now + 0.25);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.06, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.38);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.4);
+    window.setTimeout(() => void ctx.close().catch(() => {}), 500);
+  } catch {
+    // Ignore blocked audio context.
+  }
+}
+
 const STORAGE_POS = "soopath-mascot-pos-v12";
 const PET_W = 104;
 const PET_H = 122;
@@ -96,11 +134,15 @@ export function DongwuMascotPet({
   const [showBubble, setShowBubble] = useState(true);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [studyLeft, setStudyLeft] = useState(0);
+  const [spriteForm, setSpriteForm] = useState<"chibi" | "full">("chibi");
+  const [soundOn, setSoundOn] = useState(true);
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
   const posRef = useRef(pos);
   posRef.current = pos;
   const petWrapRef = useRef<HTMLDivElement>(null);
+  const avatarBtnRef = useRef<HTMLButtonElement>(null);
+  const menuListRef = useRef<HTMLDivElement>(null);
   const suppressClickRef = useRef(false);
   const actionTimerRef = useRef<number>(0);
   const bubbleTimerRef = useRef<number>(0);
@@ -200,16 +242,30 @@ export function DongwuMascotPet({
     };
   }, []);
 
-  // Close action menu on outside click or Escape
+  // Close action menu on outside click or Escape, and manage keyboard focus cleanly
   useEffect(() => {
     if (!menuOpen) return;
+    const firstItem = menuListRef.current?.querySelector<HTMLElement>("[role='menuitem']");
+    firstItem?.focus();
     function onDocPointer(event: PointerEvent) {
       if (petWrapRef.current && event.target instanceof Node && !petWrapRef.current.contains(event.target)) {
         setMenuOpen(false);
       }
     }
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        avatarBtnRef.current?.focus();
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        const items = Array.from(menuListRef.current?.querySelectorAll<HTMLElement>("[role='menuitem']") ?? []);
+        if (!items.length) return;
+        event.preventDefault();
+        const curIdx = items.indexOf(document.activeElement as HTMLElement);
+        const nextIdx = event.key === "ArrowDown"
+          ? (curIdx + 1) % items.length
+          : (curIdx - 1 + items.length) % items.length;
+        items[nextIdx]?.focus();
+      }
     }
     document.addEventListener("pointerdown", onDocPointer);
     document.addEventListener("keydown", onKey);
@@ -291,12 +347,38 @@ export function DongwuMascotPet({
     setMenuOpen(false);
     setStudyLeft(0);
     setAction(kind);
+    if (soundOn) playPentatonicChime(kind === "jump" ? 659.25 : 783.99);
     spawnBurst(kind === "jump" ? "ginkgo" : "heart", kind === "jump" ? 10 : 8);
     say(pickLine(kind), 4800);
     actionTimerRef.current = window.setTimeout(() => {
       actionTimerRef.current = 0;
       setAction("idle");
     }, 1350);
+  }
+
+  function drawFortuneSlip() {
+    clearActionTimer();
+    setMenuOpen(false);
+    if (soundOn) playPentatonicChime(880);
+    spawnBurst("ginkgo", 10);
+    const slip = FORTUNE_SLIPS[Math.floor(Math.random() * FORTUNE_SLIPS.length)];
+    say(slip, 7500);
+    setAction("happy");
+    actionTimerRef.current = window.setTimeout(() => {
+      actionTimerRef.current = 0;
+      setAction("idle");
+    }, 1200);
+  }
+
+  function toggleSpriteForm() {
+    setMenuOpen(false);
+    if (soundOn) playPentatonicChime(523.25);
+    spawnBurst("spark", 7);
+    setSpriteForm((prev) => {
+      const next = prev === "chibi" ? "full" : "chibi";
+      say(next === "full" ? "切换为「东吴守护灵 · 全立绘形态」啦！" : "变回软萌「Q 版小桌宠形态」～");
+      return next;
+    });
   }
 
   function toggleWalk() {
@@ -532,9 +614,12 @@ export function DongwuMascotPet({
                   <X size={12} />
                 </button>
               </header>
-              <div className="jn-pet-menu-list">
+              <div className="jn-pet-menu-list" ref={menuListRef}>
                 <button type="button" role="menuitem" className="jn-pet-menu-item is-hope" onClick={openHopeCorner}>
                   <Flame size={14} /> <span>打开「希望角」高燃影院</span>
+                </button>
+                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={drawFortuneSlip}>
+                  <ScrollText size={14} /> <span>抽一支东吴今日运势签</span>
                 </button>
                 <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={toggleWalk}>
                   <Footprints size={14} /> <span>{action === "walk" ? "暂停桌面漫步" : "开启桌面漫步巡游"}</span>
@@ -550,6 +635,12 @@ export function DongwuMascotPet({
                 </button>
                 <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={toggleSleep}>
                   <Moon size={14} /> <span>{action === "sleep" ? "叫醒苏小吴" : "打个小盹休息会儿"}</span>
+                </button>
+                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={toggleSpriteForm}>
+                  <Wand2 size={14} /> <span>切换形态（当前：{spriteForm === "chibi" ? "Q版" : "立绘"}）</span>
+                </button>
+                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => setSoundOn((v) => !v)}>
+                  {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />} <span>古筝互动音效：{soundOn ? "开" : "关"}</span>
                 </button>
                 <a
                   role="menuitem"
@@ -593,6 +684,7 @@ export function DongwuMascotPet({
           </button>
 
           <button
+            ref={avatarBtnRef}
             type="button"
             className="jn-mascot-avatar"
             aria-haspopup="menu"
@@ -621,8 +713,8 @@ export function DongwuMascotPet({
               }}
             >
               <img
-                src={assetUrl("/mascot/su-xiaowu-chibi.webp")}
-                alt="苏小吴 Q 版桌宠"
+                src={assetUrl(spriteForm === "chibi" ? "/mascot/su-xiaowu-chibi.webp" : "/mascot/su-xiaowu-full.webp")}
+                alt={spriteForm === "chibi" ? "苏小吴 Q 版桌宠" : "苏小吴立绘桌宠"}
                 draggable={false}
                 className="jn-mascot-img"
               />

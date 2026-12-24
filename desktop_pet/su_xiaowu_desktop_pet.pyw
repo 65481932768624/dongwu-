@@ -51,17 +51,27 @@ QUOTES = {
 }
 
 
-def find_sprite_path() -> Path:
+FORTUNE_SLIPS = [
+    "【上上签 · 扶摇直上】今日代码一遍过，推免/考研重点一击即破！",
+    "【大吉 · 银杏护体】数学专业课全看懂，真题正确率暴涨！",
+    "【鸿运 · 东吴贵人】进组套磁或竞赛组队运极佳，大胆出击！",
+    "【星火 · 逆风翻盘】每一个专注的今天，都在拉大你与昨天的差距！",
+]
+
+
+def find_sprite_path(form: str = "chibi") -> Path:
     here = Path(__file__).resolve().parent
+    fname = "su-xiaowu-full.webp" if form == "full" else "su-xiaowu-chibi.webp"
     candidates = [
+        here / fname,
+        here.parent / "frontend" / "public" / "mascot" / fname,
         here / "su-xiaowu-chibi.webp",
-        here / "su-xiaowu-chibi.png",
         here.parent / "frontend" / "public" / "mascot" / "su-xiaowu-chibi.webp",
     ]
     for p in candidates:
         if p.exists():
             return p
-    raise FileNotFoundError("未找到苏小吴桌宠素材 su-xiaowu-chibi.webp")
+    raise FileNotFoundError(f"未找到苏小吴桌宠素材 {fname}")
 
 
 def startup_vbs_path() -> Path:
@@ -147,21 +157,12 @@ class SuXiaowuDesktopPet:
         self.transient_ticks = 0
         self.pomodoro_sec = 0
         self.popup_menu: tk.Menu | None = None
+        self.click_after: str | None = None
+        self.sprite_form = "chibi"
+        self.sprite_scale_h = 136
 
-        # Pre-render lightweight sprite frames
-        raw = Image.open(find_sprite_path()).convert("RGBA")
-        self.sprites = {
-            "idle_r": prepare_chroma_photo(raw, 136, flip=False),
-            "idle_l": prepare_chroma_photo(raw, 136, flip=True),
-            "walk_r1": prepare_chroma_photo(raw, 136, flip=False, rotate=3.0),
-            "walk_r2": prepare_chroma_photo(raw, 136, flip=False, rotate=-3.0),
-            "walk_l1": prepare_chroma_photo(raw, 136, flip=True, rotate=3.0),
-            "walk_l2": prepare_chroma_photo(raw, 136, flip=True, rotate=-3.0),
-            "jump": prepare_chroma_photo(raw, 136, flip=False, squash=(0.94, 1.07)),
-            "happy1": prepare_chroma_photo(raw, 136, flip=False, squash=(1.09, 0.92), rotate=-6.0),
-            "happy2": prepare_chroma_photo(raw, 136, flip=False, squash=(0.95, 1.06), rotate=6.0),
-            "sleep": prepare_chroma_photo(raw, 134, flip=False, rotate=-7.0),
-        }
+        self.sprites: dict[str, ImageTk.PhotoImage] = {}
+        self.reload_sprites()
 
         self.label = tk.Label(self.root, image=self.sprites["idle_r"], bg=CHROMA_HEX, bd=0, highlightthickness=0, cursor="hand2")
         self.label.pack(fill="both", expand=True)
@@ -186,17 +187,35 @@ class SuXiaowuDesktopPet:
         self.bubble.withdraw()
         self.bubble_hide_after: str | None = None
 
-        # Bind drag, click menu, right-click menu, double-click pat
+        # Bind drag, deferred click menu, right-click menu, double-click pat
         self.label.bind("<ButtonPress-1>", self.on_press)
         self.label.bind("<B1-Motion>", self.on_drag)
         self.label.bind("<ButtonRelease-1>", self.on_release)
         self.label.bind("<Button-3>", self.show_menu)
-        self.label.bind("<Double-Button-1>", lambda _e: self.do_happy())
+        self.label.bind("<Double-Button-1>", self.on_double_click)
 
         self.apply_geometry()
         self.say("苏小吴已在你的 Windows 桌面安家啦！点击我可打开互动菜单～", 6500)
         self.root.after(33, self.loop)
         self.root.after(1000, self.tick_pomodoro)
+
+    def reload_sprites(self) -> None:
+        raw = Image.open(find_sprite_path(self.sprite_form)).convert("RGBA")
+        h = self.sprite_scale_h
+        self.sprites = {
+            "idle_r": prepare_chroma_photo(raw, h, flip=False),
+            "idle_l": prepare_chroma_photo(raw, h, flip=True),
+            "walk_r1": prepare_chroma_photo(raw, h, flip=False, rotate=3.0),
+            "walk_r2": prepare_chroma_photo(raw, h, flip=False, rotate=-3.0),
+            "walk_l1": prepare_chroma_photo(raw, h, flip=True, rotate=3.0),
+            "walk_l2": prepare_chroma_photo(raw, h, flip=True, rotate=-3.0),
+            "jump": prepare_chroma_photo(raw, h, flip=False, squash=(0.94, 1.07)),
+            "happy1": prepare_chroma_photo(raw, h, flip=False, squash=(1.09, 0.92), rotate=-6.0),
+            "happy2": prepare_chroma_photo(raw, h, flip=False, squash=(0.95, 1.06), rotate=6.0),
+            "sleep": prepare_chroma_photo(raw, max(96, h - 2), flip=False, rotate=-7.0),
+        }
+        if hasattr(self, "label"):
+            self.label.config(image=self.sprites["idle_r"])
 
     def apply_geometry(self) -> None:
         cx = max(0, min(self.screen_w - self.win_w, int(self.x)))
@@ -237,7 +256,23 @@ class SuXiaowuDesktopPet:
     def on_release(self, event: tk.Event) -> None:
         self.dragging = False
         if not self.drag_moved:
-            self.show_menu(event)
+            if self.click_after:
+                self.root.after_cancel(self.click_after)
+            rx, ry = event.x_root, event.y_root
+            self.click_after = self.root.after(210, lambda: self._open_deferred_menu(rx, ry))
+
+    def _open_deferred_menu(self, rx: int, ry: int) -> None:
+        self.click_after = None
+        evt = tk.Event()
+        evt.x_root = rx
+        evt.y_root = ry
+        self.show_menu(evt)
+
+    def on_double_click(self, _event: tk.Event) -> None:
+        if self.click_after:
+            self.root.after_cancel(self.click_after)
+            self.click_after = None
+        self.do_happy()
 
     def show_menu(self, event: tk.Event) -> None:
         if self.popup_menu is not None:
@@ -249,6 +284,7 @@ class SuXiaowuDesktopPet:
         self.popup_menu = menu
         menu.add_command(label="🔥 打开「希望角」高燃影院", command=lambda: webbrowser.open(HOPE_URL))
         menu.add_command(label="🏛️ 打开东吴学途参谋主页", command=lambda: webbrowser.open(APP_URL))
+        menu.add_command(label="📜 抽一支东吴今日运势签", command=self.draw_fortune)
         menu.add_separator()
         menu.add_command(label="⏸️ 暂停桌面漫步" if self.action == "walk" else "🚶 开启桌面漫步巡游", command=self.toggle_walk)
         menu.add_command(label="✨ 轻功跳跃 · 撒银杏叶", command=self.do_jump)
@@ -256,6 +292,8 @@ class SuXiaowuDesktopPet:
         menu.add_command(label="⏹️ 结束 25 分钟自习" if self.action == "study" else "🍅 开启 25 分钟东吴专注自习", command=self.toggle_study)
         menu.add_command(label="☀️ 叫醒苏小吴" if self.action == "sleep" else "😴 打个小盹（Zzz）", command=self.toggle_sleep)
         menu.add_separator()
+        menu.add_command(label=f"🪄 切换形态（当前：{'Q版' if self.sprite_form == 'chibi' else '立绘'}）", command=self.toggle_form)
+        menu.add_command(label="🔍 切换桌宠大小（小 / 中 / 大）", command=self.cycle_size)
         menu.add_command(label=f"🧲 重力落回任务栏：{'已开启' if self.gravity_enabled else '已关闭'}", command=self.toggle_gravity)
         menu.add_command(label=f"📌 窗口始终置顶：{'已开启' if self.topmost else '已关闭'}", command=self.toggle_topmost)
         menu.add_command(label=f"🚀 {'取消' if is_autostart_enabled() else '设为'} Windows 开机永久常驻", command=self.on_toggle_autostart)
@@ -265,6 +303,24 @@ class SuXiaowuDesktopPet:
             menu.tk_popup(event.x_root, event.y_root)
         finally:
             menu.grab_release()
+
+    def draw_fortune(self) -> None:
+        self.action = "happy"
+        self.transient_ticks = 36
+        self.say(random.choice(FORTUNE_SLIPS), 7200)
+
+    def toggle_form(self) -> None:
+        self.sprite_form = "full" if self.sprite_form == "chibi" else "chibi"
+        self.reload_sprites()
+        self.say("切换为「东吴守护灵 · 全立绘」啦！" if self.sprite_form == "full" else "变回软萌「Q 版小桌宠」～")
+
+    def cycle_size(self) -> None:
+        sizes = [108, 136, 158]
+        idx = (sizes.index(self.sprite_scale_h) + 1) % len(sizes) if self.sprite_scale_h in sizes else 1
+        self.sprite_scale_h = sizes[idx]
+        self.reload_sprites()
+        labels = {108: "小号", 136: "中号", 158: "大号"}
+        self.say(f"已切换为 {labels[self.sprite_scale_h]} 尺寸！")
 
     def toggle_walk(self) -> None:
         if self.action == "walk":

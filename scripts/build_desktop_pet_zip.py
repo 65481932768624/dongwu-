@@ -8,7 +8,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PET_DIR = ROOT / "desktop_pet"
-SPRITE = ROOT / "frontend" / "public" / "mascot" / "su-xiaowu-chibi.webp"
+SPRITE_CHIBI = ROOT / "frontend" / "public" / "mascot" / "su-xiaowu-chibi.webp"
+SPRITE_FULL = ROOT / "frontend" / "public" / "mascot" / "su-xiaowu-full.webp"
 OUT_ZIP = ROOT / "frontend" / "public" / "downloads" / "su-xiaowu-desktop-pet.zip"
 
 
@@ -23,7 +24,9 @@ def main() -> int:
         ):
             src = PET_DIR / fname
             zf.write(src, arcname=f"su-xiaowu-desktop-pet/{fname}")
-        zf.write(SPRITE, arcname="su-xiaowu-desktop-pet/su-xiaowu-chibi.webp")
+        zf.write(SPRITE_CHIBI, arcname="su-xiaowu-desktop-pet/su-xiaowu-chibi.webp")
+        if SPRITE_FULL.exists():
+            zf.write(SPRITE_FULL, arcname="su-xiaowu-desktop-pet/su-xiaowu-full.webp")
     print(f"Packaged {OUT_ZIP} ({OUT_ZIP.stat().st_size:,} bytes)")
     return 0
 

@@ -232,7 +232,7 @@ export function HopeCornerModal({
                     <p className="mt-1 text-xs leading-5 text-ink-secondary">{activeVideo.subtitle}</p>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-ginkgo-border bg-ginkgo-soft px-3 py-1 text-xs font-medium text-[#7B5210]">
-                    <Volume2 size={14} /> 建议开启声音 · 高燃配乐与朗诵
+                    <Volume2 size={14} /> 建议开启声音 · 史诗交响高燃配乐（纯享无机械配音）
                   </span>
                 </div>
 
@@ -296,6 +296,9 @@ export function HopeCornerModal({
                       </li>
                     ))}
                   </ol>
+                  <p className="mt-2.5 text-[11px] leading-4 text-ink-muted">
+                    背景交响配乐：Clash Defiant / Volatile Reaction / Hero Down — Kevin MacLeod (incompetech.com), CC BY 4.0
+                  </p>
                 </section>
               </div>
 
