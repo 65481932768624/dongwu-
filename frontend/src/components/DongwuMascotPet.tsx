@@ -141,7 +141,7 @@ function formatClock(sec: number) {
 export function DongwuMascotPet({
   onNavigate,
 }: {
-  onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies") => void;
+  onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies" | "action_forge") => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [minimized, setMinimized] = useState(false);
@@ -756,7 +756,7 @@ export function DongwuMascotPet({
               </header>
               <div className="jn-pet-menu-list" ref={menuListRef}>
                 <button type="button" role="menuitem" className="jn-pet-menu-item is-hope" onClick={openHopeCorner}>
-                  <Flame size={14} /> <span>打开「希望角」高燃影院</span>
+                  <Flame size={14} /> <span>打开「希望角」东吴燃志殿</span>
                 </button>
                 <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={drawFortuneSlip}>
                   <ScrollText size={14} /> <span>抽一支东吴今日运势签</span>

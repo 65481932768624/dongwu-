@@ -106,6 +106,10 @@ def main() -> int:
         "career_playbooks.json": data["career_playbooks"],
         "whitelist.json": data["whitelist_84"],
     }
+    for campus_file in ("hope_corner_library.json", "action_forge_bank.json"):
+        campus_src = ROOT / "data" / "campus" / campus_file
+        if campus_src.exists():
+            chunks[campus_file] = json.loads(campus_src.read_text(encoding="utf-8"))
     for name, payload in chunks.items():
         sizes[name] = dump_compact(OUT_DIR / name, payload)
 
