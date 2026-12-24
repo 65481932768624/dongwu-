@@ -24,7 +24,7 @@ export function InteractivePlayHubView({ profile, active, initialTab, debateId, 
   const experiences = useRemote("experiences", api.getExperiences, active);
   const payload = experiences.data ?? experiences.previous;
   const data = completeExperiences(payload) ? payload : undefined;
-  return <div className="space-y-4" hidden={!active}>
+  return <div className={active ? "space-y-4 v10-view-stage" : "space-y-4"} hidden={!active}>
     <PageHeading title="东吴人生模拟器与辩论台" description="推演八个学期、认识你的学途原型，或拆解眼下的两难选择。" />
     <nav className="section-tabs studio-panel" aria-label="互动体验">
       {tabs.map(([id, label, Icon]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>

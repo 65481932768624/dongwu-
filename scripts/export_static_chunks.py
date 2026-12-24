@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""
+Splits frontend/public/demo-snapshot.json into lightweight lazy-loaded JSON chunks
+under frontend/public/data-chunks/ so static deployments (GitHub Pages / Vercel)
+render the initial shell from a tiny bootstrap payload instead of downloading the
+entire monolithic 12 MB snapshot on first paint.
+
+The full demo-snapshot.json file is intentionally preserved for automated Python tests.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SNAPSHOT = ROOT / "frontend/public/demo-snapshot.json"
+OUT_DIR = ROOT / "frontend/public/data-chunks"
+
+
+def dump_compact(path: Path, payload) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    path.write_text(text, encoding="utf-8")
+    return path.stat().st_size
+
+
+def strip_course_plans(catalog: dict) -> dict:
+    majors = []
+    for row in catalog.get("majors", []):
+        if isinstance(row, dict):
+            lite = {k: v for k, v in row.items() if k != "semester_course_plan"}
+            majors.append(lite)
+    return {**catalog, "majors": majors}
+
+
+def main() -> int:
+    if not SNAPSHOT.exists():
+        raise FileNotFoundError(f"Missing {SNAPSHOT}; run scripts/sync_static_data.py first.")
+    data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    if OUT_DIR.exists():
+        shutil.rmtree(OUT_DIR)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    sizes: dict[str, int] = {}
+    bootstrap = {
+        "version": data["version"],
+        "health": data["health"],
+        "majors": data["majors"],
+        "majors_catalog": strip_course_plans(data["majors_catalog"]),
+    }
+    sizes["bootstrap.json"] = dump_compact(OUT_DIR / "bootstrap.json", bootstrap)
+
+    plan_total = 0
+    for major_id, plan in data["major_plans"].items():
+        plan_total += dump_compact(OUT_DIR / "plans" / f"{major_id}.json", plan)
+    sizes["plans/*.json (143)"] = plan_total
+
+    chunks = {
+        "outlets.json": data["outlets"],
+        "policies.json": data["policies"],
+        "competitions.json": data["competitions"],
+        "labs.json": data["labs"],
+        "advisor.json": {
+            "advisor": data["advisor"],
+            "intent_taxonomy": data["intent_taxonomy"],
+        },
+        "graduate_programs.json": data["graduate_programs"],
+        "experiences.json": data["experiences"],
+        "yrd_companies.json": data["yrd_companies"],
+        "directions.json": {
+            "directions": data["directions"],
+            "direction_matches": data["direction_matches"],
+        },
+        "transfer.json": data["transfer_candidates"],
+        "counselor.json": data["counselor"],
+        "career_playbooks.json": data["career_playbooks"],
+        "whitelist.json": data["whitelist_84"],
+    }
+    for name, payload in chunks.items():
+        sizes[name] = dump_compact(OUT_DIR / name, payload)
+
+    # Emit a lightweight manifest for client-side cache busting if needed.
+    dump_compact(OUT_DIR / "manifest.json", {
+        "version": data["version"],
+        "chunks": sorted(chunks.keys()),
+        "plans": len(data["major_plans"]),
+    })
+
+    print(f"Exported v{data['version']} static chunks to {OUT_DIR}:")
+    for name, size in sizes.items():
+        print(f"  {name:26s}: {size:>10,} bytes")
+    orig = SNAPSHOT.stat().st_size
+    boot = sizes["bootstrap.json"]
+    print(f"Initial payload reduced: {orig:,} -> {boot:,} bytes ({(1 - boot / orig) * 100:.1f}% smaller!)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

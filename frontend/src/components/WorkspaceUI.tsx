@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Bookmark, CircleAlert, Database, MessageSquareWarning, RotateCw } from "lucide-react";
+import { JiangnanBannerBackdrop } from "@/components/JiangnanArt";
 import { ProvenanceBadge } from "@/components/ProvenanceBadge";
 import { api } from "@/lib/api";
 import { bookmarkKey, goalOptions, httpUrl, majors, safeText, useRemote, type BookmarkItem } from "@/lib/workspace";
@@ -33,9 +34,10 @@ export const disclaimer = "本系统聚合公开信息供学业规划参考，�
 export function PageHeading({ title, description, aside }: { title: string; description: string; aside?: ReactNode }) {
   return (
     <header className="workspace-heading">
+      <JiangnanBannerBackdrop />
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-1.5 text-sm leading-6 text-ink-secondary">{description}</p>
+        <h1 className="font-serif text-2xl font-bold tracking-tight">{title}</h1>
+        <p className="mt-1.5 max-w-[68ch] text-sm leading-6 text-ink-secondary">{description}</p>
       </div>
       {aside}
     </header>
@@ -64,10 +66,10 @@ export function DataNote({ target, children }: { target: CorrectionTarget; child
 
 export function Loading({ label = "正在加载资料…" }: { label?: string }) {
   return <div className="studio-panel space-y-3 p-5" role="status">
-    <p className="text-sm text-ink-muted">{label}</p>
-    <div className="h-3 w-2/5 animate-pulse rounded-sm bg-stone" />
-    <div className="h-3 w-4/5 animate-pulse rounded-sm bg-stone/70" />
-    <div className="h-3 w-3/5 animate-pulse rounded-sm bg-stone/70" />
+    <p className="text-sm font-medium text-ink-secondary">{label}</p>
+    <div className="jn-skeleton h-3 w-2/5 rounded-sm" />
+    <div className="jn-skeleton h-3 w-4/5 rounded-sm" />
+    <div className="jn-skeleton h-3 w-3/5 rounded-sm" />
   </div>;
 }
 

@@ -12,6 +12,7 @@ import { policyDisplayText, policyTabs } from "@/lib/policyNavigation";
 import { LabMatchInsight } from "./LabMatchInsight";
 import { ProvenanceBadge } from "./ProvenanceBadge";
 import { PersonaQuizLoader } from "./PersonaQuiz";
+import { JiangnanHeroArtwork, JiangnanRibbon } from "./JiangnanArt";
 import { BookmarkButton, BulletList, Failure, Loading, MajorPicker, PageHeading, Source, Tags } from "./WorkspaceUI";
 
 export type ResourceTarget = { view: "directions" | "labs" | "competitions" | "courses"; id: string; sectionId?: string; mode?: "all" | "skill_match" | "undecided_major_infer" }
@@ -232,7 +233,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     void send(draft);
   }
 
-  return <div hidden={!active} className="hub-layout">
+  return <div hidden={!active} className={active ? "hub-layout v10-view-stage" : "hub-layout"}>
     <PageHeading title="AI 引导访谈参谋" description="从年级、专业和兴趣出发，制定课程、岗位、科研与升学计划。" />
     <dl className="knowledge-strip studio-panel">{[["143", "专业计分表"], ["306", "全专业岗位"], ["60", "全学科方向"],
       ["227", "研究生方向"], ["100", "实习企业"], ["14", "政策专题"]].map(([number, label]) =>
@@ -242,11 +243,11 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
       <button type="button" aria-pressed={mode === "quiz"} onClick={() => setMode("quiz")}>30 秒人格盲盒破冰</button>
       <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>自由多轮对话</button>
     </nav>
-    {mode === "quiz" && active && <PersonaQuizLoader onOpen={onOpen} onSync={(text) => {
+    {mode === "quiz" && active && <div className="v10-tab-stage"><PersonaQuizLoader onOpen={onOpen} onSync={(text) => {
       if (onPersona) onPersona(text);
       else { setMode("chat"); setDraft(text); }
-    }} />}
-    {mode === "interview" && <section className="studio-panel advisor-interview">
+    }} /></div>}
+    {mode === "interview" && <section className="studio-panel advisor-interview v10-tab-stage">
       <header className="section-bar flex-wrap">
         <h2 className="section-title">{interview?.completed ? "全景定制学途诊断报告" : `第 ${intake.step}/6 步 · ${steps[intake.step - 1]}`}</h2>
         {(interview?.completed || intake.step > 1 || interviewBusy) && <button className="studio-button" type="button" onClick={() => {
@@ -332,11 +333,13 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         {interviewRedacted && <p className="text-xs text-ink-muted" role="status">已在发送前脱敏输入内容。</p>}
       </form>}
     </section>}
-    {(mode === "chat" || mode === "interview" && interview?.completed) && <div className="studio-panel advisor-workbench">
+    {(mode === "chat" || mode === "interview" && interview?.completed) && <div className="studio-panel advisor-workbench v10-tab-stage">
       {turns.length === 0 && mode === "chat" ? <section className="advisor-welcome">
+        <JiangnanHeroArtwork />
         <div className="advisor-symbol"><Compass size={25} strokeWidth={1.5} /></div>
-        <h2>你想探索什么？</h2>
+        <h2>烟雨东吴，你想探索什么？</h2>
         <p>聊聊你喜欢做的事、正在考虑的方向，或者大学里还没想明白的问题。</p>
+        <JiangnanRibbon />
         <div className="advisor-starters">
           {starters.map((text, i) => <button type="button" key={text} className={i === 4 ? "advisor-starter featured" : "advisor-starter"}
             onClick={() => void send(text)}>{text}<ArrowRight size={16} className="shrink-0" /></button>)}

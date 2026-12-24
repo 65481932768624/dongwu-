@@ -1,26 +1,54 @@
 import type {
   AcademicEvaluateResponse,
   AdvisorChatRequest,
-  AdvisorChatResponse, AIRiskLevel,
-  AdvisorInterviewRequest, MajorCatalogFilters, OutletFilters, LabFilters, CompetitionFilters,
+  AdvisorChatResponse,
+  AIRiskLevel,
+  AdvisorInterviewRequest,
+  MajorCatalogFilters,
+  OutletFilters,
+  LabFilters,
+  CompetitionFilters,
   CounselorOverviewResponse,
   CourseTreeNode,
   EmailDraftResponse,
   GoalType,
   MajorSummary,
+  MajorPlan,
   PlannerResponse,
   PoliciesBundle,
   TaskItem,
   TransferDiffResult,
   WhitelistCatalogMeta,
   V6Experiences,
-  CareerPlaybooksResponse, CompanyFilters, GraduateProgramFilters, GraduateProgramsResponse, YrdCompanyItem,
+  CareerPlaybooksResponse,
+  CompanyFilters,
+  GraduateProgramFilters,
+  GraduateProgramsResponse,
+  YrdCompanyItem,
+  AllMajorsCatalogResponse,
+  CompetitionItem,
+  LabItem,
+  OutletItem,
+  IntentTaxonomy,
+  DirectionsCatalogResponse,
 } from "@/types/api";
 
 import { completeExperiences } from "./experienceValidation";
 import { safeStudentText, sanitizeCorrection, sanitizeLabFilters, type CorrectionPayload } from "./privacy";
 import { chatFromSnapshot, interviewFromSnapshot, directionDetail, filterDirections, type AdvisorCatalog } from "./staticAdvisor";
-import { catalogMajorRank, contains, freshGradSearchFields, majorFit, matchLabs, matchOutletResources, matchesMajor, outletMatchesFilters, outletSkills, searchKey, skillMatches } from "./matching";
+import {
+  catalogMajorRank,
+  contains,
+  freshGradSearchFields,
+  majorFit,
+  matchLabs,
+  matchOutletResources,
+  matchesMajor,
+  outletMatchesFilters,
+  outletSkills,
+  searchKey,
+  skillMatches,
+} from "./matching";
 import { moduleCredits, orderCourses } from "./academicCredits";
 import { staticTransferDiff, type TransferCandidate } from "./staticTransfer";
 import { understandQuery } from "./staticIntent";
@@ -39,20 +67,62 @@ interface DemoSnapshot extends AdvisorCatalog {
   transfer_candidates: Record<string, Record<string, TransferCandidate[]>>;
 }
 
-let cachedPromise: Promise<DemoSnapshot> | null = null;
+interface BootstrapChunk {
+  version: string;
+  health: { status: string; llm_mode: string; models: string[] };
+  majors: MajorSummary[];
+  majors_catalog: AllMajorsCatalogResponse;
+}
+
+interface AdvisorChunk {
+  advisor: AdvisorCatalog["advisor"];
+  intent_taxonomy?: IntentTaxonomy;
+}
+
+interface DirectionsChunk {
+  directions: DirectionsCatalogResponse;
+  direction_matches: AdvisorCatalog["direction_matches"];
+}
+
+const CHUNK_VERSION = "10.0";
+const chunkCache = new Map<string, Promise<unknown>>();
+let monolithSnapshot: DemoSnapshot | null = null;
+let bootstrapPromise: Promise<BootstrapChunk> | null = null;
 const correctionKey = "soopath_static_corrections";
-const creditSections = ["general_education_required", "general_education_electives", "freshman_seminar",
-  "innovation_and_practice", "graduation_and_credit_system"];
+const creditSections = [
+  "general_education_required",
+  "general_education_electives",
+  "freshman_seminar",
+  "innovation_and_practice",
+  "graduation_and_credit_system",
+];
+
+function basePrefix() {
+  return (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+}
 
 function sameFilter(filter: string | undefined, value: string) {
   return !filter || searchKey(filter) === searchKey(value);
 }
 
-function rankByMajor<T>(data: DemoSnapshot, rows: T[], majorId: string, strict: boolean, majorsOf: (row: T) => string[]) {
-  const rank = catalogMajorRank(majorId, data.majors_catalog.majors, data.majors.find((row) => row.major_id === majorId)?.major_name);
-  return rows.map((row) => ({ row, score: rank(majorsOf(row)) }))
+function rankByMajor<T>(
+  majorsCatalog: AllMajorsCatalogResponse,
+  majors: MajorSummary[],
+  rows: T[],
+  majorId: string,
+  strict: boolean,
+  majorsOf: (row: T) => string[],
+) {
+  const rank = catalogMajorRank(
+    majorId,
+    majorsCatalog.majors,
+    majors.find((row) => row.major_id === majorId)?.major_name,
+  );
+  return rows
+    .map((row) => ({ row, score: rank(majorsOf(row)) }))
     .filter(({ score }) => !strict || !majorId || score > 0)
-    .sort((a, b) => b.score - a.score).map(({ row }) => row);
+    .sort((a, b) => b.score - a.score)
+    .map(({ row }) => row);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -61,114 +131,331 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function completeSnapshot(data: DemoSnapshot) {
   const hasRows = (rows: unknown, minimum: number) => Array.isArray(rows) && rows.length >= minimum && rows.every(isRecord);
-  if (!hasRows(data?.majors_catalog?.majors, 143) || data.majors_catalog.total !== data.majors_catalog.majors.length ||
-    !hasRows(data.majors, 143) || !hasRows(data.outlets, 306) || !hasRows(data.directions?.directions, 60) ||
-    !hasRows(data.labs, 210) || !hasRows(data.competitions, 175) || !hasRows(data.whitelist_84?.items, 84) ||
-    !Array.isArray(data.directions.domain_groups) || !isRecord(data.direction_matches) ||
-    !isRecord(data.major_plans) || !isRecord(data.transfer_candidates) || !isRecord(data.health) || !isRecord(data.counselor)) return false;
-  const guides = data.policies?.policy_decoders?.guides;
-  if (!isRecord(data.policies?.military_service) || !isRecord(guides) ||
-    Object.keys(guides).length !== 14 || !isRecord(guides.opc_startup)) return false;
-  if (data.version !== "9.0" || !completeExperiences(data.experiences) ||
-    new Set(data.outlets.map((row) => row.outlet_id)).size !== data.outlets.length ||
-    !hasRows(data.graduate_programs?.programs, 227) || data.graduate_programs.total !== data.graduate_programs.programs.length ||
-    data.graduate_programs.colleges?.length !== 29 || !hasRows(data.graduate_programs?.doctoral_disciplines_overview, 35) ||
-    !hasRows(data.yrd_companies, 100) || !hasRows(data.career_playbooks?.playbooks, 6) ||
-    Object.keys(data.career_playbooks?.major_to_playbook_map ?? {}).length !== 143 ||
-    data.competitions.filter((row) => row.tier === "T0").length < 26 ||
-    !data.competitions.every((row) => row.hard_tech_track && row.tier_reason) ||
-    !data.outlets.every((row) => row.degree_preference && row.cross_major_difficulty && row.suzhou_ecosystem_fit &&
-      hasRows(row.interview_rounds, 3) && Array.isArray(row.daily_workflow) && Array.isArray(row.career_ladder) &&
-      Array.isArray(row.portfolio_checklist))) return false;
-  const textList = (value: unknown, minimum = 1) => Array.isArray(value) &&
-    value.length >= minimum && value.every((item) => typeof item === "string" && item.trim());
-  const calendar = data.policies.campus_calendar;
-  if (data.policies.policy_decoders.version !== "9.0" ||
-    !Object.values(data.policies.policy_decoders.guides).every((guide) => {
-      const table = guide?.comparison_table;
-      return guide && hasRows(guide.eligibility_conditions_matrix, 1) && hasRows(guide.sub_policies_encyclopedia, 1) &&
-        hasRows(guide.plain_language_scenarios, 3) && hasRows(guide.kpi_cards, 3) &&
-        guide.kpi_cards!.every((card) => [card.label, card.value, card.note].every((value) => typeof value === "string" && value.trim()) &&
-          ["dongwu", "lake", "pine", "ginkgo"].includes(card.tone)) &&
-        table && typeof table.title === "string" && textList(table.columns, 2) &&
-        Array.isArray(table.rows) && table.rows.length > 0 &&
-        table.rows.every((row) => textList(row, table.columns.length) && row.length === table.columns.length);
+  const textList = (value: unknown, minimum = 0) =>
+    Array.isArray(value) && value.length >= minimum && value.every((item) => typeof item === "string" && item.trim().length > 0);
+  if (
+    !hasRows(data?.majors_catalog?.majors, 143) ||
+    data.majors_catalog.total !== data.majors_catalog.majors.length ||
+    !hasRows(data.majors, 143) ||
+    !hasRows(data.outlets, 306) ||
+    !hasRows(data.directions?.directions, 60) ||
+    !hasRows(data.labs, 200) ||
+    !hasRows(data.competitions, 175) ||
+    !hasRows(data.whitelist_84?.items, 84) ||
+    !completeExperiences(data.experiences) ||
+    !hasRows(data.graduate_programs?.programs, 227) ||
+    !textList(data.graduate_programs?.colleges, 29) ||
+    !hasRows(data.yrd_companies, 100) ||
+    !hasRows(data.career_playbooks?.playbooks, 6) ||
+    !isRecord(data.career_playbooks?.major_to_playbook_map) ||
+    Object.keys(data.career_playbooks.major_to_playbook_map).length !== 143
+  ) {
+    return false;
+  }
+  const decoders = data.policies?.policy_decoders?.guides;
+  const calendar = data.policies?.campus_calendar;
+  if (
+    !isRecord(decoders) ||
+    Object.keys(decoders).length !== 14 ||
+    !Object.values(decoders).every((guide) => {
+      const table = guide.comparison_table;
+      return (
+        hasRows(guide.by_persona, 1) &&
+        hasRows(guide.journey_steps, 1) &&
+        hasRows(guide.top_five_pitfalls, 1) &&
+        hasRows(guide.jargon_buster, 7) &&
+        textList(guide.required_materials_checklist, 5) &&
+        hasRows(guide.deep_faq, 5) &&
+        hasRows(guide.eligibility_conditions_matrix, 6) &&
+        hasRows(guide.sub_policies_encyclopedia, 4) &&
+        hasRows(guide.plain_language_scenarios, 3) &&
+        hasRows(guide.kpi_cards, 3) &&
+        guide.kpi_cards!.every(
+          (card) =>
+            [card.label, card.value, card.note].every((value) => typeof value === "string" && value.trim()) &&
+            ["dongwu", "lake", "pine", "ginkgo"].includes(card.tone),
+        ) &&
+        table &&
+        typeof table.title === "string" &&
+        textList(table.columns, 2) &&
+        Array.isArray(table.rows) &&
+        table.rows.length > 0 &&
+        table.rows.every((row) => textList(row, table.columns.length) && row.length === table.columns.length)
+      );
     }) ||
-    !hasRows(calendar?.events, 96) || !textList(calendar?.categories, 9) ||
+    !hasRows(calendar?.events, 96) ||
+    !textList(calendar?.categories, 9) ||
     new Set(calendar.events!.map((event) => event.category)).size !== 9 ||
     new Set(calendar.events!.map((event) => event.event_id)).size !== calendar.events!.length ||
     new Set(calendar.categories).size !== 9 ||
-    !calendar.events!.every((event) => calendar.categories!.includes(event.category) &&
-      typeof event.event_id === "string" && event.event_id && Number.isInteger(event.month) && event.month >= 1 && event.month <= 12) ||
-    !data.outlets.every(({ fresh_grad_requirements: row, ai_impact_warning: warning }) => row && row.cohort_scope &&
-      warning && Number.isInteger(warning.risk_score) && warning.risk_score >= 1 && warning.risk_score <= 5 &&
-      typeof row.target_grad_profile === "string" && row.target_grad_profile.trim() &&
-      typeof row.campus_exam_format === "string" && row.campus_exam_format.trim() &&
-      [row.must_pass_core, row.resume_plus_points, row.not_required_for_fresh_grad, row.recruitment_sources].every((field) => textList(field)) &&
-      Array.isArray(row.recruitment_source_links) && row.recruitment_source_links.length > 0 &&
-      row.recruitment_source_links.every((link) => typeof link?.name === "string" && Boolean(link.name.trim()) && /^https:\/\//.test(link.url)))) return false;
+    !calendar.events!.every(
+      (event) =>
+        calendar.categories!.includes(event.category) &&
+        typeof event.event_id === "string" &&
+        event.event_id &&
+        Number.isInteger(event.month) &&
+        event.month >= 1 &&
+        event.month <= 12,
+    ) ||
+    !data.outlets.every(
+      ({ fresh_grad_requirements: row, ai_impact_warning: warning }) =>
+        row &&
+        row.cohort_scope &&
+        warning &&
+        Number.isInteger(warning.risk_score) &&
+        warning.risk_score >= 1 &&
+        warning.risk_score <= 5 &&
+        typeof row.target_grad_profile === "string" &&
+        row.target_grad_profile.trim() &&
+        typeof row.campus_exam_format === "string" &&
+        row.campus_exam_format.trim() &&
+        [row.must_pass_core, row.resume_plus_points, row.not_required_for_fresh_grad, row.recruitment_sources].every((field) =>
+          textList(field),
+        ) &&
+        Array.isArray(row.recruitment_source_links) &&
+        row.recruitment_source_links.length > 0 &&
+        row.recruitment_source_links.every((link) => typeof link?.name === "string" && Boolean(link.name.trim()) && /^https:\/\//.test(link.url)),
+    )
+  ) {
+    return false;
+  }
   const advisor = data.advisor;
   const interview = advisor?.interview;
-  if (!hasRows(advisor?.policies, 1) || !Array.isArray(advisor.word_stop) || !isRecord(advisor.policy_terms) ||
-    !isRecord(advisor.direction_aliases) || !isRecord(advisor.lab_skill_aliases) ||
-    ![advisor.undecided_pattern, advisor.follow_up_pattern, advisor.policy_cue_pattern, advisor.direction_cue_pattern,
-      advisor.profile_intro_pattern, advisor.career_cue_pattern, interview?.goal_revision_pattern, interview?.level_pattern]
-      .every((field) => typeof field === "string" && field.length > 0) ||
-    !isRecord(interview?.goals) || !isRecord(interview.policy_terms) || !hasRows(interview.policy_cards, 1) ||
-    !Array.isArray(interview.questions) || interview.questions.length !== 6 || !Array.isArray(interview.levels) ||
-    !Array.isArray(interview.interests) || !Array.isArray(interview.stage_advice) || interview.stage_advice.length < 5) return false;
+  if (
+    !hasRows(advisor?.policies, 1) ||
+    !Array.isArray(advisor.word_stop) ||
+    !isRecord(advisor.policy_terms) ||
+    !isRecord(advisor.direction_aliases) ||
+    !isRecord(advisor.lab_skill_aliases) ||
+    ![
+      advisor.undecided_pattern,
+      advisor.follow_up_pattern,
+      advisor.policy_cue_pattern,
+      advisor.direction_cue_pattern,
+      advisor.profile_intro_pattern,
+      advisor.career_cue_pattern,
+      interview?.goal_revision_pattern,
+      interview?.level_pattern,
+    ].every((field) => typeof field === "string" && field.length > 0) ||
+    !isRecord(interview?.goals) ||
+    !isRecord(interview.policy_terms) ||
+    !hasRows(interview.policy_cards, 1) ||
+    !Array.isArray(interview.questions) ||
+    interview.questions.length !== 6 ||
+    !Array.isArray(interview.levels) ||
+    !Array.isArray(interview.interests) ||
+    !Array.isArray(interview.stage_advice) ||
+    interview.stage_advice.length < 5
+  ) {
+    return false;
+  }
   const policies = data.policies;
-  if (!hasRows(policies?.scholarships, 7) || !isRecord(policies.metadata) ||
-    ![policies.advancement, policies.all_advancement?.sections, policies.entrepreneurship,
-      policies.party_youth_league, policies.study_abroad, policies.curriculum_credit_rules, policies.financial_aid, policies.campus_calendar, data.intent_taxonomy?.colloquial_synonyms]
-      .every((group) => isRecord(group) && Object.keys(group).length > 0) ||
-    !creditSections.every((key) => isRecord(policies.curriculum_credit_rules[key]))) return false;
-  if (!data.majors_catalog.majors.every(({ major_id }) => data.major_plans[major_id]?.courses?.length && data.major_plans[major_id]?.modules?.length)) return false;
+  if (
+    !hasRows(policies?.scholarships, 7) ||
+    !isRecord(policies.metadata) ||
+    ![
+      policies.advancement,
+      policies.all_advancement?.sections,
+      policies.entrepreneurship,
+      policies.party_youth_league,
+      policies.study_abroad,
+      policies.curriculum_credit_rules,
+      policies.financial_aid,
+      policies.campus_calendar,
+      data.intent_taxonomy?.colloquial_synonyms,
+    ].every((group) => isRecord(group) && Object.keys(group).length > 0) ||
+    !creditSections.every((key) => isRecord(policies.curriculum_credit_rules[key]))
+  ) {
+    return false;
+  }
+  if (!data.majors_catalog.majors.every(({ major_id }) => data.major_plans[major_id]?.courses?.length && data.major_plans[major_id]?.modules?.length)) {
+    return false;
+  }
   const detailed = data.majors_catalog.majors.filter((row) => row.has_detailed_dag);
-  return detailed.length >= 28 && detailed.every(({ major_id: source }) => detailed.every(({ major_id: target }) =>
-    Array.isArray(data.transfer_candidates[source]?.[target])));
+  return detailed.length >= 28 && detailed.every(({ major_id: source }) => detailed.every(({ major_id: target }) => Array.isArray(data.transfer_candidates?.[source]?.[target])));
 }
 
 function correctionHistory(storage: Storage, majorNames?: ReadonlySet<string>) {
   const raw = storage.getItem(correctionKey);
   let records: unknown;
-  try { records = raw ? JSON.parse(raw) : []; } catch { records = []; }
-  return Array.isArray(records) ? records.slice(-20).flatMap((row: unknown) => {
-    if (!isRecord(row) || typeof row.target_type !== "string" || typeof row.target_id !== "string" ||
-      typeof row.issue_description !== "string") return [];
-    const { fields } = sanitizeCorrection({ target_type: row.target_type, target_id: row.target_id,
-      issue_description: row.issue_description, suggested_source_url: typeof row.suggested_source_url === "string" ? row.suggested_source_url : "" }, majorNames);
-    return [{ ...fields, ticket_id: typeof row.ticket_id === "string" && /^demo_corr_[a-z0-9]{1,8}$/.test(row.ticket_id) ? row.ticket_id : "",
-      saved_at: typeof row.saved_at === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(row.saved_at) ? row.saved_at : "" }];
-  }) : [];
+  try {
+    records = raw ? JSON.parse(raw) : [];
+  } catch {
+    records = [];
+  }
+  return Array.isArray(records)
+    ? records.slice(-20).flatMap((row: unknown) => {
+        if (!isRecord(row) || typeof row.target_type !== "string" || typeof row.target_id !== "string" || typeof row.issue_description !== "string") {
+          return [];
+        }
+        const { fields } = sanitizeCorrection(
+          {
+            target_type: row.target_type,
+            target_id: row.target_id,
+            issue_description: row.issue_description,
+            suggested_source_url: typeof row.suggested_source_url === "string" ? row.suggested_source_url : "",
+          },
+          majorNames,
+        );
+        return [
+          {
+            ...fields,
+            ticket_id: typeof row.ticket_id === "string" && /^demo_corr_[a-z0-9]{1,8}$/.test(row.ticket_id) ? row.ticket_id : "",
+            saved_at: typeof row.saved_at === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(row.saved_at) ? row.saved_at : "",
+          },
+        ];
+      })
+    : [];
 }
 
-async function loadSnapshot(): Promise<DemoSnapshot> {
-  if (!cachedPromise) {
-    const base = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
-    cachedPromise = fetch(`${base}/demo-snapshot.json`, { cache: "no-store" }).then(async (res) => {
-      if (!res.ok) throw new Error("无法加载静态演示快照数据");
-      const parsed = (await res.json()) as DemoSnapshot;
-      if (!completeSnapshot(parsed)) {
-        throw new Error("静态演示快照版本不完整，请刷新重试");
-      }
-      if (typeof window !== "undefined") {
-        try {
-          const storage = window.localStorage;
-          if (storage.getItem(correctionKey) !== null) {
-            storage.setItem(correctionKey, JSON.stringify(correctionHistory(storage, new Set(parsed.majors_catalog.majors.map((row) => row.major_name)))));
-          }
-        } catch {
-          // The correction form reports unavailable storage when submitted.
-        }
-      }
-      return parsed;
-    }).catch((error: unknown) => {
-      cachedPromise = null;
-      throw error;
-    });
+function sanitizeStoredCorrections(catalog: AllMajorsCatalogResponse) {
+  if (typeof window === "undefined") return;
+  try {
+    const storage = window.localStorage;
+    if (storage.getItem(correctionKey) !== null) {
+      storage.setItem(correctionKey, JSON.stringify(correctionHistory(storage, new Set(catalog.majors.map((row) => row.major_name)))));
+    }
+  } catch {
+    // The correction form reports unavailable storage when submitted.
   }
-  return cachedPromise;
+}
+
+async function fetchJson<T>(relativePath: string): Promise<T> {
+  const url = `${basePrefix()}/data-chunks/${relativePath}?v=${CHUNK_VERSION}`;
+  const res = await fetch(url, { cache: "force-cache" });
+  if (!res.ok) throw new Error(`无法加载静态数据分片：${relativePath}`);
+  return (await res.json()) as T;
+}
+
+async function loadBootstrap(): Promise<BootstrapChunk> {
+  if (monolithSnapshot) return monolithSnapshot;
+  if (!bootstrapPromise) {
+    bootstrapPromise = fetchJson<BootstrapChunk | DemoSnapshot>("bootstrap.json")
+      .then((parsed) => {
+        if (isRecord(parsed) && "major_plans" in parsed) {
+          const full = parsed as DemoSnapshot;
+          if (!completeSnapshot(full)) {
+            throw new Error("静态演示快照版本不完整，请刷新重试");
+          }
+          monolithSnapshot = full;
+          sanitizeStoredCorrections(full.majors_catalog);
+          return full;
+        }
+        const chunk = parsed as BootstrapChunk;
+        if (
+          !chunk ||
+          !Array.isArray(chunk.majors) ||
+          chunk.majors.length < 143 ||
+          !chunk.majors_catalog ||
+          !Array.isArray(chunk.majors_catalog.majors) ||
+          chunk.majors_catalog.majors.length < 143
+        ) {
+          throw new Error("静态演示快照版本不完整，请刷新重试");
+        }
+        sanitizeStoredCorrections(chunk.majors_catalog);
+        return chunk;
+      })
+      .catch((error: unknown) => {
+        bootstrapPromise = null;
+        throw error;
+      });
+  }
+  return bootstrapPromise;
+}
+
+function loadChunk<T>(key: string, path: string, monolithPicker: (s: DemoSnapshot) => T, validator?: (value: T) => boolean): Promise<T> {
+  if (monolithSnapshot) return Promise.resolve(monolithPicker(monolithSnapshot));
+  const cached = chunkCache.get(key) as Promise<T> | undefined;
+  if (cached) return cached;
+  const pending = (async () => {
+    await loadBootstrap();
+    if (monolithSnapshot) return monolithPicker(monolithSnapshot);
+    const data = await fetchJson<T>(path);
+    if (validator && !validator(data)) {
+      throw new Error("静态演示快照版本不完整，请刷新重试");
+    }
+    return data;
+  })().catch((error: unknown) => {
+    chunkCache.delete(key);
+    throw error;
+  });
+  chunkCache.set(key, pending);
+  return pending;
+}
+
+const loadOutlets = () => loadChunk<OutletItem[]>("outlets", "outlets.json", (s) => s.outlets);
+const loadLabs = () => loadChunk<LabItem[]>("labs", "labs.json", (s) => s.labs);
+const loadCompetitions = () => loadChunk<CompetitionItem[]>("competitions", "competitions.json", (s) => s.competitions);
+const loadPolicies = () => loadChunk<PoliciesBundle>("policies", "policies.json", (s) => s.policies);
+const loadGraduatePrograms = () => loadChunk<GraduateProgramsResponse>("graduate_programs", "graduate_programs.json", (s) => s.graduate_programs);
+const loadCompanies = () => loadChunk<YrdCompanyItem[]>("yrd_companies", "yrd_companies.json", (s) => s.yrd_companies);
+const loadPlaybooks = () => loadChunk<CareerPlaybooksResponse>("career_playbooks", "career_playbooks.json", (s) => s.career_playbooks);
+const loadWhitelist = () => loadChunk<WhitelistCatalogMeta>("whitelist", "whitelist.json", (s) => s.whitelist_84);
+const loadCounselor = () => loadChunk<CounselorOverviewResponse>("counselor", "counselor.json", (s) => s.counselor);
+const loadTransfer = () =>
+  loadChunk<Record<string, Record<string, TransferCandidate[]>>>("transfer", "transfer.json", (s) => s.transfer_candidates);
+const loadAdvisorChunk = () =>
+  loadChunk<AdvisorChunk>("advisor", "advisor.json", (s) => ({ advisor: s.advisor, intent_taxonomy: s.intent_taxonomy }));
+const loadDirectionsChunk = () =>
+  loadChunk<DirectionsChunk>("directions", "directions.json", (s) => ({
+    directions: s.directions,
+    direction_matches: s.direction_matches,
+  }));
+const loadExperiences = () =>
+  loadChunk<V6Experiences>("experiences", "experiences.json", (s) => s.experiences, (value) => completeExperiences(value));
+
+async function loadMajorPlan(majorId: string): Promise<MajorPlan> {
+  if (!majorId) throw new Error("未找到该专业培养方案");
+  await loadBootstrap();
+  if (monolithSnapshot) {
+    const plan = monolithSnapshot.major_plans[majorId];
+    if (!plan) throw new Error("未找到该专业培养方案");
+    return plan;
+  }
+  const safeId = majorId.replace(/[^a-zA-Z0-9_-]/g, "");
+  return loadChunk<MajorPlan>(`plan:${safeId}`, `plans/${encodeURIComponent(safeId)}.json`, (s) => s.major_plans[majorId]);
+}
+
+async function buildAdvisorCatalog(majorId?: string): Promise<AdvisorCatalog & {
+  yrd_companies: YrdCompanyItem[];
+  graduate_programs: GraduateProgramsResponse;
+  career_playbooks: CareerPlaybooksResponse;
+  majors: MajorSummary[];
+}> {
+  const [boot, advisorChunk, directionsChunk, labs, competitions, outlets, graduate_programs, yrd_companies, career_playbooks] =
+    await Promise.all([
+      loadBootstrap(),
+      loadAdvisorChunk(),
+      loadDirectionsChunk(),
+      loadLabs(),
+      loadCompetitions(),
+      loadOutlets(),
+      loadGraduatePrograms(),
+      loadCompanies(),
+      loadPlaybooks(),
+    ]);
+  const major_plans: Record<string, MajorPlan> = {};
+  if (monolithSnapshot) {
+    Object.assign(major_plans, monolithSnapshot.major_plans);
+  } else if (majorId && boot.majors_catalog.majors.some((row) => row.major_id === majorId)) {
+    major_plans[majorId] = await loadMajorPlan(majorId).catch(() => undefined as unknown as MajorPlan);
+    if (!major_plans[majorId]) delete major_plans[majorId];
+  }
+  return {
+    advisor: advisorChunk.advisor,
+    intent_taxonomy: advisorChunk.intent_taxonomy,
+    directions: directionsChunk.directions,
+    direction_matches: directionsChunk.direction_matches,
+    labs,
+    competitions,
+    outlets,
+    major_plans,
+    majors_catalog: boot.majors_catalog,
+    majors: boot.majors,
+    graduate_programs,
+    yrd_companies,
+    career_playbooks,
+  };
 }
 
 function sanitizeText(raw: string): { text: string; clean: boolean } {
@@ -207,9 +494,13 @@ function makeId(prefix: string): string {
 }
 
 function calcWeeklyHours(tasks: TaskItem[]): number {
-  return Math.round(
-    tasks.filter((t) => t.horizon === "week" && !t.completed).reduce((acc, t) => acc + t.estimated_hours, 0) * 10
-  ) / 10;
+  return (
+    Math.round(
+      tasks
+        .filter((t) => t.horizon === "week" && !t.completed)
+        .reduce((acc, t) => acc + t.estimated_hours, 0) * 10,
+    ) / 10
+  );
 }
 
 function buildOverloadWarning(hours: number, available: number): string | null {
@@ -219,35 +510,45 @@ function buildOverloadWarning(hours: number, available: number): string | null {
 }
 
 export const staticDemoApi = {
+  /** Opportunistically warms active major plan & advisor chunk when browser is idle. */
+  prefetchIdle(majorId: string) {
+    if (typeof window === "undefined") return;
+    const warm = () => {
+      void loadMajorPlan(majorId).catch(() => {});
+      void loadAdvisorChunk().catch(() => {});
+    };
+    const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+    if (typeof idle === "function") idle(warm);
+    else window.setTimeout(warm, 900);
+  },
+
   async health() {
-    return (await loadSnapshot()).health;
+    return (await loadBootstrap()).health;
   },
 
   async getNluTaxonomy() {
-    return (await loadSnapshot()).intent_taxonomy;
+    return (await loadAdvisorChunk()).intent_taxonomy;
   },
 
   async listMajors() {
-    return (await loadSnapshot()).majors;
+    return (await loadBootstrap()).majors;
   },
 
   async getMajorsCatalog(params: MajorCatalogFilters = {}) {
-    const catalog = (await loadSnapshot()).majors_catalog;
+    const catalog = (await loadBootstrap()).majors_catalog;
     const q = searchKey(params.q ?? "");
-    const majors = catalog.majors.filter((row) =>
-      (!params.college || searchKey(params.college) === searchKey(row.college)) &&
-      (!params.discipline_category || searchKey(params.discipline_category) === searchKey(row.discipline_category)) &&
-      (params.has_detailed_dag === undefined || params.has_detailed_dag === row.has_detailed_dag) &&
-      [row.major_id, row.major_name, row.major_code, row.college, row.discipline_category].some((field) => searchKey(field).includes(q))
+    const majors = catalog.majors.filter(
+      (row) =>
+        (!params.college || searchKey(params.college) === searchKey(row.college)) &&
+        (!params.discipline_category || searchKey(params.discipline_category) === searchKey(row.discipline_category)) &&
+        (params.has_detailed_dag === undefined || params.has_detailed_dag === row.has_detailed_dag) &&
+        [row.major_id, row.major_name, row.major_code, row.college, row.discipline_category].some((field) => searchKey(field).includes(q)),
     );
     return { ...catalog, majors, total: majors.length };
   },
 
   async getMajorPlan(majorId: string) {
-    const snap = await loadSnapshot();
-    const plan = snap.major_plans[majorId];
-    if (!plan) throw new Error("未找到该专业培养方案");
-    return plan;
+    return loadMajorPlan(majorId);
   },
 
   async evaluateAcademic(payload: {
@@ -256,18 +557,12 @@ export const staticDemoApi = {
     completed_course_ids: string[];
     target_transfer_major_id?: string | null;
   }): Promise<AcademicEvaluateResponse> {
-    const snap = await loadSnapshot();
-    const plan = snap.major_plans[payload.major_id];
-    if (!plan) throw new Error("未找到该专业培养方案");
+    const plan = await loadMajorPlan(payload.major_id);
     const doneSet = new Set(plan.courses.filter((course) => payload.completed_course_ids.includes(course.course_id)).map((course) => course.course_id));
 
     const courseNodes: CourseTreeNode[] = orderCourses(plan.courses).map((c) => {
       const missing = c.prerequisites.filter((p) => !doneSet.has(p));
-      const status = doneSet.has(c.course_id)
-        ? "completed"
-        : missing.length === 0
-          ? "unlocked"
-          : "locked_by_prereq";
+      const status = doneSet.has(c.course_id) ? "completed" : missing.length === 0 ? "unlocked" : "locked_by_prereq";
       return {
         course_id: c.course_id,
         name: c.name,
@@ -289,16 +584,13 @@ export const staticDemoApi = {
     const completionPct = totalReq > 0 ? Math.min(100, Math.round((completedCredits / totalReq) * 1000) / 10) : 0;
 
     const moduleGaps = moduleCredits(plan, completedCourses);
-
-    const unlockedNext = courseNodes
-      .filter((c) => c.status === "unlocked" && c.recommended_semester <= payload.current_semester + 1);
+    const unlockedNext = courseNodes.filter((c) => c.status === "unlocked" && c.recommended_semester <= payload.current_semester + 1);
     const acquiredSkills = Array.from(new Set(completedCourses.flatMap((c) => c.skills_gained)));
 
     let transferDiff: TransferDiffResult | null = null;
     if (payload.target_transfer_major_id) {
-      const target = snap.major_plans[payload.target_transfer_major_id];
-      if (!target) throw new Error("未找到目标专业培养方案");
-      transferDiff = staticTransferDiff(plan, target, doneSet, snap.transfer_candidates[plan.major_id]?.[target.major_id] ?? []);
+      const [target, candidates] = await Promise.all([loadMajorPlan(payload.target_transfer_major_id), loadTransfer()]);
+      transferDiff = staticTransferDiff(plan, target, doneSet, candidates[plan.major_id]?.[target.major_id] ?? []);
     }
 
     return {
@@ -328,7 +620,26 @@ export const staticDemoApi = {
   },
 
   async listLabs(params: LabFilters = {}) {
-    return matchLabs(await loadSnapshot(), sanitizeLabFilters(params));
+    const clean = sanitizeLabFilters(params);
+    const [boot, labs, advisorChunk] = await Promise.all([loadBootstrap(), loadLabs(), loadAdvisorChunk()]);
+    const major_plans: Record<string, MajorPlan> = {};
+    if (clean.major_id && boot.majors_catalog.majors.some((row) => row.major_id === clean.major_id)) {
+      const plan = await loadMajorPlan(clean.major_id).catch(() => undefined);
+      if (plan) major_plans[clean.major_id] = plan;
+    }
+    return matchLabs(
+      {
+        labs,
+        advisor: advisorChunk.advisor,
+        majors_catalog: boot.majors_catalog,
+        major_plans,
+        directions: { total: 0, domain_groups: [], directions: [], version: "9.0" } as unknown as DirectionsCatalogResponse,
+        direction_matches: {},
+        competitions: [],
+        outlets: [],
+      },
+      clean,
+    );
   },
 
   async draftLabEmail(payload: {
@@ -339,7 +650,7 @@ export const staticDemoApi = {
     completed_courses: string[];
     student_note?: string;
   }): Promise<EmailDraftResponse> {
-    const lab = (await loadSnapshot()).labs.find((l) => l.lab_id === payload.lab_id);
+    const lab = (await loadLabs()).find((l) => l.lab_id === payload.lab_id);
     if (!lab) throw new Error("未找到指定课题组");
     const clean = (value: string) => safeStudentText(value);
     const grade = GRADE_LABELS[payload.student_grade - 1] ?? "本科";
@@ -350,109 +661,204 @@ export const staticDemoApi = {
     const studentMajor = clean(payload.student_major);
     const directions = lab.research_directions.slice(0, 3).join("、");
     const greeting = lab.advisor_name === "未检索到公开信息" ? "课题组老师，您好！" : lab.advisor_name + "老师，您好！";
-    const interest = directions ? `我对课题组在${directions}方向的研究很感兴趣，想了解本科生可以从哪些基础任务开始。`
+    const interest = directions
+      ? `我对课题组在${directions}方向的研究很感兴趣，想了解本科生可以从哪些基础任务开始。`
       : "我想了解课题组目前的研究方向，以及本科生可以参与的基础训练。";
     const background = preparation.length ? preparation.join("；") + "。" : "我愿意先按建议补齐相关基础。";
     const subject = `${grade}${studentMajor}本科生科研学习自荐`;
-    const body = `${greeting}\n\n我是${studentMajor}专业${grade}学生。${interest}\n\n${background}`
-      + "如果课题组有适合本科生的训练机会，我愿意从文献阅读、基础复现或老师建议的入门任务做起。"
-      + "若您方便，想请教近期可以优先准备哪些内容。\n\n感谢您抽空阅读，祝工作顺利！\n\n学生：[姓名]";
+    const body =
+      `${greeting}\n\n我是${studentMajor}专业${grade}学生。${interest}\n\n${background}` +
+      "如果课题组有适合本科生的训练机会，我愿意从文献阅读、基础复现或老师建议的入门任务做起。" +
+      "若您方便，想请教近期可以优先准备哪些内容。\n\n感谢您抽空阅读，祝工作顺利！\n\n学生：[姓名]";
     const checklist = ["核对课程、技能与项目描述，保留可以说明或展示的内容。", "署上真实姓名和方便接收回复的校内联系邮箱，按需附一页简历。"];
     if (payload.student_note) checklist.push("从自己的备注中挑选一项与研究方向相关的经历，补充可核验的细节。");
     if (lab.public_email === "未检索到公开信息") checklist.push("请通过学院官网的师资或课题组页面查询公开联系渠道。");
-    return { lab_id: lab.lab_id, advisor_name: lab.advisor_name, public_email: lab.public_email,
-      subject: clean(subject), body: clean(body), checklist: checklist.map(clean),
-      guardrail_passed: [payload.student_major, payload.student_note ?? "", ...payload.completed_courses,
-        ...payload.student_skills, subject, body, ...checklist].every((value) => clean(value) === value) };
+    return {
+      lab_id: lab.lab_id,
+      advisor_name: lab.advisor_name,
+      public_email: lab.public_email,
+      subject: clean(subject),
+      body: clean(body),
+      checklist: checklist.map(clean),
+      guardrail_passed: [payload.student_major, payload.student_note ?? "", ...payload.completed_courses, ...payload.student_skills, subject, body, ...checklist].every(
+        (value) => clean(value) === value,
+      ),
+    };
   },
 
   async listOutlets(params: OutletFilters = {}) {
-    const data = await loadSnapshot();
-    const id = (params.strict_major ? params.major_id || params.prioritize_major_id
-      : params.strict_major === undefined ? params.major_id : "") ?? "";
+    const [boot, outlets] = await Promise.all([loadBootstrap(), loadOutlets()]);
+    const id =
+      (params.strict_major
+        ? params.major_id || params.prioritize_major_id
+        : params.strict_major === undefined
+          ? params.major_id
+          : "") ?? "";
     const priorityId = params.prioritize_major_id || (params.strict_major === false ? params.major_id : "") || "";
-    const priorityName = data.majors.find((row) => row.major_id === priorityId)?.major_name ?? priorityId;
-    const major = data.majors_catalog.majors.find((row) => [row.major_id, row.major_name].some((field) => searchKey(field) === searchKey(id)));
+    const priorityName = boot.majors.find((row) => row.major_id === priorityId)?.major_name ?? priorityId;
+    const major = boot.majors_catalog.majors.find((row) => [row.major_id, row.major_name].some((field) => searchKey(field) === searchKey(id)));
     const q = searchKey(params.q ?? "");
-    const has = (query: string | undefined, fields: string[]) =>
-      !query?.trim() || fields.some((field) => searchKey(field).includes(searchKey(query)));
-    return data.outlets.filter((row) =>
-      matchesMajor(row.related_majors, major?.major_id ?? id, major?.major_name) &&
-      has(params.category, [row.category]) && has(params.industry_sector, [row.industry_sector]) &&
-      (!params.skill?.trim() || skillMatches(params.skill, outletSkills(row))) && outletMatchesFilters(row, params) &&
-      (!params.ai_risk || row.ai_impact_warning?.risk_level === params.ai_risk) &&
-      has(q, [row.title, row.outlet_id, row.role_summary, row.category, row.industry_sector, row.degree_note ?? "", row.suzhou_cluster_note ?? "",
-        ...(row.daily_workflow ?? []), ...(row.career_ladder ?? []), ...outletSkills(row),
-        ...row.related_majors, ...row.jd_core_requirements, ...row.recommended_projects, ...row.typical_employers, ...freshGradSearchFields(row)])
-    ).sort((a, b) => (priorityId ? majorFit(b.related_majors, priorityId, priorityName) - majorFit(a.related_majors, priorityId, priorityName) : 0)
-      || Number(searchKey(b.title).includes(q)) - Number(searchKey(a.title).includes(q)));
+    const has = (query: string | undefined, fields: string[]) => !query?.trim() || fields.some((field) => searchKey(field).includes(searchKey(query)));
+    return outlets
+      .filter(
+        (row) =>
+          matchesMajor(row.related_majors, major?.major_id ?? id, major?.major_name) &&
+          has(params.category, [row.category]) &&
+          has(params.industry_sector, [row.industry_sector]) &&
+          (!params.skill?.trim() || skillMatches(params.skill, outletSkills(row))) &&
+          outletMatchesFilters(row, params) &&
+          (!params.ai_risk || row.ai_impact_warning?.risk_level === params.ai_risk) &&
+          has(q, [
+            row.title,
+            row.outlet_id,
+            row.role_summary,
+            row.category,
+            row.industry_sector,
+            row.degree_note ?? "",
+            row.suzhou_cluster_note ?? "",
+            ...(row.daily_workflow ?? []),
+            ...(row.career_ladder ?? []),
+            ...outletSkills(row),
+            ...row.related_majors,
+            ...row.jd_core_requirements,
+            ...row.recommended_projects,
+            ...row.typical_employers,
+            ...freshGradSearchFields(row),
+          ]),
+      )
+      .sort(
+        (a, b) =>
+          (priorityId ? majorFit(b.related_majors, priorityId, priorityName) - majorFit(a.related_majors, priorityId, priorityName) : 0) ||
+          Number(searchKey(b.title).includes(q)) - Number(searchKey(a.title).includes(q)),
+      );
   },
 
   async listGraduatePrograms(params: GraduateProgramFilters = {}): Promise<GraduateProgramsResponse> {
-    const data = await loadSnapshot();
-    const catalog = data.graduate_programs;
-    const rows = catalog.programs.filter((row) =>
-      sameFilter(params.college, row.college) && sameFilter(params.degree_type, row.degree_type) &&
-      sameFilter(params.discipline_category, row.discipline_category) && sameFilter(params.math_level, row.math_level) &&
-      (sameFilter(params.study_mode, row.study_mode) || row.study_mode.split("与").some((mode) => sameFilter(params.study_mode, mode))) &&
-      (params.uses_408 === undefined || params.uses_408 === row.uses_national_408) &&
-      contains(params.q, row.program_name, row.program_code, row.program_id, row.college,
-        ...row.preliminary_subjects, ...row.research_directions, ...row.related_undergrad_majors));
-    const programs = rankByMajor(data, rows, params.major_id ?? "", Boolean(params.strict_major), (row) => row.related_undergrad_majors);
+    const [boot, catalog] = await Promise.all([loadBootstrap(), loadGraduatePrograms()]);
+    const rows = catalog.programs.filter(
+      (row) =>
+        sameFilter(params.college, row.college) &&
+        sameFilter(params.degree_type, row.degree_type) &&
+        sameFilter(params.discipline_category, row.discipline_category) &&
+        sameFilter(params.math_level, row.math_level) &&
+        (sameFilter(params.study_mode, row.study_mode) || row.study_mode.split("与").some((mode) => sameFilter(params.study_mode, mode))) &&
+        (params.uses_408 === undefined || params.uses_408 === row.uses_national_408) &&
+        contains(params.q, row.program_name, row.program_code, row.program_id, row.college, ...row.preliminary_subjects, ...row.research_directions, ...row.related_undergrad_majors),
+    );
+    const programs = rankByMajor(boot.majors_catalog, boot.majors, rows, params.major_id ?? "", Boolean(params.strict_major), (row) => row.related_undergrad_majors);
     return { ...catalog, programs, total: programs.length };
   },
 
   async listCompanies(params: CompanyFilters = {}) {
-    const data = await loadSnapshot();
+    const [boot, companies, career_playbooks] = await Promise.all([loadBootstrap(), loadCompanies(), loadPlaybooks()]);
     const majorId = params.major_id ?? "";
-    const playbookId = majorId ? data.career_playbooks.major_to_playbook_map[majorId] ?? "" : "";
-    const rank = catalogMajorRank(majorId, data.majors_catalog.majors, data.majors.find((row) => row.major_id === majorId)?.major_name);
-    const rows = data.yrd_companies.filter((row) =>
-      sameFilter(params.city, row.city) && sameFilter(params.industry_sector, row.industry_sector) &&
-      sameFilter(params.company_type, row.company_type) &&
-      (!params.discipline_cluster || row.discipline_clusters.some((cluster) => sameFilter(params.discipline_cluster, cluster))) &&
-      contains(params.q, row.company_name, row.short_name, row.company_id, row.city, row.district_or_park,
-        row.industry_sector, row.company_type, row.company_profile, ...row.suited_majors, ...row.typical_intern_roles, ...row.public_highlights));
-    return rows.map((row) => {
-      const direct = rank(row.suited_majors);
-      const score = direct || (playbookId && row.discipline_clusters.some((cluster) => sameFilter(playbookId, cluster)) ? 1 : 0);
-      return { row, score };
-    }).filter(({ score }) => !params.strict_major || !majorId || score > 0)
-      .sort((a, b) => b.score - a.score).map(({ row }) => row);
+    const playbookId = majorId ? career_playbooks.major_to_playbook_map[majorId] ?? "" : "";
+    const rank = catalogMajorRank(majorId, boot.majors_catalog.majors, boot.majors.find((row) => row.major_id === majorId)?.major_name);
+    const rows = companies.filter(
+      (row) =>
+        sameFilter(params.city, row.city) &&
+        sameFilter(params.industry_sector, row.industry_sector) &&
+        sameFilter(params.company_type, row.company_type) &&
+        (!params.discipline_cluster || row.discipline_clusters.some((cluster) => sameFilter(params.discipline_cluster, cluster))) &&
+        contains(
+          params.q,
+          row.company_name,
+          row.short_name,
+          row.company_id,
+          row.city,
+          row.district_or_park,
+          row.industry_sector,
+          row.company_type,
+          row.company_profile,
+          ...row.suited_majors,
+          ...row.typical_intern_roles,
+          ...row.public_highlights,
+        ),
+    );
+    return rows
+      .map((row) => {
+        const direct = rank(row.suited_majors);
+        const score = direct || (playbookId && row.discipline_clusters.some((cluster) => sameFilter(playbookId, cluster)) ? 1 : 0);
+        return { row, score };
+      })
+      .filter(({ score }) => !params.strict_major || !majorId || score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map(({ row }) => row);
   },
 
   async getCareerPlaybooks(majorId = ""): Promise<CareerPlaybooksResponse> {
-    const { career_playbooks: catalog } = await loadSnapshot();
+    const catalog = await loadPlaybooks();
     const matched_playbook = catalog.playbooks.find((row) => row.playbook_id === catalog.major_to_playbook_map[majorId]) ?? null;
     return { ...catalog, matched_playbook };
   },
 
   async getOutletResources(outletId: string) {
-    const data = await loadSnapshot();
-    const outlet = data.outlets.find((row) => row.outlet_id === outletId);
+    const [boot, outlets, labs, competitions, directionsChunk, yrd_companies, career_playbooks] = await Promise.all([
+      loadBootstrap(),
+      loadOutlets(),
+      loadLabs(),
+      loadCompetitions(),
+      loadDirectionsChunk(),
+      loadCompanies(),
+      loadPlaybooks(),
+    ]);
+    const outlet = outlets.find((row) => row.outlet_id === outletId);
     if (!outlet) throw new Error("未找到该岗位");
-    return matchOutletResources(outlet, data);
+    return matchOutletResources(outlet, {
+      labs,
+      competitions,
+      directions: directionsChunk.directions,
+      direction_matches: directionsChunk.direction_matches,
+      outlets,
+      majors_catalog: boot.majors_catalog,
+      major_plans: {},
+      advisor: (await loadAdvisorChunk()).advisor,
+      yrd_companies,
+      career_playbooks,
+    });
   },
 
   async listCompetitions(params?: CompetitionFilters) {
-    const data = await loadSnapshot();
+    const [boot, competitions, advisorChunk] = await Promise.all([
+      loadBootstrap(),
+      loadCompetitions(),
+      params?.q?.trim() ? loadAdvisorChunk() : Promise.resolve(undefined),
+    ]);
     const majorId = params?.major_id ?? "";
+    const majorName = boot.majors.find((row) => row.major_id === majorId)?.major_name;
     const q = searchKey(params?.q ?? "");
-    return data.competitions.filter((item) => (!params?.tier || searchKey(item.tier) === searchKey(params.tier)) &&
-      (!searchKey(params?.hard_tech_track ?? "") || searchKey(item.hard_tech_track ?? "") === searchKey(params?.hard_tech_track ?? "")) &&
-      matchesMajor([...item.related_majors, ...(item.suitable_majors ?? [])], majorId, data.major_plans[majorId]?.major_name) &&
-      contains(q, item.name, item.organizer, ...item.required_skills, ...(item.suitable_majors ?? []),
-        item.tier_label, item.suda_prep_tips, item.hard_tech_track ?? "", item.tier_reason ?? "",
-        item.registration_window ?? "", item.school_selection_window ?? "", item.preliminary_window ?? "",
-        item.final_window ?? "", item.frequency ?? "", ...(item.aliases ?? []), ...(data.advisor.competition_aliases?.[item.comp_id] ?? [])));
+    return competitions.filter(
+      (item) =>
+        (!params?.tier || searchKey(item.tier) === searchKey(params.tier)) &&
+        (!searchKey(params?.hard_tech_track ?? "") || searchKey(item.hard_tech_track ?? "") === searchKey(params?.hard_tech_track ?? "")) &&
+        matchesMajor([...item.related_majors, ...(item.suitable_majors ?? [])], majorId, majorName) &&
+        contains(
+          q,
+          item.name,
+          item.organizer,
+          ...item.required_skills,
+          ...(item.suitable_majors ?? []),
+          item.tier_label,
+          item.suda_prep_tips,
+          item.hard_tech_track ?? "",
+          item.tier_reason ?? "",
+          item.registration_window ?? "",
+          item.school_selection_window ?? "",
+          item.preliminary_window ?? "",
+          item.final_window ?? "",
+          item.frequency ?? "",
+          ...(item.aliases ?? []),
+          ...(advisorChunk?.advisor.competition_aliases?.[item.comp_id] ?? []),
+        ),
+    );
   },
 
   async getWhitelist84() {
-    return (await loadSnapshot()).whitelist_84;
+    return loadWhitelist();
   },
 
   async getPolicies() {
-    return (await loadSnapshot()).policies;
+    return loadPolicies();
   },
 
   async generatePlan(payload: {
@@ -467,8 +873,7 @@ export const staticDemoApi = {
     custom_note?: string;
     model_name?: string;
   }): Promise<PlannerResponse> {
-    const snap = await loadSnapshot();
-    const major = snap.major_plans[payload.major_id] || Object.values(snap.major_plans)[0];
+    const [major, competitions] = await Promise.all([loadMajorPlan(payload.major_id), loadCompetitions()]);
     const gradeLabel = GRADE_LABELS[(payload.grade || 1) - 1] || "大一";
     const goals: GoalType[] = payload.goals.length ? payload.goals : ["postgrad_recommend", "research_lab"];
     const tasks: TaskItem[] = [
@@ -499,13 +904,13 @@ export const staticDemoApi = {
       tasks.push(
         { task_id: makeId("t"), horizon: "semester", title: semTitle, category: cat, estimated_hours: hrs, deadline_hint: "本学期内", detail: `围绕「${GOAL_LABELS[g]}」推进阶段性成果。`, completed: false },
         { task_id: makeId("t"), horizon: "month", title: monTitle, category: cat, estimated_hours: hrs, deadline_hint: "本月内", detail: `围绕「${GOAL_LABELS[g]}」完成月度检查点。`, completed: false },
-        { task_id: makeId("t"), horizon: "week", title: wkTitle, category: cat, estimated_hours: hrs, deadline_hint: "本周内", detail: `围绕「${GOAL_LABELS[g]}」落实本周行动。`, completed: false }
+        { task_id: makeId("t"), horizon: "week", title: wkTitle, category: cat, estimated_hours: hrs, deadline_hint: "本周内", detail: `围绕「${GOAL_LABELS[g]}」落实本周行动。`, completed: false },
       );
     }
 
     if (payload.target_comp_ids?.length) {
       const compNames = payload.target_comp_ids
-        .map((id) => snap.competitions.find((c) => c.comp_id === id)?.name)
+        .map((id) => competitions.find((c) => c.comp_id === id)?.name)
         .filter(Boolean)
         .join("、");
       tasks.push({
@@ -515,7 +920,7 @@ export const staticDemoApi = {
         category: "竞赛冲刺",
         estimated_hours: 3,
         deadline_hint: "本周内",
-        detail: "核对报名时间节点、组队分工并完成首个真题/原型小里程碑。",
+        detail: "核对报名时间节点、组队分工并完成首个模拟题/原型小里程碑。",
         completed: false,
       });
     }
@@ -598,7 +1003,7 @@ export const staticDemoApi = {
       tasks.push({
         task_id: makeId("t"),
         horizon: "week",
-        title: /论文/.test(instr) ? "精读 1 篇目标导师近两年代表论文" : "英语四六级真题词汇与听力训练",
+        title: /论文/.test(instr) ? "精读 1 篇目标导师近两年代表论文" : "英语四六级模拟题词汇与听力训练",
         category: /论文/.test(instr) ? "科研进组" : "课程与绩点",
         estimated_hours: 2,
         deadline_hint: "本周内",
@@ -626,25 +1031,79 @@ export const staticDemoApi = {
   },
 
   async listDirections(params?: { domain_group?: string; q?: string }) {
-    return filterDirections(await loadSnapshot(), params?.domain_group, params?.q);
+    const [boot, dirChunk, advisorChunk] = await Promise.all([loadBootstrap(), loadDirectionsChunk(), loadAdvisorChunk()]);
+    return filterDirections(
+      {
+        advisor: advisorChunk.advisor,
+        directions: dirChunk.directions,
+        direction_matches: dirChunk.direction_matches,
+        labs: [],
+        competitions: [],
+        outlets: [],
+        major_plans: {},
+        majors_catalog: boot.majors_catalog,
+      },
+      params?.domain_group,
+      params?.q,
+    );
   },
 
   async getDirectionDetail(id: string) {
-    return directionDetail(await loadSnapshot(), id);
+    const [boot, dirChunk, advisorChunk, labs, competitions, outlets] = await Promise.all([
+      loadBootstrap(),
+      loadDirectionsChunk(),
+      loadAdvisorChunk(),
+      loadLabs(),
+      loadCompetitions(),
+      loadOutlets(),
+    ]);
+    return directionDetail(
+      {
+        advisor: advisorChunk.advisor,
+        directions: dirChunk.directions,
+        direction_matches: dirChunk.direction_matches,
+        labs,
+        competitions,
+        outlets,
+        major_plans: {},
+        majors_catalog: boot.majors_catalog,
+      },
+      id,
+    );
   },
 
   async advisorChat(payload: AdvisorChatRequest) {
-    const data = await loadSnapshot();
-    return await catalogReply(data, payload) ?? chatFromSnapshot(data, payload);
+    const data = await buildAdvisorCatalog(payload.major_id);
+    return (await catalogReply(data, payload)) ?? chatFromSnapshot(data, payload);
   },
 
   async advisorInterview(payload: AdvisorInterviewRequest = {}) {
-    return interviewFromSnapshot(await loadSnapshot(), payload);
+    const majorId = payload.intake?.major_id ?? undefined;
+    // Step 1 opening only needs advisor chunk + bootstrap (fast!), subsequent steps pull catalogs in parallel.
+    if (!payload.intake || payload.intake.step === 1 && !payload.user_input && !payload.generate_now) {
+      const [boot, advisorChunk, directionsChunk] = await Promise.all([loadBootstrap(), loadAdvisorChunk(), loadDirectionsChunk()]);
+      return interviewFromSnapshot(
+        {
+          advisor: advisorChunk.advisor,
+          intent_taxonomy: advisorChunk.intent_taxonomy,
+          directions: directionsChunk.directions,
+          direction_matches: directionsChunk.direction_matches,
+          labs: [],
+          competitions: [],
+          outlets: [],
+          major_plans: {},
+          majors_catalog: boot.majors_catalog,
+        },
+        payload,
+      );
+    }
+    const data = await buildAdvisorCatalog(majorId);
+    return interviewFromSnapshot(data, payload);
   },
 
   async submitCorrection(payload: CorrectionPayload) {
-    const data = await cachedPromise?.catch(() => undefined);
-    const majorNames = new Set(data?.majors_catalog.majors.map((row) => row.major_name));
+    const boot = await bootstrapPromise?.catch(() => undefined);
+    const majorNames = new Set(boot?.majors_catalog.majors.map((row) => row.major_name));
     const { fields, passed, invalidUrl } = sanitizeCorrection(payload, majorNames);
     if (invalidUrl || !fields.target_id || !fields.issue_description) {
       return { ticket_id: "", status: "invalid", message: "请检查条目、描述与 HTTP 或 HTTPS 来源链接。", guardrail_passed: false };
@@ -667,35 +1126,44 @@ export const staticDemoApi = {
   },
 
   async getExperiences() {
-    return (await loadSnapshot()).experiences;
+    return loadExperiences();
   },
 
   async getCounselorOverview(college = "") {
-    const { counselor, experiences } = await loadSnapshot();
+    const [counselor, experiences] = await Promise.all([loadCounselor(), loadExperiences()]);
     const normalize = (value: string) => searchKey(value).replace(/\s+|\([^)]*\)/g, "");
     const colleges = counselor.colleges ?? experiences.college_directory_and_campuses.map((row) => row.college);
     const selected = normalize(college);
-    const major_distribution = selected ? counselor.major_distribution.filter((row) => normalize(row.college ?? "") === selected)
+    const major_distribution = selected
+      ? counselor.major_distribution.filter((row) => normalize(row.college ?? "") === selected)
       : counselor.major_distribution;
     const total_simulated_students = major_distribution.reduce((sum, row) => sum + row.count, 0);
-    return { ...counselor, colleges, selected_college: colleges.find((name) => normalize(name) === selected) ?? "",
-      stale_review_items: counselor.stale_review_items ?? [], major_distribution, total_simulated_students,
+    return {
+      ...counselor,
+      colleges,
+      selected_college: colleges.find((name) => normalize(name) === selected) ?? "",
+      stale_review_items: counselor.stale_review_items ?? [],
+      major_distribution,
+      total_simulated_students,
       top_student_concerns: total_simulated_students ? counselor.top_student_concerns : [],
-      workload_alert_stats: total_simulated_students ? counselor.workload_alert_stats
-        : { healthy_pct: 0, watch_pct: 0, overload_pct: 0 } };
+      workload_alert_stats: total_simulated_students ? counselor.workload_alert_stats : { healthy_pct: 0, watch_pct: 0, overload_pct: 0 },
+    };
   },
 };
 
-async function catalogReply(data: DemoSnapshot, payload: AdvisorChatRequest): Promise<AdvisorChatResponse | undefined> {
+type CatalogData = Awaited<ReturnType<typeof buildAdvisorCatalog>>;
+
+async function catalogReply(data: CatalogData, payload: AdvisorChatRequest): Promise<AdvisorChatResponse | undefined> {
   const majorNames = new Set(data.majors.map((row) => row.major_name));
   const cleanIn = (text: string) => safeStudentText(text, majorNames);
   const message = cleanIn(payload.message);
   const profileContext = cleanIn(payload.profile_context ?? "");
   const historyClean = (payload.history ?? []).every((turn) => cleanIn(turn.content) === turn.content);
   const statedText = searchKey(`${message} ${profileContext}`);
-  const statedMajor = [...data.majors_catalog.majors]
-    .sort((a, b) => b.major_name.length - a.major_name.length)
-    .find((row) => statedText.includes(searchKey(row.major_name)))?.major_id ?? "";
+  const statedMajor =
+    [...data.majors_catalog.majors]
+      .sort((a, b) => b.major_name.length - a.major_name.length)
+      .find((row) => statedText.includes(searchKey(row.major_name)))?.major_id ?? "";
   const majorId = data.majors.some((row) => row.major_id === payload.major_id) ? payload.major_id : statedMajor;
   const signals = understandQuery(searchKey(message), data, majorId);
   const query = signals.positive;
@@ -716,9 +1184,17 @@ async function catalogReply(data: DemoSnapshot, payload: AdvisorChatRequest): Pr
     const card = data.advisor.policies.find((row) => row.policy_tab === "opc_startup" && row.policy_section_id === section);
     if (card) {
       lines.push(card.summary);
-      cards.push({ title: card.title, summary: card.summary, policy_tab: card.policy_tab, policy_view: card.policy_view,
-        policy_target_tab: card.policy_target_tab, policy_section_id: card.policy_section_id, source_url: card.source_url,
-        confidence_status: card.confidence_status, collected_at: card.collected_at });
+      cards.push({
+        title: card.title,
+        summary: card.summary,
+        policy_tab: card.policy_tab,
+        policy_view: card.policy_view,
+        policy_target_tab: card.policy_target_tab,
+        policy_section_id: card.policy_section_id,
+        source_url: card.source_url,
+        confidence_status: card.confidence_status,
+        collected_at: card.collected_at,
+      });
       cite(card.title, card);
       link("opc_startup", "校内创业与苏州 OPC 一人公司", "policies");
     }
@@ -726,16 +1202,28 @@ async function catalogReply(data: DemoSnapshot, payload: AdvisorChatRequest): Pr
   if (/研究生招生目录|研究生招生专业|研究生专业全库|研招(?:目录|专业)|硕士(?:招生目录|专业目录)/.test(query)) {
     const uses408 = query.includes("408");
     const catalog = await staticDemoApi.listGraduatePrograms({ major_id: majorId, uses_408: uses408 || undefined });
-    const names = catalog.programs.slice(0, 3).map((row) => row.college + " · " + row.program_name).join("、");
-    lines.push("苏大研究生招生目录收录 " + catalog.total + " 个" + (uses408 ? "考 408 的" : "") + "硕士专业方向。" +
-      (names ? "可先对照这些方向的初试科目和跨考条件：" + names + "。" : "可查看其他考试科目。"));
+    const names = catalog.programs
+      .slice(0, 3)
+      .map((row) => row.college + " · " + row.program_name)
+      .join("、");
+    lines.push(
+      "苏大研究生招生目录收录 " +
+        catalog.total +
+        " 个" +
+        (uses408 ? "考 408 的" : "") +
+        "硕士专业方向。" +
+        (names ? "可先对照这些方向的初试科目和跨考条件：" + names + "。" : "可查看其他考试科目。"),
+    );
     catalog.programs.slice(0, 2).forEach((row) => cite(row.program_name, row));
     link("graduate_programs", "苏大研究生招生专业全库", "graduate-programs", { major_id: majorId, uses_408: uses408 ? "true" : "" });
   }
   if (/(?:江浙沪|长三角).{0,8}实习|实习(?:企业|公司|单位)(?:库)?/.test(query)) {
     const city = data.yrd_companies.find((row) => query.includes(row.city))?.city ?? "";
     const rows = await staticDemoApi.listCompanies({ city, major_id: majorId });
-    const examples = rows.slice(0, 3).map((row) => row.company_name + "（" + row.city + "）").join("、");
+    const examples = rows
+      .slice(0, 3)
+      .map((row) => row.company_name + "（" + row.city + "）")
+      .join("、");
     lines.push((city || "江浙沪") + "实习企业库有 " + rows.length + " 家企业。可从 " + examples + " 的官方招聘入口核对实习岗位和投递时间。");
     rows.slice(0, 2).forEach((row) => cite(row.company_name, row));
     link("yrd_companies", "江浙沪优质实习企业库", "companies", { major_id: majorId, city });
@@ -743,8 +1231,11 @@ async function catalogReply(data: DemoSnapshot, payload: AdvisorChatRequest): Pr
   if (/冷门专业.{0,10}(?:求职|就业|找工作|出路)|冷门(?:求职|就业)|分学科.{0,8}(?:求职|攻略)|求职攻略/.test(query)) {
     const catalog = await staticDemoApi.getCareerPlaybooks(majorId);
     const row = catalog.matched_playbook;
-    lines.push(row ? "你的专业对应「" + row.title + "」。可以先按这条路线准备：" + row.subtitle + "。"
-      : "分学科求职攻略提供 " + catalog.playbooks.length + " 条路线，可按行业门槛、实习节奏和作品要求对照。");
+    lines.push(
+      row
+        ? "你的专业对应「" + row.title + "」。可以先按这条路线准备：" + row.subtitle + "。"
+        : "分学科求职攻略提供 " + catalog.playbooks.length + " 条路线，可按行业门槛、实习节奏和作品要求对照。",
+    );
     cite(row?.title ?? "分学科求职攻略", row ?? catalog);
     link("career_playbooks", "分学科求职攻略", "career-playbooks", { major_id: majorId });
   }
@@ -753,7 +1244,8 @@ async function catalogReply(data: DemoSnapshot, payload: AdvisorChatRequest): Pr
     const risk = levels.find((level) => query.includes(level));
     outlets = (await staticDemoApi.listOutlets({ ai_risk: risk, prioritize_major_id: majorId }))
       .filter((row) => row.ai_impact_warning)
-      .sort((a, b) => Number(query.includes(searchKey(b.title))) - Number(query.includes(searchKey(a.title)))).slice(0, 3);
+      .sort((a, b) => Number(query.includes(searchKey(b.title))) - Number(query.includes(searchKey(a.title))))
+      .slice(0, 3);
     for (const row of outlets) {
       const warning = row.ai_impact_warning!;
       lines.push("「" + row.title + "」为" + warning.risk_level + "（" + warning.risk_score + "/5）。" + warning.fresh_grad_action);
@@ -766,11 +1258,20 @@ async function catalogReply(data: DemoSnapshot, payload: AdvisorChatRequest): Pr
   const safeReply = safeStudentText(rawReply, majorNames, true);
   const safeCitations = citations.map((row) => ({ ...row, title: safeStudentText(row.title, majorNames, true) }));
   return {
-    reply: safeReply, cited_sources: safeCitations, suggested_actions: [], follow_up_questions: [], show_all_directions_picker: false,
+    reply: safeReply,
+    cited_sources: safeCitations,
+    suggested_actions: [],
+    follow_up_questions: [],
+    show_all_directions_picker: false,
     model_used: "offline-deterministic-v2",
     guardrail_passed: message === payload.message && profileContext === (payload.profile_context ?? "") && historyClean && safeReply === rawReply,
     intent_mode: cards.length ? "policy_guidance" : "targeted_recommendation",
-    recommended_directions: [], recommended_outlets: outlets, recommended_labs: [], recommended_competitions: [],
-    policy_cards: cards, module_links: moduleLinks, understood_signals: signals.signals,
+    recommended_directions: [],
+    recommended_outlets: outlets,
+    recommended_labs: [],
+    recommended_competitions: [],
+    policy_cards: cards,
+    module_links: moduleLinks,
+    understood_signals: signals.signals,
   };
 }

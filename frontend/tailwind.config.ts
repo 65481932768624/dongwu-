@@ -9,46 +9,59 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // 「东吴钟楼 · 姑苏清砚」Architectural Academic Studio Tokens
-        canvas: "#F7F6F2",
-        surface: "#FFFFFF",
-        stone: "#E2E6EC",
-        "stone-strong": "#CBD2DC",
+        // 「烟雨东吴 · 姑苏雅韵」Jiangnan Water-Town & Scholarly Porcelain Tokens
+        canvas: "#F3F1EA",
+        surface: "#FFFEFA",
+        stone: "#DDD7C9",
+        "stone-strong": "#C4BBA7",
         dongwu: {
-          DEFAULT: "#9B1B30",
-          hover: "#801527",
-          soft: "#FBF1F3",
-          border: "#EBCAD0",
+          DEFAULT: "#8E1F32",
+          hover: "#731727",
+          soft: "#FAF0F1",
+          border: "#E3BEC4",
         },
         ink: {
-          DEFAULT: "#162231",
-          secondary: "#425066",
+          DEFAULT: "#192432",
+          secondary: "#3E4D5F",
           muted: "#647285",
         },
         pine: {
-          DEFAULT: "#1E6B52",
-          soft: "#EEF7F4",
-          border: "#C3E3D8",
+          DEFAULT: "#1E6358",
+          soft: "#EBF4F2",
+          border: "#B7D9D2",
         },
         lake: {
-          DEFAULT: "#255C99",
-          soft: "#EEF4FA",
-          border: "#C6DAEE",
+          DEFAULT: "#23527C",
+          soft: "#EBF2F8",
+          border: "#BFD4E6",
         },
         ginkgo: {
-          DEFAULT: "#B47B1E",
-          soft: "#FDF6E9",
-          border: "#EED7AE",
+          DEFAULT: "#A67626",
+          soft: "#FBF5E8",
+          border: "#E6CFA0",
+        },
+        plum: {
+          DEFAULT: "#5E4370",
+          soft: "#F4F0F7",
+          border: "#D8CCE3",
         },
       },
       fontFamily: {
         sans: [
-          "Plus Jakarta Sans",
           "Noto Sans SC",
           "PingFang SC",
+          "Hiragino Sans GB",
           "Microsoft YaHei",
           "system-ui",
           "sans-serif",
+        ],
+        serif: [
+          "Noto Serif SC",
+          "Songti SC",
+          "STSong",
+          "SimSun",
+          "Georgia",
+          "serif",
         ],
         mono: [
           "JetBrains Mono",
@@ -59,8 +72,8 @@ const config: Config = {
         ],
       },
       borderRadius: {
-        panel: "10px",
-        chip: "6px",
+        panel: "12px",
+        chip: "8px",
       },
     },
   },

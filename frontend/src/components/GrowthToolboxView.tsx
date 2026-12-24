@@ -35,21 +35,23 @@ export function GrowthToolboxView({ plan, courses, onOpen, onAdvisor, ...studyPl
     <PageHeading title="成长驾驶舱与工具箱" description="盘点能力、试算绩点、跟踪学校日程，整理可带走的学途规划。" />
     <nav className="section-tabs studio-panel" aria-label="成长工具">{toolboxTabs.map(([id, label]) =>
       <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
-    <div hidden={tab !== "radar"} className="space-y-4">
+    <div className={tab === "radar" ? "v10-tab-stage space-y-4" : "space-y-4"} hidden={tab !== "radar"}>
       {tab === "radar" && <ProgressOverview totalCredits={studyPlan.totalCredits} requiredCredits={plan?.total_credits_required} />}
       {tab === "radar" && <AbilityRadar profile={studyPlan.profile} courses={courses} plan={plan} onOpen={onOpen} />}
       <AchievementWall onOpen={onOpen} onAdvisor={onAdvisor} onPlan={() => setTab("plan")} />
     </div>
-    {tab === "gpa" && <GpaStudioPanel key={studyPlan.profile.major} major={studyPlan.profile.major}
-      grade={studyPlan.profile.grade} plan={plan} />}
-    {tab === "eligibility" && <EligibilityStudioPanel key={studyPlan.profile.major + studyPlan.profile.grade}
-      profile={studyPlan.profile} majorName={studyPlan.majorName} duration={plan?.duration_years}
-      creditProgress={plan?.total_credits_required ? 100 * studyPlan.totalCredits / plan.total_credits_required : undefined} onOpen={onOpen} />}
-    {tab === "calendar" && <CampusCalendarPanel profile={studyPlan.profile} onOpen={onOpen} />}
-    {tab === "plan" && <section className="studio-panel">
-      <div className="section-bar"><h2 className="section-title">我的学期作战一页纸</h2></div>
-      <StudyPlanList {...studyPlan} />
-    </section>}
+    {tab !== "radar" && <div className="v10-tab-stage space-y-4" key={"tb-" + tab}>
+      {tab === "gpa" && <GpaStudioPanel key={studyPlan.profile.major} major={studyPlan.profile.major}
+        grade={studyPlan.profile.grade} plan={plan} />}
+      {tab === "eligibility" && <EligibilityStudioPanel key={studyPlan.profile.major + studyPlan.profile.grade}
+        profile={studyPlan.profile} majorName={studyPlan.majorName} duration={plan?.duration_years}
+        creditProgress={plan?.total_credits_required ? 100 * studyPlan.totalCredits / plan.total_credits_required : undefined} onOpen={onOpen} />}
+      {tab === "calendar" && <CampusCalendarPanel profile={studyPlan.profile} onOpen={onOpen} />}
+      {tab === "plan" && <section className="studio-panel">
+        <div className="section-bar"><h2 className="section-title">我的学期作战一页纸</h2></div>
+        <StudyPlanList {...studyPlan} />
+      </section>}
+    </div>}
   </>;
 }
 

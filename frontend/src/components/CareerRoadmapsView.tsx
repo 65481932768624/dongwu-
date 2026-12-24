@@ -227,7 +227,7 @@ export function CareerRoadmapsView({ profile, majorName = defaultMajorName(profi
     {radar.length > 0 && <section className="studio-panel v7-stack">
       <div><h2 className="section-title">我的岗位雷达 · Top 3</h2>
         {!sources.size && <p className="text-sm text-ink-muted">当前优先展示本专业对口岗位，可勾修课程或在 AI 参谋中补充已会技能。</p>}</div>
-      <div className="studio-v7-grid">{radar.map((row) => <button className="studio-v7-card text-left" type="button" key={row.outlet_id} onClick={() => pick(row, true)}>
+      <div className="grid gap-3 md:grid-cols-3">{radar.map((row) => <button className="studio-v7-card v10-radar-card text-left" type="button" key={row.outlet_id} onClick={() => pick(row, true)}>
         <strong>{safeText(row.title)} <span className="studio-tag studio-tag-pine">{score(row)}% 技能匹配</span></strong>
         <DecisionBadges row={row} />
       </button>)}</div>

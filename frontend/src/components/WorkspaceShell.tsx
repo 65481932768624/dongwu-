@@ -9,6 +9,9 @@ import {
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
 import { sanitizeCorrection, setPrivateStudent } from "@/lib/privacy";
+import { staticDemoApi } from "@/lib/staticDemo";
+import { DongwuSeal, JiangnanSidebarCrest } from "./JiangnanArt";
+import { JiangnanMotionLayer } from "./JiangnanMotionLayer";
 import {
   bookmarkKey, emptyManualCredits, goalLabels, grades, majorName, presets, requestError, sanitizeBookmark, sanitizeBookmarks, undergraduateYears,
   sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
@@ -126,6 +129,12 @@ export function WorkspaceShell() {
   }, [bookmarks, unlockBadge]);
 
   useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STATIC_DEMO === "1") {
+      staticDemoApi.prefetchIdle(profile.major);
+    }
+  }, [profile.major]);
+
+  useEffect(() => {
     let active = true;
     const revision = authRevision.current;
     void api.studentAuth.me().then((account) => {
@@ -239,7 +248,8 @@ export function WorkspaceShell() {
     <PrintStudyPlan {...studyPlan} />
     <a className="skip-link" href="#workspace-main">跳到主工作区</a>
     <header className="workspace-top">
-      <div className="brand-lockup"><span className="brand-symbol"><Landmark size={22} strokeWidth={1.8} /></span>
+      <JiangnanMotionLayer />
+      <div className="brand-lockup"><DongwuSeal size={38} />
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <span className="text-base font-semibold tracking-tight">东吴学途参谋</span>
           <span className="brand-school">· 苏州大学</span>
@@ -288,6 +298,7 @@ export function WorkspaceShell() {
             {!profile.goals.length && !profile.competition && <span className="text-xs text-ink-muted">尚未设置</span>}
           </div>
         </section>
+        <JiangnanSidebarCrest />
       </aside>}
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
         <ConversationalHubView key={profileSession.current} profileSession={profileSession}
@@ -298,30 +309,30 @@ export function WorkspaceShell() {
           initialTab={target?.view === "play" ? target.id : undefined} navigationVersion={navigationVersion}
           debateId={target?.view === "play" ? target.debateId : undefined} archetypeId={target?.view === "play" ? target.archetypeId : undefined}
           onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />
-        {counselor ? <CounselorDashboardView /> : <>
-          {view === "career" && <CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={target} key={navigationVersion}
-            onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} />}
-          {view === "toolbox" && <>
+        {counselor ? <div className="v10-view-stage" key="counselor"><CounselorDashboardView /></div> : <>
+          {view === "career" && <div className="v10-view-stage space-y-4" key={"career-" + navigationVersion}><CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={target}
+            onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} /></div>}
+          {view === "toolbox" && <div className="v10-view-stage space-y-4" key={"toolbox-" + navigationVersion}>
             {majorPlan.error && <Failure message={majorPlan.error} retry={majorPlan.retry} />}
             <GrowthToolboxView {...studyPlan} plan={majorPlan.data} courses={completedCourses} onJump={jumpBookmark} onOpen={openResource} onAdvisor={() => navigate("chat")} />
-          </>}
-          {view === "courses" && (ready && creditsReady ? <CourseDagView profile={courseProfile} completed={completedMap[courseProfile.major] ?? []} onToggle={toggleCourse}
-            key={navigationVersion} onOpen={openResource} focusCredits={targetId === "credits"} focusSectionId={policySectionId} onMajor={(major) => { changeMajor(major); setTarget(undefined); }}
+          </div>}
+          {view === "courses" && <div className="v10-view-stage space-y-4" key={"courses-" + navigationVersion}>{ready && creditsReady ? <CourseDagView profile={courseProfile} completed={completedMap[courseProfile.major] ?? []} onToggle={toggleCourse}
+            onOpen={openResource} focusCredits={targetId === "credits"} focusSectionId={policySectionId} onMajor={(major) => { changeMajor(major); setTarget(undefined); }}
             onSetCompleted={(ids) => setCompletedMap((previous) => ({ ...previous, [courseProfile.major]: ids }))}
             manual={manualCredits[courseProfile.major] ?? emptyManualCredits}
             onManual={(value) => setManualCredits((previous) => ({ ...previous, [courseProfile.major]: value }))} />
-            : <Loading label="正在恢复本地选课进度…" />)}
-          {view === "labs" && <ResearchLabsView key={profileContext + navigationVersion} profile={profile} skills={skills}
+            : <Loading label="正在恢复本地选课进度…" />}</div>}
+          {view === "labs" && <div className="v10-view-stage space-y-4" key={"labs-" + profileContext + navigationVersion}><ResearchLabsView profile={profile} skills={skills}
             courses={completedCourses.map((item) => item.name)} initialId={targetId}
             initialMode={target?.view === "labs" && "mode" in target ? target.mode : undefined} onContext={setContext}
-            profileMajorName={profileMajorName} profileCollege={profileMajor?.college} profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} />}
-          {view === "competitions" && <CompetitionsView profile={profile} key={navigationVersion} initialId={targetId} onContext={setContext} />}
+            profileMajorName={profileMajorName} profileCollege={profileMajor?.college} profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} /></div>}
+          {view === "competitions" && <div className="v10-view-stage space-y-4" key={"comp-" + navigationVersion}><CompetitionsView profile={profile} initialId={targetId} onContext={setContext} /></div>}
           {(view === "grad_paths" || view === "public_party" || view === "awards_academies") &&
-            <PoliciesHubView key={view + navigationVersion} section={view}
+            <div className="v10-view-stage space-y-4" key={view + navigationVersion}><PoliciesHubView section={view}
               initialTab={targetId as PolicyTab | undefined} initialSectionId={policySectionId} grade={profile.grade}
               majorId={profile.major} majorName={profileMajorName}
               initial408={target && "exam408" in target ? target.exam408 : undefined}
-              initialJargon={target && "jargon" in target ? target.jargon : undefined} onContext={setContext} />}
+              initialJargon={target && "jargon" in target ? target.jargon : undefined} onContext={setContext} /></div>}
         </>}
       </main>
     </div>

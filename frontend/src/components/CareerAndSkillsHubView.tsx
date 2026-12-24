@@ -34,14 +34,16 @@ export function CareerAndSkillsHubView({ profile, majorName, courses, target, on
     <nav className="section-tabs studio-panel" aria-label="岗位与技能视图">
       {careerTabs.map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
     </nav>
-    {tab === "outlets" && <CareerRoadmapsView key={profile.major} profile={profile} majorName={majorName} courses={courses} compare={comparedOutlets}
-      initialId={target?.view === "outlets" ? target.id : undefined} initialRisk={target?.view === "outlets" ? target.risk : undefined}
-      onContext={onContext} onAsk={onAsk} onOpen={onOpen} />}
-    {tab === "career_playbooks" && <DisciplinePlaybooksView key={profile.major} majorId={profile.major} initialId={target?.view === "career_playbooks" ? target.id : undefined}
-      onOpc={() => onOpen({ view: "awards_academies", id: "opc_startup" })} />}
-    {tab === "companies" && <YrdCompaniesView majorId={profile.major} majorName={majorName}
-      initialId={target?.view === "companies" ? target.id : undefined} initialCity={target?.view === "companies" ? target.city : undefined} />}
-    {tab === "directions" && <DirectionsCatalogView profile={profile} compare={comparedDirections} initialId={target?.view === "directions" ? target.id : undefined}
-      onContext={onContext} onOpen={onOpen} onAsk={onAsk} />}
+    <div className="v10-tab-stage space-y-4" key={"career-tab-" + tab}>
+      {tab === "outlets" && <CareerRoadmapsView key={profile.major} profile={profile} majorName={majorName} courses={courses} compare={comparedOutlets}
+        initialId={target?.view === "outlets" ? target.id : undefined} initialRisk={target?.view === "outlets" ? target.risk : undefined}
+        onContext={onContext} onAsk={onAsk} onOpen={onOpen} />}
+      {tab === "career_playbooks" && <DisciplinePlaybooksView key={profile.major} majorId={profile.major} initialId={target?.view === "career_playbooks" ? target.id : undefined}
+        onOpc={() => onOpen({ view: "awards_academies", id: "opc_startup" })} />}
+      {tab === "companies" && <YrdCompaniesView majorId={profile.major} majorName={majorName}
+        initialId={target?.view === "companies" ? target.id : undefined} initialCity={target?.view === "companies" ? target.city : undefined} />}
+      {tab === "directions" && <DirectionsCatalogView profile={profile} compare={comparedDirections} initialId={target?.view === "directions" ? target.id : undefined}
+        onContext={onContext} onOpen={onOpen} onAsk={onAsk} />}
+    </div>
   </>;
 }

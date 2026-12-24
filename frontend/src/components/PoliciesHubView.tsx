@@ -462,14 +462,14 @@ export function PoliciesHubView({ section, initialTab, initialSectionId, initial
     <nav className="section-tabs studio-panel" aria-label="政策主题">
       {tabs.map(([key, name]) => <button type="button" aria-pressed={tab === key} key={key} onClick={() => { setTab(key); setExpansion(undefined); }}>{name}</button>)}
     </nav>
-    {tab === "graduate_programs" && <GraduateProgramsView key="graduate-programs" majorId={majorId} majorName={majorName} initialId={focusId} initial408={initial408} />}
+    {tab === "graduate_programs" && <div className="v10-tab-stage" key="tab-grad"><GraduateProgramsView key="graduate-programs" majorId={majorId} majorName={majorName} initialId={focusId} initial408={initial408} /></div>}
     {result.loading && <Loading label="正在加载苏大政策手册…" />}
     {result.error && <Failure message={result.error} retry={result.retry} />}
-    {decoder && <PolicyDecoder key={"decoder-" + tab} guide={decoder} grade={grade} initialTerm={tab === initialTab ? initialJargon : undefined}
+    {decoder && <div className="v10-tab-stage" key={"wrap-decoder-" + tab}><PolicyDecoder key={"decoder-" + tab} guide={decoder} grade={grade} initialTerm={tab === initialTab ? initialJargon : undefined}
       overviewHighlights={tab === "financial_aid" && <section className="studio-panel v8-panel space-y-3">
         <h3 className="section-title">资助对象与办理节点</h3>
         <PolicyHighlights value={topHighlights} source={parent} officialAid />
-      </section>} />}
+      </section>} /></div>}
     {bundle && <details key={"official-" + tab} open={tab === "opc_startup" || undefined}
       id="policy-official-details" className="studio-panel policy-official v8-anchor v8-details">
       <summary><BookOpenCheck size={19} aria-hidden="true" /><strong className="flex-1">官方政策完整细则与溯源依据</strong></summary>

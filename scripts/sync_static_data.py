@@ -208,6 +208,9 @@ def main() -> int:
     finally:
         staged_path.unlink(missing_ok=True)
     print(f"Wrote {out_path} ({out_path.stat().st_size:,} bytes)")
+    from scripts.export_static_chunks import main as export_chunks
+    if out_path == (ROOT / "frontend/public/demo-snapshot.json").resolve():
+        export_chunks()
     return 0
 
 
