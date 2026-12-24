@@ -1,0 +1,14 @@
+**P1 — Windows autostart is broken and allows Python code injection.** `一键开机永久常驻.bat:9,17` inserts `%~dp0` into a Python raw string. The trailing `\` escapes the closing quote, so ordinary paths fail to parse. A crafted folder name can close the string and execute Python. I verified both cases with Python’s parser. The batch file reports success even after failure. Pass the path as an argument or use the working directory, and check the exit code before reporting success.
+
+**P2**
+
+- `su_xiaowu_desktop_pet.pyw:83–90` — GBK with `errors="ignore"` silently drops characters from startup paths. Windows Script Host can also misread the file on systems using another code page. Write UTF-16 with a BOM and verify the target before reporting success.
+- `su_xiaowu_desktop_pet.pyw:235–254` — Each popup creates a new `tk.Menu` and registers callbacks. `grab_release()` leaves the menu attached to the root, so widgets and callbacks accumulate until exit. Reuse one menu or destroy it after dismissal.
+- `su_xiaowu_desktop_pet.pyw:185–189,230–233` — The first release posts the popup before the second press, which can intercept the double-click. Defer the single-click action and cancel it on double-click or drag.
+- `DongwuMascotPet.tsx:275–279,282–321` — Jump, pat and wake timeouts can reset a newly selected study, walk or sleep action to idle. Wake can also overwrite a pending timer handle. Cancel the previous reset on every action change.
+- `DongwuMascotPet.tsx:144–147,183–187,251–256` — Particle timeouts survive unmount. Study completion also schedules effects inside a state updater that React can replay. Track and clear burst timers, and move completion effects outside the updater.
+- `DongwuMascotPet.tsx:198–200,489–506,565–576` — The menu precedes its trigger in tab order. Opening leaves focus on the avatar, so Tab skips the menu. Arrow navigation and focus restoration are missing. Focus the first item on open and return focus on dismissal.
+- `DongwuMascotPet.tsx:211–245,415–416,488–490` and `globals.css:1268–1282` — Patrol keeps moving the open menu. The fixed 290px cutoff can also clip actions on short screens. Pause patrol while open, measure available space and allow vertical scrolling.
+- `su_xiaowu_desktop_pet.pyw:197,265–269,323–325,343–347` — Jumping near the top can produce invalid Tk geometry such as `+-10`. The exception stops the animation loop before it reschedules. With gravity disabled, a jump above the floor can also stay stuck indefinitely. Clamp coordinates and end jumps independently of gravity.
+
+No P0 findings. I found no direct web XSS or ZIP path traversal. The walking RAF has cleanup. I reviewed the working tree read-only. Live Tk startup and shutdown remain unverified because the local Tcl runtime could not load `init.tcl`.
