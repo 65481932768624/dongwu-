@@ -10,14 +10,19 @@ Python tkinter + Pillow 实现真正透明、无边框、始终置顶的 Windows
 
 from __future__ import annotations
 
+from collections import OrderedDict
+import json
 import math
 import os
 import random
 import sys
+import threading
+import time
 import webbrowser
 import tkinter as tk
+from dataclasses import dataclass
 from pathlib import Path
-from PIL import Image, ImageTk
+from PIL import Image, ImageColor, ImageDraw, ImageTk
 
 APP_URL = "https://65481932768624.github.io/dongwu-/"
 HOPE_URL = "https://65481932768624.github.io/dongwu-/?hope=1"
@@ -104,23 +109,238 @@ def toggle_autostart(enable_only: bool = False) -> tuple[bool, str]:
     return True, "已设为 Windows 开机自动启动！下次开机苏小吴将自动现身桌面～"
 
 
-def prepare_chroma_photo(img_rgba: Image.Image, target_h: int = 136, flip: bool = False, squash: tuple[float, float] = (1.0, 1.0), rotate: float = 0.0) -> ImageTk.PhotoImage:
-    im = img_rgba.copy()
-    if flip:
-        im = im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    w = max(24, int(im.width * (target_h / im.height) * squash[0]))
-    h = max(24, int(target_h * squash[1]))
-    im = im.resize((w, h), Image.Resampling.LANCZOS)
-    if abs(rotate) > 0.1:
-        im = im.rotate(rotate, resample=Image.Resampling.BICUBIC, expand=True)
-    # Composite cleanly onto exact chroma key with crisp alpha threshold (no green fringe)
-    canvas = Image.new("RGB", (170, 170), CHROMA_RGB)
-    px = (170 - im.width) // 2
-    py = 170 - im.height - 6
-    alpha = im.split()[3]
-    mask = alpha.point(lambda a: 255 if a >= 135 else 0)
-    canvas.paste(im.convert("RGB"), (px, max(0, py)), mask)
-    return ImageTk.PhotoImage(canvas)
+CANVAS_SIZE = (196, 204)
+PARTS = ("back_hair", "left_leg", "right_leg", "torso", "left_arm", "right_arm", "head", "ginkgo")
+# Sequence length and number of 33 ms ticks to hold each frame.
+ANIMATIONS = {
+    "idle": (6, 12), "idle_blink": (1, 4), "wave": (6, 3),
+    "walk_r": (8, 3), "drag": (6, 2), "jump": (4, 8),
+    "happy": (6, 3), "poke": (6, 2), "dance": (8, 4),
+    "study": (4, 15), "sleep": (4, 22),
+}
+MIRRORED = {"walk_r": "walk_l", "idle": "idle_l", "idle_blink": "idle_blink_l"}
+
+
+@dataclass
+class Pose:
+    # Clockwise degrees, with translations in the rig's coordinate system.
+    body: float = 0
+    dy: float = 0
+    head: float = 0
+    nod: float = 0
+    hair: float = 0
+    left_arm: float = 0
+    right_arm: float = 0
+    left_leg: float = 0
+    right_leg: float = 0
+    left_lift: float = 0
+    right_lift: float = 0
+    leaf_x: float = 0
+    leaf_y: float = 0
+    leaf_angle: float = 0
+
+
+def make_pose(action: str, index: int, full: bool) -> Pose:
+    phase = math.tau * index / ANIMATIONS[action][0]
+    beat, sway = math.sin(phase), math.cos(phase)
+    lag = math.sin(phase - 0.6)
+    k = 0.68 if full else 1.0
+    p = Pose(hair=3 * lag, leaf_x=5 * sway, leaf_y=8 * beat, leaf_angle=12 * beat)
+    if action in ("idle", "idle_blink"):
+        p.dy, p.head = -1 - 2 * beat, 2 * beat
+        p.left_arm, p.right_arm = (4 + 5 * beat) * k, (-4 + 6 * sway) * k
+    elif action == "wave":
+        p.dy, p.body, p.head = -3 * abs(beat), -2 + 2 * sway, 5 + 4 * beat
+        # The chibi hand is already up in the source artwork.
+        p.right_arm = -145 + 23 * beat if full else 7 + 18 * beat
+        p.left_arm, p.hair = (10 + 6 * sway) * k, 5 * lag
+        p.leaf_y, p.leaf_angle = -6 + 8 * sway, 18 * beat
+    elif action == "walk_r":
+        p.dy, p.body, p.head = -7 * abs(sway), 3 * beat, -5 * beat
+        p.left_leg, p.right_leg = 26 * beat * k, -26 * beat * k
+        p.left_lift, p.right_lift = 7 * max(0, sway), 7 * max(0, -sway)
+        p.left_arm, p.right_arm = -26 * k * beat, 23 * k * beat
+        p.hair, p.leaf_y = 7 * lag, -5 - 10 * abs(sway)
+    elif action == "drag":
+        p.dy, p.body, p.head = -8 + 3 * sway, 4 * beat, 6 * sway
+        p.left_leg, p.right_leg = 36 * k * beat, -36 * k * beat
+        p.left_lift, p.right_lift = 8 * max(0, beat), 8 * max(0, -beat)
+        p.left_arm, p.right_arm = (39 + 28 * beat) * k, (-29 + 26 * beat) * k
+        p.hair, p.leaf_y, p.leaf_angle = 10 * lag, -16 + 6 * sway, 28 * beat
+    elif action == "jump":
+        lift = (0.45, 1, 0.85, 0.25)[index]
+        p.dy, p.head, p.hair = -14 * lift, -6 * lift, 9 * lift
+        p.left_arm, p.right_arm = (12 if full else 112) * lift, (-138 if full else 12) * lift
+        p.left_leg, p.right_leg = 24 * k * lift, -24 * k * lift
+        p.leaf_x, p.leaf_y, p.leaf_angle = 14 * sway, -24 * lift, 35 * beat
+    elif action == "happy":
+        p.dy, p.body, p.head = -8 * abs(beat), 4 * beat, 8 * beat
+        p.left_arm, p.right_arm = (26 + 24 * beat) * k, (-18 - 22 * beat) * k
+        p.left_leg, p.right_leg = 9 * k * beat, -9 * k * beat
+        p.hair = 9 * lag
+        p.leaf_x, p.leaf_y, p.leaf_angle = 18 * sway, -12 + 14 * beat, math.degrees(phase)
+    elif action == "poke":
+        p.dy, p.body, p.head = -6 * abs(beat), 8 * beat, -12 * beat
+        p.left_arm, p.right_arm = (-12 + 18 * beat) * k, (18 - 19 * beat) * k
+        p.left_leg, p.right_leg = 14 * beat * k, -14 * beat * k
+        p.hair, p.leaf_y, p.leaf_angle = 11 * lag, -12 + 4 * sway, 30 * beat
+    elif action == "dance":
+        p.dy, p.body, p.head = -10 * abs(sway), 7 * beat, -10 * beat
+        if full:
+            p.left_arm, p.right_arm = -34 + 43 * beat, -78 + 58 * beat
+        else:
+            p.left_arm, p.right_arm = 40 + 45 * beat, -12 + 32 * beat
+        p.left_leg, p.right_leg = 24 * beat * k, -24 * beat * k
+        p.left_lift, p.right_lift = 10 * max(0, beat), 10 * max(0, -beat)
+        p.hair, p.leaf_x, p.leaf_angle = 11 * lag, 16 * sway, 28 * beat
+    elif action == "study":
+        p.body, p.head, p.nod = -2, -5 + 4 * beat, 3 + 3 * beat
+        p.left_arm, p.right_arm = -6 * k, (16 + 5 * sway) * k
+    elif action == "sleep":
+        p.body, p.head, p.nod = -4, -12 + 4 * beat, 7 + 2 * beat
+        p.left_arm, p.right_arm = -9 * k, (20 + 3 * beat) * k
+        p.hair, p.leaf_y = -6 + 2 * lag, 12 + 4 * beat
+    return p
+
+
+def expressive_head(head: Image.Image, rig: dict, expression: str) -> Image.Image:
+    # Paint in the unrotated head crop so every mark follows the neck joint.
+    result = head.copy()
+    draw = ImageDraw.Draw(result)
+    origin = rig["parts"]["head"]
+    skin = ImageColor.getrgb(rig["skinColor"])
+
+    def ellipse(feature, fill):
+        x, y = feature["cx"] - origin["x"], feature["cy"] - origin["y"]
+        rx, ry = feature["rx"], feature["ry"]
+        draw.ellipse((x - rx, y - ry, x + rx, y + ry), fill=fill)
+        return x, y
+
+    if expression in ("idle_blink", "happy", "sleep"):
+        for eye in rig["eyes"].values():
+            x, y = ellipse(eye, skin)
+            rx = eye["rx"] * 0.7
+            bend = {"idle_blink": 0.16, "happy": -0.52, "sleep": 0.4}[expression] * eye["ry"]
+            points = [(x + rx * i / 10, y + 2 + bend * (1 - (i / 10) ** 2)) for i in range(-10, 11)]
+            draw.line(points, fill="#4A2622", width=4, joint="curve")
+
+    if expression in ("drag", "poke", "sleep", "wave"):
+        mouth = rig["mouth"]
+        x, y = ellipse(mouth, skin)
+        if expression == "wave":
+            draw.arc((x - mouth["rx"], y - 6, x + mouth["rx"], y + 5), 10, 170, fill="#70352C", width=3)
+        else:
+            r = mouth["ry"] * (0.55 if expression == "sleep" else 0.78)
+            draw.ellipse((x - r, y - r, x + r, y + r), fill="#EF8893", outline="#5F302C", width=2)
+    if expression in ("happy", "poke"):
+        for cheek in rig["cheeks"].values():
+            ellipse(cheek, "#FFABB2")
+    return result
+
+
+class PetRig:
+    def __init__(self, directory: Path) -> None:
+        self.data = json.loads((directory / "rig.json").read_text(encoding="utf-8"))
+        self.images = {}
+        for name in PARTS:
+            with Image.open(directory / f"{name}.webp") as part:
+                self.images[name] = part.convert("RGBA")
+        self.heads = {expr: expressive_head(self.images["head"], self.data, expr)
+                      for expr in ("idle_blink", "happy", "sleep", "drag", "poke", "wave")}
+
+    def render(self, action: str, pose: Pose, height: int) -> Image.Image:
+        # Compose at source resolution, leaving room beyond the original cutouts.
+        scale = height / self.data["height"]
+        width, depth = (round(n / scale) for n in CANVAS_SIZE)
+        canvas = Image.new("RGBA", (width, depth))
+        parts = self.data["parts"]
+        root = parts["torso"]
+        ox = width / 2 - root["pivotX"]
+        oy = depth - self.data["height"] - round(12 / scale)
+        angle = math.radians(pose.body)
+        cos, sin = math.cos(angle), math.sin(angle)
+
+        def draw(name, rotation=0, dx=0, dy=0):
+            part = parts[name]
+            img = self.images[name]
+            if name == "head":
+                img = self.heads.get(action, img)
+            px, py = part["pivotX"], part["pivotY"]
+            # Rotate the joint about the waist, then the crop about its own joint.
+            if name == "ginkgo":
+                x, y = px + dx, py + dy
+            else:
+                u, v = px + dx - root["pivotX"], py + dy - root["pivotY"]
+                x = root["pivotX"] + cos * u - sin * v
+                y = root["pivotY"] + sin * u + cos * v + pose.dy
+                rotation += pose.body
+            u, v = part["x"] + part["w"] / 2 - px, part["y"] + part["h"] / 2 - py
+            theta = math.radians(rotation)
+            x += math.cos(theta) * u - math.sin(theta) * v
+            y += math.sin(theta) * u + math.cos(theta) * v
+            if rotation:
+                img = img.rotate(-rotation, resample=Image.Resampling.BICUBIC, expand=True)
+            canvas.alpha_composite(img, (round(ox + x - img.width / 2), round(oy + y - img.height / 2)))
+
+        draw("back_hair", pose.hair + pose.head * 0.3, dy=pose.nod * 0.35)
+        draw("left_leg", pose.left_leg, dy=-pose.left_lift)
+        draw("right_leg", pose.right_leg, dy=-pose.right_lift)
+        draw("torso")
+        draw("left_arm", pose.left_arm)
+        draw("right_arm", pose.right_arm)
+        draw("head", pose.head, dy=pose.nod)
+        draw("ginkgo", pose.leaf_angle, pose.leaf_x, pose.leaf_y)
+        return canvas.resize(CANVAS_SIZE, Image.Resampling.LANCZOS)
+
+
+def load_rig(form: str) -> PetRig | None:
+    here = Path(__file__).resolve().parent
+    for base in (here, here.parent / "frontend" / "public" / "mascot"):
+        try:
+            return PetRig(base / "rig" / form)
+        except FileNotFoundError:
+            continue
+    return None
+
+
+def chroma_frame(frame: Image.Image) -> Image.Image:
+    canvas = Image.new("RGB", CANVAS_SIZE, CHROMA_RGB)
+    mask = frame.getchannel("A").point(lambda a: 255 if a >= 140 else 0)
+    canvas.paste(frame.convert("RGB"), mask=mask)
+    return canvas
+
+
+def build_raw_frames(form: str, height: int) -> dict[str, list[Image.Image]]:
+    rig = load_rig(form)
+    if rig is None:
+        with Image.open(find_sprite_path(form)) as sprite:
+            size = (round(sprite.width * height / sprite.height), height)
+            single = sprite.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+    raw_frames: dict[str, list[Image.Image]] = {}
+    for action, (count, _) in ANIMATIONS.items():
+        frames = []
+        for index in range(count):
+            pose = make_pose(action, index, form == "full")
+            if rig is not None:
+                frame = rig.render(action, pose, height)
+            else:
+                frame = Image.new("RGBA", CANVAS_SIZE)
+                tile = single.rotate(-pose.body - pose.head / 3, Image.Resampling.BICUBIC, expand=True)
+                x = (frame.width - tile.width) // 2
+                y = frame.height - tile.height - 12 + round(pose.dy * height / 360)
+                frame.alpha_composite(tile, (x, y))
+            frames.append(chroma_frame(frame))
+        raw_frames[action] = frames
+        if action in MIRRORED:
+            raw_frames[MIRRORED[action]] = [frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for frame in frames]
+    return raw_frames
+
+
+def build_sprites(form: str, height: int) -> dict[str, list[ImageTk.PhotoImage]]:
+    return {
+        action: [ImageTk.PhotoImage(frame) for frame in frames]
+        for action, frames in build_raw_frames(form, height).items()
+    }
 
 
 class SuXiaowuDesktopPet:
@@ -132,18 +352,17 @@ class SuXiaowuDesktopPet:
         self.root.configure(bg=CHROMA_HEX)
         self.root.attributes("-transparentcolor", CHROMA_HEX)
 
-        self.win_w = 170
-        self.win_h = 170
+        self.win_w, self.win_h = CANVAS_SIZE
         self.screen_w = self.root.winfo_screenwidth()
         self.screen_h = self.root.winfo_screenheight()
-        self.floor_y = self.screen_h - self.win_h - 46
+        self.floor_y = max(0, self.screen_h - self.win_h - 46)
 
-        self.x = float(self.screen_w - self.win_w - 42)
+        self.x = float(max(0, self.screen_w - self.win_w - 42))
         self.y = float(self.floor_y)
         self.vx = -2.2
         self.vy = 0.0
 
-        self.action = "idle"
+        self.action = "wave"
         self.topmost = True
         self.gravity_enabled = True
         self.facing_left = False
@@ -154,17 +373,23 @@ class SuXiaowuDesktopPet:
         self.win_start_x = 0.0
         self.win_start_y = 0.0
         self.frame_tick = 0
-        self.transient_ticks = 0
+        self.transient_ticks = 54
+        self.next_blink = random.randint(106, 151)
+        self.blink_ticks = 0
         self.pomodoro_sec = 0
+        self.pomodoro_end_at = 0.0
+        self.last_pomodoro_min = -1
         self.popup_menu: tk.Menu | None = None
         self.click_after: str | None = None
         self.sprite_form = "chibi"
         self.sprite_scale_h = 136
+        self._sprite_cache: OrderedDict[tuple[str, int], dict[str, list[ImageTk.PhotoImage]]] = OrderedDict()
+        self._reload_gen = 0
 
-        self.sprites: dict[str, ImageTk.PhotoImage] = {}
-        self.reload_sprites()
+        self.reload_sprites(sync=True)
 
-        self.label = tk.Label(self.root, image=self.sprites["idle_r"], bg=CHROMA_HEX, bd=0, highlightthickness=0, cursor="hand2")
+        self.current_image = self.sprites["wave"][0]
+        self.label = tk.Label(self.root, image=self.current_image, bg=CHROMA_HEX, bd=0, highlightthickness=0, cursor="hand2")
         self.label.pack(fill="both", expand=True)
 
         # Floating Xuan-paper speech bubble window
@@ -199,23 +424,67 @@ class SuXiaowuDesktopPet:
         self.root.after(33, self.loop)
         self.root.after(1000, self.tick_pomodoro)
 
-    def reload_sprites(self) -> None:
-        raw = Image.open(find_sprite_path(self.sprite_form)).convert("RGBA")
-        h = self.sprite_scale_h
-        self.sprites = {
-            "idle_r": prepare_chroma_photo(raw, h, flip=False),
-            "idle_l": prepare_chroma_photo(raw, h, flip=True),
-            "walk_r1": prepare_chroma_photo(raw, h, flip=False, rotate=3.0),
-            "walk_r2": prepare_chroma_photo(raw, h, flip=False, rotate=-3.0),
-            "walk_l1": prepare_chroma_photo(raw, h, flip=True, rotate=3.0),
-            "walk_l2": prepare_chroma_photo(raw, h, flip=True, rotate=-3.0),
-            "jump": prepare_chroma_photo(raw, h, flip=False, squash=(0.94, 1.07)),
-            "happy1": prepare_chroma_photo(raw, h, flip=False, squash=(1.09, 0.92), rotate=-6.0),
-            "happy2": prepare_chroma_photo(raw, h, flip=False, squash=(0.95, 1.06), rotate=6.0),
-            "sleep": prepare_chroma_photo(raw, max(96, h - 2), flip=False, rotate=-7.0),
+    def reload_sprites(self, sync: bool = False) -> None:
+        key = (self.sprite_form, self.sprite_scale_h)
+        if key in self._sprite_cache:
+            self._sprite_cache.move_to_end(key)
+            self.sprites = self._sprite_cache[key]
+            if hasattr(self, "label"):
+                self.show_frame()
+            return
+        self._reload_gen += 1
+        gen = self._reload_gen
+        if sync or not hasattr(self, "label"):
+            built = build_sprites(*key)
+            self._store_sprite_cache(key, built)
+            self.sprites = built
+            if hasattr(self, "label"):
+                self.show_frame()
+            return
+
+        def worker() -> None:
+            raw = build_raw_frames(*key)
+            try:
+                self.root.after(0, lambda: self._apply_raw_sprites(gen, key, raw))
+            except tk.TclError:
+                pass
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _store_sprite_cache(self, key: tuple[str, int], built: dict[str, list[ImageTk.PhotoImage]]) -> None:
+        self._sprite_cache[key] = built
+        self._sprite_cache.move_to_end(key)
+        while len(self._sprite_cache) > 4:
+            self._sprite_cache.popitem(last=False)
+
+    def _apply_raw_sprites(self, gen: int, key: tuple[str, int], raw: dict[str, list[Image.Image]]) -> None:
+        if gen != self._reload_gen:
+            return
+        built = {
+            action: [ImageTk.PhotoImage(frame) for frame in frames]
+            for action, frames in raw.items()
         }
-        if hasattr(self, "label"):
-            self.label.config(image=self.sprites["idle_r"])
+        self._store_sprite_cache(key, built)
+        self.sprites = built
+        self.show_frame()
+
+    def show_frame(self) -> None:
+        action = self.action
+        if self.dragging and self.drag_moved:
+            action = "drag"
+        elif action == "walk":
+            action = "walk_r"
+        elif action == "idle" and self.blink_ticks:
+            action = "idle_blink"
+
+        cadence = ANIMATIONS[action][1]
+        if self.facing_left:
+            action = MIRRORED.get(action, action)
+        frames = self.sprites[action]
+        image = frames[(self.frame_tick // cadence) % len(frames)]
+        if image is not self.current_image:
+            self.label.config(image=image)
+            self.current_image = image
 
     def apply_geometry(self) -> None:
         cx = max(0, min(self.screen_w - self.win_w, int(self.x)))
@@ -235,6 +504,7 @@ class SuXiaowuDesktopPet:
         self.bubble_hide_after = self.root.after(duration_ms, self.bubble.withdraw)
 
     def on_press(self, event: tk.Event) -> None:
+        self.cancel_click()
         self.dragging = True
         self.drag_moved = False
         self.drag_start_x = event.x_root
@@ -244,20 +514,28 @@ class SuXiaowuDesktopPet:
         self.vy = 0.0
 
     def on_drag(self, event: tk.Event) -> None:
+        if not self.dragging:
+            return
         dx = event.x_root - self.drag_start_x
         dy = event.y_root - self.drag_start_y
         if abs(dx) > 5 or abs(dy) > 5:
-            self.drag_moved = True
+            if not self.drag_moved:
+                self.frame_tick = 0
+                self.drag_moved = True
+                self.show_frame()
         if self.drag_moved:
             self.x = max(0.0, min(self.screen_w - self.win_w, self.win_start_x + dx))
             self.y = max(0.0, min(self.screen_h - self.win_h, self.win_start_y + dy))
             self.apply_geometry()
 
     def on_release(self, event: tk.Event) -> None:
+        # A double-click consumes its second press and release as one gesture.
+        if not self.dragging:
+            return
         self.dragging = False
-        if not self.drag_moved:
-            if self.click_after:
-                self.root.after_cancel(self.click_after)
+        if self.drag_moved:
+            self.show_frame()
+        else:
             rx, ry = event.x_root, event.y_root
             self.click_after = self.root.after(210, lambda: self._open_deferred_menu(rx, ry))
 
@@ -268,13 +546,22 @@ class SuXiaowuDesktopPet:
         evt.y_root = ry
         self.show_menu(evt)
 
-    def on_double_click(self, _event: tk.Event) -> None:
+    def cancel_click(self) -> None:
         if self.click_after:
             self.root.after_cancel(self.click_after)
             self.click_after = None
-        self.do_happy()
+
+    def on_double_click(self, event: tk.Event) -> None:
+        self.cancel_click()
+        self.dragging = False
+        if event.y < self.win_h / 2:
+            self.do_happy()
+        else:
+            self.play("poke", 24)
+            self.say("呀！有点痒呀～")
 
     def show_menu(self, event: tk.Event) -> None:
+        self.cancel_click()
         if self.popup_menu is not None:
             try:
                 self.popup_menu.destroy()
@@ -287,9 +574,11 @@ class SuXiaowuDesktopPet:
         menu.add_command(label="📜 抽一支东吴今日运势签", command=self.draw_fortune)
         menu.add_separator()
         menu.add_command(label="⏸️ 暂停桌面漫步" if self.action == "walk" else "🚶 开启桌面漫步巡游", command=self.toggle_walk)
+        menu.add_command(label="👋 招手打招呼", command=lambda: self.play("wave", 54))
+        menu.add_command(label="💃 东吴元气加油舞", command=lambda: self.play("dance", 96))
         menu.add_command(label="✨ 轻功跳跃 · 撒银杏叶", command=self.do_jump)
         menu.add_command(label="💖 摸摸头 · 元气互动", command=self.do_happy)
-        menu.add_command(label="⏹️ 结束 25 分钟自习" if self.action == "study" else "🍅 开启 25 分钟东吴专注自习", command=self.toggle_study)
+        menu.add_command(label="⏹️ 结束 25 分钟自习" if self.pomodoro_sec else "🍅 开启 25 分钟东吴专注自习", command=self.toggle_study)
         menu.add_command(label="☀️ 叫醒苏小吴" if self.action == "sleep" else "😴 打个小盹（Zzz）", command=self.toggle_sleep)
         menu.add_separator()
         menu.add_command(label=f"🪄 切换形态（当前：{'Q版' if self.sprite_form == 'chibi' else '立绘'}）", command=self.toggle_form)
@@ -300,13 +589,19 @@ class SuXiaowuDesktopPet:
         menu.add_separator()
         menu.add_command(label="❌ 退出苏小吴桌宠", command=self.root.destroy)
         try:
-            menu.tk_popup(event.x_root, event.y_root)
+            menu.tk_popup(max(0, event.x_root), max(0, event.y_root))
         finally:
             menu.grab_release()
 
+    def play(self, action: str, ticks: int = 0) -> None:
+        self.action = action
+        self.frame_tick = 0
+        self.transient_ticks = ticks
+        self.blink_ticks = 0
+        self.show_frame()
+
     def draw_fortune(self) -> None:
-        self.action = "happy"
-        self.transient_ticks = 36
+        self.play("happy", 36)
         self.say(random.choice(FORTUNE_SLIPS), 7200)
 
     def toggle_form(self) -> None:
@@ -324,32 +619,37 @@ class SuXiaowuDesktopPet:
 
     def toggle_walk(self) -> None:
         if self.action == "walk":
-            self.action = "idle"
+            self.play("idle")
             self.say("好哒，安静停在这里陪你学习～")
         else:
             self.pomodoro_sec = 0
-            self.action = "walk"
+            self.pomodoro_end_at = 0.0
+            self.last_pomodoro_min = -1
+            self.facing_left = self.vx < 0
+            self.play("walk")
             self.say(random.choice(QUOTES["walk"]))
 
     def do_jump(self) -> None:
-        self.action = "jump"
-        self.transient_ticks = 36
+        self.play("jump", 36)
         self.vy = -13.5
         self.say(random.choice(QUOTES["jump"]))
 
     def do_happy(self) -> None:
-        self.action = "happy"
-        self.transient_ticks = 40
+        self.play("happy", 36)
         self.say(random.choice(QUOTES["happy"]))
 
     def toggle_study(self) -> None:
-        if self.action == "study":
-            self.action = "idle"
+        if self.pomodoro_sec:
+            self.play("idle")
             self.pomodoro_sec = 0
+            self.pomodoro_end_at = 0.0
+            self.last_pomodoro_min = -1
             self.say("已结束本次专注时钟，随时再叫我陪你冲刺！")
         else:
-            self.action = "study"
+            self.play("study")
             self.pomodoro_sec = 25 * 60
+            self.pomodoro_end_at = time.monotonic() + self.pomodoro_sec
+            self.last_pomodoro_min = 25
             self.say(QUOTES["study"][0], 6000)
 
     def toggle_sleep(self) -> None:
@@ -357,7 +657,9 @@ class SuXiaowuDesktopPet:
             self.do_happy()
         else:
             self.pomodoro_sec = 0
-            self.action = "sleep"
+            self.pomodoro_end_at = 0.0
+            self.last_pomodoro_min = -1
+            self.play("sleep")
             self.say(QUOTES["sleep"][0])
 
     def toggle_gravity(self) -> None:
@@ -375,12 +677,16 @@ class SuXiaowuDesktopPet:
         self.say(msg, 6500)
 
     def tick_pomodoro(self) -> None:
-        if self.action == "study" and self.pomodoro_sec > 0:
-            self.pomodoro_sec -= 1
-            if self.pomodoro_sec % 60 == 0 and self.pomodoro_sec > 0:
-                mins = self.pomodoro_sec // 60
+        if self.pomodoro_end_at > 0.0:
+            rem = max(0, int(math.ceil(self.pomodoro_end_at - time.monotonic())))
+            self.pomodoro_sec = rem
+            mins = rem // 60
+            if rem > 0 and rem % 60 == 0 and mins != self.last_pomodoro_min:
+                self.last_pomodoro_min = mins
                 self.say(f"🍅 东吴专注倒计时：还剩 {mins} 分钟，稳住节奏！", 3500)
-            elif self.pomodoro_sec == 0:
+            elif rem == 0:
+                self.pomodoro_end_at = 0.0
+                self.last_pomodoro_min = -1
                 self.do_happy()
                 self.say("🎉 25 分钟专注打卡完成！休息 5 分钟再继续加油吧！", 8000)
         self.root.after(1000, self.tick_pomodoro)
@@ -388,8 +694,7 @@ class SuXiaowuDesktopPet:
     def loop(self) -> None:
         self.frame_tick += 1
         if not self.dragging:
-            # Gravity drop back to taskbar floor
-            if self.gravity_enabled and (self.y < self.floor_y or self.vy < 0):
+            if self.gravity_enabled and (self.y != self.floor_y or self.vy < 0):
                 self.vy += 0.95
                 self.y = max(0.0, self.y + self.vy)
                 if self.y >= self.floor_y:
@@ -398,40 +703,30 @@ class SuXiaowuDesktopPet:
 
             if self.action == "walk":
                 self.x += self.vx
+                edge = max(12, self.screen_w - self.win_w - 12)
                 if self.x <= 12:
                     self.x = 12.0
                     self.vx = abs(self.vx)
-                    self.facing_left = False
-                elif self.x >= self.screen_w - self.win_w - 12:
-                    self.x = float(self.screen_w - self.win_w - 12)
+                elif self.x >= edge:
+                    self.x = float(edge)
                     self.vx = -abs(self.vx)
-                    self.facing_left = True
-                step = (self.frame_tick // 7) % 2
-                key = ("walk_l1" if step == 0 else "walk_l2") if self.facing_left else ("walk_r1" if step == 0 else "walk_r2")
-                self.label.config(image=self.sprites[key])
-            elif self.action == "jump":
-                self.label.config(image=self.sprites["jump"])
-                self.transient_ticks -= 1
-                if self.transient_ticks <= 0 and (not self.gravity_enabled or self.y >= self.floor_y - 1):
-                    self.action = "idle"
-            elif self.action == "happy":
-                key = "happy1" if (self.frame_tick // 6) % 2 == 0 else "happy2"
-                self.label.config(image=self.sprites[key])
-                self.transient_ticks -= 1
-                if self.transient_ticks <= 0:
-                    self.action = "idle"
-            elif self.action == "sleep":
-                self.label.config(image=self.sprites["sleep"])
-                if self.frame_tick % 160 == 0:
-                    self.say("Zzz… 东吴银杏落满肩…", 3000)
-            else:
-                # Subtle idle bobbing
-                bob = math.sin(self.frame_tick * 0.10) * 1.2
-                self.label.config(image=self.sprites["idle_l" if self.facing_left else "idle_r"])
-                if not self.gravity_enabled:
-                    self.y = max(0.0, min(self.screen_h - self.win_h, self.y + bob * 0.2))
+                self.facing_left = self.vx < 0
+            elif self.action == "idle":
+                self.next_blink -= 1
+                if self.next_blink <= 0:
+                    self.blink_ticks = 4
+                    self.next_blink = random.randint(106, 151)
+                elif self.blink_ticks:
+                    self.blink_ticks -= 1
+            elif self.action == "sleep" and self.frame_tick % 160 == 0:
+                self.say("Zzz… 东吴银杏落满肩…", 3000)
 
+            if self.transient_ticks:
+                self.transient_ticks -= 1
+                if not self.transient_ticks:
+                    self.play("study" if self.pomodoro_sec else "idle")
             self.apply_geometry()
+        self.show_frame()
         self.root.after(33, self.loop)
 
     def run(self) -> None:

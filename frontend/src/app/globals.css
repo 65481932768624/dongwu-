@@ -1142,8 +1142,8 @@
   top: 0;
   left: 0;
   z-index: 45;
-  width: 104px;
-  height: 118px;
+  width: 122px;
+  height: 148px;
   touch-action: none;
   user-select: none;
   will-change: transform;
@@ -1163,51 +1163,46 @@
   border: 0;
   padding: 0;
   cursor: grab;
-  transition: transform 260ms var(--jn-spring);
+  transition: transform 240ms var(--jn-spring);
 }
 .jn-mascot-avatar:hover {
-  transform: scale(1.07);
+  transform: scale(1.04);
 }
 .jn-mascot-avatar:active,
 .jn-mascot-pet.is-dragging .jn-mascot-avatar {
   cursor: grabbing;
-  transform: scale(1.04);
+  transform: scale(1.03);
 }
-.jn-mascot-sprite-wrap {
-  display: flex;
+.jn-rig-stage {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 140ms ease-out;
   pointer-events: none;
 }
-.jn-mascot-img {
-  width: 96px;
-  height: 104px;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 14px rgba(25, 36, 50, 0.24));
-  animation: jn-pet-float 3.6s ease-in-out infinite;
+.jn-mascot-canvas {
+  display: block;
   pointer-events: none;
+  transition: opacity 160ms ease;
+  filter: drop-shadow(0 8px 14px rgba(25, 36, 50, 0.22));
 }
-.jn-mascot-pet.is-walk .jn-mascot-img {
-  animation: jn-pet-walk 480ms ease-in-out infinite;
+.jn-mascot-pet.is-sleep .jn-mascot-canvas {
+  filter: drop-shadow(0 6px 10px rgba(25, 36, 50, 0.20)) brightness(0.97);
 }
-.jn-mascot-pet.is-jump .jn-mascot-img {
-  animation: jn-pet-jump 680ms cubic-bezier(0.22, 1, 0.36, 1) 2;
-}
-.jn-mascot-pet.is-happy .jn-mascot-img {
-  animation: jn-pet-happy 520ms var(--jn-spring) 2;
-}
-.jn-mascot-pet.is-sleep .jn-mascot-img {
-  animation: jn-pet-sleep 3.2s ease-in-out infinite;
-  filter: drop-shadow(0 6px 10px rgba(25, 36, 50, 0.22)) brightness(0.96);
-}
-.jn-mascot-pet.is-study .jn-mascot-img {
-  animation: jn-pet-float 4.6s ease-in-out infinite;
+.jn-mascot-pet.is-study .jn-mascot-canvas {
   filter: drop-shadow(0 6px 16px rgba(166, 118, 38, 0.34));
 }
-.jn-mascot-pet.is-dragging .jn-mascot-img {
-  animation: none;
-  filter: drop-shadow(0 16px 22px rgba(142, 31, 50, 0.34));
+.jn-mascot-pet.is-dragging .jn-mascot-canvas {
+  filter: drop-shadow(0 16px 24px rgba(142, 31, 50, 0.34));
+}
+.jn-mascot-img {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(25, 36, 50, 0.22));
+  pointer-events: none;
 }
 .jn-pet-status-pill {
   position: absolute;
@@ -1267,21 +1262,21 @@
 /* Behavior Action Menu Popover */
 .jn-pet-menu {
   position: absolute;
-  bottom: 120px;
-  width: 218px;
-  max-height: min(350px, calc(100dvh - 150px));
+  bottom: 148px;
+  width: 228px;
+  max-height: min(390px, calc(100dvh - 170px));
+  overflow-x: hidden;
   overflow-y: auto;
   border-radius: 13px;
   border: 1px solid rgba(166, 118, 38, 0.45);
   background: linear-gradient(180deg, #FFFEFB 0%, #F8F4EA 100%);
   box-shadow: 0 18px 36px -14px rgba(25, 36, 50, 0.34), 0 0 0 1px rgba(142, 31, 50, 0.10);
-  overflow: hidden;
   z-index: 60;
   animation: jn-modal-spring 220ms var(--jn-spring) both;
 }
 .jn-pet-menu.is-left { right: 0; }
 .jn-pet-menu.is-right { left: 0; }
-.jn-pet-menu.is-below { bottom: auto; top: 124px; }
+.jn-pet-menu.is-below { bottom: auto; top: 152px; }
 .jn-pet-menu-head {
   display: flex;
   align-items: center;
@@ -1394,8 +1389,8 @@
 }
 .jn-mascot-bubble {
   position: absolute;
-  bottom: 108px;
-  width: 210px;
+  bottom: 136px;
+  width: 216px;
   display: flex;
   align-items: flex-start;
   gap: 6px;
@@ -1412,8 +1407,8 @@
 }
 .jn-mascot-bubble.is-left { right: 0; }
 .jn-mascot-bubble.is-right { left: 0; }
-.jn-mascot-bubble.is-below { bottom: auto; top: 122px; }
-.jn-mascot-pet.is-study .jn-mascot-bubble:not(.is-below) { bottom: 142px; }
+.jn-mascot-bubble.is-below { bottom: auto; top: 150px; }
+.jn-mascot-pet.is-study .jn-mascot-bubble:not(.is-below) { bottom: 168px; }
 
 .jn-mascot-dock {
   position: fixed;
@@ -1626,14 +1621,14 @@
   .advisor-welcome { min-height: 17rem; }
   .advisor-welcome h2 { font-size: 1.45rem; text-wrap: balance; }
   .jn-hero-painting { opacity: 0.42; }
-  .jn-mascot-pet { width: 84px; height: 98px; }
-  .jn-mascot-img { width: 78px; height: 84px; }
+  .jn-mascot-pet { width: 102px; height: 124px; }
+  .jn-mascot-pet .jn-rig-stage, .jn-mascot-pet .jn-mascot-canvas { max-width: 98px; max-height: 108px; }
   .jn-mascot-hide { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .v10-view-stage, .v10-tab-stage, .studio-dialog[open]:not(.studio-drawer), .studio-drawer[open],
-  .jn-skeleton, .jn-ripple, .jn-mascot-img, .jn-mascot-bubble {
+  .jn-skeleton, .jn-ripple, .jn-mascot-img, .jn-mascot-bubble, .jn-pet-menu, .jn-pet-zzz span, .jn-pet-particle {
     animation: none !important;
   }
   .studio-button, .studio-primary, .filter-chip, .preset-option, .role-switch button,

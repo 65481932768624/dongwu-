@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
   Download,
   Flame,
   Footprints,
+  Hand,
   Heart,
   Moon,
+  Music,
   Sparkles,
   Timer,
   Volume2,
@@ -17,13 +19,14 @@ import {
   ScrollText,
 } from "lucide-react";
 import { HopeCornerModal } from "./HopeCornerModal";
+import { MascotRigCanvas, type RigAction } from "./MascotRigCanvas";
 
 function assetUrl(path: string) {
   const prefix = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
   return `${prefix}${path}`;
 }
 
-type PetAction = "idle" | "walk" | "jump" | "happy" | "study" | "sleep";
+type PetAction = Exclude<RigAction, "drag">;
 
 interface Particle {
   id: number;
@@ -33,27 +36,43 @@ interface Particle {
   rot: number;
 }
 
-const SPEECH_BY_ACTION: Record<PetAction, string[]> = {
+const SPEECH_BY_ACTION: Record<PetAction | "drag", string[]> = {
   idle: [
-    "点我打开互动菜单！想散步、自习还是去「希望角」？",
-    "按住我可以拖到屏幕任意角落，松手陪你继续奋斗～",
+    "点我打开互动菜单！想散步、跳舞、自习还是去「希望角」？",
+    "按住我拎起来看看～双击我头顶可以摸摸头，双击肚子会怕痒哦！",
     "天赐庄的钟声在等你上岸，今天也要元气满满呀！",
   ],
+  wave: [
+    "哈喽东吴人！苏小吴挥挥手向你问好啦～今天想规划哪条路线？",
+    "嗨呀！我在这里呢～有保研、考研、实习或竞赛问题随时叫我！",
+  ],
   walk: [
-    "哒哒哒～苏小吴正在巡逻校园，替你赶走摸鱼怪！",
-    "沿着东吴小径散散步，思路也会更清晰哦～",
+    "哒哒哒～迈开步子巡逻东吴校园，替你赶走摸鱼怪！",
+    "摇摇手、迈迈腿，沿着江南水巷散散步思路更清晰哦～",
+  ],
+  drag: [
+    "哇啊！被拎起来啦！双脚离地啦～放我下来嘛！",
+    "诶诶诶！别晃啦，小银杏都要飞走啦～",
   ],
   jump: [
     "嘿咻！接住这一把天赐庄的金秋银杏，好运加满！",
     "轻功起跳！祝你绩点飙升、竞赛拿奖、稳稳上岸！",
   ],
   happy: [
-    "嘿嘿，谢谢摸头！苏小吴把双倍好运分给你！",
+    "嘿嘿，谢谢摸头！眯起眼睛把双倍好运分给你！",
     "被夸奖啦～今天也要一起把目标拿下呀！",
+  ],
+  poke: [
+    "呀！好痒好痒～别戳苏小吴的腰啦！",
+    "呜哇！被偷袭啦～罚你今天多背 20 个单词或刷一道题！",
+  ],
+  dance: [
+    "哒哒哒～跳一支东吴元气加油舞，祝你一战成硕、保研稳上岸！",
+    "左右踏步摆摆手～学累了就看苏小吴给你打气吧！",
   ],
   study: [
     "东吴专注模式已开启！25 分钟内我们一起静心冲刺！",
-    "嘘——认真刷题中，苏小吴就在旁边陪着你！",
+    "嘘——认真刷题中，苏小吴就在旁边点头陪着你！",
   ],
   sleep: [
     "呼噜呼噜…小憩片刻，醒来继续元气战斗 Zzz…",
@@ -96,9 +115,11 @@ function playPentatonicChime(freq = 587.33) {
 }
 
 const STORAGE_POS = "soopath-mascot-pos-v12";
-const PET_W = 104;
-const PET_H = 122;
-const EDGE_MARGIN = 14;
+const PET_W = 122;
+const PET_H = 148;
+const CANVAS_W = 118;
+const CANVAS_H = 132;
+const EDGE_MARGIN = 12;
 const POMODORO_SECONDS = 25 * 60;
 
 function clampPos(x: number, y: number) {
@@ -127,16 +148,18 @@ export function DongwuMascotPet({
   const [menuOpen, setMenuOpen] = useState(false);
   const [hopeOpen, setHopeOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [pointerHeld, setPointerHeld] = useState(false);
   const [dragTilt, setDragTilt] = useState(0);
   const [action, setAction] = useState<PetAction>("idle");
   const [facingLeft, setFacingLeft] = useState(false);
-  const [speech, setSpeech] = useState(SPEECH_BY_ACTION.idle[0]);
+  const [speech, setSpeech] = useState(SPEECH_BY_ACTION.wave[0]);
   const [showBubble, setShowBubble] = useState(true);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [studyLeft, setStudyLeft] = useState(0);
   const [spriteForm, setSpriteForm] = useState<"chibi" | "full">("chibi");
   const [soundOn, setSoundOn] = useState(true);
   const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [look, setLook] = useState({ x: 0, y: 0 });
 
   const posRef = useRef(pos);
   posRef.current = pos;
@@ -146,10 +169,13 @@ export function DongwuMascotPet({
   const suppressClickRef = useRef(false);
   const actionTimerRef = useRef<number>(0);
   const bubbleTimerRef = useRef<number>(0);
+  const clickDelayTimerRef = useRef<number>(0);
   const particleTimersRef = useRef<Set<number>>(new Set());
   const particleIdRef = useRef(1);
   const walkDirRef = useRef<-1 | 1>(-1);
   const studyCompletedRef = useRef(false);
+  const studyEndAtRef = useRef(0);
+  const lastInteractAtRef = useRef<number>(Date.now());
 
   const clearActionTimer = useCallback(() => {
     if (actionTimerRef.current) {
@@ -182,7 +208,7 @@ export function DongwuMascotPet({
   const spawnBurst = useCallback((kind: Particle["kind"], count = 9) => {
     const items: Particle[] = Array.from({ length: count }, (_, idx) => {
       const angle = (Math.PI * 2 * idx) / count + (Math.random() - 0.5) * 0.4;
-      const dist = 46 + Math.random() * 44;
+      const dist = 48 + Math.random() * 44;
       return {
         id: particleIdRef.current++,
         kind,
@@ -200,9 +226,14 @@ export function DongwuMascotPet({
     particleTimersRef.current.add(tid);
   }, []);
 
-  // Initialize position + support ?hope=1 deep link from native desktop pet
+  function pickLine(kind: PetAction | "drag") {
+    const list = SPEECH_BY_ACTION[kind];
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  // Initialize position + greeting wave + support ?hope=1 deep link from native desktop pet
   useEffect(() => {
-    const defaultPos = clampPos(window.innerWidth - PET_W - 26, window.innerHeight - PET_H - 30);
+    const defaultPos = clampPos(window.innerWidth - PET_W - 24, window.innerHeight - PET_H - 22);
     try {
       const saved = window.localStorage.getItem(STORAGE_POS);
       if (saved) {
@@ -222,12 +253,19 @@ export function DongwuMascotPet({
 
     if (new URLSearchParams(window.location.search).get("hope") === "1") {
       setHopeOpen(true);
+    } else {
+      // Friendly opening wave so users immediately see her articulated hand waving!
+      setAction("wave");
+      actionTimerRef.current = window.setTimeout(() => {
+        actionTimerRef.current = 0;
+        setAction("idle");
+      }, 2600);
     }
 
     bubbleTimerRef.current = window.setTimeout(() => {
       bubbleTimerRef.current = 0;
       setShowBubble(false);
-    }, 7500);
+    }, 7000);
 
     function onResize() {
       setPos((prev) => clampPos(prev.x, prev.y));
@@ -236,11 +274,47 @@ export function DongwuMascotPet({
     return () => {
       if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
       if (actionTimerRef.current) window.clearTimeout(actionTimerRef.current);
+      if (clickDelayTimerRef.current) window.clearTimeout(clickDelayTimerRef.current);
       particleTimersRef.current.forEach((tid) => window.clearTimeout(tid));
       particleTimersRef.current.clear();
       window.removeEventListener("resize", onResize);
     };
   }, []);
+
+  // Lightweight cursor gaze tracking (Live2D / 0xPD33/mascots style, throttled to ~16Hz to stay zero-jank)
+  useEffect(() => {
+    if (!mounted || minimized) return;
+    let lastEmit = 0;
+    function onWinPointerMove(e: PointerEvent) {
+      const now = performance.now();
+      if (now - lastEmit < 60) return;
+      lastEmit = now;
+      const cur = posRef.current;
+      const cx = cur.x + PET_W * 0.5;
+      const cy = cur.y + PET_H * 0.42;
+      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / 360));
+      const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / 320));
+      setLook({ x: nx, y: ny });
+    }
+    window.addEventListener("pointermove", onWinPointerMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onWinPointerMove);
+  }, [mounted, minimized]);
+
+  // Subtle autonomous living behavior (Shimeji/VPet style: occasionally waves gently when idle)
+  useEffect(() => {
+    if (!mounted || minimized || action !== "idle" || dragging || menuOpen) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      if (Date.now() - lastInteractAtRef.current < 24000) return;
+      lastInteractAtRef.current = Date.now();
+      setAction("wave");
+      actionTimerRef.current = window.setTimeout(() => {
+        actionTimerRef.current = 0;
+        setAction("idle");
+      }, 2100);
+    }, 9000);
+    return () => window.clearInterval(id);
+  }, [mounted, minimized, action, dragging, menuOpen]);
 
   // Close action menu on outside click or Escape, and manage keyboard focus cleanly
   useEffect(() => {
@@ -275,22 +349,22 @@ export function DongwuMascotPet({
     };
   }, [menuOpen]);
 
-  // Autonomous patrol walking loop (pauses cleanly while menu is open)
+  // Autonomous patrol walking loop (pauses cleanly while menu is open or pointer is held)
   useEffect(() => {
-    if (action !== "walk" || dragging || minimized || menuOpen) return;
+    if (action !== "walk" || dragging || pointerHeld || minimized || menuOpen) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
     let rafId = 0;
     let lastTs = performance.now();
-    const speedPxPerSec = 58;
+    const speedPxPerSec = 64;
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
       const cur = posRef.current;
       const maxX = Math.max(EDGE_MARGIN, window.innerWidth - PET_W - EDGE_MARGIN);
-      const targetY = Math.max(EDGE_MARGIN, window.innerHeight - PET_H - 22);
+      const targetY = Math.max(EDGE_MARGIN, window.innerHeight - PET_H - 16);
       let nextX = cur.x + walkDirRef.current * speedPxPerSec * dt;
       if (nextX <= EDGE_MARGIN) {
         nextX = EDGE_MARGIN;
@@ -301,7 +375,6 @@ export function DongwuMascotPet({
         walkDirRef.current = -1;
         setFacingLeft(true);
       }
-      // Gently glide toward bottom taskbar level while patrolling
       const dy = targetY - cur.y;
       const nextY = Math.abs(dy) > 1.5 ? cur.y + dy * Math.min(1, dt * 4) : targetY;
       setPos({ x: nextX, y: nextY });
@@ -313,11 +386,12 @@ export function DongwuMascotPet({
     return () => cancelAnimationFrame(rafId);
   }, [action, dragging, minimized, menuOpen]);
 
-  // 25-min Pomodoro Focus countdown
+  // 25-min Pomodoro Focus countdown (deadline-based to avoid background throttling drift)
   useEffect(() => {
     if (action !== "study" || studyLeft <= 0) return;
     const id = window.setInterval(() => {
-      setStudyLeft((prev) => Math.max(0, prev - 1));
+      const rem = Math.max(0, Math.ceil((studyEndAtRef.current - Date.now()) / 1000));
+      setStudyLeft(rem);
     }, 1000);
     return () => window.clearInterval(id);
   }, [action, studyLeft > 0]);
@@ -332,56 +406,64 @@ export function DongwuMascotPet({
       actionTimerRef.current = window.setTimeout(() => {
         actionTimerRef.current = 0;
         setAction("idle");
-      }, 1500);
+      }, 2200);
     }
   }, [action, studyLeft, clearActionTimer, say, spawnBurst]);
 
-  function pickLine(kind: PetAction) {
-    const list = SPEECH_BY_ACTION[kind];
-    return list[Math.floor(Math.random() * list.length)];
-  }
-
-  function triggerTransientAction(kind: "jump" | "happy") {
+  function triggerTransientAction(kind: "wave" | "jump" | "happy" | "poke" | "dance", durationMs = 2000) {
+    lastInteractAtRef.current = Date.now();
     clearActionTimer();
     studyCompletedRef.current = false;
     setMenuOpen(false);
     setStudyLeft(0);
     setAction(kind);
-    if (soundOn) playPentatonicChime(kind === "jump" ? 659.25 : 783.99);
-    spawnBurst(kind === "jump" ? "ginkgo" : "heart", kind === "jump" ? 10 : 8);
-    say(pickLine(kind), 4800);
+    const freqMap: Record<typeof kind, number> = {
+      wave: 587.33,
+      jump: 659.25,
+      happy: 783.99,
+      poke: 880.0,
+      dance: 739.99,
+    };
+    if (soundOn) playPentatonicChime(freqMap[kind]);
+    const burstKind: Particle["kind"] =
+      kind === "happy" ? "heart" : kind === "jump" || kind === "dance" ? "ginkgo" : "spark";
+    spawnBurst(burstKind, kind === "jump" || kind === "dance" ? 11 : 8);
+    say(pickLine(kind), 5000);
     actionTimerRef.current = window.setTimeout(() => {
       actionTimerRef.current = 0;
       setAction("idle");
-    }, 1350);
+    }, durationMs);
   }
 
   function drawFortuneSlip() {
+    lastInteractAtRef.current = Date.now();
     clearActionTimer();
     setMenuOpen(false);
     if (soundOn) playPentatonicChime(880);
-    spawnBurst("ginkgo", 10);
+    spawnBurst("ginkgo", 11);
     const slip = FORTUNE_SLIPS[Math.floor(Math.random() * FORTUNE_SLIPS.length)];
     say(slip, 7500);
     setAction("happy");
     actionTimerRef.current = window.setTimeout(() => {
       actionTimerRef.current = 0;
       setAction("idle");
-    }, 1200);
+    }, 1800);
   }
 
   function toggleSpriteForm() {
+    lastInteractAtRef.current = Date.now();
     setMenuOpen(false);
     if (soundOn) playPentatonicChime(523.25);
     spawnBurst("spark", 7);
     setSpriteForm((prev) => {
       const next = prev === "chibi" ? "full" : "chibi";
-      say(next === "full" ? "切换为「东吴守护灵 · 全立绘形态」啦！" : "变回软萌「Q 版小桌宠形态」～");
+      say(next === "full" ? "切换为「东吴守护灵 · 全立绘骨骼形态」啦！" : "变回软萌「Q 版骨骼小桌宠」～");
       return next;
     });
   }
 
   function toggleWalk() {
+    lastInteractAtRef.current = Date.now();
     clearActionTimer();
     studyCompletedRef.current = false;
     setMenuOpen(false);
@@ -397,15 +479,18 @@ export function DongwuMascotPet({
   }
 
   function toggleStudy() {
+    lastInteractAtRef.current = Date.now();
     clearActionTimer();
     setMenuOpen(false);
     if (action === "study") {
       studyCompletedRef.current = false;
+      studyEndAtRef.current = 0;
       setAction("idle");
       setStudyLeft(0);
       say("已结束本次专注时钟，随时再叫我陪你自习！");
     } else {
       studyCompletedRef.current = true;
+      studyEndAtRef.current = Date.now() + POMODORO_SECONDS * 1000;
       setAction("study");
       setStudyLeft(POMODORO_SECONDS);
       setFacingLeft(false);
@@ -415,6 +500,7 @@ export function DongwuMascotPet({
   }
 
   function toggleSleep() {
+    lastInteractAtRef.current = Date.now();
     clearActionTimer();
     studyCompletedRef.current = false;
     setMenuOpen(false);
@@ -425,7 +511,7 @@ export function DongwuMascotPet({
       actionTimerRef.current = window.setTimeout(() => {
         actionTimerRef.current = 0;
         setAction("idle");
-      }, 1100);
+      }, 1600);
     } else {
       setStudyLeft(0);
       setAction("sleep");
@@ -435,6 +521,7 @@ export function DongwuMascotPet({
   }
 
   function openHopeCorner() {
+    lastInteractAtRef.current = Date.now();
     setMenuOpen(false);
     setHopeOpen(true);
   }
@@ -442,6 +529,8 @@ export function DongwuMascotPet({
   function handlePointerDown(event: ReactPointerEvent<HTMLButtonElement>) {
     if (event.button !== 0 && event.pointerType === "mouse") return;
     if (dragState.current.active) return;
+    lastInteractAtRef.current = Date.now();
+    setPointerHeld(true);
     event.currentTarget.setPointerCapture(event.pointerId);
     suppressClickRef.current = false;
     dragState.current = {
@@ -464,14 +553,18 @@ export function DongwuMascotPet({
     if (!state.moved && Math.hypot(dx, dy) > 6) {
       state.moved = true;
       suppressClickRef.current = true;
+      if (clickDelayTimerRef.current) {
+        window.clearTimeout(clickDelayTimerRef.current);
+        clickDelayTimerRef.current = 0;
+      }
       setDragging(true);
       setMenuOpen(false);
-      setShowBubble(false);
+      say(pickLine("drag"), 3200);
     }
     if (state.moved) {
       const vx = event.clientX - state.lastX;
       state.lastX = event.clientX;
-      setDragTilt(Math.max(-14, Math.min(14, vx * 1.4)));
+      setDragTilt(Math.max(-18, Math.min(18, vx * 1.6)));
       setPos(clampPos(state.originX + dx, state.originY + dy));
     }
   }
@@ -481,6 +574,7 @@ export function DongwuMascotPet({
     if (!state.active || state.pointerId !== event.pointerId) return;
     state.active = false;
     state.pointerId = -1;
+    setPointerHeld(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -489,6 +583,7 @@ export function DongwuMascotPet({
       setDragTilt(0);
       const next = clampPos(state.originX + (event.clientX - state.startX), state.originY + (event.clientY - state.startY));
       setPos(next);
+      say("落地安全！手脚站稳继续陪你奋斗～", 2600);
       try {
         window.localStorage.setItem(STORAGE_POS, JSON.stringify(next));
       } catch {
@@ -502,6 +597,7 @@ export function DongwuMascotPet({
     if (!state.active || state.pointerId !== event.pointerId) return;
     state.active = false;
     state.pointerId = -1;
+    setPointerHeld(false);
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -513,19 +609,62 @@ export function DongwuMascotPet({
     suppressClickRef.current = false;
   }
 
-  function handleAvatarClick() {
+  function handleAvatarClick(event: ReactMouseEvent<HTMLButtonElement>) {
     if (suppressClickRef.current) {
       suppressClickRef.current = false;
       return;
     }
-    setShowBubble(false);
-    setMenuOpen((prev) => !prev);
+    lastInteractAtRef.current = Date.now();
+    // Keyboard activation (detail === 0) cancels pending click and opens menu immediately
+    if (event.detail === 0) {
+      if (clickDelayTimerRef.current) {
+        window.clearTimeout(clickDelayTimerRef.current);
+        clickDelayTimerRef.current = 0;
+      }
+      setShowBubble(false);
+      setMenuOpen((prev) => !prev);
+      return;
+    }
+    if (clickDelayTimerRef.current) window.clearTimeout(clickDelayTimerRef.current);
+    clickDelayTimerRef.current = window.setTimeout(() => {
+      clickDelayTimerRef.current = 0;
+      setShowBubble(false);
+      setMenuOpen((prev) => !prev);
+    }, 200);
+  }
+
+  function handleAvatarDoubleClick(event: ReactMouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
+    if (clickDelayTimerRef.current) {
+      window.clearTimeout(clickDelayTimerRef.current);
+      clickDelayTimerRef.current = 0;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const relY = (event.clientY - rect.top) / Math.max(1, rect.height);
+    const rawRelX = (event.clientX - rect.left) / Math.max(1, rect.width);
+    const relX = facingLeft ? 1 - rawRelX : rawRelX;
+
+    // VPet-style anatomical hit zones (mirror-aware): ginkgo sprite / head pat / tummy poke!
+    const onGinkgo = spriteForm === "chibi" ? relX > 0.68 && relY < 0.42 : relX < 0.34 && relY < 0.34;
+    if (onGinkgo) {
+      triggerTransientAction("jump", 1800);
+    } else if (relY < 0.48) {
+      triggerTransientAction("happy", 2000);
+    } else {
+      triggerTransientAction("poke", 1600);
+    }
   }
 
   if (!mounted) return null;
 
-  const panelOnLeft = typeof window !== "undefined" ? pos.x > window.innerWidth * 0.48 : true;
-  const panelBelow = pos.y < 290;
+  const viewportW = typeof window !== "undefined" ? window.innerWidth : 1280;
+  const viewportH = typeof window !== "undefined" ? window.innerHeight : 800;
+  const panelOnLeft = pos.x > viewportW * 0.48;
+  const spaceAbove = Math.max(0, pos.y - 14);
+  const spaceBelow = Math.max(0, viewportH - (pos.y + PET_H) - 14);
+  const panelBelow = spaceBelow > spaceAbove && spaceAbove < 280;
+  const menuMaxHeight = Math.max(150, Math.min(390, Math.floor(panelBelow ? spaceBelow : spaceAbove)));
+  const rigAction: RigAction = dragging ? "drag" : action;
 
   return (
     <>
@@ -535,7 +674,7 @@ export function DongwuMascotPet({
           className="jn-mascot-dock"
           onClick={() => {
             setMinimized(false);
-            say("苏小吴回来啦！点击我选择互动行为～");
+            triggerTransientAction("wave", 2200);
           }}
           aria-label="唤回东吴桌宠苏小吴"
         >
@@ -586,7 +725,7 @@ export function DongwuMascotPet({
           )}
 
           {/* Speech bubble */}
-          {showBubble && !dragging && !menuOpen && (
+          {showBubble && !menuOpen && (
             <div
               className={`jn-mascot-bubble ${panelOnLeft ? "is-left" : "is-right"} ${pos.y < 110 ? "is-below" : ""}`}
               role="status"
@@ -600,6 +739,7 @@ export function DongwuMascotPet({
           {menuOpen && !dragging && (
             <div
               className={`jn-pet-menu ${panelOnLeft ? "is-left" : "is-right"} ${panelBelow ? "is-below" : ""}`}
+              style={{ maxHeight: `${menuMaxHeight}px` }}
               role="menu"
               aria-label="苏小吴桌宠互动行为菜单"
             >
@@ -622,13 +762,19 @@ export function DongwuMascotPet({
                   <ScrollText size={14} /> <span>抽一支东吴今日运势签</span>
                 </button>
                 <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={toggleWalk}>
-                  <Footprints size={14} /> <span>{action === "walk" ? "暂停桌面漫步" : "开启桌面漫步巡游"}</span>
+                  <Footprints size={14} /> <span>{action === "walk" ? "暂停桌面漫步" : "开启桌面漫步巡游（迈腿摆臂）"}</span>
                 </button>
-                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => triggerTransientAction("jump")}>
+                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => triggerTransientAction("wave", 2400)}>
+                  <Hand size={14} /> <span>招手打招呼</span>
+                </button>
+                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => triggerTransientAction("dance", 3400)}>
+                  <Music size={14} /> <span>东吴元气加油舞</span>
+                </button>
+                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => triggerTransientAction("jump", 1800)}>
                   <Sparkles size={14} /> <span>轻功跳跃 · 撒东吴银杏</span>
                 </button>
-                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => triggerTransientAction("happy")}>
-                  <Heart size={14} /> <span>摸摸头 · 元气互动</span>
+                <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => triggerTransientAction("happy", 2000)}>
+                  <Heart size={14} /> <span>摸摸头 · 笑眼元气互动</span>
                 </button>
                 <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={toggleStudy}>
                   <Timer size={14} /> <span>{action === "study" ? "结束 25 分钟自习" : "25 分钟东吴专注自习"}</span>
@@ -649,7 +795,7 @@ export function DongwuMascotPet({
                   className="jn-pet-menu-item is-desktop"
                   onClick={() => {
                     setMenuOpen(false);
-                    say("已开始下载 Windows 永久桌面版！解压双击即可脱离浏览器常驻电脑桌面～", 7000);
+                    say("已开始下载 Windows 骨骼动效永久桌面版！解压双击即可脱离浏览器常驻桌面～", 7000);
                   }}
                 >
                   <Download size={14} /> <span>下载 Windows 永久桌面版</span>
@@ -689,12 +835,18 @@ export function DongwuMascotPet({
             className="jn-mascot-avatar"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            aria-label="东吴桌宠苏小吴：点击打开行为菜单，双击摸头互动，按住可自由拖动位置"
-            title="点击打开行为菜单 · 双击摸头 · 按住可自由拖动"
+            aria-label="东吴骨骼桌宠苏小吴：单击打开行为菜单，双击头顶摸头或双击腰部戳一戳，按住拎起可自由拖动"
+            title="单击打开行为菜单 · 双击头顶摸头 / 双击身体戳一戳 · 按住拎起拖动"
             onClick={handleAvatarClick}
-            onDoubleClick={(event) => {
-              event.stopPropagation();
-              triggerTransientAction("happy");
+            onDoubleClick={handleAvatarDoubleClick}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              if (clickDelayTimerRef.current) {
+                window.clearTimeout(clickDelayTimerRef.current);
+                clickDelayTimerRef.current = 0;
+              }
+              setShowBubble(false);
+              setMenuOpen((prev) => !prev);
             }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -702,25 +854,29 @@ export function DongwuMascotPet({
             onPointerCancel={handlePointerCancel}
             onLostPointerCapture={handlePointerCancel}
           >
-            <span
-              className="jn-mascot-sprite-wrap"
-              style={{
-                transform: dragging
-                  ? `rotate(${dragTilt}deg)`
-                  : facingLeft
-                    ? "scaleX(-1)"
-                    : undefined,
-              }}
-            >
-              <img
-                src={assetUrl(spriteForm === "chibi" ? "/mascot/su-xiaowu-chibi.webp" : "/mascot/su-xiaowu-full.webp")}
-                alt={spriteForm === "chibi" ? "苏小吴 Q 版桌宠" : "苏小吴立绘桌宠"}
-                draggable={false}
-                className="jn-mascot-img"
-              />
-            </span>
+            <MascotRigCanvas
+              form={spriteForm}
+              action={rigAction}
+              facingLeft={facingLeft}
+              dragTilt={dragTilt}
+              lookX={look.x}
+              lookY={look.y}
+              width={CANVAS_W}
+              height={CANVAS_H}
+            />
             <span className="jn-mascot-badge">
-              <Sparkles size={10} /> {action === "study" ? "自习中" : action === "walk" ? "巡游中" : action === "sleep" ? "小憩中" : "苏小吴"}
+              <Sparkles size={10} />{" "}
+              {dragging
+                ? "被拎起啦"
+                : action === "study"
+                  ? "自习中"
+                  : action === "walk"
+                    ? "巡游中"
+                    : action === "dance"
+                      ? "加油舞"
+                      : action === "sleep"
+                        ? "小憩中"
+                        : "苏小吴"}
             </span>
           </button>
         </div>
