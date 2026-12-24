@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import { catalogMajorRank } from "@/lib/matching";
 import { useRemote } from "@/lib/workspace";
@@ -36,3 +36,29 @@ export function useCatalogFocus(id: string | undefined, ready: boolean) {
   }, [id, ready]);
 }
 
+
+const pageSize = 24;
+
+export function CatalogGrid<Row>({ rows, initialId, getId, label, unit, children }: {
+  rows: Row[];
+  initialId?: string;
+  getId: (row: Row) => string;
+  label: string;
+  unit: string;
+  children: (row: Row) => ReactNode;
+}) {
+  const [limit, setLimit] = useState(pageSize);
+  const target = initialId ? rows.findIndex((row) => getId(row) === initialId) : -1;
+  const visibleCount = Math.max(limit, target + 1);
+  const remaining = rows.length - visibleCount;
+
+  return <>
+    <div className="v9-card-grid v9-resource-grid">{rows.slice(0, visibleCount).map(children)}</div>
+    {remaining > 0 && <div className="flex flex-wrap justify-center gap-3">
+      <button type="button" className="studio-primary" onClick={() => setLimit(visibleCount + pageSize)}>
+        加载更多{label}（还剩 {remaining} {unit}）
+      </button>
+      <button type="button" className="studio-button" onClick={() => setLimit(rows.length)}>全部展开</button>
+    </div>}
+  </>;
+}

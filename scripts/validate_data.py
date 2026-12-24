@@ -521,7 +521,7 @@ def main() -> int:
                 validate_competitions(parsed.get("competitions") if isinstance(parsed, dict) else None, errors)
         elif top == "pathways":
             if jf.name == "yrd_internship_companies.json":
-                count = validate_v9_catalog(parsed, "companies", YrdCompanyItem, "company_id", 100, errors)
+                count = validate_v9_catalog(parsed, "companies", YrdCompanyItem, "company_id", 235, errors)
             elif jf.name == "discipline_career_playbooks.json":
                 count = validate_v9_catalog(parsed, "playbooks", CareerPlaybooksResponse, "playbook_id", 6, errors,
                                             major_ids=major_ids)

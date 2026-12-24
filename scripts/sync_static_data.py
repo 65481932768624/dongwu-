@@ -64,7 +64,7 @@ def validate_release(data) -> None:
         missing.append(f"unique outlets {len(set(outlet_ids))}/{len(outlet_ids)} (minimum 300)")
     company_rows = [row.model_dump() for row in data.yrd_companies]
     validate_v9_catalog(data.policies.graduate_programs, "programs", GraduateProgramsResponse, "program_id", 227, missing)
-    validate_v9_catalog({"version": "9.0", "companies": company_rows}, "companies", YrdCompanyItem, "company_id", 100, missing)
+    validate_v9_catalog({"version": "9.0", "companies": company_rows}, "companies", YrdCompanyItem, "company_id", 235, missing)
     validate_v9_catalog(data.career_playbooks, "playbooks", CareerPlaybooksResponse, "playbook_id", 6, missing,
                         major_ids={row.major_id for row in data.majors_catalog.majors})
     if (set(data.majors) != {row.major_id for row in data.majors_catalog.majors}

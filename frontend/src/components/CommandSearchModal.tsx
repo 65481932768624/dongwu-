@@ -39,7 +39,7 @@ async function loadIndex(): Promise<Record<string, SearchRow[]>> {
       fields: [row.degree_type, row.study_mode, ...row.preliminary_subjects, ...row.research_directions, ...row.related_undergrad_majors],
       target: { view: "grad_paths", id: "graduate_programs", sectionId: row.program_id } })),
     实习企业: [
-      { title: "江浙沪优质实习企业库（100 家）", detail: "企业目录", fields: ["长三角", "实习公司", "企业库"],
+      { title: "江浙沪优质实习企业库（235 家）", detail: "企业目录", fields: ["长三角", "实习公司", "企业库"],
         target: { view: "companies", id: "" } },
       ...companies.map((row): SearchRow => ({ title: row.company_name, detail: row.city + " · " + row.district_or_park,
         fields: [row.short_name, row.company_type, row.industry_sector, ...row.suited_majors, ...row.typical_intern_roles],

@@ -236,7 +236,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   return <div hidden={!active} className={active ? "hub-layout v10-view-stage" : "hub-layout"}>
     <PageHeading title="AI 引导访谈参谋" description="从年级、专业和兴趣出发，制定课程、岗位、科研与升学计划。" />
     <dl className="knowledge-strip studio-panel">{[["143", "专业计分表"], ["306", "全专业岗位"], ["60", "全学科方向"],
-      ["227", "研究生方向"], ["100", "实习企业"], ["14", "政策专题"]].map(([number, label]) =>
+      ["227", "研究生方向"], ["235", "实习企业"], ["14", "政策专题"]].map(([number, label]) =>
       <div key={label}><dt>{label}</dt><dd className="tabular-nums">{number}</dd></div>)}</dl>
     <nav className="section-tabs studio-panel" aria-label="参谋模式">
       <button type="button" aria-pressed={mode === "interview"} onClick={() => setMode("interview")}>{interviewLabel}</button>

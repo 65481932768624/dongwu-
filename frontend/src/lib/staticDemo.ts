@@ -35,7 +35,7 @@ import type {
 
 import { completeExperiences } from "./experienceValidation";
 import { safeStudentText, sanitizeCorrection, sanitizeLabFilters, type CorrectionPayload } from "./privacy";
-import { chatFromSnapshot, interviewFromSnapshot, directionDetail, filterDirections, type AdvisorCatalog } from "./staticAdvisor";
+import { chatFromSnapshot, openingInterview, interviewFromSnapshot, directionDetail, filterDirections, type AdvisorCatalog } from "./staticAdvisor";
 import {
   catalogMajorRank,
   contains,
@@ -74,6 +74,19 @@ interface BootstrapChunk {
   majors_catalog: AllMajorsCatalogResponse;
 }
 
+type BootstrapPayload = Omit<BootstrapChunk, "majors"> & { majors?: MajorSummary[] };
+
+function summarizeMajor(row: AllMajorsCatalogResponse["majors"][number] & { course_count?: number }): MajorSummary {
+  const { major_id, major_name, college, college_url, degree, has_detailed_dag,
+    source_url, collected_at, confidence_status, stale_warning } = row;
+  return {
+    major_id, major_name, college, college_url, degree, has_detailed_dag,
+    source_url, collected_at, confidence_status, stale_warning,
+    total_credits_required: row.total_credits_reference,
+    course_count: row.course_count ?? row.semester_course_plan?.length ?? 0,
+  };
+}
+
 interface AdvisorChunk {
   advisor: AdvisorCatalog["advisor"];
   intent_taxonomy?: IntentTaxonomy;
@@ -84,7 +97,7 @@ interface DirectionsChunk {
   direction_matches: AdvisorCatalog["direction_matches"];
 }
 
-const CHUNK_VERSION = "10.0";
+const CHUNK_VERSION = "11.0";
 const chunkCache = new Map<string, Promise<unknown>>();
 let monolithSnapshot: DemoSnapshot | null = null;
 let bootstrapPromise: Promise<BootstrapChunk> | null = null;
@@ -129,7 +142,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
 }
 
-function completeSnapshot(data: DemoSnapshot) {
+function completeSnapshot(value: unknown): value is DemoSnapshot {
+  const data = value as DemoSnapshot;
   const hasRows = (rows: unknown, minimum: number) => Array.isArray(rows) && rows.length >= minimum && rows.every(isRecord);
   const textList = (value: unknown, minimum = 0) =>
     Array.isArray(value) && value.length >= minimum && value.every((item) => typeof item === "string" && item.trim().length > 0);
@@ -145,7 +159,7 @@ function completeSnapshot(data: DemoSnapshot) {
     !completeExperiences(data.experiences) ||
     !hasRows(data.graduate_programs?.programs, 227) ||
     !textList(data.graduate_programs?.colleges, 29) ||
-    !hasRows(data.yrd_companies, 100) ||
+    !hasRows(data.yrd_companies, 235) ||
     !hasRows(data.career_playbooks?.playbooks, 6) ||
     !isRecord(data.career_playbooks?.major_to_playbook_map) ||
     Object.keys(data.career_playbooks.major_to_playbook_map).length !== 143
@@ -327,33 +341,32 @@ async function fetchJson<T>(relativePath: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+function acceptSnapshot(data: unknown): DemoSnapshot {
+  if (!completeSnapshot(data)) {
+    throw new Error("静态演示快照版本不完整，请刷新重试");
+  }
+  monolithSnapshot = data;
+  sanitizeStoredCorrections(data.majors_catalog);
+  return data;
+}
+
 async function loadBootstrap(): Promise<BootstrapChunk> {
   if (monolithSnapshot) return monolithSnapshot;
   if (!bootstrapPromise) {
-    bootstrapPromise = fetchJson<BootstrapChunk | DemoSnapshot>("bootstrap.json")
+    bootstrapPromise = fetchJson<BootstrapPayload | DemoSnapshot>("bootstrap.json")
       .then((parsed) => {
-        if (isRecord(parsed) && "major_plans" in parsed) {
-          const full = parsed as DemoSnapshot;
-          if (!completeSnapshot(full)) {
-            throw new Error("静态演示快照版本不完整，请刷新重试");
-          }
-          monolithSnapshot = full;
-          sanitizeStoredCorrections(full.majors_catalog);
-          return full;
-        }
-        const chunk = parsed as BootstrapChunk;
+        if (parsed && "major_plans" in parsed) return acceptSnapshot(parsed);
         if (
-          !chunk ||
-          !Array.isArray(chunk.majors) ||
-          chunk.majors.length < 143 ||
-          !chunk.majors_catalog ||
-          !Array.isArray(chunk.majors_catalog.majors) ||
-          chunk.majors_catalog.majors.length < 143
+          !parsed ||
+          (parsed.majors !== undefined && (!Array.isArray(parsed.majors) || parsed.majors.length < 143)) ||
+          !parsed.majors_catalog ||
+          !Array.isArray(parsed.majors_catalog.majors) ||
+          parsed.majors_catalog.majors.length < 143
         ) {
           throw new Error("静态演示快照版本不完整，请刷新重试");
         }
-        sanitizeStoredCorrections(chunk.majors_catalog);
-        return chunk;
+        sanitizeStoredCorrections(parsed.majors_catalog);
+        return { ...parsed, majors: parsed.majors ?? parsed.majors_catalog.majors.map(summarizeMajor) };
       })
       .catch((error: unknown) => {
         bootstrapPromise = null;
@@ -368,13 +381,21 @@ function loadChunk<T>(key: string, path: string, monolithPicker: (s: DemoSnapsho
   const cached = chunkCache.get(key) as Promise<T> | undefined;
   if (cached) return cached;
   const pending = (async () => {
-    await loadBootstrap();
-    if (monolithSnapshot) return monolithPicker(monolithSnapshot);
-    const data = await fetchJson<T>(path);
-    if (validator && !validator(data)) {
-      throw new Error("静态演示快照版本不完整，请刷新重试");
+    try {
+      const chunk = await fetchJson<T>(path);
+      if (monolithSnapshot) return monolithPicker(monolithSnapshot);
+      const data = isRecord(chunk) && "major_plans" in chunk ? monolithPicker(acceptSnapshot(chunk)) : chunk;
+      if (validator && !validator(data)) {
+        throw new Error("静态演示快照版本不完整，请刷新重试");
+      }
+      return data;
+    } catch (error) {
+      if (bootstrapPromise) {
+        await bootstrapPromise.catch(() => undefined);
+        if (monolithSnapshot) return monolithPicker(monolithSnapshot);
+      }
+      throw error;
     }
-    return data;
   })().catch((error: unknown) => {
     chunkCache.delete(key);
     throw error;
@@ -406,14 +427,15 @@ const loadExperiences = () =>
 
 async function loadMajorPlan(majorId: string): Promise<MajorPlan> {
   if (!majorId) throw new Error("未找到该专业培养方案");
-  await loadBootstrap();
   if (monolithSnapshot) {
     const plan = monolithSnapshot.major_plans[majorId];
     if (!plan) throw new Error("未找到该专业培养方案");
     return plan;
   }
   const safeId = majorId.replace(/[^a-zA-Z0-9_-]/g, "");
-  return loadChunk<MajorPlan>(`plan:${safeId}`, `plans/${encodeURIComponent(safeId)}.json`, (s) => s.major_plans[majorId]);
+  const plan = await loadChunk<MajorPlan>(`plan:${safeId}`, `plans/${encodeURIComponent(safeId)}.json`, (s) => s.major_plans[majorId]);
+  if (!plan) throw new Error("未找到该专业培养方案");
+  return plan;
 }
 
 async function buildAdvisorCatalog(majorId?: string): Promise<AdvisorCatalog & {
@@ -510,12 +532,11 @@ function buildOverloadWarning(hours: number, available: number): string | null {
 }
 
 export const staticDemoApi = {
-  /** Opportunistically warms active major plan & advisor chunk when browser is idle. */
+  /** Opportunistically warms active major plan when browser is idle. */
   prefetchIdle(majorId: string) {
     if (typeof window === "undefined") return;
     const warm = () => {
       void loadMajorPlan(majorId).catch(() => {});
-      void loadAdvisorChunk().catch(() => {});
     };
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
     if (typeof idle === "function") idle(warm);
@@ -1079,23 +1100,9 @@ export const staticDemoApi = {
 
   async advisorInterview(payload: AdvisorInterviewRequest = {}) {
     const majorId = payload.intake?.major_id ?? undefined;
-    // Step 1 opening only needs advisor chunk + bootstrap (fast!), subsequent steps pull catalogs in parallel.
-    if (!payload.intake || payload.intake.step === 1 && !payload.user_input && !payload.generate_now) {
-      const [boot, advisorChunk, directionsChunk] = await Promise.all([loadBootstrap(), loadAdvisorChunk(), loadDirectionsChunk()]);
-      return interviewFromSnapshot(
-        {
-          advisor: advisorChunk.advisor,
-          intent_taxonomy: advisorChunk.intent_taxonomy,
-          directions: directionsChunk.directions,
-          direction_matches: directionsChunk.direction_matches,
-          labs: [],
-          competitions: [],
-          outlets: [],
-          major_plans: {},
-          majors_catalog: boot.majors_catalog,
-        },
-        payload,
-      );
+    const hasInput = Boolean(payload.user_input?.trim());
+    if (!monolithSnapshot && !hasInput && !payload.generate_now && (!payload.intake || payload.intake.step === 1)) {
+      return openingInterview(payload);
     }
     const data = await buildAdvisorCatalog(majorId);
     return interviewFromSnapshot(data, payload);

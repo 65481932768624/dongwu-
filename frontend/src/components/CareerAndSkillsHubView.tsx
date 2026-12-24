@@ -14,7 +14,7 @@ import { YrdCompaniesView } from "./YrdCompaniesView";
 const careerTabs = [
   ["outlets", "工作岗位与 AI 预警（306 岗位）"],
   ["career_playbooks", "分专业差异化求职与冷门破局（6 大赛道）"],
-  ["companies", "江浙沪优质实习企业库（100 家）"],
+  ["companies", "江浙沪优质实习企业库（235 家）"],
   ["directions", "跨专业课外技能方向（60 方向）"],
 ] as const;
 

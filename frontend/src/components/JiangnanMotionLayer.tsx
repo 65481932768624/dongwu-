@@ -15,15 +15,6 @@ const RIPPLE_SELECTOR = [
   ".command-result",
 ].join(",");
 
-const SPOTLIGHT_SELECTOR = [
-  ".studio-panel",
-  ".v8-kpi",
-  ".v9-resource-card",
-  ".advisor-starter",
-  ".policy-highlight",
-  ".studio-v7-card",
-].join(",");
-
 export function JiangnanMotionLayer() {
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -68,25 +59,9 @@ export function JiangnanMotionLayer() {
       }, 620);
     }
 
-    let rafId = 0;
-    function handlePointerMove(event: PointerEvent) {
-      if (event.pointerType === "touch") return;
-      const card = event.target instanceof Element ? event.target.closest(SPOTLIGHT_SELECTOR) : null;
-      if (!(card instanceof HTMLElement)) return;
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
-      });
-    }
-
     document.addEventListener("pointerdown", handlePointerDown, { passive: true });
-    document.addEventListener("pointermove", handlePointerMove, { passive: true });
     return () => {
-      if (rafId) cancelAnimationFrame(rafId);
       document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("pointermove", handlePointerMove);
     };
   }, []);
 

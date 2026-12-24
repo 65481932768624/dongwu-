@@ -337,6 +337,35 @@ class FullPlatformTest(unittest.TestCase):
             self.assertTrue(all((row["policy_tab"], row["policy_view"], row["policy_target_tab"]) ==
                                 ("study_abroad", "grad_paths", "study_abroad") for row in cards))
 
+    def test_static_opening_and_independent_chunks(self):
+        self.run_frontend(r"""
+const { staticDemoApi } = require('./src/lib/staticDemo');
+const { interviewFromSnapshot } = require('./src/lib/staticAdvisor');
+const requests = [];
+global.fetch = async (url) => {
+  requests.push(url);
+  const chunk = JSON.parse(fs.readFileSync('public' + url.split('?')[0], 'utf8'));
+  return { ok: true, json: async () => chunk };
+};
+(async () => {
+  const opening = interviewFromSnapshot(snapshot, {});
+  assert.deepEqual(await staticDemoApi.advisorInterview(), opening);
+  const intake = { ...opening.intake, major_id: 'architecture_2025' };
+  assert.deepEqual(await staticDemoApi.advisorInterview({ intake }), interviewFromSnapshot(snapshot, { intake }));
+  assert.deepEqual(requests, []);
+
+  const pending = staticDemoApi.listOutlets();
+  assert.deepEqual(requests, ['/data-chunks/bootstrap.json?v=11.0', '/data-chunks/outlets.json?v=11.0']);
+  await pending;
+  const majors = await staticDemoApi.listMajors();
+  assert.equal(majors.length, snapshot.majors_catalog.majors.length);
+  for (const major of majors) {
+    assert.equal(major.course_count, snapshot.major_plans[major.major_id].courses.length);
+  }
+  assert.equal((await staticDemoApi.listCompanies()).length, 235);
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+""")
+
     def test_static_transfer_and_snapshot_gate(self):
         payload = {"major_id": "ai_2025", "current_semester": 1, "target_transfer_major_id": "cs_2025"}
         plan = self.get("/majors/ai_2025/plan")
@@ -348,8 +377,8 @@ class FullPlatformTest(unittest.TestCase):
         self.run_frontend(r"""
 const { staticDemoApi } = require('./src/lib/staticDemo');
 (async () => {
-  for (const key of ['majors_catalog', 'outlets', 'directions', 'advisor', 'policies', 'transfer_candidates']) {
-    const incomplete = { ...snapshot, [key]: undefined };
+  for (const key of ['majors_catalog', 'outlets', 'directions', 'advisor', 'policies', 'transfer_candidates', 'yrd_companies']) {
+    const incomplete = { ...snapshot, [key]: key === "yrd_companies" ? snapshot.yrd_companies.slice(0, 234) : undefined };
     global.fetch = async () => ({ ok: true, json: async () => incomplete });
     await assert.rejects(staticDemoApi.health(), /版本不完整/);
   }

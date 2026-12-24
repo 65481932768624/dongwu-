@@ -1,3 +1,4 @@
+import opening from "./interviewOpening.json";
 import type {
   AdvisorChatRequest, AdvisorChatResponse, CompetitionItem, DirectionDetailResponse, DirectionItem,
   AdvisorIntake, AdvisorInterviewRequest, AdvisorInterviewResponse, AllMajorsCatalogResponse,
@@ -595,11 +596,10 @@ function rankOutlets(data: AdvisorCatalog, majorId: string, query: string, direc
 
 const grades = ["大一", "大二", "大三", "大四", "大五"];
 
-export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInterviewRequest): AdvisorInterviewResponse {
+type InterviewMajor = Pick<AllMajorsCatalogResponse["majors"][number], "major_id" | "major_name" | "college" | "duration_years">;
+
+function interviewInput<T extends InterviewMajor>(majors: T[], payload: AdvisorInterviewRequest) {
   const original: AdvisorIntake = { step: 1, primary_goals: [], interest_areas: [], skill_level: "", extra_notes: "", ...payload.intake };
-  const { goals: goalOptions, questions, levels, interests: interestOptions, policy_terms, policy_cards, stage_advice,
-    goal_revision_pattern, level_pattern } = data.advisor.interview;
-  const majors = data.majors_catalog.majors;
   const majorNames = new Set(majors.map((row) => row.major_name));
   const clean = (value: string, preserveAid = false) => safeStudentText(value, majorNames, preserveAid, preserveAid);
   const answer = clean(payload.user_input ?? "").slice(0, 1200).trim();
@@ -619,12 +619,67 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     .map((value) => clean(value).slice(0, 100))).slice(0, 24)])) as Record<(typeof textLists)[number], string[]>;
   const pace = clean(original.academic_pace ?? "").slice(0, 150);
   const hours = clean(original.weekly_hours ?? "").slice(0, 150);
+  const freeText = [payload.user_input ?? "", original.extra_notes, original.skill_level,
+    original.major_id ?? "", original.major_name ?? "", original.college ?? "", ...original.primary_goals, ...original.interest_areas,
+    ...textLists.flatMap((field) => original[field] ?? []), original.academic_pace ?? "", original.weekly_hours ?? ""];
+  return { original, clean, answer, query, major, eligibleGrades, grade, textLists, cleanLists, pace, hours,
+    passed: freeText.every((value) => clean(value) === value) };
+}
+
+function interviewResponse(intake: AdvisorIntake, completed: boolean, passed: boolean): AdvisorInterviewResponse {
+  return {
+    intake, completed, question: "", quick_options: {}, diagnosis_summary: "", reply: "", cited_sources: [],
+    suggested_actions: [], model_used: "offline-deterministic-v2", guardrail_passed: passed,
+    intent_mode: "general_guidance", follow_up_questions: [], show_all_directions_picker: false,
+    recommended_directions: [], recommended_outlets: [], recommended_labs: [], recommended_competitions: [], policy_cards: [],
+  };
+}
+
+function enrollmentOptions(majors: InterviewMajor[], eligibleGrades: number) {
+  return {
+    grade: grades.slice(0, eligibleGrades).map((label, i) => ({ value: String(i + 1), label })),
+    major_id: majors.map((row) => ({ value: row.major_id, label: row.major_name, college: row.college })),
+  };
+}
+
+function resolveGoals(goals: string[]) {
+  return goals.some((goal) => goal !== "undecided") ? goals.filter((goal) => goal !== "undecided") : goals;
+}
+
+export function openingInterview(payload: AdvisorInterviewRequest): AdvisorInterviewResponse {
+  const { original, clean, major, eligibleGrades, grade, cleanLists, pace, hours, passed } = interviewInput(opening.majors, payload);
+  const step = grade && major ? 2 : 1;
+  const goals = unique(original.primary_goals.map((goal) => clean(goal)).filter((goal) => Object.hasOwn(opening.goals, goal)));
+  const intake: AdvisorIntake = {
+    step, grade: grade ?? null, major_id: major?.major_id ?? null, major_name: major?.major_name ?? null,
+    college: major?.college ?? null, primary_goals: resolveGoals(goals),
+    interest_areas: unique(original.interest_areas.map((value) => clean(value).slice(0, 100))).slice(0, 24),
+    skill_level: clean(original.skill_level).slice(0, 150), extra_notes: clean(original.extra_notes).slice(0, 2400),
+    ...cleanLists, academic_pace: pace, weekly_hours: hours,
+  };
+  const question = step === 2 && major ? "从" + major.major_name + "出发，" + opening.questions[1] : opening.questions[0];
+  const reply = clean(question);
+  return {
+    ...interviewResponse(intake, false, passed && reply === question),
+    question: reply, reply,
+    quick_options: step === 1 ? enrollmentOptions(opening.majors, eligibleGrades) : {
+      primary_goals: Object.entries(opening.goals).map(([value, label]) => ({ value, label })),
+      excluded_preferences: opening.preferences.map(({ value, label }) => ({ value, label })),
+    },
+  };
+}
+
+export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInterviewRequest): AdvisorInterviewResponse {
+  const { goals: goalOptions, questions, levels, interests: interestOptions, policy_terms, policy_cards, stage_advice,
+    goal_revision_pattern, level_pattern } = data.advisor.interview;
+  const majors = data.majors_catalog.majors;
+  const { original, clean, answer, query, major, eligibleGrades, grade, textLists, cleanLists, pace, hours, passed } =
+    interviewInput(majors, payload);
   const answerSignals = understandQuery(query, data, major?.major_id, cleanLists.excluded_preferences);
   const goalQuery = answerSignals.positive;
-  let goals = unique([...original.primary_goals.map((goal) => clean(goal)).filter((goal) => Object.hasOwn(goalOptions, goal)),
+  const goals = resolveGoals(unique([...original.primary_goals.map((goal) => clean(goal)).filter((goal) => Object.hasOwn(goalOptions, goal)),
     ...Object.keys(goalOptions).filter((goal) => (original.step === 2 || new RegExp(goal_revision_pattern).test(goalQuery)) &&
-      goalOptions[goal].some((term) => includesTerm(searchKey(term), goalQuery)))]);
-  if (goals.some((goal) => goal !== "undecided")) goals = goals.filter((goal) => goal !== "undecided");
+      goalOptions[goal].some((term) => includesTerm(searchKey(term), goalQuery)))]));
   const legacy = payload.protocol_version === 4 || (payload.protocol_version === undefined && original.step === 4 &&
     ![...textLists, "academic_pace", "weekly_hours"].some((field) => Object.hasOwn(original, field)));
   const legacyInterest = legacy && original.step === 3;
@@ -667,17 +722,9 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     excluded_preferences: unique([...cleanLists.excluded_preferences, ...answerSignals.excludedTags]),
     academic_pace: pace, weekly_hours: hours,
   };
-  const freeText = [payload.user_input ?? "", original.extra_notes, original.skill_level,
-    original.major_id ?? "", original.major_name ?? "", original.college ?? "", ...original.primary_goals, ...original.interest_areas,
-    ...textLists.flatMap((field) => original[field] ?? []), original.academic_pace ?? "", original.weekly_hours ?? ""];
   const directionsByMajor = rankDirectionsForMajor(data.directions.directions, major);
   const taxonomy = data.intent_taxonomy;
-  const response: AdvisorInterviewResponse = {
-    intake, completed, question: "", quick_options: {}, diagnosis_summary: "", reply: "", cited_sources: [],
-    suggested_actions: [], model_used: "offline-deterministic-v2", guardrail_passed: freeText.every((value) => clean(value) === value),
-    intent_mode: "general_guidance", follow_up_questions: [], show_all_directions_picker: false,
-    recommended_directions: [], recommended_outlets: [], recommended_labs: [], recommended_competitions: [], policy_cards: [],
-  };
+  const response = interviewResponse(intake, completed, passed);
   const goalNames = goals.map((goal) => goalOptions[goal][0]).join("、");
   const options = (values: string[]) => values.map((label) => ({ value: label, label }));
   if (!completed || !grade || !major) {
@@ -691,8 +738,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     const interview = data.advisor.interview;
     const skillPool = taxonomy?.known_skills_by_discipline;
     response.quick_options = [
-      { grade: grades.slice(0, eligibleGrades).map((label, i) => ({ value: String(i + 1), label })),
-        major_id: majors.map((row) => ({ value: row.major_id, label: row.major_name, college: row.college })) },
+      enrollmentOptions(majors, eligibleGrades),
       { primary_goals: Object.entries(goalOptions).map(([value, [label]]) => ({ value, label })),
         excluded_preferences: (taxonomy?.negative_constraints ?? []).map((row) => ({ value: row.constraint_id, label: row.label })) },
       { known_skills: options(skillPool?.groups[interview.skill_buckets_by_major?.[major?.major_id ?? ""] ?? ""] ?? []),

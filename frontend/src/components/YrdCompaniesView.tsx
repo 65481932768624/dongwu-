@@ -5,9 +5,9 @@ import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote } from "@/lib/workspace";
 import type { CompanyFilters, YrdCompanyItem } from "@/types/api";
 import { BulletList, Empty, External, Failure, Loading, Source, Tags } from "./WorkspaceUI";
-import { CatalogChips, CatalogFacts, useCatalogFocus, useCatalogMajorRank } from "./V9CatalogUI";
+import { CatalogGrid, CatalogChips, CatalogFacts, useCatalogFocus, useCatalogMajorRank } from "./V9CatalogUI";
 
-const cities = ["", "苏州", "上海", "杭州", "南京", "无锡", "宁波", "常州"].map((city) => [city, city || "全部"] as const);
+const cities = ["", "苏州", "上海", "杭州", "南京", "无锡", "宁波", "常州", "嘉兴", "南通"].map((city) => [city, city || "全部"] as const);
 const clusters = [
   ["", "全部"], ["hot_tech_hardcore", "硬核工科与数字科技"], ["basic_science_traditional_eng", "基础理科与传统工科"],
   ["clinical_med_pharma", "临床医药与护理公卫"], ["biz_finance_law", "经管金融与法学"],
@@ -40,8 +40,8 @@ export function YrdCompaniesView({ majorId, majorName, initialId, initialCity }:
 
   return <section className="v8-editorial space-y-4" aria-label="江浙沪优质实习企业库">
     <header className="studio-panel v8-panel v9-catalog-header space-y-3">
-      <h2 className="v8-headline">江浙沪优质实习企业库（100 家）</h2>
-      <div className="flex flex-wrap items-center gap-3"><p className="text-sm">本专业适配优先置顶（全库 100 家可见）</p>
+      <h2 className="v8-headline">江浙沪优质实习企业库（{full.data?.length ?? 235} 家）</h2>
+      <div className="flex flex-wrap items-center gap-3"><p className="text-sm">本专业适配优先置顶（全库 {full.data?.length ?? 235} 家可见）</p>
         <span className="studio-tag studio-tag-pine">{majorName}</span></div>
     </header>
     <div className="studio-panel v8-panel space-y-4">
@@ -61,14 +61,16 @@ export function YrdCompaniesView({ majorId, majorName, initialId, initialCity }:
     {(listing.error || full.error) && <Failure message={listing.error ?? full.error ?? ""} retry={listing.error ? listing.retry : full.retry} />}
     {listing.data && <p className="text-sm text-ink-secondary" role="status">共 {rows.length} 家企业</p>}
     {listing.data && !rows.length && <Empty>暂无匹配企业。可调整城市、学科赛道或关键词。</Empty>}
-    <div className="v9-card-grid v9-resource-grid">{rows.map((row) => <CompanyCard key={row.company_id} row={row}
-      aligned={rank(row.suited_majors) > 0 || (playbookId !== undefined && row.discipline_clusters.includes(playbookId))}
-      focused={focused === "company-" + row.company_id} />)}</div>
+    <CatalogGrid key={query} rows={rows} getId={(row) => row.company_id} initialId={initialId} label="企业" unit="家">
+      {(row) => <CompanyCard key={row.company_id} row={row}
+        aligned={rank(row.suited_majors) > 0 || (playbookId !== undefined && row.discipline_clusters.includes(playbookId))}
+        focused={focused === "company-" + row.company_id} />}
+    </CatalogGrid>
   </section>;
 }
 
 function CompanyCard({ row, aligned, focused }: { row: YrdCompanyItem; aligned: boolean; focused: boolean }) {
-  return <article className="studio-panel v8-panel v9-resource-card space-y-3 v8-anchor" id={"company-" + row.company_id} tabIndex={-1}>
+  return <article className="studio-panel v8-panel v9-resource-card space-y-3 v8-anchor" data-aligned={aligned ? "true" : undefined} id={"company-" + row.company_id} tabIndex={-1}>
     <header className="space-y-2">
       {aligned && <span className="studio-tag studio-tag-pine">本专业适配</span>}
       <h3 className="section-title">{row.company_name}</h3>

@@ -12,9 +12,15 @@ from __future__ import annotations
 
 import json
 import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from backend.app.schemas import YrdCompanyItem
+
 SNAPSHOT = ROOT / "frontend/public/demo-snapshot.json"
 OUT_DIR = ROOT / "frontend/public/data-chunks"
 
@@ -26,19 +32,41 @@ def dump_compact(path: Path, payload) -> int:
     return path.stat().st_size
 
 
-def strip_course_plans(catalog: dict) -> dict:
+def strip_course_plans(catalog: dict, plans: dict) -> dict:
     majors = []
     for row in catalog.get("majors", []):
         if isinstance(row, dict):
             lite = {k: v for k, v in row.items() if k != "semester_course_plan"}
+            lite["course_count"] = len(plans[row["major_id"]]["courses"])
             majors.append(lite)
     return {**catalog, "majors": majors}
+
+
+def export_interview_opening(data: dict) -> None:
+    # Bundle just the fields needed before the student submits an answer.
+    interview = data["advisor"]["interview"]
+    fields = ("major_id", "major_name", "college", "duration_years")
+    opening = {
+        "majors": [{key: row[key] for key in fields} for row in data["majors_catalog"]["majors"]],
+        "questions": interview["questions"][:2],
+        "goals": {key: values[0] for key, values in interview["goals"].items()},
+        "preferences": [{"value": row["constraint_id"], "label": row["label"]}
+                        for row in data["intent_taxonomy"]["negative_constraints"]],
+    }
+    dump_compact(ROOT / "frontend/src/lib/interviewOpening.json", opening)
 
 
 def main() -> int:
     if not SNAPSHOT.exists():
         raise FileNotFoundError(f"Missing {SNAPSHOT}; run scripts/sync_static_data.py first.")
     data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    # The test snapshot predates the expanded company catalog.
+    source = ROOT / "data/pathways/yrd_internship_companies.json"
+    companies = json.loads(source.read_text(encoding="utf-8"))["companies"]
+    company_rows = [YrdCompanyItem.model_validate(row).model_dump(mode="json") for row in companies]
+    if len({row["company_id"] for row in company_rows}) < 235:
+        raise ValueError("Expected at least 235 unique internship companies.")
+    export_interview_opening(data)
     if OUT_DIR.exists():
         shutil.rmtree(OUT_DIR)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -48,7 +76,7 @@ def main() -> int:
         "version": data["version"],
         "health": data["health"],
         "majors": data["majors"],
-        "majors_catalog": strip_course_plans(data["majors_catalog"]),
+        "majors_catalog": strip_course_plans(data["majors_catalog"], data["major_plans"]),
     }
     sizes["bootstrap.json"] = dump_compact(OUT_DIR / "bootstrap.json", bootstrap)
 
@@ -68,7 +96,7 @@ def main() -> int:
         },
         "graduate_programs.json": data["graduate_programs"],
         "experiences.json": data["experiences"],
-        "yrd_companies.json": data["yrd_companies"],
+        "yrd_companies.json": company_rows,
         "directions.json": {
             "directions": data["directions"],
             "direction_matches": data["direction_matches"],

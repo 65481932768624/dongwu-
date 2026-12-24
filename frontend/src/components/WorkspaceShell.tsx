@@ -4,24 +4,24 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import dynamic from "next/dynamic";
 import {
   Bookmark, BookOpenCheck, Gauge, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
-  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, UserRound, X,
+  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, X,
 } from "lucide-react";
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
-import { sanitizeCorrection, setPrivateStudent } from "@/lib/privacy";
+import { sanitizeCorrection } from "@/lib/privacy";
 import { staticDemoApi } from "@/lib/staticDemo";
 import { DongwuSeal, JiangnanSidebarCrest } from "./JiangnanArt";
 import { JiangnanMotionLayer } from "./JiangnanMotionLayer";
+import { DongwuMascotPet } from "./DongwuMascotPet";
 import {
   bookmarkKey, emptyManualCredits, goalLabels, grades, majorName, presets, requestError, sanitizeBookmark, sanitizeBookmarks, undergraduateYears,
   sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
 } from "@/lib/workspace";
-import type { PolicyTab, StudentAccount } from "@/types/api";
+import type { PolicyTab } from "@/types/api";
 import { ConversationalHubView, type ChatPrompt, type ResourceTarget } from "./ConversationalHubView";
 import { CourseDagView } from "./CourseDagView";
 import { PrintStudyPlan, StudyPlanList } from "./StudyPlanList";
 import { CommandSearchModal } from "./CommandSearchModal";
-import { StudentAuthModal } from "./StudentAuthModal";
 import { CompareContext, useComparePool } from "./CompareTray";
 import { AchievementContext, BookmarkContext, CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorPicker, Modal, type CorrectionTarget } from "./WorkspaceUI";
 
@@ -78,10 +78,6 @@ export function WorkspaceShell() {
   const [target, setTarget] = useState<ResourceTarget>();
   const [context, setContext] = useState("");
   const [correction, setCorrection] = useState<CorrectionTarget>();
-  const [authOpen, setAuthOpen] = useState(false);
-  const [student, setStudent] = useState<StudentAccount | null>(null);
-  const [loginMajor, setLoginMajor] = useState<string>();
-  const authRevision = useRef(0);
   const catalog = useRemote("majors-catalog", () => api.getMajorsCatalog());
   const profileMajor = catalog.data?.majors.find((row) => row.major_id === profile.major);
   const profileMajorName = profileMajor?.major_name ?? majorName(profile.major);
@@ -129,41 +125,19 @@ export function WorkspaceShell() {
   }, [bookmarks, unlockBadge]);
 
   useEffect(() => {
+    try {
+      window.sessionStorage.removeItem("soopath-student-session");
+      window.sessionStorage.removeItem("soopath-static-student-session");
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }, []);
+
+  useEffect(() => {
     if (process.env.NEXT_PUBLIC_STATIC_DEMO === "1") {
       staticDemoApi.prefetchIdle(profile.major);
     }
   }, [profile.major]);
-
-  useEffect(() => {
-    let active = true;
-    const revision = authRevision.current;
-    void api.studentAuth.me().then((account) => {
-      if (active && revision === authRevision.current) {
-        setPrivateStudent(account);
-        setStudent(account);
-      }
-    }).catch(() => {});
-    return () => { active = false; setPrivateStudent(null); };
-  }, []);
-
-  useEffect(() => {
-    if (!ready || !loginMajor || !catalog.data) return;
-    const major = catalog.data.majors.find((row) => row.major_id === loginMajor);
-    if (major && profile.major !== major.major_id) {
-      profileSession.current += 1;
-      setTarget(undefined);
-      saveProfile({ ...profile, major: major.major_id, grade: Math.min(profile.grade, undergraduateYears(major.duration_years)),
-        direction: undefined, interviewContext: undefined });
-    }
-    setLoginMajor(undefined);
-  }, [catalog.data, loginMajor, profile, ready, saveProfile]);
-
-  function updateStudent(account: StudentAccount | null, prioritize = false) {
-    authRevision.current += 1;
-    setPrivateStudent(account);
-    setStudent(account);
-    if (prioritize || !account) setLoginMajor(account?.major_id);
-  }
 
   function toggleBookmark(item: BookmarkItem) {
     if (!bookmarksReady) return;
@@ -196,7 +170,6 @@ export function WorkspaceShell() {
   }
 
   function changeMajor(major: string) {
-    setLoginMajor(undefined);
     const duration = catalog.data?.majors.find((row) => row.major_id === major)?.duration_years;
     applyProfile({ ...profile, major, grade: Math.min(profile.grade, undergraduateYears(duration)),
       direction: undefined, interviewContext: undefined });
@@ -261,10 +234,6 @@ export function WorkspaceShell() {
         {!counselor && <button type="button" className="studio-button profile-trigger" onClick={() => setEditProfile(true)}
           aria-label="切换学生画像" aria-haspopup="dialog"><GraduationCap size={17} className="shrink-0 text-lake" />
           <span>{grades[profile.grade - 1]} · {profileMajorName}</span><ChevronDown size={14} className="ml-auto shrink-0 text-ink-muted" />
-        </button>}
-        {!counselor && <button type="button" className="studio-button v9-student-trigger" aria-haspopup="dialog" onClick={() => setAuthOpen(true)}>
-          <UserRound size={16} className="shrink-0 text-lake" />
-          <span>{student ? [student.name, student.major_name, student.class_name].join(" · ") : "学号登录 / 导入名单"}</span>
         </button>}
         <div className="role-switch" role="group" aria-label="工作台权限视图">
           <button type="button" aria-pressed={!counselor} onClick={() => setCounselor(false)}>学生端</button>
@@ -337,7 +306,11 @@ export function WorkspaceShell() {
       </main>
     </div>
     <CommandSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openSearchResult} />
-    {!counselor && <StudentAuthModal open={authOpen} onClose={() => setAuthOpen(false)} student={student} onStudent={updateStudent} />}
+    <DongwuMascotPet onNavigate={(nextView) => {
+      setCounselor(false);
+      if (nextView === "companies") openResource({ view: "companies", id: "" });
+      else navigate(nextView);
+    }} />
     <footer className="workspace-footer">
       <span className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-pine" />{disclaimer}</span>
       <button type="button" className="text-link inline-flex shrink-0 items-center gap-1" onClick={() => setCorrection(blankTarget)}>

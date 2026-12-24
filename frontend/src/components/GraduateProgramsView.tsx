@@ -6,7 +6,7 @@ import { policyDisplayText } from "@/lib/policyNavigation";
 import { safeText, useDebounced, useRemote } from "@/lib/workspace";
 import type { GraduateProgramItem, GraduateProgramFilters } from "@/types/api";
 import { BulletList, Empty, External, Failure, Loading, Source, Tags } from "./WorkspaceUI";
-import { CatalogChips, CatalogFacts, useCatalogFocus, useCatalogMajorRank } from "./V9CatalogUI";
+import { CatalogGrid, CatalogChips, CatalogFacts, useCatalogFocus, useCatalogMajorRank } from "./V9CatalogUI";
 
 const degrees = [["", "全部"], ["学术学位", "学术学位"], ["专业学位", "专业学位"]] as const;
 const modes = [["", "全部"], ["全日制", "全日制"], ["非全日制", "非全日制"]] as const;
@@ -78,13 +78,15 @@ export function GraduateProgramsView({ majorId, majorName, initialId, initial408
     {(listing.error || full.error) && <Failure message={listing.error ?? full.error ?? ""} retry={listing.error ? listing.retry : full.retry} />}
     {listing.data && <p className="text-sm text-ink-secondary" role="status">共 {listing.data.total} 个方向</p>}
     {listing.data && !rows.length && <Empty>暂无匹配方向。可调整关键词或筛选条件。</Empty>}
-    <div className="v9-card-grid v9-resource-grid">{rows.map((row) => <ProgramCard key={row.program_id} row={row}
-      aligned={rank(row.related_undergrad_majors) > 0} officialUrl={base?.official_url} focused={focused === "graduate-" + row.program_id} />)}</div>
+    <CatalogGrid key={query} rows={rows} getId={(row) => row.program_id} initialId={initialId} label="方向" unit="个">
+      {(row) => <ProgramCard key={row.program_id} row={row}
+        aligned={rank(row.related_undergrad_majors) > 0} officialUrl={base?.official_url} focused={focused === "graduate-" + row.program_id} />}
+    </CatalogGrid>
   </section>;
 }
 
 function ProgramCard({ row, aligned, officialUrl, focused }: { row: GraduateProgramItem; aligned: boolean; officialUrl?: string; focused: boolean }) {
-  return <article className="studio-panel v8-panel v9-resource-card space-y-3 v8-anchor" tabIndex={-1} id={"graduate-" + row.program_id}>
+  return <article className="studio-panel v8-panel v9-resource-card space-y-3 v8-anchor" data-aligned={aligned ? "true" : undefined} tabIndex={-1} id={"graduate-" + row.program_id}>
     <header className="space-y-2">
       <div className="flex flex-wrap items-center gap-2"><span className="studio-tag studio-tag-lake">{row.program_code}</span>
         {aligned && <span className="studio-tag studio-tag-pine">本专业相关</span>}</div>
