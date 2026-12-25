@@ -1202,7 +1202,7 @@ export function HopeCornerModal({
                   {/* Su Xiaowu Companion + Direct Action Launchpad */}
                   <div className="jn-dark-card flex items-center gap-3">
                     <img
-                      src={assetUrl("/mascot/su-xiaowu-full.webp")}
+                      src={assetUrl("/mascot/su-xiaowu-full.webp?v=15")}
                       alt="东吴星穹守护灵苏小吴"
                       loading="lazy"
                       className="h-28 w-auto shrink-0 object-contain drop-shadow-[0_8px_16px_rgba(232,168,56,0.34)]"

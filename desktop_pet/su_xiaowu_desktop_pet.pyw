@@ -113,8 +113,9 @@ CANVAS_SIZE = (196, 204)
 PARTS = ("back_hair", "left_leg", "right_leg", "torso", "left_arm", "right_arm", "head", "ginkgo")
 # Sequence length and number of 33 ms ticks to hold each frame.
 ANIMATIONS = {
-    "idle": (6, 12), "idle_blink": (1, 4), "wave": (6, 3),
-    "walk_r": (8, 3), "drag": (6, 2), "jump": (4, 8),
+    "idle": (6, 9), "idle_blink": (1, 4), "wave": (6, 3),
+    "walk_r": (8, 3), "drag": (6, 2), "jump": (4, 7),
+    "spin": (6, 3), "eat": (6, 3), "cast": (6, 4),
     "happy": (6, 3), "poke": (6, 2), "dance": (8, 4),
     "study": (4, 15), "sleep": (4, 22),
 }
@@ -143,63 +144,77 @@ class Pose:
 def make_pose(action: str, index: int, full: bool) -> Pose:
     phase = math.tau * index / ANIMATIONS[action][0]
     beat, sway = math.sin(phase), math.cos(phase)
-    lag = math.sin(phase - 0.6)
-    k = 0.68 if full else 1.0
-    p = Pose(hair=3 * lag, leaf_x=5 * sway, leaf_y=8 * beat, leaf_angle=12 * beat)
+    lag = math.sin(phase - 0.55)
+    u = 1.4 if full else 1.0
+    p = Pose(hair=5 * lag, leaf_x=10 * sway * u, leaf_y=12 * beat * u, leaf_angle=16 * beat)
     if action in ("idle", "idle_blink"):
-        p.dy, p.head = -1 - 2 * beat, 2 * beat
-        p.left_arm, p.right_arm = (4 + 5 * beat) * k, (-4 + 6 * sway) * k
+        p.dy, p.head = -2 * u - 4 * beat * u, 5 * beat
+        p.left_arm, p.right_arm = 10 + 16 * beat, -8 + 14 * sway
+        p.left_leg, p.right_leg = 7 * sway, -7 * sway
     elif action == "wave":
-        p.dy, p.body, p.head = -3 * abs(beat), -2 + 2 * sway, 5 + 4 * beat
-        # The chibi hand is already up in the source artwork.
-        p.right_arm = -145 + 23 * beat if full else 7 + 18 * beat
-        p.left_arm, p.hair = (10 + 6 * sway) * k, 5 * lag
-        p.leaf_y, p.leaf_angle = -6 + 8 * sway, 18 * beat
+        p.dy, p.body, p.head = -5 * abs(beat) * u, -3 + 4 * sway, 8 + 6 * beat
+        p.left_arm, p.right_arm = 24 + 34 * beat, -12 + 16 * sway
+        p.left_leg, p.right_leg = 10 * sway, -10 * sway
+        p.hair, p.leaf_y, p.leaf_angle = 9 * lag, -10 * u + 12 * sway * u, 26 * beat
     elif action == "walk_r":
-        p.dy, p.body, p.head = -7 * abs(sway), 3 * beat, -5 * beat
-        p.left_leg, p.right_leg = 26 * beat * k, -26 * beat * k
-        p.left_lift, p.right_lift = 7 * max(0, sway), 7 * max(0, -sway)
-        p.left_arm, p.right_arm = -26 * k * beat, 23 * k * beat
-        p.hair, p.leaf_y = 7 * lag, -5 - 10 * abs(sway)
+        p.dy, p.body, p.head = -12 * abs(sway) * u, 5 * beat, -8 * beat
+        p.left_leg, p.right_leg = 36 * beat, -36 * beat
+        p.left_lift, p.right_lift = 14 * u * max(0, sway), 14 * u * max(0, -sway)
+        p.left_arm, p.right_arm = -34 * beat, 34 * beat
+        p.hair, p.leaf_y = 12 * lag, -8 * u - 14 * abs(sway) * u
     elif action == "drag":
-        p.dy, p.body, p.head = -8 + 3 * sway, 4 * beat, 6 * sway
-        p.left_leg, p.right_leg = 36 * k * beat, -36 * k * beat
-        p.left_lift, p.right_lift = 8 * max(0, beat), 8 * max(0, -beat)
-        p.left_arm, p.right_arm = (39 + 28 * beat) * k, (-29 + 26 * beat) * k
-        p.hair, p.leaf_y, p.leaf_angle = 10 * lag, -16 + 6 * sway, 28 * beat
+        p.dy, p.body, p.head = -12 * u + 4 * sway * u, 6 * beat, 9 * sway
+        p.left_leg, p.right_leg = 44 * beat, -44 * beat
+        p.left_lift, p.right_lift = 14 * u * max(0, beat), 14 * u * max(0, -beat)
+        p.left_arm, p.right_arm = 32 + 38 * beat, -32 + 38 * beat
+        p.hair, p.leaf_y, p.leaf_angle = 16 * lag, -20 * u + 8 * sway * u, 34 * beat
     elif action == "jump":
         lift = (0.45, 1, 0.85, 0.25)[index]
-        p.dy, p.head, p.hair = -14 * lift, -6 * lift, 9 * lift
-        p.left_arm, p.right_arm = (12 if full else 112) * lift, (-138 if full else 12) * lift
-        p.left_leg, p.right_leg = 24 * k * lift, -24 * k * lift
-        p.leaf_x, p.leaf_y, p.leaf_angle = 14 * sway, -24 * lift, 35 * beat
+        p.dy, p.head, p.hair = -28 * lift * u, -8 * lift, 16 * lift
+        p.left_arm, p.right_arm = 48 * lift, -48 * lift
+        p.left_leg, p.right_leg = 34 * lift, -34 * lift
+        p.leaf_x, p.leaf_y, p.leaf_angle = 18 * sway * u, -34 * lift * u, 38 * beat
+    elif action == "spin":
+        frac = index / ANIMATIONS["spin"][0]
+        arc = math.sin(frac * math.pi)
+        p.dy, p.body, p.head = -32 * arc * u, frac * 360, 10 * beat
+        p.left_arm, p.right_arm = 44, -44
+        p.left_leg, p.right_leg = 28, -28
+        p.leaf_x, p.leaf_y, p.leaf_angle = 26 * sway * u, -18 * arc * u, frac * 360
+    elif action == "eat":
+        p.dy, p.body, p.head, p.nod = -5 * abs(beat) * u, 4 * sway, 8 * sway, 5 * beat * u
+        p.left_arm, p.right_arm = -18 + 16 * beat, 18 - 16 * beat
+        p.left_leg, p.right_leg = 12 * sway, -12 * sway
+        p.leaf_x, p.leaf_y = 14 * sway * u, -10 * u + 10 * beat * u
+    elif action == "cast":
+        p.dy, p.body, p.head = (-18 + 8 * beat) * u, 5 * sway, -6 + 6 * beat
+        p.left_arm, p.right_arm = 38 + 14 * beat, -38 - 14 * beat
+        p.left_leg, p.right_leg = 14 + 14 * beat, -14 - 14 * beat
+        p.hair, p.leaf_x, p.leaf_y, p.leaf_angle = 14 + 10 * beat, 36 * sway * u, (-14 + 20 * beat) * u, math.degrees(phase)
     elif action == "happy":
-        p.dy, p.body, p.head = -8 * abs(beat), 4 * beat, 8 * beat
-        p.left_arm, p.right_arm = (26 + 24 * beat) * k, (-18 - 22 * beat) * k
-        p.left_leg, p.right_leg = 9 * k * beat, -9 * k * beat
-        p.hair = 9 * lag
-        p.leaf_x, p.leaf_y, p.leaf_angle = 18 * sway, -12 + 14 * beat, math.degrees(phase)
+        p.dy, p.body, p.head = -12 * abs(beat) * u, 6 * beat, 11 * beat
+        p.left_arm, p.right_arm = 24 + 32 * beat, -24 - 32 * beat
+        p.left_leg, p.right_leg = 22 * beat, -22 * beat
+        p.hair = 14 * lag
+        p.leaf_x, p.leaf_y, p.leaf_angle = 22 * sway * u, -14 * u + 16 * beat * u, math.degrees(phase)
     elif action == "poke":
-        p.dy, p.body, p.head = -6 * abs(beat), 8 * beat, -12 * beat
-        p.left_arm, p.right_arm = (-12 + 18 * beat) * k, (18 - 19 * beat) * k
-        p.left_leg, p.right_leg = 14 * beat * k, -14 * beat * k
-        p.hair, p.leaf_y, p.leaf_angle = 11 * lag, -12 + 4 * sway, 30 * beat
+        p.dy, p.body, p.head = -10 * abs(beat) * u, 11 * beat, -14 * beat
+        p.left_arm, p.right_arm = 28 + 34 * beat, -24 - 34 * beat
+        p.left_leg, p.right_leg = 26 * beat, -26 * beat
+        p.hair, p.leaf_y, p.leaf_angle = 16 * lag, -14 * u + 6 * sway * u, 36 * beat
     elif action == "dance":
-        p.dy, p.body, p.head = -10 * abs(sway), 7 * beat, -10 * beat
-        if full:
-            p.left_arm, p.right_arm = -34 + 43 * beat, -78 + 58 * beat
-        else:
-            p.left_arm, p.right_arm = 40 + 45 * beat, -12 + 32 * beat
-        p.left_leg, p.right_leg = 24 * beat * k, -24 * beat * k
-        p.left_lift, p.right_lift = 10 * max(0, beat), 10 * max(0, -beat)
-        p.hair, p.leaf_x, p.leaf_angle = 11 * lag, 16 * sway, 28 * beat
+        p.dy, p.body, p.head = -16 * abs(sway) * u, 10 * beat, -12 * beat
+        p.left_arm, p.right_arm = 22 + 42 * beat, -22 + 42 * beat
+        p.left_leg, p.right_leg = 34 * beat, -34 * beat
+        p.left_lift, p.right_lift = 14 * u * max(0, beat), 14 * u * max(0, -beat)
+        p.hair, p.leaf_x, p.leaf_angle = 16 * lag, 24 * sway * u, 38 * beat
     elif action == "study":
-        p.body, p.head, p.nod = -2, -5 + 4 * beat, 3 + 3 * beat
-        p.left_arm, p.right_arm = -6 * k, (16 + 5 * sway) * k
+        p.body, p.head, p.nod = -3, -6 + 6 * beat, 4 * u + 3 * beat * u
+        p.left_arm, p.right_arm = 14 + 12 * sway, -8 + 10 * beat
     elif action == "sleep":
-        p.body, p.head, p.nod = -4, -12 + 4 * beat, 7 + 2 * beat
-        p.left_arm, p.right_arm = -9 * k, (20 + 3 * beat) * k
-        p.hair, p.leaf_y = -6 + 2 * lag, 12 + 4 * beat
+        p.body, p.head, p.nod = -6, -14 + 5 * beat, 9 * u + 3 * beat * u
+        p.left_arm, p.right_arm = -20 + 6 * beat, 20 - 6 * beat
+        p.hair, p.leaf_y = -8 + 3 * lag, 16 * u + 6 * beat * u
     return p
 
 
@@ -216,15 +231,15 @@ def expressive_head(head: Image.Image, rig: dict, expression: str) -> Image.Imag
         draw.ellipse((x - rx, y - ry, x + rx, y + ry), fill=fill)
         return x, y
 
-    if expression in ("idle_blink", "happy", "sleep"):
+    if expression in ("idle_blink", "happy", "sleep", "eat", "dance"):
         for eye in rig["eyes"].values():
             x, y = ellipse(eye, skin)
             rx = eye["rx"] * 0.7
-            bend = {"idle_blink": 0.16, "happy": -0.52, "sleep": 0.4}[expression] * eye["ry"]
+            bend = {"idle_blink": 0.16, "happy": -0.52, "eat": -0.52, "dance": -0.52, "sleep": 0.4}[expression] * eye["ry"]
             points = [(x + rx * i / 10, y + 2 + bend * (1 - (i / 10) ** 2)) for i in range(-10, 11)]
             draw.line(points, fill="#4A2622", width=4, joint="curve")
 
-    if expression in ("drag", "poke", "sleep", "wave"):
+    if expression in ("drag", "poke", "sleep", "wave", "eat"):
         mouth = rig["mouth"]
         x, y = ellipse(mouth, skin)
         if expression == "wave":
@@ -232,7 +247,7 @@ def expressive_head(head: Image.Image, rig: dict, expression: str) -> Image.Imag
         else:
             r = mouth["ry"] * (0.55 if expression == "sleep" else 0.78)
             draw.ellipse((x - r, y - r, x + r, y + r), fill="#EF8893", outline="#5F302C", width=2)
-    if expression in ("happy", "poke"):
+    if expression in ("happy", "poke", "eat", "dance"):
         for cheek in rig["cheeks"].values():
             ellipse(cheek, "#FFABB2")
     return result
@@ -246,7 +261,7 @@ class PetRig:
             with Image.open(directory / f"{name}.webp") as part:
                 self.images[name] = part.convert("RGBA")
         self.heads = {expr: expressive_head(self.images["head"], self.data, expr)
-                      for expr in ("idle_blink", "happy", "sleep", "drag", "poke", "wave")}
+                      for expr in ("idle_blink", "happy", "sleep", "drag", "poke", "wave", "eat", "dance")}
 
     def render(self, action: str, pose: Pose, height: int) -> Image.Image:
         # Compose at source resolution, leaving room beyond the original cutouts.
@@ -569,19 +584,22 @@ class SuXiaowuDesktopPet:
                 pass
         menu = tk.Menu(self.root, tearoff=0, bg="#FFFEFA", fg="#192432", activebackground="#FAF0F1", activeforeground="#8E1F32", font=("Microsoft YaHei UI", 9))
         self.popup_menu = menu
-        menu.add_command(label="🔥 打开「希望角」高燃影院", command=lambda: webbrowser.open(HOPE_URL))
+        menu.add_command(label="🔥 打开「希望角」东吴燃志殿", command=lambda: webbrowser.open(HOPE_URL))
         menu.add_command(label="🏛️ 打开东吴学途参谋主页", command=lambda: webbrowser.open(APP_URL))
         menu.add_command(label="📜 抽一支东吴今日运势签", command=self.draw_fortune)
         menu.add_separator()
+        menu.add_command(label="🍡 投喂姑苏桂花糕", command=lambda: (self.play("eat", 60), self.say("嚼嚼嚼～姑苏桂花糕好香！元气满格啦！")))
+        menu.add_command(label="✨ 释放东吴星穹守护法阵", command=lambda: (self.play("cast", 72), self.say("以百年东吴之名——展开星穹守护法阵！")))
+        menu.add_command(label="🤸 360° 轻功旋转空翻", command=lambda: (self.play("spin", 36), self.say("看我的 360° 星穹旋转空翻！")))
         menu.add_command(label="⏸️ 暂停桌面漫步" if self.action == "walk" else "🚶 开启桌面漫步巡游", command=self.toggle_walk)
-        menu.add_command(label="👋 招手打招呼", command=lambda: self.play("wave", 54))
-        menu.add_command(label="💃 东吴元气加油舞", command=lambda: self.play("dance", 96))
+        menu.add_command(label="👋 挥舞广袖打招呼", command=lambda: self.play("wave", 54))
+        menu.add_command(label="💃 东吴星穹应援舞", command=lambda: self.play("dance", 96))
         menu.add_command(label="✨ 轻功跳跃 · 撒银杏叶", command=self.do_jump)
         menu.add_command(label="💖 摸摸头 · 元气互动", command=self.do_happy)
         menu.add_command(label="⏹️ 结束 25 分钟自习" if self.pomodoro_sec else "🍅 开启 25 分钟东吴专注自习", command=self.toggle_study)
         menu.add_command(label="☀️ 叫醒苏小吴" if self.action == "sleep" else "😴 打个小盹（Zzz）", command=self.toggle_sleep)
         menu.add_separator()
-        menu.add_command(label=f"🪄 切换形态（当前：{'Q版' if self.sprite_form == 'chibi' else '星穹立绘'}）", command=self.toggle_form)
+        menu.add_command(label=f"🪄 切换形态（当前：{'星穹Q版' if self.sprite_form == 'chibi' else '星穹立绘'}）", command=self.toggle_form)
         menu.add_command(label="🔍 切换桌宠大小（小 / 中 / 大）", command=self.cycle_size)
         menu.add_command(label=f"🧲 重力落回任务栏：{'已开启' if self.gravity_enabled else '已关闭'}", command=self.toggle_gravity)
         menu.add_command(label=f"📌 窗口始终置顶：{'已开启' if self.topmost else '已关闭'}", command=self.toggle_topmost)
