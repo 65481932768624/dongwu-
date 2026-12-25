@@ -88,7 +88,7 @@ def extend_leg_top(leg_rgba: np.ndarray, sample_y: int, extend_px: int = 22) -> 
         if ty < 0:
             break
         row_copy = base_row.copy()
-        shade = max(0.80, 1.0 - dy * 0.011)
+        shade = 1.0 if dy <= 6 else max(0.84, 1.0 - (dy - 6) * 0.008)
         row_copy[:, :3] = np.clip(row_copy[:, :3].astype(np.float32) * shade, 0, 255).astype(np.uint8)
         if dy > extend_px - 3:
             fade = (extend_px - dy + 1) / 4.0
@@ -140,206 +140,116 @@ def crop_part_with_meta(part_rgba: np.ndarray, pivot_xy: tuple[float, float], pa
     }
 
 
-def build_chibi_rig() -> dict:
-    src_path = MASCOT_DIR / "su-xiaowu-chibi.webp"
-    rgba = np.array(Image.open(src_path).convert("RGBA"))
-    h, w, _ = rgba.shape  # 360 x 240
-    alpha = rgba[:, :, 3]
-
-    # Connected component #2: floating ginkgo sprite
-    num_labels, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 20).astype(np.uint8))
-    ginkgo_label = None
-    for i in range(1, num_labels):
-        x, y, bw, bh, area = stats[i]
-        if x > 170 and y < 120 and area > 500:
-            ginkgo_label = i
-            break
-    ginkgo_mask = ((labels == ginkgo_label).astype(np.uint8) * 255) if ginkgo_label else np.zeros((h, w), np.uint8)
-    body_rgba = rgba.copy()
-    body_rgba[ginkgo_mask > 0] = 0
-    cls = classify_pixels(body_rgba)
-
-    # 1. Pure Legs (cut strictly below skirt lace y=284, extend pure skin 22px upward behind skirt)
-    left_leg_poly = poly_mask((h, w), [(64, 283), (108, 283), (108, 359), (60, 359)])
-    right_leg_poly = poly_mask((h, w), [(108, 283), (156, 283), (156, 359), (108, 359)])
-    left_leg_part = extend_leg_top(extract_part(body_rgba, (left_leg_poly > 0).astype(np.float32)), sample_y=284, extend_px=22)
-    right_leg_part = extend_leg_top(extract_part(body_rgba, (right_leg_poly > 0).astype(np.float32)), sample_y=284, extend_px=22)
-
-    # 2. Left Arm (white puff sleeve + little hand + left white/gold ginkgo ribbon; ZERO skirt edge or dark hair)
-    left_arm_zone = poly_mask(
-        (h, w),
-        [
-            (72, 178),
-            (78, 198),
-            (69, 212),
-            (54, 232),
-            (46, 260),
-            (42, 308),
-            (8, 305),
-            (8, 234),
-            (36, 212),
-            (54, 184),
-        ],
-    )
-    # Keep bright sleeve + skin + ribbon + small dark outline pixels directly adjacent to bright sleeve
-    light_l = cv2.bitwise_and(left_arm_zone, cls["light_sleeve_skin"])
-    # Dilate by 2px to capture clean brown-gray ink outlines of hand/sleeve/ribbon without grabbing hair/skirt
-    light_l_outline = cv2.bitwise_and(
-        cv2.dilate(light_l, np.ones((5, 5), np.uint8)),
-        cv2.bitwise_and(left_arm_zone, cls["fg"]),
-    )
-    # Add small red upper sleeve cap around shoulder only
-    left_cap = poly_mask((h, w), [(62, 178), (78, 182), (76, 198), (58, 198)])
-    left_arm_mask = cv2.bitwise_or(light_l_outline, cv2.bitwise_and(left_cap, cls["fg"]))
-    # Strictly exclude red skirt fold below y=214, x>50
-    skirt_guard_l = poly_mask((h, w), [(52, 212), (85, 212), (85, 285), (42, 275)])
-    left_arm_mask = cv2.bitwise_and(left_arm_mask, cv2.bitwise_not(cv2.bitwise_and(skirt_guard_l, cls["red_cloth"])))
-    left_arm_mask = keep_large_components(cv2.morphologyEx(left_arm_mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), min_area=120)
-
-    # 3. Right Arm (raised waving hand + white sleeve + right translucent ginkgo ribbon; ZERO hair strands!)
-    right_arm_zone = poly_mask(
-        (h, w),
-        [
-            (142, 166),
-            (168, 120),
-            (208, 120),
-            (206, 152),
-            (184, 166),
-            (182, 186),
-            (210, 248),
-            (204, 286),
-            (172, 286),
-            (166, 240),
-            (146, 206),
-            (140, 188),
-        ],
-    )
-    light_r = cv2.bitwise_and(right_arm_zone, cls["light_sleeve_skin"])
-    # Capture crisp 1px outlines around bright hand, sleeve, and ribbon without pulling neighboring hair strands
-    right_arm_mask = cv2.bitwise_and(
-        cv2.dilate(light_r, np.ones((3, 3), np.uint8)),
-        cv2.bitwise_and(right_arm_zone, cls["fg"]),
-    )
-    # Remove any dark hair pixels near wrist/hand/ribbon
-    hair_strip_r = poly_mask((h, w), [(146, 118), (212, 118), (212, 232), (146, 232)])
-    right_arm_mask = cv2.bitwise_and(right_arm_mask, cv2.bitwise_not(cv2.bitwise_and(hair_strip_r, cls["dark_hair"])))
-    right_arm_mask = keep_large_components(cv2.morphologyEx(right_arm_mask, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8)), min_area=180)
-
-    left_arm_part = extract_part(body_rgba, feather_mask(left_arm_mask, 3))
-    right_arm_part = extract_part(body_rgba, feather_mask(right_arm_mask, 3))
-
-    # 4. Head (pure head + face + chin + hair ornaments; crisp chin cut, pivot at neck 106,162)
-    head_poly = poly_mask(
-        (h, w),
-        [
-            (0, 0),
-            (239, 0),
-            (239, 116),
-            (172, 124),
-            (160, 152),
-            (142, 165),
-            (106, 170),
-            (72, 165),
-            (54, 152),
-            (38, 144),
-            (0, 140),
-        ],
-    )
-    head_mask = cv2.bitwise_and(head_poly, cv2.bitwise_not(right_arm_mask))
-    head_part = extract_part(body_rgba, feather_mask(head_mask, 3))
-
-    # 5. Torso (clean dress + lace collar + bow + skirt; remove white sleeve ghosts completely!)
-    torso_poly = poly_mask(
-        (h, w),
-        [
-            (70, 158),
-            (144, 158),
-            (146, 198),
-            (166, 242),
-            (174, 276),
-            (158, 289),
-            (56, 289),
-            (42, 272),
-            (58, 224),
-            (68, 190),
-        ],
-    )
-    legs_cut = poly_mask((h, w), [(0, 286), (239, 286), (239, 359), (0, 359)])
-    # Carve out both white sleeves cleanly outside the red dress core (x < 78 or x > 136)
-    outer_l_cut = cv2.bitwise_and(left_arm_mask, poly_mask((h, w), [(0, 150), (77, 150), (77, 232), (48, 310), (0, 310)]))
-    outer_r_cut = cv2.bitwise_and(right_arm_mask, poly_mask((h, w), [(137, 120), (239, 120), (239, 310), (150, 310)]))
-    torso_mask = cv2.bitwise_and(torso_poly, cv2.bitwise_not(legs_cut))
-    torso_mask = cv2.bitwise_and(torso_mask, cv2.bitwise_not(outer_l_cut))
-    torso_mask = cv2.bitwise_and(torso_mask, cv2.bitwise_not(outer_r_cut))
-    torso_part = extract_part(body_rgba, feather_mask(torso_mask, 3))
-
-    # 6. Back Hair ONLY (strictly dark/crimson hair below y=132, ZERO face pixels, softly filled behind sleeves!)
-    back_hair_zone = poly_mask((h, w), [(0, 132), (218, 132), (218, 236), (0, 236)])
-    # Exclude the face oval completely so rotating head NEVER reveals a ghost face!
-    face_exclude = poly_mask((h, w), [(54, 128), (154, 128), (154, 168), (54, 168)])
-    back_hair_mask = cv2.bitwise_and(back_hair_zone, cls["dark_hair"])
-    back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(face_exclude))
-    back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(torso_mask))
-    back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(right_arm_mask))
-    back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(left_arm_mask))
-    # Bridge small gap behind sleeves with dark hair color so raising/swinging arms doesn't expose empty white holes
-    back_hair_part = extract_part(body_rgba, feather_mask(back_hair_mask, 3))
-    # Fill behind-shoulder hair bridge behind upper-right and upper-left sleeve
-    hair_bridge_mask = cv2.bitwise_and(
-        cv2.morphologyEx(back_hair_mask, cv2.MORPH_CLOSE, np.ones((17, 17), np.uint8)),
-        cv2.bitwise_not(back_hair_mask),
-    )
-    hair_bridge_mask = cv2.bitwise_and(hair_bridge_mask, poly_mask((h, w), [(20, 152), (186, 152), (186, 212), (20, 212)]))
-    hair_bridge_mask = cv2.bitwise_and(hair_bridge_mask, cv2.bitwise_not(face_exclude))
-    # Paint dark charcoal-burgundy hair fill into bridge holes
-    bridge_ys, bridge_xs = np.where(hair_bridge_mask > 0)
-    if len(bridge_xs) > 0:
-        # Vertical gradient from dark charcoal (#312B30) at top to burgundy (#6C2A35) at bottom
-        for y, x in zip(bridge_ys, bridge_xs):
-            t = np.clip((y - 165.0) / 48.0, 0.0, 1.0)
-            r_c = int(48 * (1 - t) + 108 * t)
-            g_c = int(42 * (1 - t) + 42 * t)
-            b_c = int(48 * (1 - t) + 52 * t)
-            back_hair_part[y, x] = (r_c, g_c, b_c, 255)
-
-    ginkgo_part = extract_part(rgba, (ginkgo_mask > 0).astype(np.float32))
-
-    cheek_patch = rgba[136:146, 86:96, :3]
-    skin_rgb = [int(np.median(cheek_patch[:, :, c])) for c in range(3)]
-
-    parts = {
-        "back_hair": (back_hair_part, (106.0, 152.0)),
-        "left_leg": (left_leg_part, (89.0, 282.0)),
-        "right_leg": (right_leg_part, (124.0, 282.0)),
-        "torso": (torso_part, (106.0, 224.0)),
-        "left_arm": (left_arm_part, (70.0, 186.0)),
-        "right_arm": (right_arm_part, (146.0, 178.0)),
-        "head": (head_part, (106.0, 162.0)),
-        "ginkgo": (ginkgo_part, (209.0, 88.0)),
-    }
-
+def build_chibi_rig(full_rig: dict) -> dict:
+    """Build a harmonious 4.1-head petite cute chibi (轻Q萌版) & 8-part rig directly from Candidate C's full rig."""
+    full_dir = RIG_ROOT / "full"
     out_dir = RIG_ROOT / "chibi"
     out_dir.mkdir(parents=True, exist_ok=True)
-    meta_parts = {}
-    for name, (arr, piv) in parts.items():
-        crop_img, m = crop_part_with_meta(arr, piv)
-        crop_img.save(out_dir / f"{name}.webp", "WEBP", quality=94, method=6)
-        meta_parts[name] = m
+
+    # Target harmonious 4.1-head proportion (360 x 480):
+    # - Head: 0.80x width x 0.78x height (~112x105) — cute & slightly rounder, NEVER bobblehead!
+    # - Body (torso, arms, legs): uniform 0.72x width x 0.56x height so every seam aligns sub-pixel cleanly.
+    # - Back hair: 0.76x width x 0.60x height to flow seamlessly behind the softly feathered head hair.
+    cw, ch = 360, 480
+    old_nx, old_ny = 222.0, 122.0
+    new_nx, new_ny = 180.0, 126.0
+
+    part_scales: dict[str, tuple[float, float]] = {
+        "head": (0.80, 0.78),
+        "back_hair": (0.72, 0.56),
+        "torso": (0.72, 0.56),
+        "left_arm": (0.72, 0.56),
+        "right_arm": (0.72, 0.56),
+        "left_leg": (0.72, 0.56),
+        "right_leg": (0.72, 0.56),
+        "ginkgo": (0.78, 0.78),
+    }
+
+    def map_pt(x: float, y: float, sx: float, sy: float) -> tuple[float, float]:
+        return (new_nx + (x - old_nx) * sx, new_ny + (y - old_ny) * sy)
+
+    meta_parts: dict[str, dict] = {}
+    canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    draw_order = ["back_hair", "left_leg", "right_leg", "torso", "left_arm", "right_arm", "head", "ginkgo"]
+
+    for name in draw_order:
+        fm = full_rig["parts"][name]
+        sx, sy = part_scales[name]
+        src_img = Image.open(full_dir / f"{name}.webp").convert("RGBA")
+        nw = max(4, int(round(src_img.width * sx)))
+        nh = max(4, int(round(src_img.height * sy)))
+        resized = src_img.resize((nw, nh), Image.Resampling.LANCZOS)
+
+        # Softly taper the outer bottom hair corners on `head` so there is zero flat-cut hair shelf
+        if name == "head":
+            arr = np.array(resized, dtype=np.float32)
+            hh, ww, _ = arr.shape
+            yy, xx = np.mgrid[0:hh, 0:ww]
+            cx_local = (old_nx - fm["x"]) * sx
+            # Only fade outer side hair below the crimson earrings (keep neck/chin center 100% opaque)
+            outer_side = np.clip((np.abs(xx - cx_local) - ww * 0.24) / (ww * 0.14), 0.0, 1.0)
+            low_fade = np.clip((yy - hh * 0.76) / (hh * 0.22), 0.0, 1.0)
+            taper = 1.0 - outer_side * low_fade * 0.88
+            arr[:, :, 3] = np.clip(arr[:, :, 3] * taper, 0, 255)
+            resized = Image.fromarray(arr.astype(np.uint8), mode="RGBA")
+
+        if name == "ginkgo":
+            # Keep floating starlight spirit gracefully beside her outstretched hand
+            piv_x, piv_y = 66.0, 114.0
+            px_local = (fm["pivotX"] - fm["x"]) * sx
+            py_local = (fm["pivotY"] - fm["y"]) * sy
+            x0 = int(round(piv_x - px_local))
+            y0 = int(round(piv_y - py_local))
+        else:
+            piv_x, piv_y = map_pt(fm["pivotX"], fm["pivotY"], sx, sy)
+            # Keep body parts anchored tightly at the neck joint
+            if name == "head":
+                piv_x, piv_y = new_nx, new_ny + 2.0
+            elif name == "back_hair":
+                piv_x, piv_y = new_nx, new_ny
+            x0 = int(round(piv_x - (fm["pivotX"] - fm["x"]) * sx))
+            y0 = int(round(piv_y - (fm["pivotY"] - fm["y"]) * sy))
+            if name in ("left_leg", "right_leg"):
+                y0 -= 2
+                piv_y -= 2.0
+
+        resized.save(out_dir / f"{name}.webp", "WEBP", quality=94, method=6)
+        meta_parts[name] = {
+            "x": x0,
+            "y": y0,
+            "w": nw,
+            "h": nh,
+            "pivotX": round(piv_x, 1),
+            "pivotY": round(piv_y, 1),
+        }
+        canvas.alpha_composite(resized, (x0, y0))
+
+    canvas.save(MASCOT_DIR / "su-xiaowu-chibi.webp", "WEBP", quality=94, method=6)
+
+    hsx, hsy = part_scales["head"]
+    def map_head_feature(feat: dict) -> dict:
+        nx, ny = map_pt(feat["cx"], feat["cy"], hsx, hsy)
+        return {
+            "cx": round(nx, 1),
+            "cy": round(ny + 2.0, 1),
+            "rx": round(feat["rx"] * hsx, 1),
+            "ry": round(feat["ry"] * hsy, 1),
+        }
 
     rig_meta = {
         "form": "chibi",
-        "width": w,
-        "height": h,
-        "skinColor": f"rgb({skin_rgb[0]},{skin_rgb[1]},{skin_rgb[2]})",
+        "width": cw,
+        "height": ch,
+        "skinColor": full_rig["skinColor"],
         "eyes": {
-            "left": {"cx": 76.5, "cy": 124.5, "rx": 16.5, "ry": 14.5},
-            "right": {"cx": 129.5, "cy": 120.5, "rx": 15.5, "ry": 14.5},
+            "left": map_head_feature(full_rig["eyes"]["left"]),
+            "right": map_head_feature(full_rig["eyes"]["right"]),
         },
         "cheeks": {
-            "left": {"cx": 67.0, "cy": 140.0, "rx": 10.5, "ry": 5.5},
-            "right": {"cx": 136.5, "cy": 137.0, "rx": 10.5, "ry": 5.5},
+            "left": map_head_feature(full_rig["cheeks"]["left"]),
+            "right": map_head_feature(full_rig["cheeks"]["right"]),
         },
-        "mouth": {"cx": 106.0, "cy": 146.5, "rx": 12.0, "ry": 8.5},
+        "mouth": map_head_feature(full_rig["mouth"]),
         "parts": meta_parts,
     }
     (out_dir / "rig.json").write_text(json.dumps(rig_meta, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -366,11 +276,17 @@ def build_full_rig() -> dict:
     body_rgba = rgba.copy()
     body_rgba[ginkgo_mask > 0] = 0
 
-    # 1. Articulated Legs (pure calf + white-gold heels below skirt hem, zero crimson skirt hem or overlap)
-    left_leg_poly = poly_mask((h, w), [(204, 560), (235, 560), (232, 638), (226, 718), (174, 718), (186, 636)])
+    # 1. Articulated Legs (pure calf + white-gold heels below skirt hem, zero crimson skirt lining!)
+    left_leg_poly = poly_mask((h, w), [(208, 560), (235, 560), (232, 638), (226, 718), (174, 718), (186, 636), (206, 594)])
     right_leg_poly = poly_mask((h, w), [(236, 578), (288, 578), (284, 692), (228, 692)])
-    left_leg_part = extend_leg_top(extract_part(body_rgba, (left_leg_poly > 0).astype(np.float32)), sample_y=566, extend_px=34)
-    right_leg_part = extend_leg_top(extract_part(body_rgba, (right_leg_poly > 0).astype(np.float32)), sample_y=582, extend_px=34)
+    # Remove any dark crimson skirt lining pixels along the upper shin before extending skin upward
+    rgb_full = body_rgba[:, :, :3].astype(np.float32)
+    crimson_lining = (body_rgba[:, :, 3] > 20) & (rgb_full[:, :, 0] < 190) & (rgb_full[:, :, 1] < 125)
+    upper_shin_band = poly_mask((h, w), [(170, 550), (295, 550), (295, 615), (170, 615)]) > 0
+    left_leg_clean = cv2.bitwise_and(left_leg_poly, np.where(crimson_lining & upper_shin_band, 0, 255).astype(np.uint8))
+    right_leg_clean = cv2.bitwise_and(right_leg_poly, np.where(crimson_lining & upper_shin_band, 0, 255).astype(np.uint8))
+    left_leg_part = extend_leg_top(extract_part(body_rgba, (left_leg_clean > 0).astype(np.float32)), sample_y=566, extend_px=34)
+    right_leg_part = extend_leg_top(extract_part(body_rgba, (right_leg_clean > 0).astype(np.float32)), sample_y=582, extend_px=34)
 
     # 2. Left Arm + Flowing Left Silk Sleeve (viewer's left, pivot at shoulder 160, 184)
     left_arm_zone = poly_mask(
@@ -647,7 +563,7 @@ def create_audit_sheets(chibi_rig: dict, full_rig: dict) -> None:
 
 
 if __name__ == "__main__":
-    c_rig = build_chibi_rig()
     f_rig = build_full_rig()
+    c_rig = build_chibi_rig(f_rig)
     create_audit_sheets(c_rig, f_rig)
-    print("Built v2 clean chibi & full articulated rigs!")
+    print("Built clean Candidate C full & harmonious 4.1-head chibi articulated rigs!")

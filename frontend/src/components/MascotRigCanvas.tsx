@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const MASCOT_ASSET_VER = "15";
+const MASCOT_ASSET_VER = "16";
 
 function assetUrl(path: string) {
   const prefix = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
@@ -63,31 +63,31 @@ interface RigMeta {
   parts: Record<PartName, PartRect>;
 }
 
-// Candidate C (White-Gold Dongwu Starlight Spirit) matching Chibi & Full 8-part rig metadata
+// Candidate C (White-Gold Dongwu Starlight Spirit) matching 4.1-head Petite Chibi & Full 8-part rig metadata
 const RIG_DATA: Record<"chibi" | "full", RigMeta> = {
   chibi: {
     form: "chibi",
-    width: 340,
-    height: 420,
+    width: 360,
+    height: 480,
     skinColor: "rgb(252,233,220)",
     eyes: {
-      left: { cx: 150.8, cy: 111.1, rx: 17.0, ry: 11.1 },
-      right: { cx: 193.7, cy: 106.8, rx: 17.0, ry: 11.1 },
+      left: { cx: 164.0, cy: 96.4, rx: 12.8, ry: 8.2 },
+      right: { cx: 196.4, cy: 93.3, rx: 12.8, ry: 8.2 },
     },
     cheeks: {
-      left: { cx: 146.6, cy: 124.3, rx: 11.7, ry: 5.3 },
-      right: { cx: 197.4, cy: 120.6, rx: 11.7, ry: 5.3 },
+      left: { cx: 160.8, cy: 106.2, rx: 8.8, ry: 3.9 },
+      right: { cx: 199.2, cy: 103.4, rx: 8.8, ry: 3.9 },
     },
-    mouth: { cx: 173.6, cy: 134.4, rx: 10.6, ry: 5.8 },
+    mouth: { cx: 181.2, cy: 113.6, rx: 8.0, ry: 4.3 },
     parts: {
-      back_hair: { x: 64, y: 131, w: 250, h: 156, pivotX: 172.0, pivotY: 152.0 },
-      left_leg: { x: 147, y: 321, w: 34, h: 82, pivotX: 168.6, pivotY: 334.5 },
-      right_leg: { x: 178, y: 332, w: 27, h: 55, pivotX: 189.9, pivotY: 342.0 },
-      torso: { x: 68, y: 149, w: 222, h: 231, pivotX: 172.0, pivotY: 232.0 },
-      left_arm: { x: 47, y: 157, w: 97, h: 141, pivotX: 137.3, pivotY: 176.6 },
-      right_arm: { x: 201, y: 169, w: 96, h: 129, pivotX: 209.0, pivotY: 178.2 },
-      head: { x: 115, y: 29, w: 148, h: 142, pivotX: 172.0, pivotY: 154.0 },
-      ginkgo: { x: 23, y: 74, w: 66, h: 70, pivotX: 56.0, pivotY: 108.0 },
+      back_hair: { x: 66, y: 110, w: 264, h: 122, pivotX: 180.0, pivotY: 126.0 },
+      left_leg: { x: 148, y: 352, w: 43, h: 104, pivotX: 175.7, pivotY: 369.3 },
+      right_leg: { x: 188, y: 361, w: 35, h: 76, pivotX: 203.0, pivotY: 379.4 },
+      torso: { x: 46, y: 124, w: 286, h: 309, pivotX: 180.0, pivotY: 234.6 },
+      left_arm: { x: 23, y: 138, w: 121, h: 165, pivotX: 135.4, pivotY: 160.7 },
+      right_arm: { x: 218, y: 152, w: 119, h: 151, pivotX: 227.5, pivotY: 163.0 },
+      head: { x: 137, y: 36, w: 112, h: 105, pivotX: 180.0, pivotY: 128.0 },
+      ginkgo: { x: 36, y: 83, w: 60, h: 63, pivotX: 66.0, pivotY: 114.0 },
     },
   },
   full: {
@@ -107,7 +107,7 @@ const RIG_DATA: Record<"chibi" | "full", RigMeta> = {
     parts: {
       back_hair: { x: 63, y: 93, w: 367, h: 217, pivotX: 222.0, pivotY: 122.0 },
       left_leg: { x: 178, y: 530, w: 60, h: 186, pivotX: 216.0, pivotY: 560.0 },
-      right_leg: { x: 233, y: 556, w: 48, h: 126, pivotX: 254.0, pivotY: 578.0 },
+      right_leg: { x: 233, y: 546, w: 48, h: 136, pivotX: 254.0, pivotY: 578.0 },
       torso: { x: 36, y: 119, w: 397, h: 551, pivotX: 222.0, pivotY: 316.0 },
       left_arm: { x: 4, y: 144, w: 168, h: 294, pivotX: 160.0, pivotY: 184.0 },
       right_arm: { x: 275, y: 169, w: 165, h: 269, pivotX: 288.0, pivotY: 188.0 },

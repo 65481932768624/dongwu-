@@ -176,7 +176,7 @@ function formatClock(sec: number) {
 export function DongwuMascotPet({
   onNavigate,
 }: {
-  onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies" | "action_forge") => void;
+  onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies") => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [minimized, setMinimized] = useState(false);

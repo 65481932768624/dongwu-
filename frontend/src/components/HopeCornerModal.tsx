@@ -12,13 +12,13 @@ import {
   Download,
   ExternalLink,
   Flame,
+  MessageSquare,
   Pause,
   Play,
   Quote,
   RefreshCw,
   ScrollText,
   Sparkles,
-  Swords,
   Volume2,
   VolumeX,
   X,
@@ -378,7 +378,7 @@ export function HopeCornerModal({
 }: {
   open: boolean;
   onClose: () => void;
-  onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies" | "action_forge") => void;
+  onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies") => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -1202,7 +1202,7 @@ export function HopeCornerModal({
                   {/* Su Xiaowu Companion + Direct Action Launchpad */}
                   <div className="jn-dark-card flex items-center gap-3">
                     <img
-                      src={assetUrl("/mascot/su-xiaowu-full.webp?v=15")}
+                      src={assetUrl("/mascot/su-xiaowu-full.webp?v=16")}
                       alt="东吴星穹守护灵苏小吴"
                       loading="lazy"
                       className="h-28 w-auto shrink-0 object-contain drop-shadow-[0_8px_16px_rgba(232,168,56,0.34)]"
@@ -1210,7 +1210,7 @@ export function HopeCornerModal({
                     <div className="space-y-1.5">
                       <div className="font-serif text-sm font-bold text-[#FFE39F]">苏小吴陪你把热血变成行动</div>
                       <p className="text-[11px] leading-5 text-[#D5C6AE]">
-                        燃完别只停在感动里！现在就把这股斗志变成一道题、一封导师套磁信或一场模拟面试。
+                        燃完别只停在感动里！现在就把这股斗志变成一道题、一次竞赛冲刺或一份专属学业路线。
                       </p>
                     </div>
                   </div>
@@ -1224,10 +1224,10 @@ export function HopeCornerModal({
                           className="jn-action-launch is-primary"
                           onClick={() => {
                             handleClose();
-                            onNavigate("action_forge");
+                            onNavigate("chat");
                           }}
                         >
-                          <Swords size={13} /> 进实战兵器库
+                          <MessageSquare size={13} /> 问 AI 引导参谋
                         </button>
                         <button
                           type="button"

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import dynamic from "next/dynamic";
 import {
   Bookmark, BookOpenCheck, Gauge, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
-  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Swords, Trophy, X,
+  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, X,
 } from "lucide-react";
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
@@ -29,7 +29,6 @@ const CounselorDashboardView = dynamic(() => import("./CounselorDashboardView").
   loading: () => <Loading label="正在打开辅导员脱敏看板…" />,
 });
 const loadingView = () => <Loading />;
-const ActionForgeView = dynamic(() => import("./ActionForgeView").then((module) => module.ActionForgeView), { loading: loadingView });
 const ResearchLabsView = dynamic(() => import("./ResearchLabsView").then((module) => module.ResearchLabsView), { loading: loadingView });
 const CareerAndSkillsHubView = dynamic(() => import("./CareerAndSkillsHubView").then((module) => module.CareerAndSkillsHubView), { loading: loadingView });
 const CompetitionsView = dynamic(() => import("./CompetitionsView").then((module) => module.CompetitionsView), { loading: loadingView });
@@ -39,7 +38,6 @@ const InteractivePlayHubView = dynamic(() => import("./InteractivePlayHubView").
 const groups = [
   { label: "智能引导与沙盘", items: [
     { id: "chat", title: "AI 引导访谈参谋", icon: MessageSquare },
-    { id: "action_forge", title: "实战兵器库（套磁/简历/面试）", icon: Swords },
     { id: "play", title: "东吴人生模拟器与辩论台", icon: Gamepad2 },
     { id: "toolbox", title: "成长驾驶舱与工具箱", icon: Gauge },
   ] },
@@ -85,7 +83,7 @@ export function WorkspaceShell() {
   const profileMajorName = profileMajor?.major_name ?? majorName(profile.major);
   const policySectionId = target && "sectionId" in target ? target.sectionId : undefined;
   const completed = completedMap[profile.major] ?? [];
-  const majorPlan = useRemote(profile.major, () => api.getMajorPlan(profile.major), !counselor && (view === "labs" || view === "toolbox" || view === "career" || view === "action_forge" || listOpen));
+  const majorPlan = useRemote(profile.major, () => api.getMajorPlan(profile.major), !counselor && (view === "labs" || view === "toolbox" || view === "career" || listOpen));
   const completedCourses = majorPlan.data?.courses.filter((item) => completed.includes(item.course_id)) ?? [];
   const manual = manualCredits[profile.major] ?? emptyManualCredits;
   const totals = majorPlan.data ? accounting(majorPlan.data, completed, manual) : undefined;
@@ -255,7 +253,7 @@ export function WorkspaceShell() {
             <h2 className="sidebar-heading">{label}</h2>
             {items.map(({ id, title, icon: Icon }) => <button type="button" key={id} aria-current={view === id ? "page" : undefined}
               onClick={() => { if (view !== id) navigate(id); }}>
-              <Icon size={17} className="shrink-0" /><span className={id === "action_forge" ? "md:whitespace-normal md:text-xs md:tracking-[-0.05em]" : "whitespace-nowrap"}>{title}</span><ChevronRight size={13} className="nav-arrow" />
+              <Icon size={17} className="shrink-0" /><span className="whitespace-nowrap">{title}</span><ChevronRight size={13} className="nav-arrow" />
             </button>)}
           </section>)}
         </nav>
@@ -281,9 +279,6 @@ export function WorkspaceShell() {
           debateId={target?.view === "play" ? target.debateId : undefined} archetypeId={target?.view === "play" ? target.archetypeId : undefined}
           onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />
         {counselor ? <div className="v10-view-stage" key="counselor"><CounselorDashboardView /></div> : <>
-          {view === "action_forge" && <div className="v10-view-stage" key={"forge-" + profileSession.current + "-" + profileContext}>
-            <ActionForgeView profile={profile} majorName={profileMajorName} skills={skills} />
-          </div>}
           {view === "career" && <div className="v10-view-stage space-y-4" key={"career-" + navigationVersion}><CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={target}
             onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} /></div>}
           {view === "toolbox" && <div className="v10-view-stage space-y-4" key={"toolbox-" + navigationVersion}>
