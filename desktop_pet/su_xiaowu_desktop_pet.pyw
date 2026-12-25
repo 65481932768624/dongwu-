@@ -381,8 +381,8 @@ class SuXiaowuDesktopPet:
         self.last_pomodoro_min = -1
         self.popup_menu: tk.Menu | None = None
         self.click_after: str | None = None
-        self.sprite_form = "chibi"
-        self.sprite_scale_h = 136
+        self.sprite_form = "full"
+        self.sprite_scale_h = 158
         self._sprite_cache: OrderedDict[tuple[str, int], dict[str, list[ImageTk.PhotoImage]]] = OrderedDict()
         self._reload_gen = 0
 
@@ -581,7 +581,7 @@ class SuXiaowuDesktopPet:
         menu.add_command(label="⏹️ 结束 25 分钟自习" if self.pomodoro_sec else "🍅 开启 25 分钟东吴专注自习", command=self.toggle_study)
         menu.add_command(label="☀️ 叫醒苏小吴" if self.action == "sleep" else "😴 打个小盹（Zzz）", command=self.toggle_sleep)
         menu.add_separator()
-        menu.add_command(label=f"🪄 切换形态（当前：{'Q版' if self.sprite_form == 'chibi' else '立绘'}）", command=self.toggle_form)
+        menu.add_command(label=f"🪄 切换形态（当前：{'Q版' if self.sprite_form == 'chibi' else '星穹立绘'}）", command=self.toggle_form)
         menu.add_command(label="🔍 切换桌宠大小（小 / 中 / 大）", command=self.cycle_size)
         menu.add_command(label=f"🧲 重力落回任务栏：{'已开启' if self.gravity_enabled else '已关闭'}", command=self.toggle_gravity)
         menu.add_command(label=f"📌 窗口始终置顶：{'已开启' if self.topmost else '已关闭'}", command=self.toggle_topmost)

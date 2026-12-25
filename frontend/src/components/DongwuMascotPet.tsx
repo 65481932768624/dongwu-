@@ -156,7 +156,7 @@ export function DongwuMascotPet({
   const [showBubble, setShowBubble] = useState(true);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [studyLeft, setStudyLeft] = useState(0);
-  const [spriteForm, setSpriteForm] = useState<"chibi" | "full">("chibi");
+  const [spriteForm, setSpriteForm] = useState<"chibi" | "full">("full");
   const [soundOn, setSoundOn] = useState(true);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [look, setLook] = useState({ x: 0, y: 0 });
@@ -457,7 +457,7 @@ export function DongwuMascotPet({
     spawnBurst("spark", 7);
     setSpriteForm((prev) => {
       const next = prev === "chibi" ? "full" : "chibi";
-      say(next === "full" ? "切换为「东吴守护灵 · 全立绘骨骼形态」啦！" : "变回软萌「Q 版骨骼小桌宠」～");
+      say(next === "full" ? "切换为「白金东吴星穹守护灵 · 全立绘」啦！" : "变回软萌「Q 版骨骼小桌宠」～");
       return next;
     });
   }
@@ -783,7 +783,7 @@ export function DongwuMascotPet({
                   <Moon size={14} /> <span>{action === "sleep" ? "叫醒苏小吴" : "打个小盹休息会儿"}</span>
                 </button>
                 <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={toggleSpriteForm}>
-                  <Wand2 size={14} /> <span>切换形态（当前：{spriteForm === "chibi" ? "Q版" : "立绘"}）</span>
+                  <Wand2 size={14} /> <span>切换形态（当前：{spriteForm === "chibi" ? "Q版" : "星穹立绘"}）</span>
                 </button>
                 <button type="button" role="menuitem" className="jn-pet-menu-item" onClick={() => setSoundOn((v) => !v)}>
                   {soundOn ? <Volume2 size={14} /> : <VolumeX size={14} />} <span>古筝互动音效：{soundOn ? "开" : "关"}</span>

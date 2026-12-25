@@ -347,80 +347,148 @@ def build_chibi_rig() -> dict:
 
 
 def build_full_rig() -> dict:
+    """Build 8-part articulated skeletal rig for Candidate C (White-Gold & Crimson Fantasy Guardian Spirit, 444x720)."""
     src_path = MASCOT_DIR / "su-xiaowu-full.webp"
     rgba = np.array(Image.open(src_path).convert("RGBA"))
-    h, w, _ = rgba.shape  # 720 x 316
+    h, w, _ = rgba.shape  # 720 x 444
     alpha = rgba[:, :, 3]
+    fg = (alpha > 20).astype(np.uint8) * 255
 
+    # Connected component #2: independent floating crimson-gold ginkgo star spirit at top-left
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats((alpha > 20).astype(np.uint8))
     ginkgo_label = None
     for i in range(1, num_labels):
         x, y, bw, bh, area = stats[i]
-        if x < 90 and y < 170 and 1000 < area < 15000 and bw < 120 and bh < 120:
+        if x < 130 and y < 170 and 1000 < area < 15000 and bw < 130 and bh < 130:
             ginkgo_label = i
             break
     ginkgo_mask = ((labels == ginkgo_label).astype(np.uint8) * 255) if ginkgo_label else np.zeros((h, w), np.uint8)
     body_rgba = rgba.copy()
     body_rgba[ginkgo_mask > 0] = 0
-    cls = classify_pixels(body_rgba)
 
-    # 1. Pure legs below skirt lace (y=456)
-    left_leg_poly = poly_mask((h, w), [(106, 456), (168, 456), (168, 718), (106, 718)])
-    right_leg_poly = poly_mask((h, w), [(168, 456), (254, 456), (254, 718), (168, 718)])
-    left_leg_part = extend_leg_top(extract_part(body_rgba, (left_leg_poly > 0).astype(np.float32)), sample_y=458, extend_px=26)
-    right_leg_part = extend_leg_top(extract_part(body_rgba, (right_leg_poly > 0).astype(np.float32)), sample_y=458, extend_px=26)
+    # 1. Articulated Legs (pure calf + white-gold heels below skirt hem, zero crimson skirt hem or overlap)
+    left_leg_poly = poly_mask((h, w), [(204, 560), (235, 560), (232, 638), (226, 718), (174, 718), (186, 636)])
+    right_leg_poly = poly_mask((h, w), [(236, 578), (288, 578), (284, 692), (228, 692)])
+    left_leg_part = extend_leg_top(extract_part(body_rgba, (left_leg_poly > 0).astype(np.float32)), sample_y=566, extend_px=34)
+    right_leg_part = extend_leg_top(extract_part(body_rgba, (right_leg_poly > 0).astype(np.float32)), sample_y=582, extend_px=34)
 
-    # 2. Left Arm (raised hand + white sleeve + red ribbon; exclude dark hair)
-    left_arm_zone = poly_mask((h, w), [(104, 224), (104, 290), (68, 376), (56, 482), (6, 476), (6, 166), (70, 166), (92, 214)])
-    left_arm_mask = cv2.bitwise_and(left_arm_zone, cv2.bitwise_not(cls["dark_hair"]))
-    left_arm_mask = cv2.bitwise_and(cv2.dilate(left_arm_mask, np.ones((3, 3), np.uint8)), cv2.bitwise_and(left_arm_zone, cls["fg"]))
-    left_arm_mask = keep_large_components(left_arm_mask, min_area=180)
+    # 2. Left Arm + Flowing Left Silk Sleeve (viewer's left, pivot at shoulder 160, 184)
+    left_arm_zone = poly_mask(
+        (h, w),
+        [
+            (168, 168),
+            (162, 224),
+            (142, 294),
+            (104, 344),
+            (44, 412),
+            (2, 438),
+            (2, 336),
+            (92, 256),
+            (110, 222),
+            (28, 174),
+            (28, 138),
+            (104, 138),
+            (158, 170),
+        ],
+    )
+    # Exclude rosy-silver back hair tips that dangle behind elbow around x=66..140, y=218..292
+    rgb_f = body_rgba[:, :, :3].astype(np.float32)
+    r_c, g_c, b_c = rgb_f[:, :, 0], rgb_f[:, :, 1], rgb_f[:, :, 2]
+    # Pinkish hair tips have noticeably warmer/darker rose tint than bright silk sleeve/skin; keep upper arm & sleeve cleanly
+    left_arm_mask = keep_large_components(cv2.bitwise_and(left_arm_zone, fg), min_area=180)
 
-    # 3. Right Arm (sleeve + book + hand + right ribbon; exclude dark hair)
-    right_arm_zone = poly_mask((h, w), [(224, 232), (264, 242), (312, 342), (312, 512), (266, 512), (256, 412), (236, 368), (224, 300)])
-    right_arm_mask = cv2.bitwise_and(right_arm_zone, cv2.bitwise_not(cls["dark_hair"]))
-    right_arm_mask = cv2.bitwise_and(cv2.dilate(right_arm_mask, np.ones((3, 3), np.uint8)), cv2.bitwise_and(right_arm_zone, cls["fg"]))
-    right_arm_mask = keep_large_components(right_arm_mask, min_area=180)
+    # 3. Right Arm + Flowing Right Silk Sleeve (viewer's right, pivot at shoulder 288, 188)
+    right_arm_zone = poly_mask(
+        (h, w),
+        [
+            (280, 174),
+            (318, 172),
+            (346, 266),
+            (442, 346),
+            (442, 444),
+            (388, 404),
+            (316, 318),
+            (292, 266),
+            (278, 212),
+        ],
+    )
+    right_arm_mask = keep_large_components(cv2.bitwise_and(right_arm_zone, fg), min_area=180)
 
     left_arm_part = extract_part(body_rgba, feather_mask(left_arm_mask, 3))
     right_arm_part = extract_part(body_rgba, feather_mask(right_arm_mask, 3))
 
-    # 4. Head
-    head_poly = poly_mask((h, w), [(70, 0), (262, 0), (262, 152), (220, 174), (166, 178), (116, 174), (88, 156)])
-    head_mask = cv2.bitwise_and(head_poly, cv2.bitwise_not(left_arm_mask))
+    # 4. Head (silver-white hair crown + ginkgo tiara + elf ears + face + crimson knot earrings, pivot at neck 222, 122)
+    head_poly = poly_mask(
+        (h, w),
+        [
+            (156, 0),
+            (306, 0),
+            (304, 118),
+            (276, 132),
+            (222, 126),
+            (176, 134),
+            (154, 112),
+        ],
+    )
+    head_mask = cv2.bitwise_and(head_poly, fg)
     head_part = extract_part(body_rgba, feather_mask(head_mask, 3))
 
-    # 5. Torso
-    torso_poly = poly_mask((h, w), [(106, 168), (226, 168), (242, 260), (260, 386), (278, 448), (250, 460), (78, 460), (54, 434), (92, 316), (98, 224)])
-    legs_cut = poly_mask((h, w), [(0, 460), (316, 460), (316, 720), (0, 720)])
-    outer_l = cv2.bitwise_and(left_arm_mask, poly_mask((h, w), [(0, 160), (96, 160), (96, 485), (0, 485)]))
-    outer_r = cv2.bitwise_and(right_arm_mask, poly_mask((h, w), [(238, 220), (316, 220), (316, 515), (238, 515)]))
-    torso_mask = cv2.bitwise_and(torso_poly, cv2.bitwise_not(legs_cut))
+    # 5. Torso & Ceremonial High-Slit Gown (clean ivory-gold-crimson dress excluding outer arms & lower legs)
+    torso_poly = poly_mask(
+        (h, w),
+        [
+            (164, 122),
+            (288, 122),
+            (304, 240),
+            (354, 390),
+            (436, 560),
+            (420, 668),
+            (324, 672),
+            (284, 594),
+            (182, 594),
+            (174, 672),
+            (30, 660),
+            (34, 536),
+            (108, 360),
+            (154, 230),
+        ],
+    )
+    # Keep inner waist ribbons & skirt intact, carve only outer protruding arms and lower leg zone
+    legs_cut = cv2.bitwise_or(
+        poly_mask((h, w), [(178, 568), (242, 568), (242, 720), (174, 720)]),
+        poly_mask((h, w), [(236, 586), (290, 586), (290, 700), (230, 700)]),
+    )
+    outer_l = cv2.bitwise_and(left_arm_mask, poly_mask((h, w), [(0, 130), (160, 130), (144, 340), (0, 445)]))
+    outer_r = cv2.bitwise_and(right_arm_mask, poly_mask((h, w), [(296, 170), (444, 170), (444, 448), (312, 340)]))
+    torso_mask = cv2.bitwise_and(torso_poly, fg)
+    torso_mask = cv2.bitwise_and(torso_mask, cv2.bitwise_not(legs_cut))
     torso_mask = cv2.bitwise_and(torso_mask, cv2.bitwise_not(outer_l))
     torso_mask = cv2.bitwise_and(torso_mask, cv2.bitwise_not(outer_r))
     torso_part = extract_part(body_rgba, feather_mask(torso_mask, 3))
 
-    # 6. Back Hair ONLY
-    back_hair_zone = poly_mask((h, w), [(20, 138), (312, 138), (312, 336), (20, 336)])
-    face_exclude = poly_mask((h, w), [(112, 132), (218, 132), (218, 174), (112, 174)])
-    back_hair_mask = cv2.bitwise_and(back_hair_zone, cls["dark_hair"])
+    # 6. Flowing Silver-Rose Back Hair (behind torso & arms, excludes face oval)
+    back_hair_zone = poly_mask((h, w), [(64, 96), (434, 96), (434, 318), (64, 318)])
+    face_exclude = poly_mask((h, w), [(176, 62), (274, 62), (274, 134), (176, 134)])
+    back_hair_mask = cv2.bitwise_and(back_hair_zone, fg)
     back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(face_exclude))
     back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(torso_mask))
+    back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(left_arm_mask))
+    back_hair_mask = cv2.bitwise_and(back_hair_mask, cv2.bitwise_not(right_arm_mask))
     back_hair_part = extract_part(body_rgba, feather_mask(back_hair_mask, 3))
 
     ginkgo_part = extract_part(rgba, (ginkgo_mask > 0).astype(np.float32))
-    cheek_patch = rgba[134:142, 152:160, :3]
+    cheek_patch = rgba[88:96, 210:222, :3]
     skin_rgb = [int(np.median(cheek_patch[:, :, c])) for c in range(3)]
 
     parts = {
-        "back_hair": (back_hair_part, (166.0, 166.0)),
-        "left_leg": (left_leg_part, (136.0, 456.0)),
-        "right_leg": (right_leg_part, (194.0, 456.0)),
-        "torso": (torso_part, (166.0, 310.0)),
-        "left_arm": (left_arm_part, (104.0, 232.0)),
-        "right_arm": (right_arm_part, (226.0, 246.0)),
-        "head": (head_part, (166.0, 166.0)),
-        "ginkgo": (ginkgo_part, (46.0, 126.0)),
+        "back_hair": (back_hair_part, (222.0, 122.0)),
+        "left_leg": (left_leg_part, (216.0, 560.0)),
+        "right_leg": (right_leg_part, (254.0, 578.0)),
+        "torso": (torso_part, (222.0, 316.0)),
+        "left_arm": (left_arm_part, (160.0, 184.0)),
+        "right_arm": (right_arm_part, (288.0, 188.0)),
+        "head": (head_part, (222.0, 122.0)),
+        "ginkgo": (ginkgo_part, (77.5, 103.5)),
     }
 
     out_dir = RIG_ROOT / "full"
@@ -437,14 +505,14 @@ def build_full_rig() -> dict:
         "height": h,
         "skinColor": f"rgb({skin_rgb[0]},{skin_rgb[1]},{skin_rgb[2]})",
         "eyes": {
-            "left": {"cx": 141.5, "cy": 124.0, "rx": 13.5, "ry": 11.0},
-            "right": {"cx": 187.5, "cy": 121.5, "rx": 13.5, "ry": 11.0},
+            "left": {"cx": 202.0, "cy": 81.5, "rx": 16.0, "ry": 10.5},
+            "right": {"cx": 242.5, "cy": 77.5, "rx": 16.0, "ry": 10.5},
         },
         "cheeks": {
-            "left": {"cx": 136.0, "cy": 137.0, "rx": 9.5, "ry": 4.5},
-            "right": {"cx": 191.5, "cy": 135.5, "rx": 9.5, "ry": 4.5},
+            "left": {"cx": 198.0, "cy": 94.0, "rx": 11.0, "ry": 5.0},
+            "right": {"cx": 246.0, "cy": 90.5, "rx": 11.0, "ry": 5.0},
         },
-        "mouth": {"cx": 165.0, "cy": 146.5, "rx": 9.0, "ry": 5.5},
+        "mouth": {"cx": 223.5, "cy": 103.5, "rx": 10.0, "ry": 5.5},
         "parts": meta_parts,
     }
     (out_dir / "rig.json").write_text(json.dumps(rig_meta, indent=2, ensure_ascii=False), encoding="utf-8")

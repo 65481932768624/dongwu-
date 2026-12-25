@@ -1202,10 +1202,10 @@ export function HopeCornerModal({
                   {/* Su Xiaowu Companion + Direct Action Launchpad */}
                   <div className="jn-dark-card flex items-center gap-3">
                     <img
-                      src={assetUrl("/mascot/su-xiaowu-chibi.webp")}
-                      alt="东吴守护灵苏小吴"
+                      src={assetUrl("/mascot/su-xiaowu-full.webp")}
+                      alt="东吴星穹守护灵苏小吴"
                       loading="lazy"
-                      className="h-24 w-auto shrink-0 object-contain drop-shadow-[0_8px_16px_rgba(232,168,56,0.28)]"
+                      className="h-28 w-auto shrink-0 object-contain drop-shadow-[0_8px_16px_rgba(232,168,56,0.34)]"
                     />
                     <div className="space-y-1.5">
                       <div className="font-serif text-sm font-bold text-[#FFE39F]">苏小吴陪你把热血变成行动</div>
