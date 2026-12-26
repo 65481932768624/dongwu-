@@ -40,7 +40,7 @@ class ConversationalUpgradeTest(unittest.TestCase):
         self.assertEqual(len(self.get("/majors")), 143)
         self.assertEqual(len(self.get("/outlets")), 306)
         labs = self.get("/labs")
-        self.assertEqual(len({row["lab_id"] for row in labs}), 210)
+        self.assertGreaterEqual(len({row["lab_id"] for row in labs}), 385)
         self.assertEqual(len({row["college"] for row in labs}), 29)
         competitions = self.get("/competitions")
         self.assertEqual(len({row["comp_id"] for row in competitions}), 175)

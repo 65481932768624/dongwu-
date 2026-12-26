@@ -16,9 +16,9 @@ from .intent_nlu import (
 )
 from ..career_sources import PORTAL_VERIFIED_AT
 from .recommender import (
-    GRADE_LABELS, direction_matches, exclusion_penalty, filter_graduate_programs, filter_outlets, filter_yrd_companies,
-    key, major_fit, major_match, match_direction_resources,
-    outlet_skills, recommend_labs, skill_tokens, term_in,
+    BROAD_TERMS, GRADE_LABELS, direction_matches, exclusion_penalty, filter_graduate_programs, filter_outlets,
+    filter_yrd_companies, is_general_course, key, major_fit, major_match, match_direction_resources,
+    outlet_required_skills, outlet_skills, recommend_labs, skill_tokens, term_in,
 )
 
 UNDECIDED_PATTERN = (
@@ -450,10 +450,11 @@ def rank_outlets(data, major_id, message, directions=(), *, include_fallback=Fal
                  preferred_categories=(), career_filters=None, interview_prep=False, excluded_career_filters=None, avoid=()):
     major = data.majors.get(major_id)
     words = _query_words(message)
+    query_tokens = skill_tokens(message) - BROAD_TERMS
     matches = {}
     for direction in directions:
         for rank, row in enumerate(match_direction_resources(direction, data).matched_outlets):
-            matches[row.outlet_id] = max(matches.get(row.outlet_id, 0), 24 - rank * 2)
+            matches[row.outlet_id] = max(matches.get(row.outlet_id, 0), 44 - rank * 3)
 
     def score(row):
         title = key(row.title)
@@ -462,7 +463,9 @@ def rank_outlets(data, major_id, message, directions=(), *, include_fallback=Fal
         exact = any(term_in(name, message) for name in names)
         skills = key(" ".join(outlet_skills(row)))
         related = major_fit(row.related_majors, major_id, major.major_name) if major else 0
+        title_token_hits = len(query_tokens & skill_tokens(row.title)) if query_tokens else 0
         return (60 * exact + 5 * related + matches.get(row.outlet_id, 0)
+                + min(24, 10 * title_token_hits)
                 + 8 * (row.category in preferred_categories)
                 + 8 * (interview_prep and bool(row.interview_rounds))
                 + min(20, 4 * len(words & _query_words(title))) + min(10, len(words & _query_words(skills)))
@@ -795,22 +798,29 @@ def _core_reply(request, data, signals, known):
         questions = ["你最想试哪类任务？", "本学期每周能投入多少课外时间？"]
 
     if lab_query or known or excluded:
-        interests = [*signals["keywords"], *(skill for row in directions for skill in row.recommended_skills)]
+        preferred_lab_ids = [row.lab_id for row in labs]
+        interests = [
+            *signals["keywords"],
+            *(row.name for row in directions),
+            *(kw for row in directions for kw in row.related_lab_keywords[:4]),
+            *(skill for row in directions for skill in row.recommended_skills[:4]),
+        ]
         infer = bool(re.search(UNDECIDED_PATTERN, request.message) and re.search("专业|培养方案|未来|会学", request.message)) or not (known or interests)
         ranked_labs = recommend_labs(
             data, major_id=request.major_id, known_skills=known, interests=interests,
             mode="undecided_major_infer" if infer else "skill_match", excluded_keywords=excluded,
+            preferred_lab_ids=() if infer else preferred_lab_ids,
         )
         if lab_query and not directions and ranked_labs:
             reply += f" 可以看看「{ranked_labs[0].lab_name}」的研究方向与技能要求。"
         if known or excluded or not labs or infer:
-            labs = diverse_labs(ranked_labs, limit=5)
+            labs = diverse_labs(ranked_labs, limit=5, max_per_college=1 if infer else 2)
         else:
             annotated = {row.lab_id: row for row in ranked_labs}
             labs = [annotated[row.lab_id] for row in labs]
             if len(labs) < 3:
                 selected_ids = {lab.lab_id for lab in labs}
-                labs.extend(row for row in diverse_labs(ranked_labs, limit=5) if row.lab_id not in selected_ids)
+                labs.extend(row for row in diverse_labs(ranked_labs, limit=5, max_per_college=2) if row.lab_id not in selected_ids)
                 labs = labs[:5]
         citations.extend(CitedSource(title=row.lab_name, url=row.source_url, status=row.confidence_status,
                                      collected_at=row.collected_at) for row in labs[:2])
@@ -1045,12 +1055,24 @@ def stated_skills(*texts):
     return list(dict.fromkeys(skills))[:24]
 
 
-def diverse_labs(labs, *, limit):
-    selected = {}
+def diverse_labs(labs, *, limit, max_per_college=1):
+    counts = {}
+    picked = []
+    picked_ids = set()
     for row in labs:
-        selected.setdefault(row.college, row)
-    rows = {row.lab_id: row for row in [*selected.values(), *labs]}
-    return list(rows.values())[:limit]
+        if counts.get(row.college, 0) < max_per_college:
+            counts[row.college] = counts.get(row.college, 0) + 1
+            picked.append(row)
+            picked_ids.add(row.lab_id)
+            if len(picked) >= limit:
+                return picked
+    for row in labs:
+        if row.lab_id not in picked_ids:
+            picked.append(row)
+            picked_ids.add(row.lab_id)
+            if len(picked) >= limit:
+                break
+    return picked
 
 
 def skill_gap(known, achievements, labs, grade):
@@ -1171,20 +1193,164 @@ def options(values):
     return [{"value": value, "label": value} for value in values]
 
 
+GENERIC_SKILL_FILLER = {
+    "理论素养", "法治与伦理", "法治观念", "伦理思辨", "历史纵深", "政策视野", "逻辑思辨", "哲学分析",
+    "制度理解", "国情分析", "法治中国", "政策解读", "时政研判", "公共视野", "国防意识", "组织纪律",
+    "体能素质", "团队协作", "心理调适", "情绪管理", "抗压沟通", "跨文化交际", "外语应用", "通识素养",
+    "跨学科沟通", "劳动实践", "工程与社会协作", "学术诚信", "科研规范", "专业伦理", "职业伦理", "身心健康",
+    "审美素养", "体育锻炼", "价值引领", "思政素养", "人文底蕴", "公民素养", "科学精神", "创新意识",
+}
+
+BUCKET_GOAL_PRIORITY = {
+    "工学-计算机软件": ("direct_employment", "postgrad_recommend", "research_lab", "postgrad_exam", "entrepreneurship"),
+    "工学-硬件机械制造": ("direct_employment", "postgrad_exam", "postgrad_recommend", "research_lab", "entrepreneurship"),
+    "工学-化工材料建筑纺织": ("postgrad_exam", "postgrad_recommend", "direct_employment", "research_lab", "study_abroad"),
+    "理学": ("postgrad_recommend", "postgrad_exam", "research_lab", "direct_employment", "study_abroad"),
+    "医学": ("postgrad_recommend", "postgrad_exam", "research_lab", "direct_employment", "scholarship"),
+    "农学": ("postgrad_exam", "direct_employment", "research_lab", "civil_service", "entrepreneurship"),
+    "经济学": ("direct_employment", "postgrad_recommend", "study_abroad", "postgrad_exam", "civil_service"),
+    "管理学": ("direct_employment", "civil_service", "postgrad_exam", "postgrad_recommend", "entrepreneurship"),
+    "法学": ("civil_service", "direct_employment", "postgrad_exam", "postgrad_recommend", "scholarship"),
+    "文学外语传媒": ("direct_employment", "civil_service", "postgrad_exam", "study_abroad", "entrepreneurship"),
+    "历史哲学": ("postgrad_exam", "civil_service", "postgrad_recommend", "direct_employment", "research_lab"),
+    "教育学与体育": ("direct_employment", "postgrad_exam", "civil_service", "postgrad_recommend", "scholarship"),
+    "艺术学与音乐": ("direct_employment", "entrepreneurship", "study_abroad", "postgrad_exam", "scholarship"),
+}
+
+BUCKET_WORK_STYLE_PRIORITY = {
+    "工学-计算机软件": ("build_code_tools", "analyze_data_biz", "academic_theory_research", "build_hardware_lab"),
+    "工学-硬件机械制造": ("build_hardware_lab", "build_code_tools", "academic_theory_research", "analyze_data_biz"),
+    "工学-化工材料建筑纺织": ("build_hardware_lab", "academic_theory_research", "create_content_visual", "analyze_data_biz"),
+    "理学": ("academic_theory_research", "analyze_data_biz", "build_code_tools", "help_teach_med_law"),
+    "医学": ("help_teach_med_law", "academic_theory_research", "build_hardware_lab", "analyze_data_biz"),
+    "农学": ("build_hardware_lab", "academic_theory_research", "organize_gov_public", "create_content_visual"),
+    "经济学": ("analyze_data_biz", "academic_theory_research", "organize_gov_public", "build_code_tools"),
+    "管理学": ("organize_gov_public", "analyze_data_biz", "create_content_visual", "help_teach_med_law"),
+    "法学": ("help_teach_med_law", "organize_gov_public", "academic_theory_research", "analyze_data_biz"),
+    "文学外语传媒": ("create_content_visual", "organize_gov_public", "help_teach_med_law", "academic_theory_research"),
+    "历史哲学": ("academic_theory_research", "create_content_visual", "organize_gov_public", "help_teach_med_law"),
+    "教育学与体育": ("help_teach_med_law", "organize_gov_public", "create_content_visual", "academic_theory_research"),
+    "艺术学与音乐": ("create_content_visual", "organize_gov_public", "build_code_tools", "academic_theory_research"),
+}
+
+BUCKET_EXCLUSION_PRIORITY = {
+    "工学-计算机软件": ("no_heavy_coding", "no_factory_floor", "weak_math", "no_phd_pure_theory"),
+    "工学-硬件机械制造": ("no_factory_floor", "no_heavy_coding", "no_wet_lab_or_nightshift", "weak_math"),
+    "工学-化工材料建筑纺织": ("no_wet_lab_or_nightshift", "no_factory_floor", "no_heavy_coding", "weak_math"),
+    "医学": ("no_wet_lab_or_nightshift", "no_heavy_memorization", "no_phd_pure_theory", "no_heavy_coding"),
+    "经济学": ("no_heavy_coding", "no_sales_heavy", "weak_math", "low_budget"),
+    "管理学": ("no_sales_heavy", "no_heavy_coding", "weak_math", "low_budget"),
+    "法学": ("no_heavy_memorization", "no_heavy_coding", "no_sales_heavy", "weak_math"),
+    "文学外语传媒": ("no_heavy_coding", "weak_math", "no_sales_heavy", "weak_english"),
+    "艺术学与音乐": ("no_heavy_coding", "weak_math", "low_budget", "no_heavy_memorization"),
+}
+
+
 def major_ranked_directions(data, major):
     if not major:
         return data.directions.directions
+    plan = data.majors.get(major.major_id)
+    course_skills = [skill for course in (plan.courses if plan else ())
+                     if course.is_core and not is_general_course(course.module) for skill in course.skills_gained]
     major_terms = frozenset().union(*(skill_tokens(value) for value in [
-        major.major_name, *major.major_core_skills, *major.recommended_career_keywords,
+        major.major_name, *major.major_core_skills, *major.recommended_career_keywords, *course_skills,
     ]))
 
     def score(row):
-        overlap = sum(bool(major_terms & skill_tokens(value)) for value in row.recommended_skills)
-        return (20 * major_match(row.suitable_majors, major.major_id, major.major_name)
-                + 4 * (major.discipline_category in row.suitable_disciplines)
-                + min(10, overlap))
+        fit = major_fit(row.suitable_majors, major.major_id, major.major_name)
+        fit_score = 48 if fit == 3 else 36 if fit == 2 else 6 if fit == 1 else 0
+        disc_score = 12 if major.discipline_category in row.suitable_disciplines else 0
+        overlap = sum(bool(major_terms & skill_tokens(value)) for value in (*row.recommended_skills, *row.languages_and_tools))
+        return fit_score + disc_score + min(18, overlap * 3)
 
     return sorted(data.directions.directions, key=score, reverse=True)
+
+
+def major_dynamic_skills(data, chosen, directions_by_major=None) -> list[str]:
+    """Aggregate comprehensive, concrete skills across courses, outlets, directions, and bucket for a major."""
+    skill_pool = data.intent_taxonomy.get("known_skills_by_discipline", {})
+    if not chosen:
+        return []
+    bucket = discipline_skill_bucket(chosen)
+    directions = directions_by_major if directions_by_major is not None else major_ranked_directions(data, chosen)
+    plan = data.majors.get(chosen.major_id)
+    raw: list[str] = []
+    # 1. Discipline practical hands-on skill bucket (freshman-friendly concrete skills)
+    raw.extend(skill_pool.get("groups", {}).get(bucket, [])[:10])
+    # 2. Top-4 major-aligned direction skills & tools (PyTorch, Transformer, Agent, Figma, Revit, etc.)
+    for d in directions[:4]:
+        raw.extend(d.languages_and_tools[:4])
+        raw.extend(d.recommended_skills[:4])
+    # 3. Audited major core skills (skip bare job titles)
+    raw.extend(s for s in chosen.major_core_skills if not re.search(r"(?:医师|律师|机关|管理岗|代理)$", s))
+    # 4. Top-5 exact-major outlets' required skills
+    matched_outlets = sorted(
+        (o for o in data.outlets if major_fit(o.related_majors, chosen.major_id, chosen.major_name) >= 2),
+        key=lambda o: -major_fit(o.related_majors, chosen.major_id, chosen.major_name),
+    )
+    for o in matched_outlets[:5]:
+        raw.extend(outlet_required_skills(o)[:4])
+    # 5. Non-general core course skills from the major's real curriculum
+    if plan:
+        for course in plan.courses:
+            if course.is_core and not is_general_course(course.module):
+                raw.extend(course.skills_gained)
+    # 6. Remaining discipline bucket items
+    raw.extend(skill_pool.get("groups", {}).get(bucket, [])[10:])
+
+    cleaned: list[str] = []
+    seen_keys: set[str] = set()
+    for item in raw:
+        label = item.strip()
+        if not label or len(label) < 2 or len(label) > 28 or label in GENERIC_SKILL_FILLER:
+            continue
+        k = key(label)
+        if k in seen_keys:
+            continue
+        seen_keys.add(k)
+        cleaned.append(label)
+        if len(cleaned) >= 36:
+            break
+    return cleaned
+
+
+def major_tailored_scenarios(chosen, directions_by_major) -> list[dict]:
+    if not chosen:
+        return []
+    bucket = discipline_skill_bucket(chosen)
+    d1 = directions_by_major[0].name if directions_by_major else chosen.major_name
+    d2 = directions_by_major[1].name if len(directions_by_major) > 1 else d1
+    name = chosen.major_name
+    if bucket == "工学-计算机软件":
+        return [
+            {"scenario_id": f"major_{chosen.major_id}_ai", "label": f"{name} · {d1[:12]}与进组",
+             "value": f"我是{name}学生，想主攻「{d1}」或「{d2}」，怎么选苏大课题组、T0硬核竞赛并准备项目？"},
+            {"scenario_id": f"major_{chosen.major_id}_job408", "label": f"{name} · 考408还是进大厂",
+             "value": f"{name}专业纠结考苏大 408 还是直接校招去苏州工业园区/上海科技公司实习，每周如何分配时间？"},
+        ]
+    if bucket == "医学":
+        return [
+            {"scenario_id": f"major_{chosen.major_id}_clinic", "label": f"{name} · 考研保研与科研进组",
+             "value": f"我是{name}学生，想平衡专业课绩点、附属医院见习与课题组科研，怎么规划保研/考研路径？"},
+            {"scenario_id": f"major_{chosen.major_id}_bio", "label": f"{name} · 医工交叉与深造",
+             "value": f"{name}想结合「{d1}」提升竞争力，有哪些苏大医学院/创新药课题组和竞赛适合本科生？"},
+        ]
+    if bucket == "法学":
+        return [
+            {"scenario_id": f"major_{chosen.major_id}_bar", "label": f"{name} · 法考/选调/律所平衡",
+             "value": f"我是{name}学生，如何同时推进法考、江苏选调/入党，以及苏州上海律所或企业法务实习？"},
+        ]
+    return [
+        {"scenario_id": f"major_{chosen.major_id}_core", "label": f"{name} · 核心方向与实习",
+         "value": f"我是{name}学生，对「{d1}」和「{d2}」感兴趣，大二大三怎么选苏大课题组、高含金量竞赛和江浙沪实习企业？"},
+        {"scenario_id": f"major_{chosen.major_id}_path", "label": f"{name} · 升学与就业权衡",
+         "value": f"{name}专业在保研、考研、考公和直接就业之间怎么选？需要提前补齐哪些课外硬技能和证书？"},
+    ]
+
+
+def prioritize_by_keys(rows, priority_keys, key_fn):
+    order = {k: i for i, k in enumerate(priority_keys)}
+    return sorted(rows, key=lambda row: order.get(key_fn(row), len(order)))
 
 
 def advisor_aliases(data):
@@ -1318,21 +1484,36 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
         if step == 3 and goals:
             question = f"围绕{'、'.join(INTERVIEW_GOALS[goal][0] for goal in goals)}，" + question
         skill_pool = data.intent_taxonomy.get("known_skills_by_discipline", {})
+        bucket = discipline_skill_bucket(chosen) if chosen else ""
+        ordered_goals = prioritize_by_keys(
+            [{"value": goal, "label": terms[0]} for goal, terms in INTERVIEW_GOALS.items()],
+            BUCKET_GOAL_PRIORITY.get(bucket, ()), lambda row: row["value"],
+        )
+        ordered_exclusions = prioritize_by_keys(
+            [{"value": row["constraint_id"], "label": row["label"]} for row in constraints],
+            BUCKET_EXCLUSION_PRIORITY.get(bucket, ()), lambda row: row["value"],
+        )
+        ordered_styles = prioritize_by_keys(
+            [{"value": row["pref_id"], "label": row["label"]} for row in work_styles],
+            BUCKET_WORK_STYLE_PRIORITY.get(bucket, ()), lambda row: row["value"],
+        )
+        major_skills = major_dynamic_skills(data, chosen, directions_by_major)
+        base_scenarios = [{"value": row["prompt"], "label": row["label"], "scenario_id": row["scenario_id"]}
+                          for row in data.intent_taxonomy.get("interview_scenarios", [])]
         choices = {
             1: {"grade": [{"value": str(i), "label": label} for i, label in enumerate(GRADE_LABELS[:eligible_grades], 1)],
                 "major_id": [{"value": row.major_id, "label": row.major_name, "college": row.college} for row in majors]},
-            2: {"primary_goals": [{"value": goal, "label": terms[0]} for goal, terms in INTERVIEW_GOALS.items()],
-                "excluded_preferences": [{"value": row["constraint_id"], "label": row["label"]} for row in constraints]},
-            3: {"known_skills": options(skill_pool.get("groups", {}).get(discipline_skill_bucket(chosen), []) if chosen else []),
+            2: {"primary_goals": ordered_goals,
+                "excluded_preferences": ordered_exclusions},
+            3: {"known_skills": options(major_skills),
                 "prior_achievements": options(skill_pool.get("common_foundations_and_achievements", [])),
                 "interest_areas": options(INTERVIEW_INTERESTS), "skill_level": options(INTERVIEW_LEVELS)},
-            4: {"work_styles": [{"value": row["pref_id"], "label": row["label"]} for row in work_styles],
+            4: {"work_styles": ordered_styles,
                 "interest_areas": [{"value": row.direction_id, "label": row.name} for row in directions_by_major],
                 "extra_notes": options(SPECIAL_CONCERNS)},
             5: {"academic_pace": options(ACADEMIC_PACES), "weekly_hours": options(WEEKLY_HOURS),
                 "special_concerns": options(SPECIAL_CONCERNS)},
-            6: {"interview_scenarios": [{"value": row["prompt"], "label": row["label"], "scenario_id": row["scenario_id"]}
-                                       for row in data.intent_taxonomy.get("interview_scenarios", [])]},
+            6: {"interview_scenarios": [*major_tailored_scenarios(chosen, directions_by_major), *base_scenarios]},
         }
         if updates and accepted:
             question = "已记下" + "、".join("「" + item.split("：", 1)[-1] + "」" for item in updates[:3]) + "。" + question
@@ -1362,11 +1543,21 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
     undecided = "undecided" in goals or not goals and bool(re.search(UNDECIDED_PATTERN, focus))
     known = [value for value in known if value not in intake.prior_achievements]
     infer = undecided or not (known or interests or selected_styles)
+    preferred_lab_ids = list(dict.fromkeys(
+        row.lab_id for group in zip_longest(*(d.matched_labs for d in details))
+        for row in group if row is not None
+    ))
+    lab_interests = [
+        *interests,
+        *(row.name for row in directions),
+        *(kw for row in directions for kw in row.related_lab_keywords[:4]),
+        *(value for row in directions for value in row.recommended_skills[:4]),
+    ]
     selected_labs = diverse_labs(recommend_labs(
         data, major_id=chosen.major_id, mode="undecided_major_infer" if infer else "skill_match",
-        known_skills=known, interests=[*interests, *(value for row in directions for value in row.recommended_skills)],
-        excluded_keywords=excluded,
-    ), limit=4)
+        known_skills=known, interests=lab_interests,
+        excluded_keywords=excluded, preferred_lab_ids=() if infer else preferred_lab_ids,
+    ), limit=4, max_per_college=1 if infer else 2)
     competitions = {row.comp_id for d in details for row in d.matched_competitions}
     appropriate = sorted(data.competitions, key=lambda row: (
         exclusion_penalty(excluded, row.name, *row.required_skills),

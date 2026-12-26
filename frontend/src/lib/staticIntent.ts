@@ -286,11 +286,14 @@ export function supplementFeatures(answer: string, data: AdvisorCatalog, step = 
       extra && new RegExp(extra).test(goal === "direct_employment" ? text : positive) ? [goal] : [];
   });
   if (step === 2) {
+    const outletTitles = data.outlets.length ? data.outlets.map((row) => row.title) : (data.advisor.outlet_titles ?? []);
+    const companyNames = data.yrd_companies?.length ? data.yrd_companies.map((row) => row.short_name) : (data.advisor.company_short_names ?? []);
     if (new RegExp(rules.job).test(positive) || signals.intents.includes("outlet")
-      || data.outlets.some((row) => includesTerm(searchKey(row.title), positive))
-      || data.yrd_companies?.some((row) => includesTerm(searchKey(row.short_name), positive))
+      || outletTitles.some((title) => includesTerm(searchKey(title), positive))
+      || companyNames.some((name) => includesTerm(searchKey(name), positive))
       || (subjects.length || signals.subjectIds.length) && !goals.length) goals.push("direct_employment");
-    if (signals.competitions.length || signals.intents.includes("competition")) goals.push("research_lab");
+    const hasShortcutComp = Object.keys(data.advisor.competition_shortcuts ?? {}).some((alias) => includesTerm(alias, positive));
+    if (signals.competitions.length || signals.intents.includes("competition") || hasShortcutComp) goals.push("research_lab");
     if (!goals.length && text) goals.push("undecided");
   }
   const pace = taxonomy?.pace_hour_triggers;

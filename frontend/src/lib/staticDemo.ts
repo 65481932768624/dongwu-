@@ -95,7 +95,7 @@ interface DirectionsChunk {
   direction_matches: AdvisorCatalog["direction_matches"];
 }
 
-export const CHUNK_VERSION = "16.1";
+export const CHUNK_VERSION = "17.0";
 const chunkCache = new Map<string, Promise<unknown>>();
 let monolithSnapshot: DemoSnapshot | null = null;
 let bootstrapPromise: Promise<BootstrapChunk> | null = null;
@@ -497,6 +497,44 @@ async function loadMajorPlan(majorId: string): Promise<MajorPlan> {
   return plan;
 }
 
+async function buildInterviewStepCatalog(): Promise<AdvisorCatalog> {
+  const [boot, advisorChunk, directionsChunk] = await Promise.all([
+    loadBootstrap(),
+    loadAdvisorChunk(),
+    loadDirectionsChunk(),
+  ]);
+  return {
+    advisor: advisorChunk.advisor,
+    intent_taxonomy: advisorChunk.intent_taxonomy,
+    directions: directionsChunk.directions,
+    direction_matches: directionsChunk.direction_matches,
+    labs: [],
+    competitions: [],
+    outlets: [],
+    major_plans: {},
+    majors_catalog: boot.majors_catalog,
+  };
+}
+
+let reportPrefetched = false;
+function prefetchReportChunks() {
+  if (typeof window === "undefined" || reportPrefetched || monolithSnapshot) return;
+  reportPrefetched = true;
+  const warm = () => {
+    void Promise.allSettled([
+      loadLabs(),
+      loadCompetitions(),
+      loadOutlets(),
+      loadGraduatePrograms(),
+      loadCompanies(),
+      loadPlaybooks(),
+    ]);
+  };
+  const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
+  if (typeof idle === "function") idle(warm);
+  else window.setTimeout(warm, 600);
+}
+
 async function buildAdvisorCatalog(majorId?: string): Promise<AdvisorCatalog & {
   yrd_companies: YrdCompanyItem[];
   graduate_programs: GraduateProgramsResponse;
@@ -591,11 +629,13 @@ function buildOverloadWarning(hours: number, available: number): string | null {
 }
 
 export const staticDemoApi = {
-  /** Opportunistically warms active major plan when browser is idle. */
+  /** Opportunistically warms active major plan and lightweight interview chunks when browser is idle. */
   prefetchIdle(majorId: string) {
     if (typeof window === "undefined") return;
     const warm = () => {
       void loadMajorPlan(majorId).catch(() => {});
+      void loadAdvisorChunk().catch(() => {});
+      void loadDirectionsChunk().catch(() => {});
     };
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => number }).requestIdleCallback;
     if (typeof idle === "function") idle(warm);
@@ -1167,8 +1207,18 @@ export const staticDemoApi = {
     if (!monolithSnapshot && !hasInput && !payload.generate_now && (!payload.intake || payload.intake.step === 1)) {
       return openingInterview(payload);
     }
+    const isFinal = Boolean(payload.generate_now || payload.intake?.step === 6 ||
+      (payload.protocol_version === 4 && payload.intake?.step === 4));
+    if (!monolithSnapshot && !isFinal) {
+      const light = await buildInterviewStepCatalog();
+      const stepReply = interviewFromSnapshot(light, payload);
+      if (!stepReply.completed) {
+        prefetchReportChunks();
+        return stepReply;
+      }
+    }
     const data = await buildAdvisorCatalog(majorId);
-    if (payload.generate_now || payload.intake?.step === 6) {
+    if (isFinal) {
       const stated = statedMajor(payload.user_input ?? "", data, true) ?? statedMajor(payload.intake?.major_name ?? "", data, true);
       if (stated && !data.major_plans[stated.major_id]) data.major_plans[stated.major_id] = await loadMajorPlan(stated.major_id);
     }

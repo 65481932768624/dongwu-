@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowUp, BookOpen, PanelRightClose, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { advisorContext, advisorText, assistantHistory, displayReply, profileMajor } from "@/lib/advisorPresentation";
+import { enhanceReplyWithLlm } from "@/lib/llmClient";
 import { ContextQuestions, ConversationMemory, ReplyTools, SupplementInsights } from "./AdvisorInsights";
 import { grades, offlineModel, requestError, safeText, type Profile } from "@/lib/workspace";
 import type { AdvisorChatResponse } from "@/types/api";
@@ -34,13 +35,14 @@ export function AdvisorChatDrawer({ open, onClose, profile, onPlan, onInterview,
     setInput("");
     setError("");
     try {
-      const answer = await api.advisorChat({
+      let answer = await api.advisorChat({
         major_id: profile.major, grade: profile.grade, goals: profile.goals, message: question.slice(0, 1200),
         profile_context: advisorContext(profile),
         history: turns.slice(-12).flatMap((turn) => [
           { role: "user", content: advisorText(turn.question) }, { role: "assistant", content: assistantHistory(turn.answer) },
         ]),
       });
+      answer = await enhanceReplyWithLlm(question, answer, profile);
       setTurns((old) => [...old, { question, answer }]);
     } catch (cause) {
       setError(requestError(cause));

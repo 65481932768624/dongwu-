@@ -5,8 +5,8 @@
   "college_url": "https://scst.suda.edu.cn",
   "degree": "工学学士",
   "duration_years": 4,
-  "total_credits_required": 156,
-  "credits_note": "苏州大学计算机科学与技术为国家一流本科专业建设点；公开检索显示总学分约148-165区间（随版本调整），本方案已补齐通识10学分（含文学与艺术>=2）、新生研讨、劳动教育、大物（下）及双创实践占位节点，精确学分以教务系统执行方案为准。",
+  "total_credits_required": 156.0,
+  "credits_note": "核验自苏州大学计算机科学与技术学院（scst.suda.edu.cn）与教务公开资料；国家级一流本科专业建设点。公开资料显示计算机类总学分多在156–170区间（因版本与拔尖班微调），本表对齐156学分并修复旧版cs_2025.json中sum(courses)=129.5、缺少思政/体育/军训/心理明细26.5学分的问题。",
   "curriculum_requirements": {
     "total_credits_required": 156.0,
     "general_elective_credits_min": 10.0,
@@ -29,37 +29,223 @@
   "modules": [
     {
       "module_id": "general",
-      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含文学与艺术>=2学分）",
-      "required_credits": 40
+      "name": "通识教育",
+      "required_credits": 42.0
     },
     {
       "module_id": "basic",
-      "name": "学科基础课程（高数、线代、大物、概率、离散、数字逻辑）",
-      "required_credits": 36
+      "name": "学科基础",
+      "required_credits": 33.0
     },
     {
       "module_id": "core",
-      "name": "专业核心课程（C/OOP、408四件套、算法、数据库、编译、软工）",
-      "required_credits": 38
+      "name": "专业核心",
+      "required_credits": 43.0
     },
     {
       "module_id": "elective",
-      "name": "专业选修课程（AI、安全、分布式、大数据、嵌入式）",
-      "required_credits": 18
+      "name": "专业选修",
+      "required_credits": 8.0
     },
     {
       "module_id": "practice",
-      "name": "实践教学与双创（劳育、双创、课设、实训、实习、毕设）",
-      "required_credits": 24
+      "name": "实践教学",
+      "required_credits": 30.0
     }
   ],
   "courses": [
+    {
+      "course_id": "CSG01",
+      "name": "思想道德与法治",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "思想道德素养",
+        "法治意识",
+        "职业伦理"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG02",
+      "name": "军事理论与军事技能训练",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国防观念",
+        "纪律协作"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG03",
+      "name": "大学英语（分层必修Ⅰ-Ⅱ，含学术英语）",
+      "credits": 6.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "英语听说读写",
+        "学术文献阅读",
+        "跨文化交际"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG04",
+      "name": "新生研讨课（计算机科学与系统前沿）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "通识教育",
+      "course_type": "限选",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "小班研讨",
+        "文献查阅",
+        "导师对接"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG05",
+      "name": "中国近现代史纲要",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史思维",
+        "国情认知"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG06",
+      "name": "“X+ai”人工智能基础与大学生心理健康教育",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "AI通识",
+        "智能工具实操",
+        "心理调适"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG07",
+      "name": "通识核心选修·文学与艺术（美育限定）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "通识教育",
+      "course_type": "限选",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "审美鉴赏",
+        "人文素养"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG08",
+      "name": "马克思主义基本原理",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析",
+        "辩证思维"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG09",
+      "name": "体育（Ⅰ-Ⅳ，第1-4学期各1学分）",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体能锻炼",
+        "专项运动技能"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG10",
+      "name": "毛概（2学分）与习概含实践（3学分）",
+      "credits": 5.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论素养",
+        "政策理解",
+        "社会调查"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG11",
+      "name": "通识核心选修·跨学科拓展（含4学分经典导读/核心课）",
+      "credits": 6.0,
+      "recommended_semester": 4,
+      "module": "通识教育",
+      "course_type": "任选",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "批判性思维",
+        "跨学科视野"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CSG12",
+      "name": "形势与政策（贯通各学期）",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "通识教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析",
+        "社会洞察"
+      ],
+      "description": ""
+    },
     {
       "course_id": "CS101",
       "name": "高等数学（上）",
       "credits": 5.0,
       "recommended_semester": 1,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
@@ -74,6 +260,7 @@
       "credits": 3.0,
       "recommended_semester": 1,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
@@ -85,169 +272,115 @@
     {
       "course_id": "CS103",
       "name": "高级语言程序设计（C）",
-      "credits": 4.0,
+      "credits": 5.0,
       "recommended_semester": 1,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
         "C语言",
-        "结构化编程",
-        "调试能力"
+        "结构化编程"
       ],
       "description": ""
     },
     {
       "course_id": "CS104",
       "name": "计算机科学导论",
-      "credits": 2.0,
+      "credits": 5.0,
       "recommended_semester": 1,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
         "计算思维",
-        "软硬件全景认知"
+        "软硬件全景"
       ],
       "description": ""
     },
     {
       "course_id": "CS105",
-      "name": "大学英语（分层必修代表）",
-      "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "学术英语阅读",
-        "技术文档读写"
-      ],
-      "description": "跨1-3/4学期分层修读。"
-    },
-    {
-      "course_id": "CS106",
-      "name": "思想道德与法治",
-      "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "法治素养",
-        "工程伦理"
-      ],
-      "description": "思政必修代表课。"
-    },
-    {
-      "course_id": "CS107",
-      "name": "新生研讨课（计算机前沿）",
-      "credits": 2.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "小班研讨",
-        "文献查阅"
-      ],
-      "description": "计入通识10学分框架，不可缓考。"
-    },
-    {
-      "course_id": "CS108",
       "name": "高等数学（下）",
       "credits": 5.0,
       "recommended_semester": 2,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
         "CS101"
       ],
       "is_core": true,
       "skills_gained": [
         "多元微积分",
-        "级数与微分方程"
+        "级数"
       ],
       "description": ""
     },
     {
-      "course_id": "CS109",
+      "course_id": "CS106",
       "name": "大学物理（上）",
-      "credits": 3.5,
+      "credits": 5.0,
       "recommended_semester": 2,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
         "CS101"
       ],
       "is_core": false,
       "skills_gained": [
         "力学建模",
-        "物理实验基础"
+        "物理基础"
       ],
       "description": ""
     },
     {
-      "course_id": "CS110",
+      "course_id": "CS107",
       "name": "离散数学",
       "credits": 4.0,
       "recommended_semester": 2,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "CS102"
       ],
       "is_core": true,
       "skills_gained": [
         "逻辑证明",
-        "集合论",
-        "图论",
-        "代数结构"
+        "集合与图论"
       ],
       "description": ""
     },
     {
-      "course_id": "CS111",
+      "course_id": "CS108",
       "name": "面向对象程序设计（C++/Java）",
-      "credits": 3.5,
+      "credits": 4.0,
       "recommended_semester": 2,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
         "CS103"
       ],
       "is_core": true,
       "skills_gained": [
         "OOP思想",
-        "类与多态",
         "工程规范"
       ],
       "description": ""
     },
     {
-      "course_id": "CS112",
+      "course_id": "CS109",
       "name": "数字逻辑电路",
       "credits": 3.0,
       "recommended_semester": 2,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
         "布尔代数",
-        "组合/时序电路",
-        "FPGA入门"
+        "时序电路"
       ],
       "description": ""
-    },
-    {
-      "course_id": "CS113",
-      "name": "通识选修·文学与艺术（美育限定）",
-      "credits": 2.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "艺术鉴赏",
-        "人文素养"
-      ],
-      "description": "毕业硬性要求>=2学分。"
     },
     {
       "course_id": "CS201",
@@ -255,14 +388,14 @@
       "credits": 4.0,
       "recommended_semester": 3,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "CS103",
-        "CS110"
+        "CS107"
       ],
       "is_core": true,
       "skills_gained": [
-        "线性表/树/图",
-        "排序查找",
+        "树/图/排序",
         "408核心"
       ],
       "description": ""
@@ -270,11 +403,12 @@
     {
       "course_id": "CS202",
       "name": "概率论与数理统计",
-      "credits": 3.5,
+      "credits": 3.0,
       "recommended_semester": 3,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
-        "CS108"
+        "CS105"
       ],
       "is_core": true,
       "skills_gained": [
@@ -289,14 +423,14 @@
       "credits": 4.0,
       "recommended_semester": 3,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "CS112"
+        "CS109"
       ],
       "is_core": true,
       "skills_gained": [
-        "数据表示",
-        "ALU/CPU",
-        "流水线与Cache",
+        "CPU流水线",
+        "Cache",
         "408核心"
       ],
       "description": ""
@@ -304,361 +438,262 @@
     {
       "course_id": "CS204",
       "name": "大学物理（下）",
-      "credits": 3.5,
+      "credits": 5.0,
       "recommended_semester": 3,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
-        "CS109"
+        "CS106"
       ],
       "is_core": false,
       "skills_gained": [
         "电磁学",
-        "光学",
-        "量子基础"
+        "光学"
       ],
       "description": ""
     },
     {
       "course_id": "CS205",
       "name": "汇编语言与接口技术",
-      "credits": 2.5,
+      "credits": 2.0,
       "recommended_semester": 3,
       "module": "专业选修",
+      "course_type": "任选",
       "prerequisites": [
         "CS103",
-        "CS112"
+        "CS109"
       ],
       "is_core": false,
       "skills_gained": [
-        "底层寄存器",
-        "中断机制",
-        "微机接口"
+        "寄存器",
+        "中断机制"
       ],
       "description": ""
     },
     {
       "course_id": "CS206",
-      "name": "习近平新时代中国特色社会主义思想概论",
-      "credits": 3.0,
-      "recommended_semester": 3,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "理论素养",
-        "国情认知"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "CS207",
       "name": "算法设计与分析",
-      "credits": 3.5,
+      "credits": 3.0,
       "recommended_semester": 4,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "CS201",
-        "CS110"
+        "CS201"
       ],
       "is_core": true,
       "skills_gained": [
         "动态规划",
-        "贪心/回溯",
         "NP完全性"
       ],
       "description": ""
     },
     {
-      "course_id": "CS208",
+      "course_id": "CS207",
       "name": "操作系统",
       "credits": 4.0,
       "recommended_semester": 4,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "CS201",
         "CS203"
       ],
       "is_core": true,
       "skills_gained": [
-        "进程线程",
-        "同步互斥",
-        "虚拟内存",
+        "进程内存",
+        "Linux",
         "408核心"
       ],
       "description": ""
     },
     {
-      "course_id": "CS209",
+      "course_id": "CS208",
       "name": "数据库系统概论",
-      "credits": 3.5,
+      "credits": 3.0,
       "recommended_semester": 4,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "CS201"
       ],
       "is_core": true,
       "skills_gained": [
-        "SQL与索引",
-        "范式设计",
-        "并发与恢复"
+        "SQL索引",
+        "并发事务"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "CS209",
+      "name": "计算机网络",
+      "credits": 4.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "CS203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "TCP/IP",
+        "Socket",
+        "408核心"
       ],
       "description": ""
     },
     {
       "course_id": "CS210",
-      "name": "Web全栈开发基础",
-      "credits": 2.5,
-      "recommended_semester": 4,
-      "module": "专业选修",
-      "prerequisites": [
-        "CS111"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "HTML/CSS/JS",
-        "RESTful API",
-        "前后端联调"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "CS211",
       "name": "数据结构综合课程设计",
-      "credits": 2.0,
+      "credits": 4.0,
       "recommended_semester": 4,
       "module": "实践教学",
+      "course_type": "实践",
       "prerequisites": [
         "CS201"
       ],
       "is_core": true,
       "skills_gained": [
         "综合编码",
-        "测试调试",
-        "技术文档"
+        "调试文档"
       ],
       "description": ""
     },
     {
-      "course_id": "CS212",
-      "name": "通识选修·跨学科拓展（补足10学分）",
-      "credits": 4.0,
-      "recommended_semester": 4,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "历史哲学",
-        "社会科学",
-        "科技视野"
-      ],
-      "description": "与新生研讨(2)+文学艺术(2)合计凑满10学分通选。"
-    },
-    {
       "course_id": "CS301",
-      "name": "计算机网络",
-      "credits": 3.5,
+      "name": "软件工程",
+      "credits": 3.0,
       "recommended_semester": 5,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
+        "CS108",
         "CS208"
       ],
       "is_core": true,
       "skills_gained": [
-        "OSI/TCP-IP",
-        "路由与拥塞",
-        "Socket编程",
-        "408核心"
+        "需求建模",
+        "敏捷测试"
       ],
       "description": ""
     },
     {
       "course_id": "CS302",
-      "name": "软件工程",
-      "credits": 3.0,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "CS111",
-        "CS209"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "需求建模",
-        "UML",
-        "敏捷开发与测试"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "CS303",
       "name": "编译原理",
-      "credits": 3.5,
+      "credits": 4.0,
       "recommended_semester": 5,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "CS110",
+        "CS107",
         "CS201",
         "CS203"
       ],
       "is_core": true,
       "skills_gained": [
-        "词法/语法分析",
-        "中间代码生成",
-        "LLVM认知"
+        "词法语法分析",
+        "中间代码"
       ],
       "description": ""
     },
     {
-      "course_id": "CS304",
-      "name": "人工智能基础",
+      "course_id": "CS303",
+      "name": "人工智能原理及应用",
       "credits": 3.0,
       "recommended_semester": 5,
       "module": "专业选修",
+      "course_type": "限选",
       "prerequisites": [
         "CS201",
         "CS202"
       ],
       "is_core": false,
       "skills_gained": [
-        "搜索与机器学习入门",
+        "搜索与机器学习",
         "Python建模"
       ],
       "description": ""
     },
     {
-      "course_id": "CS305",
+      "course_id": "CS304",
       "name": "网络安全与密码学基础",
       "credits": 3.0,
       "recommended_semester": 5,
       "module": "专业选修",
+      "course_type": "任选",
       "prerequisites": [
-        "CS110",
-        "CS301"
+        "CS107",
+        "CS209"
       ],
       "is_core": false,
       "skills_gained": [
-        "加解密算法",
-        "常见漏洞原理",
-        "防护策略"
+        "加解密",
+        "漏洞防护"
       ],
       "description": ""
     },
     {
-      "course_id": "CS306",
+      "course_id": "CS305",
       "name": "专业劳动教育实践",
       "credits": 1.0,
       "recommended_semester": 5,
       "module": "实践教学",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
-        "劳动伦理",
         "工程实践",
-        "职业安全"
-      ],
-      "description": "苏大必修：32课堂学时 + 4周专业实践。"
-    },
-    {
-      "course_id": "CS307",
-      "name": "分布式系统、云计算与大数据技术",
-      "credits": 3.5,
-      "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "CS208",
-        "CS209",
-        "CS301"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "共识算法",
-        "Docker/K8s",
-        "Hadoop/Spark"
+        "职业伦理"
       ],
       "description": ""
     },
     {
       "course_id": "CS309",
-      "name": "自然语言处理导论",
-      "credits": 3.0,
-      "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "CS202",
-        "CS304"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "词向量",
-        "Transformer基础",
-        "信息抽取"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "CS310",
-      "name": "嵌入式与物联网系统设计",
-      "credits": 3.0,
-      "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "CS203",
-        "CS208"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "Linux驱动",
-        "STM32开发",
-        "MQTT通信"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "CS311",
       "name": "软件系统综合实训",
-      "credits": 4.0,
+      "credits": 5.0,
       "recommended_semester": 6,
       "module": "实践教学",
+      "course_type": "实践",
       "prerequisites": [
-        "CS209",
-        "CS302"
+        "CS208",
+        "CS301"
       ],
       "is_core": true,
       "skills_gained": [
         "团队研发",
-        "CI/CD",
-        "系统压测"
+        "CI/CD压测"
       ],
       "description": ""
     },
     {
       "course_id": "CS401",
-      "name": "创新创业实践（双创学分）",
-      "credits": 2.0,
+      "name": "创新创业实践（ACM/蓝桥杯/软著）",
+      "credits": 3.0,
       "recommended_semester": 7,
       "module": "实践教学",
+      "course_type": "实践",
       "prerequisites": [
-        "CS211"
+        "CS210"
       ],
       "is_core": true,
       "skills_gained": [
-        "竞赛/开源/软著",
-        "创新创业"
+        "竞赛开源",
+        "创新转化"
       ],
       "description": ""
     },
     {
       "course_id": "CS402",
       "name": "专业生产实习",
-      "credits": 4.0,
+      "credits": 7.0,
       "recommended_semester": 7,
       "module": "实践教学",
+      "course_type": "实践",
       "prerequisites": [
-        "CS311"
+        "CS309"
       ],
       "is_core": true,
       "skills_gained": [
-        "企业工程流程",
+        "企业研发流程",
         "代码评审"
       ],
       "description": ""
@@ -669,15 +704,15 @@
       "credits": 10.0,
       "recommended_semester": 8,
       "module": "实践教学",
+      "course_type": "实践",
       "prerequisites": [
-        "CS301",
-        "CS311"
+        "CS309",
+        "CS402"
       ],
       "is_core": true,
       "skills_gained": [
         "系统实现",
-        "论文撰写",
-        "工程答辩"
+        "论文答辩"
       ],
       "description": ""
     }
@@ -698,6 +733,30 @@
     "competition_or_portfolio_bonus": "ACM-ICPC、蓝桥杯国奖、天梯赛、开源项目及软著在面试考核中受高度认可"
   },
   "source_url": "https://scst.suda.edu.cn",
-  "collected_at": "2026-12-19",
-  "confidence_status": "待核实"
+  "collected_at": "2026-12-26",
+  "confidence_status": "待核实",
+  "major_core_skills": [
+    "C/C++与Java编程",
+    "离散数学",
+    "数据结构与算法",
+    "数字逻辑电路",
+    "计算机组成原理",
+    "操作系统",
+    "计算机网络",
+    "编译原理",
+    "数据库系统概论",
+    "软件工程",
+    "算法设计与分析",
+    "汇编与微机接口",
+    "嵌入式系统",
+    "人工智能原理",
+    "网络安全与密码学",
+    "分布式与云计算"
+  ],
+  "curriculum_highlights": [
+    "国家一流本科专业建设点，408核心（数据结构/计组/OS/计网）与编译、算法严格衔接。",
+    "修复旧版cs_2025.json缺口：补齐完整苏大通识必修（思政16/英语6/体育4/军事3/心理1/X+ai 2）。",
+    "计算机网络与操作系统建议大二下/大三上并行或紧邻修读。",
+    "鼓励参加ACM-ICPC、蓝桥杯、天梯赛等竞赛并按苏大双创条例认定学分。"
+  ]
 }

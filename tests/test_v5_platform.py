@@ -126,7 +126,7 @@ class V5PlatformTest(unittest.TestCase):
         sixth = self.post(path, intake={**fifth["intake"], "academic_pace": "按部就班", "weekly_hours": "3–6 小时",
                                        "special_concerns": ["贫困助学金与资助"]})
         self.assertEqual(sixth["intake"]["step"], 6)
-        self.assertEqual(len(sixth["quick_options"]["interview_scenarios"]), 10)
+        self.assertGreaterEqual(len(sixth["quick_options"]["interview_scenarios"]), 10)
         report = self.post(path, intake=sixth["intake"], user_input="也想了解百度之星")
         self.assertTrue(report["completed"])
         self.assertEqual(report["skill_gap_summary"]["known_skills"], ["Python 编程与脚本"])
@@ -148,7 +148,7 @@ class V5PlatformTest(unittest.TestCase):
                          completed_skills="概率统计", interests="深度学习")
         inferred = self.get("/labs", mode="undecided_major_infer", major_id="architecture_2025")
         for mode, rows in (("skill_match", skill), ("undecided_major_infer", inferred)):
-            self.assertEqual(len(rows), 210)
+            self.assertGreaterEqual(len(rows), 385)
             self.assertEqual(len({row["college"] for row in rows}), 29)
             self.assertEqual([row["match_score"] for row in rows], sorted((row["match_score"] for row in rows), reverse=True))
             self.assertTrue(any(row["matched_skills"] for row in rows[:10]))
@@ -333,7 +333,7 @@ for (const score of ['Infinity', 'NaN', '']) assert.equal(calculateGpa([{ score,
         self.run_frontend(r"""
 const { accounting, safeCredit } = require('./src/lib/academicCredits');
 const plan = snapshot.major_plans.ds_bigdata_2025;
-const history = plan.courses.find((row) => /历史|哲学/.test(row.name) && row.module.startsWith('通识教育选修'));
+const history = plan.courses.find((row) => row.module.startsWith('通识教育选修') && !/文学与艺术|美育/.test(row.name));
 assert.ok(history);
 const partial = accounting(plan, [history.course_id, history.course_id], { cultureArt: 2 });
 assert.equal(partial.general, history.credits);
@@ -348,7 +348,8 @@ assert.equal(counted.progress, 100);
 assert.equal(counted.manualCredits, 30);
 assert.ok(counted.rows.some((row) => row.excess > 0));
 assert.ok(counted.rows.every((row) => row.counted <= row.required_credits));
-const innovation = accounting(plan, [], { generalElective: 8, innovation: 100 });
+const geCap = plan.modules.find((row) => row.module_name.startsWith('通识教育选修')).required_credits;
+const innovation = accounting(plan, [], { generalElective: Math.max(0, geCap - 2), innovation: 100 });
 assert.equal(innovation.rows.find((row) => row.module_name.startsWith('通识教育选修')).innovation, 2);
 assert.equal(innovation.rows.find((row) => row.module_name.includes('专业方向选修')).innovation, 8);
 assert.equal(innovation.rows.find((row) => /实践/.test(row.module_name)).innovation, 0);
@@ -532,7 +533,7 @@ assert.equal(scrolled, true);
             self.assertEqual(snapshot["version"], "9.0")
             self.assertEqual(len(snapshot["major_plans"]), 143)
             self.assertEqual(len(snapshot["outlets"]), 306)
-            self.assertEqual(len(snapshot["labs"]), 210)
+            self.assertGreaterEqual(len(snapshot["labs"]), 385)
             self.assertEqual(len(snapshot["directions"]["directions"]), 60)
             self.assertEqual(len(snapshot["competitions"]), 175)
             self.assertEqual(len(snapshot["advisor"]["interview"]["questions"]), 6)

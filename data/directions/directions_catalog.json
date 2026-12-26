@@ -1,6 +1,6 @@
 {
   "version": "5.0",
-  "collected_at": "2026-12-20",
+  "collected_at": "2026-12-26",
   "total": 60,
   "domain_groups": [
     "编程与软件",
@@ -86,11 +86,29 @@
         "高性能计算",
         "嵌入式",
         "网络",
-        "存储"
+        "存储",
+        "系统架构",
+        "分布式系统",
+        "并行计算",
+        "网络系统"
       ],
       "source_url": "https://en.cppreference.com/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "网络空间安全",
+        "物联网工程",
+        "人工智能",
+        "电子信息工程",
+        "机器人工程",
+        "信息与计算科学"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ]
     },
     {
       "direction_id": "python_eng_fullstack",
@@ -153,11 +171,31 @@
         "数据挖掘",
         "人工智能",
         "信息管理",
-        "智慧"
+        "智慧",
+        "自动化",
+        "全栈开发",
+        "数据分析",
+        "知识图谱",
+        "AI智能体"
       ],
       "source_url": "https://docs.python.org/3/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "人工智能",
+        "数据科学与大数据技术",
+        "信息与计算科学",
+        "统计学",
+        "物联网工程",
+        "数字经济"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学",
+        "经济学"
+      ]
     },
     {
       "direction_id": "java_enterprise_backend",
@@ -221,11 +259,28 @@
         "云计算",
         "大数据",
         "信息系统",
-        "分布式"
+        "分布式",
+        "分布式系统",
+        "企业数字化",
+        "数据库",
+        "微服务"
       ],
       "source_url": "https://spring.io/guides",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "软件工程",
+        "计算机科学与技术",
+        "网络工程",
+        "物联网工程",
+        "数据科学与大数据技术",
+        "电子商务",
+        "信息资源管理"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "管理学"
+      ]
     },
     {
       "direction_id": "go_cloud_native",
@@ -288,11 +343,26 @@
         "分布式",
         "网络",
         "系统软件",
-        "边缘计算"
+        "边缘计算",
+        "分布式系统",
+        "算力网络",
+        "网络架构",
+        "容器安全"
       ],
       "source_url": "https://go.dev/learn/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "网络工程",
+        "网络空间安全",
+        "数据科学与大数据技术",
+        "物联网工程"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ]
     },
     {
       "direction_id": "rust_systems_infra",
@@ -354,11 +424,27 @@
         "编程语言",
         "操作系统",
         "安全",
-        "编译器"
+        "编译器",
+        "系统安全",
+        "隐私计算",
+        "区块链",
+        "编译系统",
+        "高性能网络"
       ],
       "source_url": "https://www.rust-lang.org/learn",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "网络空间安全",
+        "信息与计算科学",
+        "物联网工程"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ]
     },
     {
       "direction_id": "frontend_ts_fullstack",
@@ -421,11 +507,27 @@
         "可视化",
         "软件工程",
         "数字媒体",
-        "Web"
+        "Web",
+        "Web系统",
+        "企业数字化"
       ],
       "source_url": "https://developer.mozilla.org/zh-CN/docs/Learn_web_development",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "软件工程",
+        "计算机科学与技术",
+        "数字媒体艺术",
+        "网络与新媒体",
+        "物联网工程",
+        "电子商务",
+        "教育技术学"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "艺术学",
+        "文学"
+      ]
     },
     {
       "direction_id": "mobile_app_dev",
@@ -486,11 +588,25 @@
         "物联网",
         "人机交互",
         "智能终端",
-        "软件工程"
+        "软件工程",
+        "边缘智能",
+        "物联网应用",
+        "跨端软件"
       ],
       "source_url": "https://developer.android.com/courses",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "软件工程",
+        "计算机科学与技术",
+        "物联网工程",
+        "数字媒体艺术",
+        "人工智能",
+        "电子信息工程"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ]
     },
     {
       "direction_id": "cybersecurity_pentest",
@@ -554,11 +670,26 @@
         "密码学",
         "隐私保护",
         "信息安全",
-        "区块链"
+        "区块链",
+        "系统安全",
+        "数据安全",
+        "AI安全"
       ],
       "source_url": "https://portswigger.net/web-security",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "网络空间安全",
+        "计算机科学与技术",
+        "软件工程",
+        "网络工程",
+        "物联网工程",
+        "通信工程",
+        "信息与计算科学"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ]
     },
     {
       "direction_id": "software_qa_sdet",
@@ -618,11 +749,26 @@
         "软件工程",
         "可靠性",
         "形式化验证",
-        "质量保障"
+        "质量保障",
+        "软件测试",
+        "程序分析",
+        "缺陷检测",
+        "自动化验证"
       ],
       "source_url": "https://playwright.dev/docs/intro",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "软件工程",
+        "计算机科学与技术",
+        "物联网工程",
+        "网络工程",
+        "数据科学与大数据技术",
+        "测控技术与仪器"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ]
     },
     {
       "direction_id": "deep_learning_multimodal",
@@ -690,11 +836,29 @@
         "多模态",
         "深度学习",
         "人工智能",
-        "模式识别"
+        "模式识别",
+        "大语言模型",
+        "语音识别",
+        "强化学习",
+        "生成式人工智能"
       ],
       "source_url": "https://zh.d2l.ai/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "数据科学与大数据技术",
+        "软件工程",
+        "信息与计算科学",
+        "统计学",
+        "电子信息工程",
+        "生物信息学"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ]
     },
     {
       "direction_id": "llm_ai_agent_dev",
@@ -760,11 +924,32 @@
         "信息检索",
         "智能体",
         "人工智能",
-        "大模型"
+        "大模型",
+        "大语言模型",
+        "AI智能体",
+        "Agent",
+        "信息抽取",
+        "检索增强",
+        "多智能体",
+        "机器翻译"
       ],
       "source_url": "https://platform.openai.com/docs/guides/agents",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "人工智能",
+        "计算机科学与技术",
+        "软件工程",
+        "数据科学与大数据技术",
+        "信息与计算科学",
+        "数字经济",
+        "网络与新媒体",
+        "翻译"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ]
     },
     {
       "direction_id": "data_science_ba",
@@ -828,11 +1013,34 @@
         "统计",
         "数据挖掘",
         "运筹",
-        "信息管理"
+        "信息管理",
+        "机器学习",
+        "统计建模",
+        "推荐系统",
+        "商业智能",
+        "社会计算"
       ],
       "source_url": "https://www.kaggle.com/learn",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "数据科学与大数据技术",
+        "统计学",
+        "金融数学",
+        "信息与计算科学",
+        "数字经济",
+        "经济学",
+        "金融学",
+        "工商管理",
+        "电子商务",
+        "人工智能"
+      ],
+      "suitable_disciplines": [
+        "理学",
+        "经济学",
+        "管理学",
+        "工学"
+      ]
     },
     {
       "direction_id": "unity_game_dev",
@@ -896,11 +1104,29 @@
         "游戏",
         "交互",
         "数字媒体",
-        "视觉"
+        "视觉",
+        "计算机图形学",
+        "增强现实",
+        "人机交互",
+        "数字孪生",
+        "仿真引擎"
       ],
       "source_url": "https://learn.unity.com/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "软件工程",
+        "计算机科学与技术",
+        "数字媒体艺术",
+        "人工智能",
+        "视觉传达设计",
+        "动画",
+        "教育技术学"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "艺术学"
+      ]
     },
     {
       "direction_id": "unreal_engine_3d",
@@ -964,11 +1190,27 @@
         "数字孪生",
         "仿真",
         "三维重建",
-        "数字媒体"
+        "数字媒体",
+        "实时渲染",
+        "计算机图形学",
+        "空间计算"
       ],
       "source_url": "https://dev.epicgames.com/community/unreal-engine/learning",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "数字媒体艺术",
+        "计算机科学与技术",
+        "软件工程",
+        "建筑学",
+        "环境设计",
+        "工业设计",
+        "产品设计"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "艺术学"
+      ]
     },
     {
       "direction_id": "computer_graphics_rendering",
@@ -1034,11 +1276,29 @@
         "三维重建",
         "虚拟现实",
         "渲染",
-        "可视化"
+        "可视化",
+        "计算机图形学",
+        "三维视觉",
+        "图像渲染",
+        "几何处理",
+        "医学影像重建"
       ],
       "source_url": "https://learnopengl.com/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "计算机科学与技术",
+        "软件工程",
+        "人工智能",
+        "数学与应用数学",
+        "信息与计算科学",
+        "数字媒体艺术",
+        "光电信息科学与工程"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ]
     },
     {
       "direction_id": "mcu_embedded_hardware",
@@ -1106,11 +1366,31 @@
         "控制",
         "传感器",
         "自动化",
-        "通信"
+        "通信",
+        "嵌入式系统",
+        "单片机",
+        "传感技术",
+        "智能硬件",
+        "信号处理",
+        "测控系统"
       ],
       "source_url": "https://www.freertos.org/Documentation/00-Overview",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "电子信息工程",
+        "物联网工程",
+        "通信工程",
+        "机械电子工程",
+        "机器人工程",
+        "电气工程及其自动化",
+        "测控技术与仪器",
+        "智能测控工程",
+        "微电子科学与工程"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ]
     },
     {
       "direction_id": "fpga_ic_design",
@@ -1177,11 +1457,29 @@
         "FPGA",
         "光电",
         "通信",
-        "处理器"
+        "处理器",
+        "芯片设计",
+        "半导体器件",
+        "光电子芯片",
+        "微纳电子",
+        "EDA"
       ],
       "source_url": "https://hdlbits.01xz.net/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "集成电路设计与集成系统",
+        "微电子科学与工程",
+        "电子科学与技术",
+        "电子信息工程",
+        "通信工程",
+        "光电信息科学与工程",
+        "物理学"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ]
     },
     {
       "direction_id": "robotics_embodied_ai",
@@ -1250,11 +1548,29 @@
         "导航",
         "无人机",
         "具身智能",
-        "SLAM"
+        "SLAM",
+        "智能驾驶",
+        "无人系统",
+        "运动控制",
+        "机电一体化",
+        "柔性机器人"
       ],
       "source_url": "https://docs.ros.org/en/humble/index.html",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "机器人工程",
+        "机械电子工程",
+        "人工智能",
+        "机械工程",
+        "智能制造工程",
+        "电气工程及其自动化",
+        "电子信息工程",
+        "测控技术与仪器"
+      ],
+      "suitable_disciplines": [
+        "工学"
+      ]
     },
     {
       "direction_id": "math_modeling_or",
@@ -1320,11 +1636,32 @@
         "数学",
         "统计",
         "管理科学",
-        "复杂网络"
+        "复杂网络",
+        "运筹优化",
+        "数学建模",
+        "计算数学",
+        "最优化理论",
+        "随机过程",
+        "图论",
+        "交通优化"
       ],
       "source_url": "https://developers.google.com/optimization",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "数学与应用数学",
+        "信息与计算科学",
+        "统计学",
+        "金融数学",
+        "人工智能",
+        "交通运输",
+        "智慧交通",
+        "物理学"
+      ],
+      "suitable_disciplines": [
+        "理学",
+        "工学"
+      ]
     },
     {
       "direction_id": "physics_math_research",
@@ -1390,11 +1727,28 @@
         "凝聚态",
         "数学",
         "统计",
-        "计算物理"
+        "计算物理",
+        "凝聚态物理",
+        "理论物理",
+        "光学物理",
+        "偏微分方程",
+        "动力系统",
+        "代数几何"
       ],
       "source_url": "https://ocw.mit.edu/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "物理学",
+        "物理学（师范）",
+        "数学与应用数学",
+        "信息与计算科学",
+        "光电信息科学与工程",
+        "新能源材料与器件"
+      ],
+      "suitable_disciplines": [
+        "理学"
+      ]
     },
     {
       "direction_id": "materials_chem_energy",
@@ -1463,11 +1817,36 @@
         "电池",
         "高分子",
         "光电",
-        "纺织"
+        "纺织",
+        "新能源电池",
+        "电催化",
+        "纳米材料",
+        "高分子材料",
+        "钙钛矿",
+        "储能材料",
+        "金属材料",
+        "有机合成"
       ],
       "source_url": "https://pubs.acs.org/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "材料科学与工程",
+        "化学",
+        "应用化学",
+        "化学工程与工艺",
+        "新能源材料与器件",
+        "能源与动力工程",
+        "纳米材料与技术",
+        "功能材料",
+        "金属材料工程",
+        "冶金工程",
+        "高分子材料与工程"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学"
+      ]
     },
     {
       "direction_id": "biomed_lifesci_research",
@@ -1536,11 +1915,37 @@
         "基因",
         "脑科学",
         "医学",
-        "生信"
+        "生信",
+        "药物设计",
+        "生物医药",
+        "肿瘤免疫",
+        "神经科学",
+        "分子生物学",
+        "生物信息",
+        "纳米递药",
+        "放射医学"
       ],
       "source_url": "https://pubmed.ncbi.nlm.nih.gov/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "生物技术",
+        "生物科学",
+        "生物信息学",
+        "药学",
+        "药学（中外合作办学）",
+        "生物制药",
+        "生物制药（中外合作办学）",
+        "基础医学",
+        "临床医学",
+        "放射医学",
+        "预防医学"
+      ],
+      "suitable_disciplines": [
+        "医学",
+        "理学",
+        "工学"
+      ]
     },
     {
       "direction_id": "quant_finance_fe",
@@ -1605,11 +2010,32 @@
         "经济",
         "统计",
         "运筹",
-        "数据"
+        "数据",
+        "量化金融",
+        "金融工程",
+        "风险管理",
+        "时间序列",
+        "随机分析",
+        "算法交易",
+        "计量经济"
       ],
       "source_url": "https://ocw.mit.edu/courses/18-s096-topics-in-mathematics-with-applications-in-finance-fall-2013/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "金融数学",
+        "金融学",
+        "统计学",
+        "数学与应用数学",
+        "信息与计算科学",
+        "数据科学与大数据技术",
+        "经济学",
+        "数字经济"
+      ],
+      "suitable_disciplines": [
+        "经济学",
+        "理学"
+      ]
     },
     {
       "direction_id": "ib_equity_research",
@@ -1674,11 +2100,33 @@
         "产业经济",
         "数字经济",
         "商学院",
-        "管理"
+        "管理",
+        "公司金融",
+        "资本市场",
+        "宏观经济",
+        "产业研究",
+        "财务分析",
+        "风险管理",
+        "国际贸易"
       ],
       "source_url": "https://www.cfainstitute.org/en/programs/cfa",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "金融学",
+        "金融学（中外合作办学）",
+        "经济学",
+        "财政学",
+        "国际经济与贸易",
+        "会计学",
+        "财务管理",
+        "工商管理",
+        "数字经济"
+      ],
+      "suitable_disciplines": [
+        "经济学",
+        "管理学"
+      ]
     },
     {
       "direction_id": "law_practice_compliance",
@@ -1743,11 +2191,29 @@
         "知识产权",
         "数据治理",
         "合规",
-        "司法"
+        "司法",
+        "民商法",
+        "刑法",
+        "数据合规",
+        "涉外法治",
+        "宪法与行政法",
+        "数字法学"
       ],
       "source_url": "https://www.court.gov.cn/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "法学",
+        "知识产权",
+        "政治学与行政学",
+        "行政管理",
+        "社会学",
+        "公共事业管理"
+      ],
+      "suitable_disciplines": [
+        "法学",
+        "管理学"
+      ]
     },
     {
       "direction_id": "civil_service_jiangsu_xuandiao",
@@ -1809,11 +2275,38 @@
         "社会治理",
         "法学",
         "地方发展",
-        "政策"
+        "政策",
+        "公共治理",
+        "数字政府",
+        "公共政策",
+        "基层治理",
+        "社会保障",
+        "政党制度"
       ],
       "source_url": "https://www.jszzb.gov.cn/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "政治学与行政学",
+        "行政管理",
+        "公共事业管理",
+        "法学",
+        "汉语言文学",
+        "社会学",
+        "马克思主义理论",
+        "思想政治教育（师范）",
+        "经济学",
+        "金融学",
+        "会计学",
+        "新闻学",
+        "全专业通用"
+      ],
+      "suitable_disciplines": [
+        "法学",
+        "管理学",
+        "文学",
+        "经济学"
+      ]
     },
     {
       "direction_id": "new_media_brand_storytelling",
@@ -1879,11 +2372,35 @@
         "数字人文",
         "传播",
         "品牌",
-        "设计"
+        "设计",
+        "新媒体",
+        "数字传播",
+        "科学传播",
+        "品牌营销",
+        "计算传播",
+        "融媒体",
+        "网络文化"
       ],
       "source_url": "https://www.sun-ada.net/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "网络与新媒体",
+        "新闻学",
+        "广告学",
+        "广播电视学",
+        "播音与主持艺术",
+        "汉语言文学",
+        "数字媒体艺术",
+        "视觉传达设计",
+        "电子商务",
+        "市场营销"
+      ],
+      "suitable_disciplines": [
+        "文学",
+        "艺术学",
+        "管理学"
+      ]
     },
     {
       "direction_id": "pm_ui_ux_design",
@@ -1948,11 +2465,34 @@
         "交互",
         "用户体验",
         "设计",
-        "数字媒体"
+        "数字媒体",
+        "交互设计",
+        "用户研究",
+        "产品设计",
+        "设计学",
+        "视觉设计"
       ],
       "source_url": "https://help.figma.com/hc/en-us",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "工业设计",
+        "产品设计",
+        "视觉传达设计",
+        "数字媒体艺术",
+        "软件工程",
+        "计算机科学与技术",
+        "网络与新媒体",
+        "广告学",
+        "工商管理",
+        "电子商务",
+        "应用心理学"
+      ],
+      "suitable_disciplines": [
+        "艺术学",
+        "工学",
+        "管理学"
+      ]
     },
     {
       "direction_id": "overseas_grad_study",
@@ -2013,11 +2553,35 @@
         "联合培养",
         "前沿",
         "交叉",
-        "科研"
+        "科研",
+        "国际联合培养",
+        "学术英语",
+        "跨学科科研"
       ],
       "source_url": "https://international.suda.edu.cn/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "全专业通用",
+        "金融学（中外合作办学）",
+        "药学（中外合作办学）",
+        "生物制药（中外合作办学）",
+        "新能源材料与器件（中外合作办学）",
+        "英语",
+        "翻译",
+        "计算机科学与技术",
+        "人工智能"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学",
+        "经济学",
+        "管理学",
+        "医学",
+        "文学",
+        "法学",
+        "艺术学"
+      ]
     },
     {
       "direction_id": "innovation_entrepreneurship_dachuang",
@@ -2080,11 +2644,38 @@
         "创新",
         "工程",
         "应用",
-        "交叉"
+        "交叉",
+        "创新创业",
+        "技术转化",
+        "产学研",
+        "人工智能应用",
+        "智能系统"
       ],
       "source_url": "https://cy.ncss.cn/",
       "collected_at": "2026-12-19",
-      "confidence_status": "已核实"
+      "confidence_status": "已核实",
+      "suitable_majors": [
+        "全专业通用",
+        "人工智能",
+        "计算机科学与技术",
+        "软件工程",
+        "机器人工程",
+        "工商管理",
+        "电子商务",
+        "数字经济",
+        "产品设计",
+        "生物制药"
+      ],
+      "suitable_disciplines": [
+        "工学",
+        "理学",
+        "经济学",
+        "管理学",
+        "医学",
+        "文学",
+        "法学",
+        "艺术学"
+      ]
     },
     {
       "direction_id": "mech_cad_cae_plc",

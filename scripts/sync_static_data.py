@@ -24,12 +24,13 @@ from backend.app.config import OFFICIAL_MODELS, OFFLINE_MODEL, Settings
 from backend.app.data_loader import complete_credit_rules
 from backend.app.engines.academic_graph import transfer_candidates
 from backend.app.engines.advisor import (
-    ACADEMIC_PACES, SPECIAL_CONCERNS, WEEKLY_HOURS,
+    ACADEMIC_PACES, BUCKET_EXCLUSION_PRIORITY, BUCKET_GOAL_PRIORITY, BUCKET_WORK_STYLE_PRIORITY,
+    SPECIAL_CONCERNS, WEEKLY_HOURS,
     CAREER_CUE_PATTERN, DIRECTION_CUE_PATTERN, FOLLOW_UP_PATTERN, INTERVIEW_GOALS, INTERVIEW_INTERESTS,
     GOAL_REVISION_PATTERN, INTERVIEW_LEVEL_PATTERN, INTERVIEW_LEVELS, INTERVIEW_POLICY_TERMS,
     INTERVIEW_QUESTIONS, INTERVIEW_STAGE_ADVICE,
     POLICY_CUE_PATTERN, POLICY_TERMS, PROFILE_INTRO_PATTERN, UNDECIDED_PATTERN,
-    WORD_STOP, interview_policy_cards, policy_index, startup_policy_cards,
+    WORD_STOP, interview_policy_cards, major_dynamic_skills, major_ranked_directions, policy_index, startup_policy_cards,
 )
 from backend.app.engines.intent_nlu import COMPETITION_EDITIONS, COMPETITION_SHORTCUTS, MODULE_PATTERNS, POLICY_PATTERNS, SUPPLEMENT_RULES, discipline_skill_bucket
 from backend.app.engines.recommender import (
@@ -178,6 +179,8 @@ def main() -> int:
             "module_patterns": MODULE_PATTERNS,
             "supplement_rules": SUPPLEMENT_RULES,
             "startup_cards": list(startup_policy_cards(data.policies)),
+            "outlet_titles": [row.title for row in data.outlets],
+            "company_short_names": [row.short_name for row in data.yrd_companies],
             "policies": indexed_policies,
             "policy_terms": POLICY_TERMS,
             "word_stop": sorted(WORD_STOP),
@@ -198,6 +201,17 @@ def main() -> int:
                 "policy_terms": INTERVIEW_POLICY_TERMS,
                 "policy_cards": interview_policy_cards(data.policies, indexed_policies),
                 "skill_buckets_by_major": {row.major_id: discipline_skill_bucket(row) for row in data.majors_catalog.majors},
+                "major_skill_bank": {
+                    row.major_id: major_dynamic_skills(data, row, major_ranked_directions(data, row))
+                    for row in data.majors_catalog.majors
+                },
+                "major_direction_order": {
+                    row.major_id: [d.direction_id for d in major_ranked_directions(data, row)]
+                    for row in data.majors_catalog.majors
+                },
+                "bucket_goal_priority": {k: list(v) for k, v in BUCKET_GOAL_PRIORITY.items()},
+                "bucket_work_style_priority": {k: list(v) for k, v in BUCKET_WORK_STYLE_PRIORITY.items()},
+                "bucket_exclusion_priority": {k: list(v) for k, v in BUCKET_EXCLUSION_PRIORITY.items()},
                 "academic_paces": ACADEMIC_PACES,
                 "weekly_hours": WEEKLY_HOURS,
                 "special_concerns": SPECIAL_CONCERNS,

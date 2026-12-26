@@ -2076,6 +2076,20 @@
 .advisor-reply-tools ol { margin-top: .5rem; line-height: 1.8; color: var(--jn-ink-2); }
 .advisor-copy { min-width: 0; }
 .advisor-copy label { display: block; color: var(--jn-crimson); font-size: .8rem; }
+.advisor-option-filter {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  padding: .45rem .65rem; border-radius: 7px; border: 1px solid var(--jn-border); background: #faf7f0;
+}
+.advisor-option-filter svg { color: var(--jn-ink-2); flex-shrink: 0; }
+.advisor-option-filter input { flex: 1 1 12rem; min-width: 0; padding: .35rem .6rem; font-size: .84rem; }
+.advisor-engine-bar { padding: .65rem 1rem; border-left: 3px solid var(--jn-indigo); }
+.advisor-engine-bar summary {
+  cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
+  font-size: .86rem; color: var(--jn-ink); list-style: none;
+}
+.advisor-engine-bar summary::-webkit-details-marker { display: none; }
+.advisor-engine-body { margin-top: .75rem; padding-top: .75rem; border-top: 1px solid var(--jn-border); display: grid; gap: .75rem; }
+.advisor-engine-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .65rem; }
 .studio-drawer .advisor-pills { max-height: 6.5rem; overflow-y: auto; }
 .advisor-print { display: none; }
 @media (max-width: 1199px) {

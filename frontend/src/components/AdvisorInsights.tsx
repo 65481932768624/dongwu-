@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Check, Copy, Download, ExternalLink, Printer } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Check, Copy, Cpu, Download, ExternalLink, Printer, Search } from "lucide-react";
 import type { AdvisorChatResponse, AdvisorInterviewResponse, SupplementResponseItem } from "@/types/api";
 import { advisorContext, advisorText, displayReply, downloadReport, printReport, profileLabel, profileMajor, reportMarkdown } from "@/lib/advisorPresentation";
+import { activeLlmMode, clearSessionLlmConfig, getEnvProxyUrl, loadSessionLlmConfig, saveSessionLlmConfig, type SessionLlmConfig } from "@/lib/llmClient";
 import { safeSourceUrl } from "@/lib/privacy";
-import { grades, type Profile } from "@/lib/workspace";
+import { grades, officialModels, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "./ConversationalHubView";
 import { DongwuSeal } from "./JiangnanArt";
 import { Source, Tags } from "./WorkspaceUI";
@@ -140,6 +141,132 @@ export function ActionRoadmap({ answer }: { answer: AdvisorChatResponse }) {
         <h4>{advisorText(row.title)}</h4><p>{advisorText(row.detail)}</p>
       </li>)}</ol>
   </section>;
+}
+
+export function FilterableChoiceGroup({
+  options,
+  selected,
+  limit,
+  placeholder,
+  expandLabel,
+  gridClass,
+  useLabelToken = false,
+  onToggle,
+}: {
+  options: Array<{ value: string; label: string }>;
+  selected: string[];
+  limit: number;
+  placeholder: string;
+  expandLabel: (total: number) => string;
+  gridClass: string;
+  useLabelToken?: boolean;
+  onToggle: (token: string, pressed: boolean) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState("");
+  const keyword = query.trim().toLowerCase();
+  const matched = keyword
+    ? options.filter((opt) => opt.label.toLowerCase().includes(keyword) || opt.value.toLowerCase().includes(keyword))
+    : options;
+  const visible = keyword || expanded || matched.length <= limit
+    ? matched
+    : matched.filter((opt, index) => index < limit || selected.includes(useLabelToken ? opt.label : opt.value));
+
+  return <div className="space-y-2.5">
+    {options.length > limit && <div className="advisor-option-filter">
+      <Search size={14} aria-hidden="true" />
+      <input
+        type="search"
+        className="studio-input"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+      />
+      <span className="text-xs text-ink-muted tabular-nums">共 {matched.length} 项</span>
+    </div>}
+    <div className={gridClass}>
+      {visible.map(({ value, label }) => {
+        const token = useLabelToken ? label : value;
+        const pressed = selected.includes(token);
+        return <button key={value} type="button" className={pressed ? "studio-primary" : "studio-button"} aria-pressed={pressed}
+          onClick={() => onToggle(token, pressed)}>{label}</button>;
+      })}
+      {!visible.length && <p className="text-xs text-ink-muted">未找到匹配的选项，可以直接写在下方自由补充框里。</p>}
+    </div>
+    {!keyword && matched.length > limit && <button type="button" className="text-link text-sm"
+      aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      {expanded ? "收起更多选项" : expandLabel(matched.length)}
+    </button>}
+  </div>;
+}
+
+export function LlmEngineBar() {
+  const [config, setConfig] = useState<SessionLlmConfig>(() => loadSessionLlmConfig());
+  const [savedTip, setSavedTip] = useState("");
+  useEffect(() => { setConfig(loadSessionLlmConfig()); }, []);
+  const mode = activeLlmMode(config);
+  const envProxy = getEnvProxyUrl();
+  const statusLabel = mode === "proxy"
+    ? `云端赛事大模型代理 · ${config.model}`
+    : mode === "direct"
+      ? `会话大模型 RAG 增强 · ${config.model}`
+      : "内置精准混合检索引擎（零幻觉 · 零配置即用）";
+
+  function apply(next: SessionLlmConfig, tip: string) {
+    setConfig(next);
+    saveSessionLlmConfig(next);
+    setSavedTip(tip);
+    window.setTimeout(() => setSavedTip(""), 2600);
+  }
+
+  return <details className="advisor-engine-bar studio-panel">
+    <summary>
+      <span className="flex items-center gap-2 font-medium"><Cpu size={15} className="text-dongwu" /> 推理引擎：{statusLabel}</span>
+      <span className="text-xs text-ink-muted">支持接入赛事 8 款大模型 / 自动降级</span>
+    </summary>
+    <div className="advisor-engine-body">
+      <p className="text-xs leading-6 text-ink-muted">
+        默认采用<strong>「混合检索 + 重排 + 苏大真实数据裁判」</strong>双底座（0 幻觉、任意电脑打开即用）。
+        如需体验真大模型深度润色，可部署免费 Cloudflare Worker 云端代理（见仓库 <code>deploy/llm-proxy/</code>），
+        或在下方临时填入 OpenAI 兼容接口（<strong>仅存当前浏览器会话内存，关闭页面自动销毁，绝不上传或写入代码</strong>）。
+      </p>
+      <div className="advisor-engine-grid">
+        <label className="text-xs font-medium">目标模型（大赛官方清单）
+          <select className="studio-input mt-1 w-full" value={config.model}
+            onChange={(event) => apply({ ...config, model: event.target.value }, "已切换模型")}>
+            {officialModels.map((m) => <option key={m} value={m}>{m}</option>)}
+            <option value="deepseek-chat">deepseek-chat</option>
+            <option value="qwen-plus">qwen-plus</option>
+            <option value="glm-4-flash">glm-4-flash</option>
+          </select>
+        </label>
+        <label className="text-xs font-medium">OpenAI 兼容接口地址（HTTPS，留空走云端代理）
+          <input className="studio-input mt-1 w-full" type="url" value={config.baseUrl}
+            placeholder={envProxy ? `已配置云端代理 (${envProxy})` : "例如 https://api.deepseek.com/v1"}
+            onChange={(event) => setConfig({ ...config, baseUrl: event.target.value })} />
+        </label>
+        <label className="text-xs font-medium">临时 API Key（仅存本页 sessionStorage）
+          <input className="studio-input mt-1 w-full" type="password" autoComplete="off" value={config.apiKey}
+            placeholder="可选；填后自动启用 RAG 增强综合"
+            onChange={(event) => setConfig({ ...config, apiKey: event.target.value })} />
+        </label>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className="studio-primary" onClick={() => apply({ ...config, enabled: true }, "已启用大模型 RAG 增强（失败时自动回退本地精准引擎）")}>
+          启用并保存本页配置
+        </button>
+        <button type="button" className="studio-button" onClick={() => {
+          clearSessionLlmConfig();
+          const reset = { enabled: false, model: config.model, baseUrl: "", apiKey: "" };
+          setConfig(reset);
+          setSavedTip("已切回纯本地混合检索引擎并清除临时密钥");
+          window.setTimeout(() => setSavedTip(""), 2600);
+        }}>切回纯本地并清除密钥</button>
+        {savedTip && <span className="text-xs text-pine" role="status">{savedTip}</span>}
+      </div>
+    </div>
+  </details>;
 }
 
 export function CareerInsights({ answer, onOpen }: { answer: AdvisorChatResponse; onOpen: Open }) {

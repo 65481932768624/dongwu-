@@ -7,7 +7,7 @@ import type {
 } from "@/types/api";
 import { safeSourceUrl, safeStudentText } from "./privacy";
 
-import { exclusionPenalty, freshGradReference, includesTerm, majorFit, matchLabs, matchesMajor, outletMatchesFilters, outletSkills, rankDirectionsForMajor, searchKey, skillTokens, unique } from "./matching";
+import { broadResourceTerms, exclusionPenalty, freshGradReference, includesTerm, majorFit, matchLabs, matchesMajor, outletMatchesFilters, outletSkills, rankDirectionsForMajor, searchKey, skillTokens, unique } from "./matching";
 import { statedGrade, statedMajor, statedSkills, supplementFeatures, understandQuery, weeklyBudget,
   type ExcludedCareerFilters, type SupplementRules } from "./staticIntent";
 import { catalogReply, diagnosisDetail, enrich, suitableOutlet } from "./staticReport";
@@ -25,6 +25,8 @@ export interface AdvisorIndex {
   supplement_rules: SupplementRules;
   module_patterns?: Record<string, string>;
   startup_cards?: PolicyCard[];
+  outlet_titles?: string[];
+  company_short_names?: string[];
   direction_aliases: Record<string, string[]>;
   competition_aliases?: Record<string, string[]>;
   competition_editions?: Record<string, string>;
@@ -42,6 +44,11 @@ export interface AdvisorIndex {
   career_cue_pattern: string;
   interview: {
     skill_buckets_by_major?: Record<string, string>;
+    major_skill_bank?: Record<string, string[]>;
+    major_direction_order?: Record<string, string[]>;
+    bucket_goal_priority?: Record<string, string[]>;
+    bucket_work_style_priority?: Record<string, string[]>;
+    bucket_exclusion_priority?: Record<string, string[]>;
     academic_paces?: string[];
     weekly_hours?: string[];
     special_concerns?: string[];
@@ -197,14 +204,87 @@ function directionMatches(message: string, data: AdvisorCatalog, signals = under
   return ranked.filter(({ score }) => score >= Math.max(3, ranked[0].score * 0.28)).slice(0, 3).map(({ row }) => row);
 }
 
-function diverseLabs(labs: LabItem[], limit: number) {
-  const colleges = new Set<string>();
-  const first = labs.filter((row) => {
-    if (colleges.has(row.college)) return false;
-    colleges.add(row.college);
-    return true;
-  });
-  return unique([...first, ...labs]).slice(0, limit);
+function diverseLabs(labs: LabItem[], limit: number, maxPerCollege = 1) {
+  const counts = new Map<string, number>();
+  const picked: LabItem[] = [];
+  const pickedIds = new Set<string>();
+  for (const row of labs) {
+    const count = counts.get(row.college) ?? 0;
+    if (count < maxPerCollege) {
+      counts.set(row.college, count + 1);
+      picked.push(row);
+      pickedIds.add(row.lab_id);
+      if (picked.length >= limit) return picked;
+    }
+  }
+  for (const row of labs) {
+    if (!pickedIds.has(row.lab_id)) {
+      picked.push(row);
+      pickedIds.add(row.lab_id);
+      if (picked.length >= limit) break;
+    }
+  }
+  return picked;
+}
+
+function prioritizeByKeys<T>(rows: T[], priorityKeys: string[] | undefined, keyFn: (row: T) => string): T[] {
+  if (!priorityKeys?.length) return rows;
+  const order = new Map(priorityKeys.map((k, i) => [k, i]));
+  return [...rows].sort((a, b) => (order.get(keyFn(a)) ?? order.size) - (order.get(keyFn(b)) ?? order.size));
+}
+
+function orderedDirectionsForMajor(data: AdvisorCatalog, major?: AllMajorsCatalogResponse["majors"][number]): DirectionItem[] {
+  if (!major) return data.directions.directions;
+  const order = data.advisor.interview.major_direction_order?.[major.major_id];
+  if (order?.length) {
+    const byId = new Map(data.directions.directions.map((row) => [row.direction_id, row]));
+    const ranked = order.flatMap((id) => {
+      const row = byId.get(id);
+      return row ? [row] : [];
+    });
+    const seen = new Set(ranked.map((row) => row.direction_id));
+    return [...ranked, ...data.directions.directions.filter((row) => !seen.has(row.direction_id))];
+  }
+  return rankDirectionsForMajor(data.directions.directions, major, data.major_plans[major.major_id]);
+}
+
+function majorTailoredScenarios(
+  major: AllMajorsCatalogResponse["majors"][number] | undefined,
+  bucket: string,
+  directionsByMajor: DirectionItem[],
+) {
+  if (!major) return [];
+  const d1 = directionsByMajor[0]?.name ?? major.major_name;
+  const d2 = directionsByMajor[1]?.name ?? d1;
+  const name = major.major_name;
+  if (bucket === "工学-计算机软件") {
+    return [
+      { scenario_id: `major_${major.major_id}_ai`, label: `${name} · ${d1.slice(0, 12)}与进组`,
+        value: `我是${name}学生，想主攻「${d1}」或「${d2}」，怎么选苏大课题组、T0硬核竞赛并准备项目？` },
+      { scenario_id: `major_${major.major_id}_job408`, label: `${name} · 考408还是进大厂`,
+        value: `${name}专业纠结考苏大 408 还是直接校招去苏州工业园区/上海科技公司实习，每周如何分配时间？` },
+    ];
+  }
+  if (bucket === "医学") {
+    return [
+      { scenario_id: `major_${major.major_id}_clinic`, label: `${name} · 考研保研与科研进组`,
+        value: `我是${name}学生，想平衡专业课绩点、附属医院见习与课题组科研，怎么规划保研/考研路径？` },
+      { scenario_id: `major_${major.major_id}_bio`, label: `${name} · 医工交叉与深造`,
+        value: `${name}想结合「${d1}」提升竞争力，有哪些苏大医学院/创新药课题组和竞赛适合本科生？` },
+    ];
+  }
+  if (bucket === "法学") {
+    return [
+      { scenario_id: `major_${major.major_id}_bar`, label: `${name} · 法考/选调/律所平衡`,
+        value: `我是${name}学生，如何同时推进法考、江苏选调/入党，以及苏州上海律所或企业法务实习？` },
+    ];
+  }
+  return [
+    { scenario_id: `major_${major.major_id}_core`, label: `${name} · 核心方向与实习`,
+      value: `我是${name}学生，对「${d1}」和「${d2}」感兴趣，大二大三怎么选苏大课题组、高含金量竞赛和江浙沪实习企业？` },
+    { scenario_id: `major_${major.major_id}_path`, label: `${name} · 升学与就业权衡`,
+      value: `${name}专业在保研、考研、考公和直接就业之间怎么选？需要提前补齐哪些课外硬技能和证书？` },
+  ];
 }
 
 function skillGap(known: string[], achievements: string[], labs: LabItem[], grade: number, data: AdvisorCatalog) {
@@ -424,7 +504,7 @@ function coreReply(data: AdvisorCatalog, response: AdvisorChatResponse, query: s
   if (policyIntent) directions = [];
   else if (!directions.length && /学习方向|学什么/.test(query) && signals.modules.length) {
     const major = data.majors_catalog.majors.find((row) => row.major_id === majorId);
-    directions = viableDirections(data, rankDirectionsForMajor(data.directions.directions, major), signals).slice(0, 3);
+    directions = viableDirections(data, orderedDirectionsForMajor(data, major), signals).slice(0, 3);
   }
   response.recommended_outlets = rankOutlets(data, majorId, signals.positive, directions, false, signals.excludedKeywords, [], signals.careerFilters, signals.interviewPrep, signals.excludedCareerFilters, signals.excludedTags);
   if (policyIntent) {
@@ -479,18 +559,24 @@ function coreReply(data: AdvisorCatalog, response: AdvisorChatResponse, query: s
   }
 
   if (labQuery || known.length || signals.excludedKeywords.length) {
-    const interests = [...signals.keywords, ...directions.flatMap((row) => row.recommended_skills)];
+    const preferredLabIds = response.recommended_labs.map((row) => row.lab_id);
+    const interests = [
+      ...signals.keywords,
+      ...directions.map((row) => row.name),
+      ...directions.flatMap((row) => row.related_lab_keywords.slice(0, 4)),
+      ...directions.flatMap((row) => row.recommended_skills.slice(0, 4)),
+    ];
     const infer = new RegExp(index.undecided_pattern).test(query) && /专业|培养方案|未来|会学/.test(query) || !(known.length || interests.length);
     const labs = matchLabs(data, { major_id: majorId, known_skills: known, interests,
-      mode: infer ? "undecided_major_infer" : "skill_match" }, signals.excludedKeywords);
+      mode: infer ? "undecided_major_infer" : "skill_match" }, signals.excludedKeywords, infer ? [] : preferredLabIds);
     if (known.length || signals.excludedKeywords.length || !response.recommended_labs.length || infer) {
-      response.recommended_labs = diverseLabs(labs, 5);
+      response.recommended_labs = diverseLabs(labs, 5, infer ? 1 : 2);
     } else {
       const annotated = new Map(labs.map((row) => [row.lab_id, row]));
       response.recommended_labs = response.recommended_labs.map((row) => annotated.get(row.lab_id) ?? row);
       if (response.recommended_labs.length < 3) {
         const ids = new Set(response.recommended_labs.map((row) => row.lab_id));
-        response.recommended_labs = [...response.recommended_labs, ...diverseLabs(labs, 5).filter((row) => !ids.has(row.lab_id))].slice(0, 5);
+        response.recommended_labs = [...response.recommended_labs, ...diverseLabs(labs, 5, 2).filter((row) => !ids.has(row.lab_id))].slice(0, 5);
       }
     }
     const [lead] = labs;
@@ -683,11 +769,12 @@ function outletGuidance(row: OutletItem, filters: OutletFilters, interviewPrep: 
 function rankOutlets(data: AdvisorCatalog, majorId: string, query: string, directions: DirectionItem[] = [], fallback = false, excluded: string[] = [], categories: string[] = [], filters: OutletFilters = {}, interviewPrep = false,
   excludedFilters: ExcludedCareerFilters = {}, avoid: string[] = []) {
   const words = wordSet(query, data.advisor.word_stop);
+  const queryTokens = new Set(skillTokens(query).filter((token) => !broadResourceTerms.has(token)));
   const major = data.major_plans[majorId] ?? data.majors_catalog.majors.find((m) => m.major_id === majorId);
   const directionScores = new Map<string, number>();
   for (const direction of directions) {
     data.direction_matches[direction.direction_id].outlets.forEach((id, rank) =>
-      directionScores.set(id, Math.max(directionScores.get(id) ?? 0, 24 - rank * 2)));
+      directionScores.set(id, Math.max(directionScores.get(id) ?? 0, 44 - rank * 3)));
   }
   const overlap = (value: string) => Array.from(wordSet(searchKey(value), data.advisor.word_stop)).filter((word) => words.has(word)).length;
   const filtered = Boolean(Object.keys(filters).length || Object.keys(excludedFilters).length);
@@ -695,7 +782,9 @@ function rankOutlets(data: AdvisorCatalog, majorId: string, query: string, direc
   const ranked = data.outlets.filter((row) => suitableOutlet(row, avoid) && outletMatchesFilters(row, filters) &&
     !Object.entries(excludedFilters).some(([field, values]) => values.includes(row[field as keyof ExcludedCareerFilters] ?? ""))).map((row) => {
     const exact = row.title.split(/[/（(]/).map(searchKey).some((part) => part.length > 2 && includesTerm(part, query));
+    const titleTokenHits = queryTokens.size ? new Set(skillTokens(row.title).filter((token) => queryTokens.has(token))).size : 0;
     const score = 60 * Number(exact) + 5 * fit(row) + (directionScores.get(row.outlet_id) ?? 0)
+      + Math.min(24, 10 * titleTokenHits)
       + Math.min(20, 4 * overlap(row.title)) + Math.min(10, overlap(outletSkills(row).join(" ")))
       + 8 * Number(categories.includes(row.category)) + 8 * Number(interviewPrep && Boolean(row.interview_rounds?.length))
       - exclusionPenalty(excluded, row.title, row.role_summary, ...outletSkills(row), ...row.jd_core_requirements);
@@ -894,7 +983,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
   Object.assign(intake, safe);
   const known = (intake.known_skills ?? []).filter((value) => !intake.prior_achievements?.includes(value));
   const { interest_areas: interests, extra_notes: notes, prior_achievements: achievements = [] } = intake;
-  const directionsByMajor = rankDirectionsForMajor(data.directions.directions, major);
+  const directionsByMajor = orderedDirectionsForMajor(data, major);
   const taxonomy = data.intent_taxonomy;
   const response = interviewResponse(intake, completed, passed && outputPassed);
   response.extracted_updates = checked;
@@ -911,19 +1000,37 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     response.reply = response.question;
     const interview = data.advisor.interview;
     const skillPool = taxonomy?.known_skills_by_discipline;
+    const bucket = interview.skill_buckets_by_major?.[major?.major_id ?? ""] ?? "";
+    const orderedGoals = prioritizeByKeys(
+      Object.entries(goalOptions).map(([value, [label]]) => ({ value, label })),
+      interview.bucket_goal_priority?.[bucket],
+      (row) => row.value,
+    );
+    const orderedExclusions = prioritizeByKeys(
+      (taxonomy?.negative_constraints ?? []).map((row) => ({ value: row.constraint_id, label: row.label })),
+      interview.bucket_exclusion_priority?.[bucket],
+      (row) => row.value,
+    );
+    const orderedStyles = prioritizeByKeys(
+      (taxonomy?.work_style_preferences ?? []).map((row) => ({ value: row.pref_id, label: row.label })),
+      interview.bucket_work_style_priority?.[bucket],
+      (row) => row.value,
+    );
+    const majorSkills = (major && interview.major_skill_bank?.[major.major_id]) || skillPool?.groups[bucket] || [];
+    const baseScenarios = (taxonomy?.interview_scenarios ?? []).map((row) => ({ value: row.prompt, label: row.label, scenario_id: row.scenario_id }));
     response.quick_options = [
       enrollmentOptions(majors, eligibleGrades),
-      { primary_goals: Object.entries(goalOptions).map(([value, [label]]) => ({ value, label })),
-        excluded_preferences: (taxonomy?.negative_constraints ?? []).map((row) => ({ value: row.constraint_id, label: row.label })) },
-      { known_skills: options(skillPool?.groups[interview.skill_buckets_by_major?.[major?.major_id ?? ""] ?? ""] ?? []),
+      { primary_goals: orderedGoals,
+        excluded_preferences: orderedExclusions },
+      { known_skills: options(majorSkills),
         prior_achievements: options(skillPool?.common_foundations_and_achievements ?? []),
         interest_areas: options(interestOptions), skill_level: options(levels) },
-      { work_styles: (taxonomy?.work_style_preferences ?? []).map((row) => ({ value: row.pref_id, label: row.label })),
+      { work_styles: orderedStyles,
         interest_areas: directionsByMajor.map((row) => ({ value: row.direction_id, label: row.name })),
         extra_notes: options(interview.special_concerns ?? []) },
       { academic_pace: options(interview.academic_paces ?? []), weekly_hours: options(interview.weekly_hours ?? []),
         special_concerns: options(interview.special_concerns ?? []) },
-      { interview_scenarios: (taxonomy?.interview_scenarios ?? []).map((row) => ({ value: row.prompt, label: row.label, scenario_id: row.scenario_id })) },
+      { interview_scenarios: [...majorTailoredScenarios(major, bucket, directionsByMajor), ...baseScenarios] },
     ][step - 1];
     return response;
   }
@@ -938,9 +1045,29 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
   const relevantCompetitions = new Set(directions.flatMap((row) => data.direction_matches[row.direction_id].competitions));
   const competitionIntent = Boolean(signals.competitions.length || signals.tracks.size);
   const undecided = goals.includes("undecided") || (!goals.length && new RegExp(data.advisor.undecided_pattern).test(focus));
+  const inferLabs = undecided || !(known.length || interests.length || styles.length);
+  const dirLabGroups = directions.map((row) => data.direction_matches[row.direction_id]?.labs ?? []);
+  const preferredLabIds: string[] = [];
+  const seenLabIds = new Set<string>();
+  const maxLen = Math.max(0, ...dirLabGroups.map((g) => g.length));
+  for (let i = 0; i < maxLen; i++) {
+    for (const group of dirLabGroups) {
+      const lid = group[i];
+      if (lid && !seenLabIds.has(lid)) {
+        seenLabIds.add(lid);
+        preferredLabIds.push(lid);
+      }
+    }
+  }
+  const labInterests = [
+    ...interests,
+    ...directions.map((row) => row.name),
+    ...directions.flatMap((row) => row.related_lab_keywords.slice(0, 4)),
+    ...directions.flatMap((row) => row.recommended_skills.slice(0, 4)),
+  ];
   const labs = diverseLabs(matchLabs(data, { major_id: major.major_id, known_skills: known,
-    mode: undecided || !(known.length || interests.length || styles.length) ? "undecided_major_infer" : "skill_match",
-    interests: [...interests, ...directions.flatMap((row) => row.recommended_skills)] }, signals.excludedKeywords), 4);
+    mode: inferLabs ? "undecided_major_infer" : "skill_match",
+    interests: labInterests }, signals.excludedKeywords, inferLabs ? [] : preferredLabIds), 4, inferLabs ? 1 : 2);
   const competitions = competitionIntent ? signals.competitions : [...data.competitions].sort((a, b) =>
     exclusionPenalty(signals.excludedKeywords, a.name, ...a.required_skills) - exclusionPenalty(signals.excludedKeywords, b.name, ...b.required_skills) ||
     Number(relevantCompetitions.has(b.comp_id)) - Number(relevantCompetitions.has(a.comp_id)) ||

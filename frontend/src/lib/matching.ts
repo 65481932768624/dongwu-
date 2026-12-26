@@ -175,6 +175,12 @@ const SKILL_ALIASES: Record<string, string[]> = {
     "r_lang": ["r语言"], "golang": ["go语言"],
     "ai": ["人工智能", "artificial intelligence"], "机器学习": ["ml", "machine learning"],
     "深度学习": ["dl", "deep learning"], "llm": ["大语言模型", "大模型", "large language model"],
+    "agent": ["ai agent", "智能体", "ai智能体", "多智能体", "multi-agent", "langchain", "langgraph", "rag", "agentic"],
+    "多模态": ["multimodal", "vlm", "图文多模态", "视觉语言模型"],
+    "强化学习": ["rl", "reinforcement learning", "drl"],
+    "知识图谱": ["kg", "knowledge graph"],
+    "具身智能": ["embodied ai", "vla", "人形机器人"],
+    "微调": ["lora", "qlora", "sft", "rlhf", "模型微调"],
     "nlp": ["自然语言处理", "natural language processing"],
     "cv": ["计算机视觉", "机器视觉", "computer vision"],
     "sql": ["mysql", "postgresql", "postgres", "sqlite", "结构化查询语言"],
@@ -277,14 +283,21 @@ export function exclusionPenalty(keywords: string[], ...fields: string[]) {
   return Math.min(45, 15 * keywords.filter((word) => includesTerm(searchKey(word), text)).length);
 }
 
-export function rankDirectionsForMajor(directions: DirectionItem[], major?: CatalogMajorItem) {
+export function rankDirectionsForMajor(directions: DirectionItem[], major?: CatalogMajorItem, plan?: import("@/types/api").MajorPlan) {
   if (!major) return directions;
-  const tokens = new Set([major.major_name, ...(major.major_core_skills ?? []), ...major.recommended_career_keywords]
+  const courseSkills = (plan?.courses ?? [])
+    .filter((course) => course.is_core && !isGeneralCourse(course.module))
+    .flatMap((course) => course.skills_gained);
+  const tokens = new Set([major.major_name, ...(major.major_core_skills ?? []), ...major.recommended_career_keywords, ...courseSkills]
     .flatMap((value) => skillTokens(value)));
-  const score = (row: DirectionItem) =>
-    20 * Number(matchesMajor(row.suitable_majors ?? [], major.major_id, major.major_name)) +
-    4 * Number(row.suitable_disciplines?.includes(major.discipline_category) ?? false) +
-    Math.min(10, row.recommended_skills.filter((value) => skillTokens(value).some((token) => tokens.has(token))).length);
+  const score = (row: DirectionItem) => {
+    const fit = majorFit(row.suitable_majors ?? [], major.major_id, major.major_name);
+    const fitScore = fit === 3 ? 48 : fit === 2 ? 36 : fit === 1 ? 6 : 0;
+    const discScore = row.suitable_disciplines?.includes(major.discipline_category) ? 12 : 0;
+    const overlap = [...row.recommended_skills, ...row.languages_and_tools]
+      .filter((value) => skillTokens(value).some((token) => tokens.has(token))).length;
+    return fitScore + discScore + Math.min(18, overlap * 3);
+  };
   return directions.map((row) => ({ row, score: score(row) })).sort((a, b) => b.score - a.score).map(({ row }) => row);
 }
 
@@ -292,7 +305,7 @@ function queryList(values: string[] = []) {
   return values.flatMap((value) => value.split(/[,，]/)).map((value) => value.trim()).filter(Boolean);
 }
 
-export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, excluded: string[] = []) {
+export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, excluded: string[] = [], preferredLabIds: string[] = []) {
   const { mode = "all", major_id = "", college, campus, q, skill } = filters;
   const major = data.major_plans[major_id];
   const aliases = data.advisor.lab_skill_aliases;
@@ -313,6 +326,10 @@ export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, exclud
   };
   const owned = new Set(current.flatMap(tokens));
   const interesting = new Set(interests.flatMap(tokens));
+  const specificList = Array.from(interesting).filter((token) => !broadResourceTerms.has(token));
+  const specificInterests = new Set(specificList.length ? specificList : Array.from(interesting));
+  const preferredRank = new Map(preferredLabIds.map((id, rank) => [id, rank]));
+  const targetedTopic = !inferred && (specificInterests.size > 0 || preferredRank.size > 0);
   const results = data.labs.flatMap((lab) => {
     const skills = allLabSkills(lab);
     const fields = [lab.lab_id, lab.lab_name, lab.advisor_name, lab.college, lab.campus ?? "", ...(lab.secondary_campuses ?? []), lab.department ?? "", lab.advisor_title,
@@ -327,12 +344,23 @@ export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, exclud
     const matched = skills.filter((value) => tokens(value).some((token) => owned.has(token)));
     const gaps = unique([...lab.required_skills.core_tech, ...(lab.required_skills.programming_and_tools ?? [])])
       .filter((value) => !matched.includes(value));
-    const interestHits = skills.filter((value) => !matched.includes(value) && tokens(value).some((token) => interesting.has(token))).length;
+    const topicTokens = new Set(tokens([lab.lab_name, ...lab.research_directions].join(" ")));
+    const topicHits = Array.from(specificInterests).filter((token) => topicTokens.has(token)).length;
+    const dirBonus = preferredRank.has(lab.lab_id) ? Math.max(12, 28 - 2 * preferredRank.get(lab.lab_id)!) : 0;
+    const interestHits = skills.filter((value) => !matched.includes(value) && tokens(value).some((token) => specificInterests.has(token))).length;
     const crossMajor = lab.open_to_cross_majors !== false;
-    const rawScore = 75 * (matched.length + 0.45 * interestHits) / Math.max(1, skills.length);
-    const rounded = rawScore % 1 === 0.5 ? 2 * Math.round(rawScore / 2 - 0.25) : Math.round(rawScore);
-    const score = rounded + (inferred ? 22 : 12) * Number(aligned) + 8 * Number(sameCollege)
-      - (major && !sameCollege && !crossMajor ? 15 : 0) - exclusionPenalty(excluded, ...fields);
+    let score: number;
+    if (targetedTopic) {
+      const matchedSpecific = matched.filter((value) => tokens(value).some((token) => owned.has(token) && !broadResourceTerms.has(token))).length;
+      const matchedGeneric = matched.length - matchedSpecific;
+      score = Math.min(44, topicHits * 18) + dirBonus + Math.min(22, matchedSpecific * 7 + matchedGeneric * 3)
+        + Math.min(14, interestHits * 5) + 8 * Number(aligned) + 4 * Number(sameCollege);
+    } else {
+      const rawScore = 75 * (matched.length + 0.45 * interestHits) / Math.max(1, skills.length);
+      const rounded = rawScore % 1 === 0.5 ? 2 * Math.round(rawScore / 2 - 0.25) : Math.round(rawScore);
+      score = rounded + (inferred ? 22 : 12) * Number(aligned) + 8 * Number(sameCollege);
+    }
+    score -= (major && !sameCollege && !crossMajor ? 15 : 0) + exclusionPenalty(excluded, ...fields);
     const evidence = matched.slice(0, 4).join("、");
     let reason = evidence ? `已有或已修技能与课题组的${evidence}重合。` : interestHits
       ? "你感兴趣的主题与课题组要求有交集，可从待补技能入手。" : "可先对照课题组的核心技术和工具要求。";
@@ -340,6 +368,10 @@ export function matchLabs(data: AdvisorCatalog, filters: LabFilters = {}, exclud
       reason = evidence ? `${major.major_name}培养方案中的${evidence}对应该组技能。`
         : `${major.major_name}培养方案与该组暂无明确的技能重合，可对照入门要求。`;
       if (!sameCollege) reason += crossMajor ? "属于跨学院匹配，可向团队确认进组要求。" : "属于跨学院匹配，团队标注暂不开放跨专业。";
+    } else if (topicHits || dirBonus) {
+      const matchedDirs = lab.research_directions.filter((d) => tokens(d).some((token) => specificInterests.has(token))).slice(0, 2);
+      const dirLabel = (matchedDirs.length ? matchedDirs : lab.research_directions.slice(0, 2)).join("、");
+      reason = `研究方向（${dirLabel}）高度契合你的目标方向` + (evidence ? `，并与已有技能${evidence}重合。` : "，可按待补技能起步。");
     }
     return [{ ...lab, match_score: Math.max(0, Math.min(100, score)), matched_skills: matched.slice(0, 6),
       missing_skills: gaps.slice(0, 6), match_reason: reason, match_mode: mode }];
@@ -352,7 +384,7 @@ export function outletMatchesFilters(outlet: OutletItem, filters: OutletFilters)
     .every((field) => !searchKey(filters[field] ?? "") || searchKey(filters[field] ?? "") === searchKey(outlet[field] ?? ""));
 }
 
-const broadResourceTerms = new Set([
+export const broadResourceTerms = new Set([
   "人工智能", "软件", "网络", "数据", "视觉", "电子", "控制", "设计", "工程", "创新", "应用", "交叉",
   "科研", "前沿", "挑战杯", "国创赛", "互联网+", "统计", "技术", "python", "c++", "linux", "git",
 ]);

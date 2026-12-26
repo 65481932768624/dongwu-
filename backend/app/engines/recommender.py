@@ -38,8 +38,8 @@ DIRECTION_ALIASES = {
     "mobile_app_dev": ("移动端", "app开发", "android", "ios", "flutter", "swift", "kotlin", "跨端", "鸿蒙"),
     "cybersecurity_pentest": ("网安", "网络安全", "信息安全", "渗透", "ctf", "密码学"),
     "software_qa_sdet": ("软件测试", "测开", "qa", "sdet", "自动化测试", "playwright"),
-    "deep_learning_multimodal": ("ai", "人工智能", "深度学习", "机器学习", "多模态", "计算机视觉", "pytorch", "cv"),
-    "llm_ai_agent_dev": ("大模型", "llm", "ai agent", "智能体", "rag", "自然语言处理", "nlp"),
+    "deep_learning_multimodal": ("ai", "人工智能", "深度学习", "机器学习", "多模态", "计算机视觉", "pytorch", "cv", "神经网络"),
+    "llm_ai_agent_dev": ("大模型", "llm", "ai agent", "agent", "智能体", "多智能体", "rag", "langgraph", "langchain", "dify", "coze", "自然语言处理", "nlp", "提示词工程"),
     "data_science_ba": ("数据科学", "数据分析", "数据挖掘", "数据可视化", "商业分析", "sql", "大数据"),
     "unity_game_dev": ("unity", "游戏", "游戏开发", "c#", "游戏策划"),
     "unreal_engine_3d": ("unreal", "ue5", "ue4", "虚幻引擎", "3a游戏", "实时三维", "数字孪生"),
@@ -129,11 +129,16 @@ def match_direction_resources(direction: DirectionItem, data: DataSnapshot) -> D
     def rank(entries, fields, terms):
         scored = []
         for item in entries:
-            emphasis, background = (key(part) for part in fields(item))
+            parts = tuple(key(part) for part in fields(item))
             score = 0
             for term in terms | skills:
                 weight = 1 if term in BROAD_TERMS else 3 if term in terms else 2
-                score += weight * (3 if term_in(term, emphasis) else 1 if term_in(term, background) else 0)
+                if len(parts) == 3:
+                    headline, detail_text, background = parts
+                    score += weight * (5 if term_in(term, headline) else 2 if term_in(term, detail_text) else 1 if term_in(term, background) else 0)
+                else:
+                    emphasis, background = parts
+                    score += weight * (3 if term_in(term, emphasis) else 1 if term_in(term, background) else 0)
             if score:
                 scored.append((score, item))
         return [item for _, item in sorted(scored, key=lambda entry: -entry[0])[:8]]
@@ -141,8 +146,9 @@ def match_direction_resources(direction: DirectionItem, data: DataSnapshot) -> D
     return DirectionDetailResponse(
         direction=direction,
         matched_labs=rank(data.labs, lambda lab: (
-            " ".join([lab.lab_name, *lab.research_directions, *all_lab_skills(lab)]),
-            " ".join([lab.college, *lab.required_skills.nice_to_have, *lab.achievements]),
+            " ".join([lab.lab_name, *lab.research_directions]),
+            " ".join(all_lab_skills(lab)),
+            " ".join([lab.college, *lab.achievements]),
         ), lab_terms),
         matched_competitions=rank(data.competitions, lambda item: (
             " ".join([item.name, *item.required_skills]), item.suda_prep_tips,
@@ -212,6 +218,12 @@ SKILL_ALIASES = {
     "r_lang": ("r语言",), "golang": ("go语言",),
     "ai": ("人工智能", "artificial intelligence"), "机器学习": ("ml", "machine learning"),
     "深度学习": ("dl", "deep learning"), "llm": ("大语言模型", "大模型", "large language model"),
+    "agent": ("ai agent", "智能体", "ai智能体", "多智能体", "multi-agent", "langchain", "langgraph", "rag", "agentic"),
+    "多模态": ("multimodal", "vlm", "图文多模态", "视觉语言模型"),
+    "强化学习": ("rl", "reinforcement learning", "drl"),
+    "知识图谱": ("kg", "knowledge graph"),
+    "具身智能": ("embodied ai", "vla", "人形机器人"),
+    "微调": ("lora", "qlora", "sft", "rlhf", "模型微调"),
     "nlp": ("自然语言处理", "natural language processing"),
     "cv": ("计算机视觉", "机器视觉", "computer vision"),
     "sql": ("mysql", "postgresql", "postgres", "sqlite", "结构化查询语言"),
@@ -302,7 +314,8 @@ def is_general_course(module: str) -> bool:
 
 
 def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skills=(), completed_skills=(),
-                   interests=(), college=None, campus: str = "", q=None, excluded_keywords=()) -> list[LabItem]:
+                   interests=(), college=None, campus: str = "", q=None, excluded_keywords=(),
+                   preferred_lab_ids=()) -> list[LabItem]:
     major = data.majors.get(major_id)
     current = [*known_skills, *completed_skills]
     inferred = bool(major and (mode == "undecided_major_infer" or mode == "all" and not current))
@@ -313,6 +326,9 @@ def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skill
                        for skill in course.skills_gained)
     owned = frozenset().union(*(skill_tokens(value) for value in current))
     interest_tokens = frozenset().union(*(skill_tokens(value) for value in interests))
+    specific_interests = (interest_tokens - BROAD_TERMS) or interest_tokens
+    preferred_rank = {lab_id: rank for rank, lab_id in enumerate(preferred_lab_ids)}
+    targeted_topic = not inferred and bool(specific_interests or preferred_rank)
     results = []
     for lab in data.labs:
         if (not contains(college or "", lab.college) or not contains(q or "", *lab_search_fields(lab))
@@ -329,9 +345,20 @@ def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skill
         matched = [skill for skill in skills if owned & skill_tokens(skill)]
         gaps = [skill for skill in dict.fromkeys([*lab.required_skills.core_tech, *lab.required_skills.programming_and_tools])
                 if skill not in matched]
-        interest_hits = sum(bool(interest_tokens & skill_tokens(skill)) for skill in skills if skill not in matched)
-        score = round(75 * (len(matched) + 0.45 * interest_hits) / max(1, len(skills)))
-        score += (22 if inferred else 12) * major_aligned + 8 * same_college
+        topic_tokens = skill_tokens(" ".join([lab.lab_name, *lab.research_directions]))
+        topic_hits = len(specific_interests & topic_tokens)
+        dir_bonus = max(12, 28 - 2 * preferred_rank[lab.lab_id]) if lab.lab_id in preferred_rank else 0
+        interest_hits = sum(bool(specific_interests & skill_tokens(skill)) for skill in skills if skill not in matched)
+        if targeted_topic:
+            matched_specific = sum(bool((owned & skill_tokens(skill)) - BROAD_TERMS) for skill in matched)
+            matched_generic = len(matched) - matched_specific
+            score = (min(44, topic_hits * 18) + dir_bonus
+                     + min(22, matched_specific * 7 + matched_generic * 3)
+                     + min(14, interest_hits * 5)
+                     + 8 * major_aligned + 4 * same_college)
+        else:
+            score = round(75 * (len(matched) + 0.45 * interest_hits) / max(1, len(skills)))
+            score += (22 if inferred else 12) * major_aligned + 8 * same_college
         if major and not same_college and not lab.open_to_cross_majors:
             score -= 15
         score = max(0, min(100, score - exclusion_penalty(excluded_keywords, *lab_search_fields(lab))))
@@ -342,6 +369,10 @@ def recommend_labs(data: DataSnapshot, *, major_id=None, mode="all", known_skill
             if not same_college:
                 reason += ("属于跨学院匹配，可向团队确认进组要求。" if lab.open_to_cross_majors
                            else "属于跨学院匹配，团队标注暂不开放跨专业。")
+        elif topic_hits or dir_bonus:
+            matched_dirs = [d for d in lab.research_directions if specific_interests & skill_tokens(d)][:2]
+            dir_label = "、".join(matched_dirs or lab.research_directions[:2])
+            reason = f"研究方向（{dir_label}）高度契合你的目标方向" + (f"，并与已有技能{evidence}重合。" if evidence else "，可按待补技能起步。")
         elif evidence:
             reason = f"已有或已修技能与课题组的{evidence}重合。"
         elif interest_hits:

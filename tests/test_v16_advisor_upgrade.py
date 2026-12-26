@@ -339,4 +339,67 @@ global.fetch = async (url, init) => {
 """, None)
         self.assertTrue(result)
 
+    def test_v17_dynamic_major_options_dl_agent_precision_and_fast_steps(self):
+        # 1. Knowledge base expansion verified
+        self.assertGreaterEqual(len(self.data.labs), 385)
+        verified_emails = sum(1 for lab in self.data.labs if "@suda.edu.cn" in lab.public_email.lower())
+        self.assertGreaterEqual(verified_emails, 250)
+        self.assertTrue(all(d.suitable_majors and d.suitable_disciplines for d in self.data.directions.directions))
+
+        # 2. Dynamic per-major options differ dramatically between CS, Clinical Medicine, and Law
+        cs_s3 = self.interview({"step": 2, "grade": 2, "major_id": "cs_2025", "primary_goals": ["direct_employment"]}, "")
+        med_s3 = self.interview({"step": 2, "grade": 2, "major_id": "clinical_med_2025", "primary_goals": ["postgrad_recommend"]}, "")
+        cs_skills = [x["label"] for x in cs_s3["quick_options"]["known_skills"]]
+        med_skills = [x["label"] for x in med_s3["quick_options"]["known_skills"]]
+        self.assertGreaterEqual(len(cs_skills), 28)
+        self.assertGreaterEqual(len(med_skills), 28)
+        self.assertNotEqual(cs_skills[:10], med_skills[:10])
+
+        cs_s4 = self.interview({"step": 3, "grade": 2, "major_id": "cs_2025", "primary_goals": ["direct_employment"], "skill_level": "有一些基础"}, "")
+        med_s4 = self.interview({"step": 3, "grade": 2, "major_id": "clinical_med_2025", "primary_goals": ["postgrad_recommend"], "skill_level": "有一些基础"}, "")
+        cs_dirs = [x["label"] for x in cs_s4["quick_options"]["interest_areas"][:6]]
+        med_dirs = [x["label"] for x in med_s4["quick_options"]["interest_areas"][:6]]
+        self.assertFalse(any("纺织" in d or "建筑" in d or "轨道交通" in d for d in cs_dirs), cs_dirs)
+        self.assertEqual(cs_s4["quick_options"]["work_styles"][0]["value"], "build_code_tools")
+        self.assertEqual(med_s4["quick_options"]["work_styles"][0]["value"], "help_teach_med_law")
+        self.assertTrue(any("临床" in d or "生物医药" in d for d in med_dirs), med_dirs)
+
+        # 3. Precision matching: Deep Learning + Agent recommends genuine SUDA LLM/Agent/DL labs & outlets even cross-major
+        for mid, known in [("cs_2025", ["Python", "PyTorch"]), ("textile_eng_2025", ["Python"])]:
+            rep = self.interview({
+                "step": 6, "grade": 2, "major_id": mid, "primary_goals": ["direct_employment", "research_lab"],
+                "known_skills": known, "interest_areas": ["深度学习与多模态算法研究", "大模型应用与 AI Agent 开发"],
+                "skill_level": "有一些基础", "extra_notes": "想做深度学习和大模型 Agent 开发",
+            }, "想做深度学习和大模型 Agent 开发", generate_now=True)
+            outlets = [o["title"] for o in rep["recommended_outlets"][:3]]
+            labs = [l["lab_name"] for l in rep["recommended_labs"]]
+            self.assertTrue(any("Agent" in o or "深度学习" in o or "大模型" in o for o in outlets), outlets)
+            self.assertTrue(any("Agent" in l or "大模型" in l or "自然语言" in l or "多模态" in l or "智能体" in l for l in labs), labs)
+            self.assertFalse(any("纺织" in l or "数字政府" in l for l in labs), labs)
+
+        # 4. Fast Steps 1-5 static isolation: never downloads outlets.json or labs.json during steps 1-5!
+        fast_ok = frontend(r"""
+const { staticDemoApi } = require('./src/lib/staticDemo');
+const calls = [];
+global.fetch = async (url) => {
+  const file = 'public' + url.split('?')[0];
+  calls.push(file);
+  return { ok: true, json: async () => JSON.parse(fs.readFileSync(file, 'utf8')) };
+};
+(async () => {
+  const s1 = await staticDemoApi.advisorInterview({ protocol_version: 5 });
+  assert.deepEqual(calls, []);
+  const s2 = await staticDemoApi.advisorInterview({ protocol_version: 5, intake: s1.intake, user_input: '大二计科' });
+  assert.equal(s2.intake.step, 2);
+  const s3 = await staticDemoApi.advisorInterview({ protocol_version: 5, intake: { ...s2.intake, primary_goals: ['direct_employment'] }, user_input: '' });
+  assert.equal(s3.intake.step, 3);
+  assert.ok(s3.quick_options.known_skills.length >= 28);
+  assert.ok(!calls.some((p) => p.endsWith('/outlets.json') || p.endsWith('/labs.json') || p.endsWith('/yrd_companies.json')),
+    'Steps 1-5 must not block on heavy report chunks: ' + calls.join(', '));
+  process.stdout.write("true");
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+""", None)
+        self.assertTrue(fast_ok)
+
+
 
