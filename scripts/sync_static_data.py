@@ -29,9 +29,9 @@ from backend.app.engines.advisor import (
     GOAL_REVISION_PATTERN, INTERVIEW_LEVEL_PATTERN, INTERVIEW_LEVELS, INTERVIEW_POLICY_TERMS,
     INTERVIEW_QUESTIONS, INTERVIEW_STAGE_ADVICE,
     POLICY_CUE_PATTERN, POLICY_TERMS, PROFILE_INTRO_PATTERN, UNDECIDED_PATTERN,
-    WORD_STOP, interview_policy_cards, policy_index,
+    WORD_STOP, interview_policy_cards, policy_index, startup_policy_cards,
 )
-from backend.app.engines.intent_nlu import COMPETITION_EDITIONS, COMPETITION_SHORTCUTS, POLICY_PATTERNS, discipline_skill_bucket
+from backend.app.engines.intent_nlu import COMPETITION_EDITIONS, COMPETITION_SHORTCUTS, MODULE_PATTERNS, POLICY_PATTERNS, SUPPLEMENT_RULES, discipline_skill_bucket
 from backend.app.engines.recommender import (
     COMPETITION_ALIASES, DIRECTION_ALIASES, GENERIC_SKILL_STOP, LAB_SKILL_ALIASES, SKILL_ALIASES, match_direction_resources,
 )
@@ -79,8 +79,12 @@ def validate_release(data) -> None:
         missing.append("experiences")
     if any(not lab.campus for lab in data.labs):
         missing.append("lab campuses")
-    if not data.intent_taxonomy.get("colloquial_synonyms"):
-        missing.append("intent taxonomy")
+    taxonomy = data.intent_taxonomy
+    if (len(taxonomy.get("colloquial_synonyms", {})) < 500
+            or set(taxonomy.get("major_aliases", {})) != set(data.majors)
+            or len(taxonomy.get("supplement_situation_playbooks", [])) != 14
+            or set(taxonomy.get("goal_trigger_phrases", {})) != set(INTERVIEW_GOALS)):
+        missing.append("v6 intent taxonomy")
     major_names = catalog_academic_names(data.majors_catalog.model_dump())
     for section, payload, scan_names, preserve_aid in (
         ("competitions", [row.model_dump() for row in data.competitions], False, False),
@@ -171,6 +175,9 @@ def main() -> int:
             "competition_shortcuts": COMPETITION_SHORTCUTS,
             "competition_editions": COMPETITION_EDITIONS,
             "policy_patterns": POLICY_PATTERNS,
+            "module_patterns": MODULE_PATTERNS,
+            "supplement_rules": SUPPLEMENT_RULES,
+            "startup_cards": list(startup_policy_cards(data.policies)),
             "policies": indexed_policies,
             "policy_terms": POLICY_TERMS,
             "word_stop": sorted(WORD_STOP),

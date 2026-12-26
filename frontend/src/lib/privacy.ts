@@ -82,6 +82,8 @@ export function redactPhone(value: string) {
 }
 
 const commonSurname = String.raw`欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶白米岳关康仇涂艾单翟牟冉欧]`;
+const advisorName = new RegExp(String.raw`(^|[,。;、!?\n][ \t]*)((?:${commonSurname})[\u3400-\u9fff]{1,2})(?=[ \t]*(?:[,。;、!?\n]|学号|手机|电话|邮箱|\[已脱敏|1[3-9]\d{9}|$))`, "g");
+const advisorTerms = new Set("高数 高数挂 高考 高绩点 吴江 宁波 常州 苏州人 苏大人 宿舍 全国 金融 金工 李群 米哈游 周六 周日 周三 周一 周二 周四 周五 周末忙".split(" "));
 const standaloneName = new RegExp(String.raw`^(?:${commonSurname})[\u3400-\u9fff]{1,2}$`);
 const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split(" "));
 
@@ -90,8 +92,8 @@ export function isStandaloneStudentName(value: string, majorNames?: ReadonlySet<
   return standaloneName.test(label) && !academicLabels.has(label) && !majorNames?.has(label);
 }
 
-export function safeStudentText(value: string, majorNames?: ReadonlySet<string>, preserveAid = false, statutoryCell = false) {
-  if (isStandaloneStudentName(value, majorNames)) return "[已脱敏姓名]";
+export function safeStudentText(value: string, majorNames?: ReadonlySet<string>, preserveAid = false, statutoryCell = false, advisorAliases?: ReadonlySet<string>) {
+  if (isStandaloneStudentName(value, majorNames) && !advisorAliases?.has(value.trim()) && !(advisorAliases && advisorTerms.has(value.trim()))) return "[已脱敏姓名]";
   const normalized = value.normalize("NFKC");
   const withoutContacts = normalized
     .replace(
@@ -111,12 +113,12 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>,
       "$1[已脱敏姓名]"
     )
     .replace(
-      /((?:我叫|姓名(?:是|为|(?=\s*[:=])|(?=[\u3400-\u9fff])))[ \t]*[:=]?[ \t]*[「『“"']?)(?:(?!(?:和|及|与|填写|一栏|字段|信息|金额|加密|脱敏))[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)/g,
+      /((?:我叫|姓名(?:是|为|(?=\s*[:=])|(?=[\u3400-\u9fff])))[ \t]*[:=]?[ \t]*[「『“"']?)(?:(?!(?:和|及|与|填写|一栏|字段|信息|金额|加密|脱敏|住院号))[\u3400-\u9fff](?:(?!(?:同学|老师|来自|今年|目前|现在|想|请|可以|希望|正在|是|在|的|学号|手机|邮箱|邮件))[\u3400-\u9fff·]){1,7}|[A-Za-z][A-Za-z'-]*(?:[ \t]+[A-Z][A-Za-z'-]*)*)/g,
       "$1[已脱敏姓名]"
     )
     .replace(
       /(我是[ \t]*[「『“"']?)((?!(?:大[一二三四五]|新生|学生|本科|硕士|博士|研一|研二|零基础|小白|新手|文科|理科|工科|商科|金融|中文|计科|苏大|转专业|在读|普通|应届|跨考|迷茫|准备|想要|打算|外院|传媒|材料))[\u3400-\u9fff]{2,4}?)(?=大[一二三四五1-5]|同学|老师|来自|今年|目前|现在|学号|手机|邮箱|[（(，,。！？!?；;、\s」』”"']|$)/g,
-      (match, intro: string, name: string) => /(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$/.test(name)
+      (match, intro: string, name: string) => /(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$/.test(name) || advisorAliases?.has(name)
         ? match : `${intro}[已脱敏姓名]`
     )
     .replace(
@@ -128,7 +130,9 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>,
           ? "[已脱敏姓名]" : match;
       }
     );
-  return safeText(cleaned === normalized ? value : cleaned, preserveAid, statutoryCell);
+  const safe = advisorAliases ? cleaned.replace(advisorName, (match, prefix: string, word: string) =>
+    academicLabels.has(word) || advisorTerms.has(word) || advisorAliases.has(word) || majorNames?.has(word) ? match : prefix + "[已脱敏姓名]") : cleaned;
+  return safeText(safe === normalized ? value : safe, preserveAid, statutoryCell);
 }
 
 const privateUrlKey = /email|mail|phone|mobile|tel|student.?id|name|token|secret|password|session|credential|auth|学号|姓名|邮箱|手机/i;

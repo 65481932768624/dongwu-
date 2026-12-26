@@ -1,8 +1,6 @@
 import type {
   AcademicEvaluateResponse,
   AdvisorChatRequest,
-  AdvisorChatResponse,
-  AIRiskLevel,
   AdvisorInterviewRequest,
   MajorCatalogFilters,
   OutletFilters,
@@ -51,7 +49,7 @@ import {
 } from "./matching";
 import { moduleCredits, orderCourses } from "./academicCredits";
 import { staticTransferDiff, type TransferCandidate } from "./staticTransfer";
-import { understandQuery } from "./staticIntent";
+import { statedMajor } from "./staticIntent";
 
 interface DemoSnapshot extends AdvisorCatalog {
   version: string;
@@ -1095,7 +1093,11 @@ export const staticDemoApi = {
 
   async advisorChat(payload: AdvisorChatRequest) {
     const data = await buildAdvisorCatalog(payload.major_id);
-    return (await catalogReply(data, payload)) ?? chatFromSnapshot(data, payload);
+    const stated = statedMajor(payload.message, data) ?? statedMajor(payload.history?.filter((row) => row.role === "user")
+      .reverse().map((row) => row.content).join("\n") ?? "", data) ??
+      (!data.major_plans[payload.major_id] && statedMajor(payload.profile_context ?? "", data, true));
+    if (stated && !data.major_plans[stated.major_id]) data.major_plans[stated.major_id] = await loadMajorPlan(stated.major_id);
+    return chatFromSnapshot(data, payload);
   },
 
   async advisorInterview(payload: AdvisorInterviewRequest = {}) {
@@ -1105,6 +1107,10 @@ export const staticDemoApi = {
       return openingInterview(payload);
     }
     const data = await buildAdvisorCatalog(majorId);
+    if (payload.generate_now || payload.intake?.step === 6) {
+      const stated = statedMajor(payload.user_input ?? "", data, true) ?? statedMajor(payload.intake?.major_name ?? "", data, true);
+      if (stated && !data.major_plans[stated.major_id]) data.major_plans[stated.major_id] = await loadMajorPlan(stated.major_id);
+    }
     return interviewFromSnapshot(data, payload);
   },
 
@@ -1157,128 +1163,3 @@ export const staticDemoApi = {
     };
   },
 };
-
-type CatalogData = Awaited<ReturnType<typeof buildAdvisorCatalog>>;
-
-async function catalogReply(data: CatalogData, payload: AdvisorChatRequest): Promise<AdvisorChatResponse | undefined> {
-  const majorNames = new Set(data.majors.map((row) => row.major_name));
-  const cleanIn = (text: string) => safeStudentText(text, majorNames);
-  const message = cleanIn(payload.message);
-  const profileContext = cleanIn(payload.profile_context ?? "");
-  const historyClean = (payload.history ?? []).every((turn) => cleanIn(turn.content) === turn.content);
-  const statedText = searchKey(`${message} ${profileContext}`);
-  const statedMajor =
-    [...data.majors_catalog.majors]
-      .sort((a, b) => b.major_name.length - a.major_name.length)
-      .find((row) => statedText.includes(searchKey(row.major_name)))?.major_id ?? "";
-  const majorId = data.majors.some((row) => row.major_id === payload.major_id) ? payload.major_id : statedMajor;
-  const signals = understandQuery(searchKey(message), data, majorId);
-  const query = signals.positive;
-  const moduleLinks: NonNullable<AdvisorChatResponse["module_links"]> = [];
-  const lines: string[] = [];
-  const citations: AdvisorChatResponse["cited_sources"] = [];
-  const cards: AdvisorChatResponse["policy_cards"] = [];
-  let outlets: AdvisorChatResponse["recommended_outlets"] = [];
-  const link = (module: string, label: string, path: string, filters: Record<string, string> = {}) => {
-    const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value));
-    moduleLinks.push({ module, label, url: "/api/v1/" + path + (params.size ? "?" + params : "") });
-  };
-  const cite = (title: string, row: { source_url: string; confidence_status: string; collected_at?: string }) => {
-    if (/^https?:\/\//.test(row.source_url)) citations.push({ title, url: row.source_url, status: row.confidence_status, collected_at: row.collected_at ?? "" });
-  };
-  if (signals.tabs.includes("opc_startup")) {
-    const section = query.includes("休学创业") ? "campus_startup_support" : "suzhou_opc_and_city_policies";
-    const card = data.advisor.policies.find((row) => row.policy_tab === "opc_startup" && row.policy_section_id === section);
-    if (card) {
-      lines.push(card.summary);
-      cards.push({
-        title: card.title,
-        summary: card.summary,
-        policy_tab: card.policy_tab,
-        policy_view: card.policy_view,
-        policy_target_tab: card.policy_target_tab,
-        policy_section_id: card.policy_section_id,
-        source_url: card.source_url,
-        confidence_status: card.confidence_status,
-        collected_at: card.collected_at,
-      });
-      cite(card.title, card);
-      link("opc_startup", "校内创业与苏州 OPC 一人公司", "policies");
-    }
-  }
-  if (/研究生招生目录|研究生招生专业|研究生专业全库|研招(?:目录|专业)|硕士(?:招生目录|专业目录)/.test(query)) {
-    const uses408 = query.includes("408");
-    const catalog = await staticDemoApi.listGraduatePrograms({ major_id: majorId, uses_408: uses408 || undefined });
-    const names = catalog.programs
-      .slice(0, 3)
-      .map((row) => row.college + " · " + row.program_name)
-      .join("、");
-    lines.push(
-      "苏大研究生招生目录收录 " +
-        catalog.total +
-        " 个" +
-        (uses408 ? "考 408 的" : "") +
-        "硕士专业方向。" +
-        (names ? "可先对照这些方向的初试科目和跨考条件：" + names + "。" : "可查看其他考试科目。"),
-    );
-    catalog.programs.slice(0, 2).forEach((row) => cite(row.program_name, row));
-    link("graduate_programs", "苏大研究生招生专业全库", "graduate-programs", { major_id: majorId, uses_408: uses408 ? "true" : "" });
-  }
-  if (/(?:江浙沪|长三角).{0,8}实习|实习(?:企业|公司|单位)(?:库)?/.test(query)) {
-    const city = data.yrd_companies.find((row) => query.includes(row.city))?.city ?? "";
-    const rows = await staticDemoApi.listCompanies({ city, major_id: majorId });
-    const examples = rows
-      .slice(0, 3)
-      .map((row) => row.company_name + "（" + row.city + "）")
-      .join("、");
-    lines.push((city || "江浙沪") + "实习企业库有 " + rows.length + " 家企业。可从 " + examples + " 的官方招聘入口核对实习岗位和投递时间。");
-    rows.slice(0, 2).forEach((row) => cite(row.company_name, row));
-    link("yrd_companies", "江浙沪优质实习企业库", "companies", { major_id: majorId, city });
-  }
-  if (/冷门专业.{0,10}(?:求职|就业|找工作|出路)|冷门(?:求职|就业)|分学科.{0,8}(?:求职|攻略)|求职攻略/.test(query)) {
-    const catalog = await staticDemoApi.getCareerPlaybooks(majorId);
-    const row = catalog.matched_playbook;
-    lines.push(
-      row
-        ? "你的专业对应「" + row.title + "」。可以先按这条路线准备：" + row.subtitle + "。"
-        : "分学科求职攻略提供 " + catalog.playbooks.length + " 条路线，可按行业门槛、实习节奏和作品要求对照。",
-    );
-    cite(row?.title ?? "分学科求职攻略", row ?? catalog);
-    link("career_playbooks", "分学科求职攻略", "career-playbooks", { major_id: majorId });
-  }
-  if (/ai\s*(?:冲击|风险|替代|取代)|高冲击预警|中度重构|低冲击高壁垒/.test(query)) {
-    const levels: AIRiskLevel[] = ["高冲击预警", "中度重构", "低冲击高壁垒"];
-    const risk = levels.find((level) => query.includes(level));
-    outlets = (await staticDemoApi.listOutlets({ ai_risk: risk, prioritize_major_id: majorId }))
-      .filter((row) => row.ai_impact_warning)
-      .sort((a, b) => Number(query.includes(searchKey(b.title))) - Number(query.includes(searchKey(a.title))))
-      .slice(0, 3);
-    for (const row of outlets) {
-      const warning = row.ai_impact_warning!;
-      lines.push("「" + row.title + "」为" + warning.risk_level + "（" + warning.risk_score + "/5）。" + warning.fresh_grad_action);
-      cite(row.title, row);
-    }
-    link("ai_risk", "岗位 AI 冲击预警", "outlets", { ai_risk: risk ?? "", prioritize_major_id: majorId });
-  }
-  if (!moduleLinks.length) return;
-  const rawReply = lines.join("\n");
-  const safeReply = safeStudentText(rawReply, majorNames, true);
-  const safeCitations = citations.map((row) => ({ ...row, title: safeStudentText(row.title, majorNames, true) }));
-  return {
-    reply: safeReply,
-    cited_sources: safeCitations,
-    suggested_actions: [],
-    follow_up_questions: [],
-    show_all_directions_picker: false,
-    model_used: "offline-deterministic-v2",
-    guardrail_passed: message === payload.message && profileContext === (payload.profile_context ?? "") && historyClean && safeReply === rawReply,
-    intent_mode: cards.length ? "policy_guidance" : "targeted_recommendation",
-    recommended_directions: [],
-    recommended_outlets: outlets,
-    recommended_labs: [],
-    recommended_competitions: [],
-    policy_cards: cards,
-    module_links: moduleLinks,
-    understood_signals: signals.signals,
-  };
-}

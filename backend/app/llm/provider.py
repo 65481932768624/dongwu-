@@ -6,7 +6,7 @@ import httpx
 
 from ..config import OFFICIAL_MODELS, OFFLINE_MODEL, Settings
 from ..data_loader import DataSnapshot
-from ..engines.advisor import action_takeaways, sanitize_advisor_output, structured_reply
+from ..engines.advisor import action_takeaways, advisor_aliases, sanitize_advisor_output, structured_reply
 from ..engines.recommender import (
     GOAL_LABELS, GOAL_POLICY_TERMS, GRADE_LABELS, filter_competitions, filter_labs, filter_outlets,
     key, policy_entries, policy_excerpt,
@@ -184,21 +184,22 @@ class LLMProvider:
     async def chat(self, request: AdvisorChatRequest, data: DataSnapshot) -> AdvisorChatResponse:
         major_names = {row.major_name for row in data.majors_catalog.majors}
         clean, passed = self.guardrail.filter_fields(request.model_dump(include={"message", "history", "profile_context"}),
-                                                     major_names=major_names)
+                                                     major_names=major_names, advisor_aliases=advisor_aliases(data))
         clean["message"] = clean["message"][:1200]
         clean["profile_context"] = clean["profile_context"][:6000]
         clean["history"] = [ChatMessage(role=entry["role"], content=entry["content"][:6000]) for entry in clean["history"]]
         safe_request = request.model_copy(update=clean)
         structured = structured_reply(safe_request, data)
-        if structured is not None:
+        if structured is not None and not (self.settings.llm_mode == "online" and structured.intent_mode == "general_guidance"):
             # Catalog entities are already cleaned by the loader, which preserves public office contacts.
             text, output_passed = sanitize_advisor_output(self.guardrail, structured.model_dump(include={
                 "reply", "suggested_actions", "follow_up_questions", "policy_cards", "cited_sources",
                 "understood_signals", "excluded_notes", "skill_gap_summary", "top_three_actions",
+                "module_links", "extracted_updates", "supplement_responses", "action_roadmap", "reasoning_trace",
             }), major_names=major_names)
             text["cited_sources"] = [CitedSource.model_validate(source) for source in text["cited_sources"]
                                      if source["url"].startswith(("https://", "http://"))]
-            return structured.model_copy(update={**text, "guardrail_passed": passed and output_passed})
+            return AdvisorChatResponse.model_validate({**structured.model_dump(), **text, "guardrail_passed": passed and output_passed})
         history = safe_request.history[-8:]
         evidence = retrieve(safe_request, data)
         if not evidence:

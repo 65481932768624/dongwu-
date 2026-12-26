@@ -704,7 +704,31 @@ class AdvisorModuleLink(BaseModel):
     url: str
 
 
+class SupplementResponseItem(BaseModel):
+    playbook_id: str
+    topic: str
+    user_cue: str
+    diagnosis_angle: str
+    concrete_advice: str
+    immediate_step: str
+    recommended_module: str
+
+
+class ActionRoadmapItem(BaseModel):
+    horizon: str
+    time_budget: str
+    title: str
+    detail: str
+
+
 class AdvisorChatResponse(BaseModel):
+    extracted_updates: list[str] = Field(default_factory=list)
+    supplement_responses: list[SupplementResponseItem] = Field(default_factory=list)
+    action_roadmap: list[ActionRoadmapItem] = Field(default_factory=list)
+    matched_companies: list[YrdCompanyItem] = Field(default_factory=list)
+    matched_graduate_programs: list[GraduateProgramItem] = Field(default_factory=list)
+    matched_playbook: CareerPlaybookItem | None = None
+    reasoning_trace: list[str] = Field(default_factory=list)
     reply: str
     cited_sources: List[CitedSource] = Field(default_factory=list)
     suggested_actions: List[str] = Field(default_factory=list)
@@ -741,7 +765,9 @@ class AdvisorIntake(BaseModel):
     primary_goals: List[str] = Field(default_factory=list, max_length=16)
     interest_areas: List[str] = Field(default_factory=list, max_length=24)
     skill_level: str = Field(default="", max_length=150)
-    extra_notes: str = Field(default="", max_length=2400)
+    step_notes: dict[Literal["1", "2", "3", "4", "5", "6"], Annotated[str, Field(max_length=1200)]] = Field(default_factory=dict)
+    # Six full answers, plus an optional pre-v5 note and separators.
+    extra_notes: str = Field(default="", max_length=9606)
 
 
 class AdvisorInterviewRequest(BaseModel):

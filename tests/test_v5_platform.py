@@ -50,7 +50,7 @@ class V5PlatformTest(unittest.TestCase):
 
     def test_taxonomy_colloquialisms_and_constraints(self):
         taxonomy = self.get("/nlu/taxonomy")
-        self.assertEqual(len(taxonomy["colloquial_synonyms"]), 392)
+        self.assertGreaterEqual(len(taxonomy["colloquial_synonyms"]), 500)
         self.assertEqual(len(taxonomy["negative_constraints"]), 11)
         buckets = {discipline_skill_bucket(row) for row in self.data.majors_catalog.majors}
         self.assertEqual(buckets, taxonomy["known_skills_by_discipline"]["groups"].keys())

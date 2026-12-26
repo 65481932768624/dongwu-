@@ -62,6 +62,11 @@ CLASSMATE_INSTRUCTION = re.compile(r"同学\s*[:=]\s*(?:聚焦|掌握|在虚拟�
 COMMON_SURNAME = r"欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶白米岳关康仇涂艾单翟牟冉欧]"
 STANDALONE_NAME = re.compile(rf"(?:{COMMON_SURNAME})[\u3400-\u9fff]{{1,2}}")
 ACADEMIC_LABELS = frozenset("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split())
+ADVISOR_NAME = re.compile(
+    rf"(^|[,。;、!?\n][ \t]*)((?:{COMMON_SURNAME})[\u3400-\u9fff]{{1,2}})"
+    r"(?=[ \t]*(?:[,。;、!?\n]|学号|手机|电话|邮箱|\[已脱敏|1[3-9]\d{9}|$))"
+)
+ADVISOR_TERMS = frozenset("高数 高数挂 高考 高绩点 吴江 宁波 常州 苏州人 苏大人 宿舍 全国 金融 金工 李群 米哈游 周六 周日 周三 周一 周二 周四 周五 周末忙".split())
 CLASSMATE_NAME = re.compile(
     rf"(?:{GENERIC_CLASSMATE})(?=同学)"
     rf"|((?:{COMMON_SURNAME})"
@@ -162,13 +167,14 @@ class Guardrail:
 
     def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True,
                     major_names=(), preserve_scholarship: bool = False, academic_field=None,
-                    structured_names=(), statutory_cell: bool = False) -> tuple[str, bool]:
+                    structured_names=(), statutory_cell: bool = False, advisor_aliases=()) -> tuple[str, bool]:
         normalized = normalize("NFKC", text)
         filtered = normalized
         student_ids = emails = names = 0
         if free_text:
             label = filtered.strip().strip("「」『』“”\\\"'").strip()
             if (STANDALONE_NAME.fullmatch(label) and label not in ACADEMIC_LABELS
+                    and label not in advisor_aliases and not (advisor_aliases and label in ADVISOR_TERMS)
                     and not (filtered.strip() == label and label in structured_names)
                     and not (academic_field in STRUCTURED_MAJOR_FIELDS and filtered.strip() == label and label in major_names)):
                 filtered = NAME_REDACTION
@@ -205,7 +211,7 @@ class Guardrail:
 
             def redact_intro(match):
                 nonlocal intro_names
-                if MAJOR_SUFFIX.search(match[2]):
+                if MAJOR_SUFFIX.search(match[2]) or match[2] in advisor_aliases:
                     return match[0]
                 intro_names += 1
                 return match[1] + NAME_REDACTION
@@ -222,6 +228,16 @@ class Guardrail:
                 return NAME_REDACTION
 
             filtered = CLASSMATE_NAME.sub(redact_classmate, filtered)
+            if advisor_aliases:
+                def redact_advisor_name(match):
+                    nonlocal names
+                    word = match[2]
+                    if word in ACADEMIC_LABELS or word in ADVISOR_TERMS or word in advisor_aliases or word in major_names:
+                        return match[0]
+                    names += 1
+                    return match[1] + NAME_REDACTION
+
+                filtered = ADVISOR_NAME.sub(redact_advisor_name, filtered)
 
         salaries = 0
         previous_pay_context = False
@@ -262,15 +278,15 @@ class Guardrail:
                                     name_blocked=names, salary_blocked=salaries)
         return filtered, False
 
-    def filter_fields(self, value, *, major_names=(), _field=None):
+    def filter_fields(self, value, *, major_names=(), advisor_aliases=(), _field=None):
         """Clean a validated request or response tree and report whether any value changed."""
         if isinstance(value, str):
-            return self.filter_text(value, major_names=major_names, academic_field=_field)
+            return self.filter_text(value, major_names=major_names, advisor_aliases=advisor_aliases, academic_field=_field)
         if isinstance(value, list):
-            entries = [self.filter_fields(item, major_names=major_names, _field=_field) for item in value]
+            entries = [self.filter_fields(item, major_names=major_names, advisor_aliases=advisor_aliases, _field=_field) for item in value]
             return [item for item, _ in entries], all(passed for _, passed in entries)
         if isinstance(value, dict):
-            entries = {key: self.filter_fields(item, major_names=major_names, _field=key) for key, item in value.items()}
+            entries = {key: self.filter_fields(item, major_names=major_names, advisor_aliases=advisor_aliases, _field=key) for key, item in value.items()}
             return {key: item for key, (item, _) in entries.items()}, all(passed for _, passed in entries.values())
         return value, True
 

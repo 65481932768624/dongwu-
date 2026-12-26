@@ -653,7 +653,31 @@ export interface PolicyCard {
   collected_at?: string;
 }
 
+export interface SupplementResponseItem {
+  playbook_id: string;
+  topic: string;
+  user_cue: string;
+  diagnosis_angle: string;
+  concrete_advice: string;
+  immediate_step: string;
+  recommended_module: string;
+}
+
+export interface ActionRoadmapItem {
+  horizon: string;
+  time_budget: string;
+  title: string;
+  detail: string;
+}
+
 export interface AdvisorChatResponse {
+  extracted_updates?: string[];
+  supplement_responses?: SupplementResponseItem[];
+  action_roadmap?: ActionRoadmapItem[];
+  matched_companies?: YrdCompanyItem[];
+  matched_graduate_programs?: GraduateProgramItem[];
+  matched_playbook?: CareerPlaybookItem | null;
+  reasoning_trace?: string[];
   top_three_actions?: string[];
   understood_signals?: string[];
   excluded_notes?: string[];
@@ -675,6 +699,7 @@ export interface AdvisorChatResponse {
 }
 
 export interface AdvisorIntake {
+  step_notes?: Record<string, string>;
   known_skills?: string[];
   prior_achievements?: string[];
   work_styles?: string[];
@@ -983,6 +1008,11 @@ export interface IntentTaxonomy {
     gentle_note: string;
   }>;
   known_skills_by_discipline: { groups: Record<string, string[]>; common_foundations_and_achievements: string[] };
-  work_style_preferences: Array<{ pref_id: string; label: string; description: string; direction_ids: string[]; outlet_categories: string[] }>;
+  major_aliases?: Record<string, string[]>;
+  work_style_triggers?: Record<string, string[]>;
+  pace_hour_triggers?: Partial<Record<"academic_pace" | "weekly_hours" | "special_concerns", Record<string, string[]>>>;
+  goal_trigger_phrases?: Record<string, string[]>;
+  supplement_situation_playbooks?: Array<Omit<SupplementResponseItem, "user_cue"> & { trigger_phrases: string[] }>;
+  work_style_preferences: Array<{ pref_id: string; label: string; description: string; direction_ids: string[]; outlet_categories: string[]; trigger_phrases?: string[] }>;
   interview_scenarios: Array<{ scenario_id: string; label: string; prompt: string; tags: string[] }>;
 }

@@ -1,13 +1,18 @@
 {
-  "version": "5.0",
-  "collected_at": "2026-12-20",
-  "description": "苏州大学「东吴学途参谋 v5.0」智能意图识别知识图谱、否定约束降权规则与按学科门类动态“已会技能”速选池",
+  "version": "6.0",
+  "collected_at": "2026-12-26",
+  "description": "苏州大学「东吴学途参谋 v6.0」智能意图识别知识图谱、143专业别名库、否定约束降权规则、按学科门类“已会技能”速选池与14类高频补充倾诉场景模板库",
   "stats": {
-    "colloquial_synonyms_count": 392,
+    "colloquial_synonyms_count": 510,
+    "colloquial_synonyms_added_v6": 118,
     "negative_constraints_count": 11,
     "skill_discipline_groups_count": 13,
     "work_style_preferences_count": 7,
-    "interview_scenarios_count": 10
+    "interview_scenarios_count": 10,
+    "major_aliases_majors_count": 143,
+    "major_aliases_total_terms": 506,
+    "goal_trigger_groups_count": 10,
+    "supplement_situation_playbooks_count": 14
   },
   "colloquial_synonyms": {
     "写代码打比赛": {
@@ -5210,6 +5215,1627 @@
       "direction_ids": [
         "debate_structured_comm_bp_pitch"
       ]
+    },
+    "挂科了": {
+      "intent": "scenario",
+      "canonical": "挂科补救与重修学业规划",
+      "keywords": [
+        "挂科",
+        "补考",
+        "重修",
+        "绩点",
+        "学业预警"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "补考": {
+      "intent": "policy",
+      "canonical": "苏大课程缓考与补考规则",
+      "keywords": [
+        "补考",
+        "重修",
+        "教务",
+        "绩点"
+      ],
+      "direction_ids": []
+    },
+    "缓考": {
+      "intent": "policy",
+      "canonical": "考试冲突或病假缓考申请",
+      "keywords": [
+        "缓考",
+        "补考",
+        "教务部",
+        "学分"
+      ],
+      "direction_ids": []
+    },
+    "绩点低": {
+      "intent": "scenario",
+      "canonical": "低绩点学业翻盘与多元化出路",
+      "keywords": [
+        "GPA",
+        "绩点",
+        "竞赛",
+        "实习",
+        "考研"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "python_eng_fullstack"
+      ]
+    },
+    "GPA低": {
+      "intent": "scenario",
+      "canonical": "低GPA背景下的考研/实习/作品集补强",
+      "keywords": [
+        "GPA",
+        "作品集",
+        "实习",
+        "考研"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "pm_ui_ux_design"
+      ]
+    },
+    "高数挂了": {
+      "intent": "negative",
+      "canonical": "高等数学受挫与低数学门槛转向",
+      "keywords": [
+        "高数",
+        "数学基础",
+        "重修",
+        "非数学方向"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "new_media_brand_storytelling",
+        "pm_ui_ux_design"
+      ]
+    },
+    "保研无望": {
+      "intent": "scenario",
+      "canonical": "推免无望后转向考研/实习/留学/考公",
+      "keywords": [
+        "保研",
+        "考研",
+        "秋招",
+        "留学",
+        "考公"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "overseas_grad_study",
+        "java_enterprise_backend"
+      ]
+    },
+    "想逆袭": {
+      "intent": "scenario",
+      "canonical": "中低起点本科生逆袭路线",
+      "keywords": [
+        "逆袭",
+        "竞赛",
+        "实习",
+        "考研",
+        "奖学金"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "学业预警": {
+      "intent": "policy",
+      "canonical": "学业预警帮扶与学分清零",
+      "keywords": [
+        "学业预警",
+        "重修",
+        "辅导员",
+        "毕业学分"
+      ],
+      "direction_ids": []
+    },
+    "刷绩点": {
+      "intent": "learning",
+      "canonical": "课程重修与选课策略优化",
+      "keywords": [
+        "绩点",
+        "选课",
+        "培养方案",
+        "推免"
+      ],
+      "direction_ids": []
+    },
+    "重修报名": {
+      "intent": "policy",
+      "canonical": "苏大教务系统重修跟班选课",
+      "keywords": [
+        "重修",
+        "选课",
+        "教务系统",
+        "学分"
+      ],
+      "direction_ids": []
+    },
+    "挂科影响保研": {
+      "intent": "policy",
+      "canonical": "推免资格对无挂科底线的审核要求",
+      "keywords": [
+        "挂科",
+        "保研",
+        "推免",
+        "底线"
+      ],
+      "direction_ids": []
+    },
+    "毕业学分不够": {
+      "intent": "policy",
+      "canonical": "毕业审核与六大模块学分补齐",
+      "keywords": [
+        "毕业审核",
+        "通识选修",
+        "美育",
+        "劳育",
+        "学分"
+      ],
+      "direction_ids": []
+    },
+    "双创学分置换": {
+      "intent": "policy",
+      "canonical": "创新创业学分认定与选修课置换",
+      "keywords": [
+        "双创学分",
+        "选修课",
+        "大创",
+        "竞赛"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "劳育学分": {
+      "intent": "policy",
+      "canonical": "本科专业劳动教育实践必修环节",
+      "keywords": [
+        "劳动教育",
+        "劳育",
+        "必修",
+        "实践学分"
+      ],
+      "direction_ids": []
+    },
+    "新生研讨课": {
+      "intent": "policy",
+      "canonical": "大一小班新生研讨课选课要求",
+      "keywords": [
+        "新生研讨课",
+        "大一",
+        "通识",
+        "导师"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "选修课不够": {
+      "intent": "policy",
+      "canonical": "通识选修与美育最低学分补缺",
+      "keywords": [
+        "通识选修",
+        "美育",
+        "文化与艺术",
+        "学分"
+      ],
+      "direction_ids": []
+    },
+    "大一摆烂补救": {
+      "intent": "scenario",
+      "canonical": "大二起学业与履历重启方案",
+      "keywords": [
+        "补救",
+        "大二",
+        "重修",
+        "技能",
+        "竞赛"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "考408": {
+      "intent": "exam",
+      "canonical": "计算机408全国统考科目备考",
+      "keywords": [
+        "408",
+        "数据结构",
+        "计组",
+        "操作系统",
+        "计网"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf",
+        "java_enterprise_backend"
+      ]
+    },
+    "本校考研": {
+      "intent": "exam",
+      "canonical": "报考苏州大学本校硕士研究生",
+      "keywords": [
+        "苏大考研",
+        "本校",
+        "初试",
+        "复试",
+        "导师"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "上岸苏大": {
+      "intent": "exam",
+      "canonical": "苏州大学研招专业与初试备考",
+      "keywords": [
+        "苏大",
+        "研招",
+        "考研",
+        "初试科目"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "跨考计算机": {
+      "intent": "exam",
+      "canonical": "非计算机本科跨考CS/AI/软工硕士",
+      "keywords": [
+        "跨考",
+        "408",
+        "计算机",
+        "数学一",
+        "复试"
+      ],
+      "direction_ids": [
+        "cpp_systems_perf",
+        "python_eng_fullstack",
+        "deep_learning_multimodal"
+      ]
+    },
+    "跨考法硕": {
+      "intent": "exam",
+      "canonical": "非法学本科跨考法律硕士（非法学）",
+      "keywords": [
+        "法硕",
+        "398",
+        "498",
+        "非法学",
+        "跨考"
+      ],
+      "direction_ids": [
+        "law_practice_compliance",
+        "intl_law_ip_moot_bar_exam"
+      ]
+    },
+    "二战": {
+      "intent": "exam",
+      "canonical": "考研二战决策与备选就业退路",
+      "keywords": [
+        "二战",
+        "考研",
+        "脱产",
+        "春招",
+        "调剂"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "保研夏令营": {
+      "intent": "policy",
+      "canonical": "推免前夏令营入营申请与考核",
+      "keywords": [
+        "夏令营",
+        "保研",
+        "推免",
+        "套磁",
+        "简历"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "直博": {
+      "intent": "exam",
+      "canonical": "本科推免直接攻读博士学位",
+      "keywords": [
+        "直博",
+        "推免",
+        "科研",
+        "论文",
+        "导师"
+      ],
+      "direction_ids": [
+        "deep_learning_multimodal",
+        "physics_math_research",
+        "biomed_lifesci_research"
+      ]
+    },
+    "硕博连读": {
+      "intent": "exam",
+      "canonical": "硕士阶段转博连续培养通道",
+      "keywords": [
+        "硕博连读",
+        "读博",
+        "课题组",
+        "论文"
+      ],
+      "direction_ids": [
+        "physics_math_research",
+        "materials_chem_energy",
+        "biomed_lifesci_research"
+      ]
+    },
+    "推免边缘": {
+      "intent": "scenario",
+      "canonical": "保研边缘人双线准备策略",
+      "keywords": [
+        "推免边缘",
+        "保研",
+        "考研",
+        "九推",
+        "秋招"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "英硕水硕": {
+      "intent": "scenario",
+      "canonical": "英国授课型硕士性价比与留服认证判断",
+      "keywords": [
+        "英硕",
+        "留学",
+        "List",
+        "留服认证",
+        "选校"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "港校申硕": {
+      "intent": "exam",
+      "canonical": "中国香港高校硕士滚动申请",
+      "keywords": [
+        "港新",
+        "香港",
+        "雅思",
+        "滚动录取",
+        "早批"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "新加坡硕士": {
+      "intent": "exam",
+      "canonical": "新加坡公立高校硕士申请准备",
+      "keywords": [
+        "新加坡",
+        "港新",
+        "NUS",
+        "NTU",
+        "雅思"
+      ],
+      "direction_ids": [
+        "overseas_grad_study"
+      ]
+    },
+    "考研一志愿": {
+      "intent": "exam",
+      "canonical": "研招一志愿择校与报录比参考",
+      "keywords": [
+        "一志愿",
+        "择校",
+        "初试",
+        "复试"
+      ],
+      "direction_ids": []
+    },
+    "考研调剂": {
+      "intent": "exam",
+      "canonical": "研招国家线与校内/校外调剂信息",
+      "keywords": [
+        "调剂",
+        "国家线",
+        "复试",
+        "备选"
+      ],
+      "direction_ids": []
+    },
+    "专硕学硕": {
+      "intent": "exam",
+      "canonical": "专业学位与学术学位硕士差异",
+      "keywords": [
+        "专硕",
+        "学硕",
+        "读博",
+        "实践",
+        "学制"
+      ],
+      "direction_ids": [
+        "overseas_grad_study",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "苏大本校专硕": {
+      "intent": "exam",
+      "canonical": "苏州大学专业学位硕士招生与备考",
+      "keywords": [
+        "苏大",
+        "专硕",
+        "考研",
+        "初试"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "考研复试": {
+      "intent": "exam",
+      "canonical": "考研复试英语口语与专业面准备",
+      "keywords": [
+        "复试",
+        "导师",
+        "简历",
+        "项目",
+        "英语口语"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "考研择校": {
+      "intent": "exam",
+      "canonical": "考研目标院校与专业初试科目评估",
+      "keywords": [
+        "择校",
+        "初试科目",
+        "408",
+        "自命题"
+      ],
+      "direction_ids": []
+    },
+    "行政保研": {
+      "intent": "policy",
+      "canonical": "辅导员/行政专项推免通道",
+      "keywords": [
+        "行政保研",
+        "辅导员专项",
+        "推免",
+        "学生干部"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "国优计划": {
+      "intent": "policy",
+      "canonical": "国家优秀中小学教师培养计划推免",
+      "keywords": [
+        "国优计划",
+        "推免",
+        "师范",
+        "教育"
+      ],
+      "direction_ids": [
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "导师双选": {
+      "intent": "learning",
+      "canonical": "保研/考研录取后导师双向选择",
+      "keywords": [
+        "导师",
+        "套磁",
+        "课题组",
+        "研究方向"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "苏州工业园区": {
+      "intent": "campus",
+      "canonical": "苏州工业园区重点产业与实习机会",
+      "keywords": [
+        "工业园区",
+        "SIP",
+        "生物医药",
+        "AI",
+        "实习"
+      ],
+      "direction_ids": [
+        "biomed_lifesci_research",
+        "llm_ai_agent_dev",
+        "fpga_ic_design"
+      ]
+    },
+    "去上海实习": {
+      "intent": "career",
+      "canonical": "上海头部企业日常/暑期实习投递",
+      "keywords": [
+        "上海",
+        "实习",
+        "金融",
+        "互联网",
+        "长三角"
+      ],
+      "direction_ids": [
+        "ib_equity_research",
+        "java_enterprise_backend",
+        "pm_ui_ux_design"
+      ]
+    },
+    "去杭州工作": {
+      "intent": "outlet",
+      "canonical": "杭州互联网/电商/AI产业求职",
+      "keywords": [
+        "杭州",
+        "互联网",
+        "电商",
+        "AI",
+        "校招"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "cross_border_ecom_supply_chain",
+        "java_enterprise_backend"
+      ]
+    },
+    "去南京发展": {
+      "intent": "outlet",
+      "canonical": "南京软件/体制/科教就业方向",
+      "keywords": [
+        "南京",
+        "选调",
+        "软件",
+        "科研",
+        "江浙沪"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "java_enterprise_backend"
+      ]
+    },
+    "长三角找工作": {
+      "intent": "outlet",
+      "canonical": "江浙沪核心城市实习与校招企业库",
+      "keywords": [
+        "长三角",
+        "江浙沪",
+        "苏州",
+        "上海",
+        "杭州",
+        "南京"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain",
+        "data_science_ba"
+      ]
+    },
+    "江浙沪就业": {
+      "intent": "outlet",
+      "canonical": "江浙沪产业集群校招路径",
+      "keywords": [
+        "江浙沪",
+        "长三角",
+        "实习",
+        "企业库"
+      ],
+      "direction_ids": [
+        "data_science_ba",
+        "java_enterprise_backend"
+      ]
+    },
+    "怕被AI替代": {
+      "intent": "scenario",
+      "canonical": "AI冲击岗位评估与人类不可替代护城河",
+      "keywords": [
+        "AI替代",
+        "AI冲击",
+        "护城河",
+        "AI提效"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "llm_ai_agent_dev",
+        "applied_psych_counseling_ux_stats"
+      ]
+    },
+    "AI冲击": {
+      "intent": "scenario",
+      "canonical": "分岗位AI重构风险与转型策略",
+      "keywords": [
+        "AI冲击",
+        "人机协同",
+        "护城河",
+        "转型"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "冷门专业怎么办": {
+      "intent": "scenario",
+      "canonical": "冷门/传统专业求职破局与跨专业加分",
+      "keywords": [
+        "冷门专业",
+        "求职攻略",
+        "辅修",
+        "实习",
+        "AI提效"
+      ],
+      "direction_ids": [
+        "cross_major_bi_sql_powerbi_tableau",
+        "ai_office_nocode_coze_dify",
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "天坑专业": {
+      "intent": "scenario",
+      "canonical": "生化环材等传统理工专业产业出海与转型",
+      "keywords": [
+        "生化环材",
+        "新能源",
+        "ESG",
+        "转行",
+        "深造"
+      ],
+      "direction_ids": [
+        "chem_aspen_battery_materials",
+        "env_monitoring_esg_carbon",
+        "bioinformatics_aidd_sequencing"
+      ]
+    },
+    "生化环材出路": {
+      "intent": "outlet",
+      "canonical": "生物/化学/环境/材料高价值就业与深造",
+      "keywords": [
+        "生化环材",
+        "药企",
+        "电池",
+        "双碳",
+        "生信"
+      ],
+      "direction_ids": [
+        "materials_chem_energy",
+        "biomed_lifesci_research",
+        "env_monitoring_esg_carbon"
+      ]
+    },
+    "文科找不到工作": {
+      "intent": "scenario",
+      "canonical": "人文社科复合技能破局与实务岗位",
+      "keywords": [
+        "文科",
+        "BI",
+        "新媒体",
+        "考公",
+        "跨境",
+        "用研"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "ai_office_nocode_coze_dify",
+        "civil_service_jiangsu_xuandiao",
+        "hr_od_management_consulting"
+      ]
+    },
+    "没实习经历": {
+      "intent": "scenario",
+      "canonical": "零实习生通过课程项目与开源快速破冰",
+      "keywords": [
+        "零实习",
+        "简历空白",
+        "项目作品集",
+        "日常实习"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "frontend_ts_fullstack",
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "秋招春招": {
+      "intent": "career",
+      "canonical": "应届生校招提前批、秋招与春招补录节奏",
+      "keywords": [
+        "秋招",
+        "春招",
+        "校招",
+        "提前批",
+        "补录"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "简历空白": {
+      "intent": "scenario",
+      "canonical": "空白简历四周快速补齐项目与实践经历",
+      "keywords": [
+        "简历",
+        "项目",
+        "大创",
+        "志愿",
+        "实习"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "面试八股": {
+      "intent": "learning",
+      "canonical": "技术岗/业务岗高频面试知识体系复盘",
+      "keywords": [
+        "面试",
+        "八股",
+        "操作系统",
+        "数据库",
+        "STAR"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "cpp_systems_perf",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "校招提前批": {
+      "intent": "career",
+      "canonical": "暑期/秋招提前批抢跑投递窗口",
+      "keywords": [
+        "提前批",
+        "暑期实习",
+        "秋招",
+        "内推"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "deep_learning_multimodal"
+      ]
+    },
+    "春招补录": {
+      "intent": "career",
+      "canonical": "大四下春季补录与保底求职冲刺",
+      "keywords": [
+        "春招",
+        "补录",
+        "秋招",
+        "国企",
+        "央企"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "网申测评": {
+      "intent": "career",
+      "canonical": "企业网申与行测/性格/编程在线测评",
+      "keywords": [
+        "网申",
+        "行测",
+        "笔试",
+        "测评"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "简历被筛": {
+      "intent": "scenario",
+      "canonical": "简历通过率优化与STAR成果量化改写",
+      "keywords": [
+        "简历",
+        "STAR",
+        "关键词",
+        "作品集"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "实习转正": {
+      "intent": "career",
+      "canonical": "暑期实习考核答辩与转正留用",
+      "keywords": [
+        "转正",
+        "暑期实习",
+        "答辩",
+        "复盘"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "生物医药园区": {
+      "intent": "outlet",
+      "canonical": "苏州BioBAY与长三角创新药企岗位",
+      "keywords": [
+        "BioBAY",
+        "创新药",
+        "工业园区",
+        "临床",
+        "生信"
+      ],
+      "direction_ids": [
+        "bioinformatics_aidd_sequencing",
+        "biomed_lifesci_research"
+      ]
+    },
+    "去深圳发展": {
+      "intent": "outlet",
+      "canonical": "深圳硬件/互联网/跨境电商求职",
+      "keywords": [
+        "深圳",
+        "大厂",
+        "硬件",
+        "跨境出海"
+      ],
+      "direction_ids": [
+        "mcu_embedded_hardware",
+        "cross_border_ecom_supply_chain",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "留苏州发展": {
+      "intent": "outlet",
+      "canonical": "苏州本土先进制造/生物医药/人工智能就业",
+      "keywords": [
+        "苏州",
+        "工业园区",
+        "高新区",
+        "选调",
+        "实习"
+      ],
+      "direction_ids": [
+        "robotics_embodied_ai",
+        "materials_chem_energy",
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "天坑转行": {
+      "intent": "direction",
+      "canonical": "传统专业向AI/数据/产品/供应链转型",
+      "keywords": [
+        "转行",
+        "跨专业",
+        "数据分析",
+        "AI应用",
+        "产品"
+      ],
+      "direction_ids": [
+        "data_science_ba",
+        "ai_office_nocode_coze_dify",
+        "pm_ui_ux_design"
+      ]
+    },
+    "做产品运营": {
+      "intent": "outlet",
+      "canonical": "互联网用户/内容/增长运营岗位",
+      "keywords": [
+        "运营",
+        "新媒体",
+        "增长",
+        "SQL",
+        "A/B测试"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "一人公司": {
+      "intent": "policy",
+      "canonical": "苏州AI OPC一人公司创业生态与支持",
+      "keywords": [
+        "OPC",
+        "一人公司",
+        "工业园区",
+        "算力券",
+        "独立开发"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "OPC": {
+      "intent": "policy",
+      "canonical": "One Person Company一人公司创业政策",
+      "keywords": [
+        "OPC",
+        "一人公司",
+        "模术空间",
+        "零租工位"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "llm_ai_agent_dev"
+      ]
+    },
+    "休学创业": {
+      "intent": "policy",
+      "canonical": "苏大本科休学创业学籍保留与顺延",
+      "keywords": [
+        "休学创业",
+        "保留学籍",
+        "双创",
+        "孵化器"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "申请算力券": {
+      "intent": "policy",
+      "canonical": "苏州AI创业算力券/词元券与数据集支持",
+      "keywords": [
+        "算力券",
+        "词元券",
+        "OPC",
+        "苏州工业园区"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "词元券": {
+      "intent": "policy",
+      "canonical": "大模型Token/词元券创业补贴申请",
+      "keywords": [
+        "词元券",
+        "算力券",
+        "OPC",
+        "大模型"
+      ],
+      "direction_ids": [
+        "llm_ai_agent_dev",
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "做独立开发": {
+      "intent": "direction",
+      "canonical": "独立开发者Web/App/AI产品变现路径",
+      "keywords": [
+        "独立开发",
+        "全栈",
+        "AI产品",
+        "出海",
+        "一人公司"
+      ],
+      "direction_ids": [
+        "frontend_ts_fullstack",
+        "llm_ai_agent_dev",
+        "mobile_app_dev"
+      ]
+    },
+    "做副业项目": {
+      "intent": "direction",
+      "canonical": "合规校内技能实践与轻量作品商业化",
+      "keywords": [
+        "副业",
+        "自媒体",
+        "设计",
+        "独立开发",
+        "AI工作流"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "校园创业": {
+      "intent": "policy",
+      "canonical": "苏大天宫/大学科技园/独墅湖创业港孵化",
+      "keywords": [
+        "创业",
+        "苏大天宫",
+        "科技园",
+        "国创赛",
+        "大创"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "孵化器": {
+      "intent": "policy",
+      "canonical": "校内外科技企业孵化器与工位申请",
+      "keywords": [
+        "孵化器",
+        "众创空间",
+        "苏大天宫",
+        "科技园"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "做出海产品": {
+      "intent": "direction",
+      "canonical": "面向海外用户的SaaS/App/跨境品牌",
+      "keywords": [
+        "出海",
+        "SaaS",
+        "跨境",
+        "英语",
+        "独立开发"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain",
+        "frontend_ts_fullstack"
+      ]
+    },
+    "自媒体变现": {
+      "intent": "direction",
+      "canonical": "垂直内容账号IP打造与商业合作",
+      "keywords": [
+        "自媒体",
+        "内容创作",
+        "剪辑",
+        "IP",
+        "品牌"
+      ],
+      "direction_ids": [
+        "new_media_brand_storytelling",
+        "journalism_doc_short_video_hosting"
+      ]
+    },
+    "创业实践学分": {
+      "intent": "policy",
+      "canonical": "双创实践认定与学分置换政策",
+      "keywords": [
+        "双创学分",
+        "创业实践",
+        "大创",
+        "专利"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang"
+      ]
+    },
+    "找创业合伙人": {
+      "intent": "scenario",
+      "canonical": "跨学院技术/商业/设计比赛组队",
+      "keywords": [
+        "组队",
+        "合伙人",
+        "国创赛",
+        "挑战杯",
+        "BP"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "想当兵": {
+      "intent": "policy",
+      "canonical": "大学生一年两征入伍全流程与优待",
+      "keywords": [
+        "当兵",
+        "入伍",
+        "征兵",
+        "全国征兵网",
+        "人武部"
+      ],
+      "direction_ids": []
+    },
+    "大学生入伍": {
+      "intent": "policy",
+      "canonical": "在校生与毕业生参军入伍政策解读",
+      "keywords": [
+        "入伍",
+        "应征",
+        "保留学籍",
+        "学费补偿"
+      ],
+      "direction_ids": []
+    },
+    "退役复学转专业": {
+      "intent": "policy",
+      "canonical": "退役大学生士兵复学申请转专业优待",
+      "keywords": [
+        "退役",
+        "复学",
+        "转专业",
+        "免修军体课"
+      ],
+      "direction_ids": []
+    },
+    "士兵专项计划": {
+      "intent": "policy",
+      "canonical": "退役大学生士兵专项硕士研究生招生计划",
+      "keywords": [
+        "士兵专项",
+        "考研",
+        "退役",
+        "硕士"
+      ],
+      "direction_ids": []
+    },
+    "兵役登记": {
+      "intent": "policy",
+      "canonical": "适龄男性大学生全国征兵网兵役登记",
+      "keywords": [
+        "兵役登记",
+        "全国征兵网",
+        "征兵",
+        "18岁"
+      ],
+      "direction_ids": []
+    },
+    "女兵报名": {
+      "intent": "policy",
+      "canonical": "女大学生春秋两季应征报名",
+      "keywords": [
+        "女兵",
+        "入伍",
+        "征兵",
+        "全国征兵网"
+      ],
+      "direction_ids": []
+    },
+    "入党申请书": {
+      "intent": "policy",
+      "canonical": "大一满18周岁手写入党申请书流程",
+      "keywords": [
+        "入党",
+        "申请书",
+        "积极分子",
+        "团推优"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "思想汇报": {
+      "intent": "policy",
+      "canonical": "积极分子与预备期每季度手写思想汇报",
+      "keywords": [
+        "思想汇报",
+        "入党",
+        "党支部",
+        "季度"
+      ],
+      "direction_ids": []
+    },
+    "预备党员转正": {
+      "intent": "policy",
+      "canonical": "预备党员一年考察期转正申请",
+      "keywords": [
+        "预备党员",
+        "转正",
+        "党章",
+        "选调"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "江苏名校优生": {
+      "intent": "policy",
+      "canonical": "江苏省名校优生选调生报考四项硬门槛",
+      "keywords": [
+        "名校优生",
+        "江苏选调",
+        "党员",
+        "学生干部",
+        "表彰"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "定向选调": {
+      "intent": "policy",
+      "canonical": "苏大可报考的江苏及外省定向选调生",
+      "keywords": [
+        "定向选调",
+        "名校优生",
+        "选调生",
+        "考公"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "江苏选调生": {
+      "intent": "policy",
+      "canonical": "江苏省定向及普通选调生报考要求",
+      "keywords": [
+        "江苏选调",
+        "选调生",
+        "入党",
+        "班委",
+        "前50%"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "贫困生认定": {
+      "intent": "policy",
+      "canonical": "家庭经济困难学生三档量化认定",
+      "keywords": [
+        "困难认定",
+        "资助",
+        "隐私保护",
+        "江苏省资助平台"
+      ],
+      "direction_ids": []
+    },
+    "国家助学金": {
+      "intent": "policy",
+      "canonical": "苏大国家助学金三档资助政策",
+      "keywords": [
+        "国家助学金",
+        "困难认定",
+        "资助",
+        "兼得"
+      ],
+      "direction_ids": []
+    },
+    "国家励志奖学金": {
+      "intent": "policy",
+      "canonical": "困难入库且品学兼优学生励志奖学金",
+      "keywords": [
+        "国励",
+        "国家励志",
+        "困难认定",
+        "零挂科"
+      ],
+      "direction_ids": []
+    },
+    "生源地助学贷款": {
+      "intent": "policy",
+      "canonical": "生源地信用助学贷款与在校贴息",
+      "keywords": [
+        "生源地贷款",
+        "助学贷款",
+        "贴息",
+        "偿还"
+      ],
+      "direction_ids": []
+    },
+    "校园地助学贷款": {
+      "intent": "policy",
+      "canonical": "高校内经办国家助学贷款申请流程",
+      "keywords": [
+        "校园地贷款",
+        "助学贷款",
+        "资助中心"
+      ],
+      "direction_ids": []
+    },
+    "学费补偿": {
+      "intent": "policy",
+      "canonical": "服兵役及基层就业学费补偿代偿政策",
+      "keywords": [
+        "学费补偿",
+        "代偿",
+        "退役",
+        "基层"
+      ],
+      "direction_ids": []
+    },
+    "基层就业代偿": {
+      "intent": "policy",
+      "canonical": "中西部/艰苦边远基层就业学费代偿",
+      "keywords": [
+        "基层就业",
+        "西部计划",
+        "三支一扶",
+        "学费代偿"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "军队文职": {
+      "intent": "exam",
+      "canonical": "全军面向社会公开招考文职人员",
+      "keywords": [
+        "军队文职",
+        "体制内",
+        "公共科目",
+        "专业课"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "当班委": {
+      "intent": "policy",
+      "canonical": "班长/团支书/学委与选调学生干部认定",
+      "keywords": [
+        "班委",
+        "学生干部",
+        "选调",
+        "综测"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "优秀共青团员": {
+      "intent": "policy",
+      "canonical": "团内评优与团推优入党加分依据",
+      "keywords": [
+        "团内评优",
+        "团推优",
+        "志愿时长",
+        "智慧团建"
+      ],
+      "direction_ids": []
+    },
+    "考研还是找工作": {
+      "intent": "scenario",
+      "canonical": "国内考研与本科直接就业权衡决策",
+      "keywords": [
+        "考研",
+        "就业",
+        "秋招",
+        "成本",
+        "岗位门槛"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "保研还是出国": {
+      "intent": "scenario",
+      "canonical": "国内推免读研与海外申硕路径对比",
+      "keywords": [
+        "保研",
+        "出国",
+        "留学",
+        "雅思",
+        "读博"
+      ],
+      "direction_ids": [
+        "overseas_grad_study",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "进组还是刷实习": {
+      "intent": "scenario",
+      "canonical": "科研课题组与企业实习时间优先级分配",
+      "keywords": [
+        "进组",
+        "实习",
+        "保研",
+        "就业",
+        "作品集"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro",
+        "java_enterprise_backend"
+      ]
+    },
+    "转专业还是辅修": {
+      "intent": "scenario",
+      "canonical": "院系转专业与辅修/微专业/双学位对比",
+      "keywords": [
+        "转专业",
+        "辅修",
+        "微专业",
+        "双学位",
+        "补修"
+      ],
+      "direction_ids": [
+        "python_eng_fullstack",
+        "cross_major_bi_sql_powerbi_tableau"
+      ]
+    },
+    "考公还是进企业": {
+      "intent": "scenario",
+      "canonical": "体制内公考选调与企业市场化职业对比",
+      "keywords": [
+        "考公",
+        "选调",
+        "企业",
+        "国企",
+        "秋招"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "hr_od_management_consulting"
+      ]
+    },
+    "学硕还是专硕": {
+      "intent": "scenario",
+      "canonical": "学硕与专硕在学制/科研/就业上取舍",
+      "keywords": [
+        "学硕",
+        "专硕",
+        "读博",
+        "实习",
+        "考研"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "本校读研还是外校": {
+      "intent": "scenario",
+      "canonical": "苏大本校深造与外校冲刺风险评估",
+      "keywords": [
+        "本校",
+        "外校",
+        "考研",
+        "保研",
+        "导师"
+      ],
+      "direction_ids": [
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "实习还是备考": {
+      "intent": "scenario",
+      "canonical": "日常实习与考研/公考/考证冲突协调",
+      "keywords": [
+        "实习",
+        "备考",
+        "时间规划",
+        "优先级"
+      ],
+      "direction_ids": [
+        "debate_structured_comm_bp_pitch"
+      ]
+    },
+    "考证还是实习": {
+      "intent": "scenario",
+      "canonical": "行业准入证书备考与实务实习统筹",
+      "keywords": [
+        "教资",
+        "法考",
+        "CPA",
+        "CATTI",
+        "实习"
+      ],
+      "direction_ids": [
+        "accounting_cpa_acca_erp",
+        "intl_law_ip_moot_bar_exam",
+        "k12_teaching_design_smart_edtech"
+      ]
+    },
+    "留苏州还是去上海": {
+      "intent": "scenario",
+      "canonical": "苏州与上海城市产业及生活节奏选择",
+      "keywords": [
+        "苏州",
+        "上海",
+        "长三角",
+        "通勤",
+        "产业"
+      ],
+      "direction_ids": [
+        "cross_border_ecom_supply_chain",
+        "data_science_ba"
+      ]
+    },
+    "选大厂还是选国企": {
+      "intent": "scenario",
+      "canonical": "科技大厂与央国企岗位特性对比",
+      "keywords": [
+        "大厂",
+        "国企",
+        "央企",
+        "稳定",
+        "成长"
+      ],
+      "direction_ids": [
+        "java_enterprise_backend",
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "社团还是科研": {
+      "intent": "scenario",
+      "canonical": "学生工作社团与课题组竞赛精力平衡",
+      "keywords": [
+        "社团",
+        "学生会",
+        "科研",
+        "选调",
+        "综测"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao",
+        "academic_writing_origin_latex_repro"
+      ]
+    },
+    "大三才开始来得及吗": {
+      "intent": "scenario",
+      "canonical": "大三起步求职/考研/考公极简急救包",
+      "keywords": [
+        "大三",
+        "急救",
+        "秋招",
+        "考研",
+        "考公"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify",
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "大二怎么规划": {
+      "intent": "scenario",
+      "canonical": "大二黄金分水岭绩点+项目+竞赛三线计划",
+      "keywords": [
+        "大二",
+        "规划",
+        "竞赛",
+        "进组",
+        "实习"
+      ],
+      "direction_ids": [
+        "innovation_entrepreneurship_dachuang",
+        "python_eng_fullstack"
+      ]
+    },
+    "大四没offer": {
+      "intent": "scenario",
+      "canonical": "大四求职空窗期春招补录与兜底方案",
+      "keywords": [
+        "春招",
+        "补录",
+        "国企",
+        "考公",
+        "三支一扶"
+      ],
+      "direction_ids": [
+        "civil_service_jiangsu_xuandiao"
+      ]
+    },
+    "时间不够用": {
+      "intent": "scenario",
+      "canonical": "课业繁重下的时间减负与防内卷策略",
+      "keywords": [
+        "时间紧张",
+        "课多",
+        "内卷",
+        "减负",
+        "优先级"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify"
+      ]
+    },
+    "很焦虑": {
+      "intent": "scenario",
+      "canonical": "大学生涯焦虑拆解与本周最小行动",
+      "keywords": [
+        "焦虑",
+        "迷茫",
+        "节奏",
+        "小步试错"
+      ],
+      "direction_ids": [
+        "ai_office_nocode_coze_dify"
+      ]
     }
   },
   "negative_constraints": [
@@ -5872,6 +7498,20 @@
         "AI与软件工程",
         "游戏与图形",
         "系统与安全"
+      ],
+      "trigger_phrases": [
+        "写代码",
+        "做软件",
+        "做网站",
+        "写程序",
+        "做小游戏",
+        "开发工具",
+        "喜欢编程",
+        "造产品",
+        "写App",
+        "做智能体",
+        "折腾开源",
+        "搭系统"
       ]
     },
     {
@@ -5897,6 +7537,20 @@
         "光电与光学",
         "机器人与智造",
         "材料与新能源"
+      ],
+      "trigger_phrases": [
+        "焊板子",
+        "搭硬件",
+        "做实验",
+        "画三维模型",
+        "跑仿真",
+        "搞机器人",
+        "调电路",
+        "实验室动手",
+        "做合成表征",
+        "装智能车",
+        "3D打印",
+        "动手拼装"
       ]
     },
     {
@@ -5924,6 +7578,20 @@
         "财会与税务",
         "运营与供应链",
         "银行与金融"
+      ],
+      "trigger_phrases": [
+        "分析数据",
+        "做报表",
+        "搭看板",
+        "商业分析",
+        "看财报",
+        "市场调研",
+        "量化策略",
+        "优化供应链",
+        "玩Excel",
+        "数据洞察",
+        "做行研",
+        "拆业务指标"
       ]
     },
     {
@@ -5948,6 +7616,20 @@
         "产品与游戏策划",
         "建筑规划与空间",
         "人文与互联网"
+      ],
+      "trigger_phrases": [
+        "画画排版",
+        "剪视频",
+        "拍Vlog",
+        "做设计",
+        "讲故事",
+        "写文案",
+        "做动效",
+        "编曲配乐",
+        "做自媒体",
+        "做品牌",
+        "做海报",
+        "审美创作"
       ]
     },
     {
@@ -5973,6 +7655,20 @@
         "法学与知识产权",
         "企业法务与合规",
         "法律实务"
+      ],
+      "trigger_phrases": [
+        "当老师",
+        "教书育人",
+        "治病救人",
+        "帮别人",
+        "做心理咨询",
+        "做社工",
+        "维护公正",
+        "做法务",
+        "做康复",
+        "进医院护理",
+        "公益助人",
+        "做咨询辅导"
       ]
     },
     {
@@ -5993,6 +7689,20 @@
         "人力与职能",
         "外语与国际业务",
         "教育与公考"
+      ],
+      "trigger_phrases": [
+        "带队统筹",
+        "当班委",
+        "组织活动",
+        "写汇报材料",
+        "搞政策调研",
+        "进体制",
+        "服务基层",
+        "做项目管理",
+        "拉团队创业",
+        "协调资源",
+        "公共治理",
+        "办赛事"
       ]
     },
     {
@@ -6015,6 +7725,20 @@
         "生命科学与生信",
         "材料与新能源",
         "数据与量化"
+      ],
+      "trigger_phrases": [
+        "读论文",
+        "做科研",
+        "进课题组",
+        "发顶会",
+        "理论推导",
+        "做学术",
+        "保研直博",
+        "冲刺名校",
+        "科学探索",
+        "写综述",
+        "打基础研究",
+        "想读博士"
       ]
     }
   ],
@@ -6130,6 +7854,1524 @@
         "CPA",
         "规培"
       ]
+    }
+  ],
+  "major_aliases": {
+    "ai_2025": [
+      "人工智能专业",
+      "AI专业",
+      "智科",
+      "未来院AI",
+      "AI方向"
+    ],
+    "ds_bigdata_2025": [
+      "大数据",
+      "数科",
+      "数据科学",
+      "大数据专业",
+      "DS大数据"
+    ],
+    "robotics_2025": [
+      "机器人",
+      "机工机器人",
+      "机器人专业",
+      "未来院机器人"
+    ],
+    "mechatronics_2025": [
+      "机电",
+      "机电工程",
+      "机械电子",
+      "机自电子"
+    ],
+    "cs_2025": [
+      "计科",
+      "计算机",
+      "计算机科学",
+      "CS",
+      "计科院计算机"
+    ],
+    "se_2025": [
+      "软工",
+      "软件",
+      "软件工程专业",
+      "SE"
+    ],
+    "iot_2025": [
+      "物联",
+      "物联网",
+      "IoT",
+      "物联网专业"
+    ],
+    "net_eng_2025": [
+      "网工",
+      "网络工程专业",
+      "计网工程"
+    ],
+    "cybersec_2025": [
+      "网安",
+      "信安",
+      "网络安全专业",
+      "空间安全",
+      "CyberSec"
+    ],
+    "math_2025": [
+      "数应",
+      "纯数",
+      "数学系",
+      "应数",
+      "数学与应用数学专业"
+    ],
+    "info_comp_2025": [
+      "信计",
+      "信息计算",
+      "计算数学",
+      "信息与计算"
+    ],
+    "stats_2025": [
+      "统计",
+      "统计系",
+      "统计学专业",
+      "数理统计"
+    ],
+    "fin_math_2025": [
+      "金数",
+      "金融数学专业",
+      "数金",
+      "量化数学"
+    ],
+    "physics_2025": [
+      "物理",
+      "纯物理",
+      "物理系",
+      "物科院物理"
+    ],
+    "physics_norm_2025": [
+      "物师",
+      "物理师范",
+      "师范物理"
+    ],
+    "chem_2025": [
+      "化学专业",
+      "纯化学",
+      "基础化学",
+      "材化化学"
+    ],
+    "chem_norm_2025": [
+      "化师",
+      "化学师范",
+      "师范化学"
+    ],
+    "applied_chem_2025": [
+      "应化",
+      "应用化学专业"
+    ],
+    "chem_eng_2025": [
+      "化工",
+      "化学工程",
+      "化工工艺",
+      "ChemEng"
+    ],
+    "mse_2025": [
+      "材科",
+      "材料科学",
+      "材料工程专业",
+      "MSE"
+    ],
+    "polymer_2025": [
+      "高材",
+      "高分子",
+      "高分子材料",
+      "高物"
+    ],
+    "env_eng_2025": [
+      "环工",
+      "环境工程专业",
+      "环保工程"
+    ],
+    "nano_mat_2025": [
+      "纳米",
+      "纳米材料",
+      "纳米学院",
+      "纳米技术"
+    ],
+    "func_mat_2025": [
+      "功材",
+      "功能材料专业",
+      "纳米功材"
+    ],
+    "oe_2025": [
+      "光电",
+      "光电信息",
+      "光学工程",
+      "光信息"
+    ],
+    "smart_mc_2025": [
+      "智测",
+      "智能测控",
+      "光电智测"
+    ],
+    "mc_inst_2025": [
+      "测控",
+      "测控仪器",
+      "仪器仪表",
+      "测控技术"
+    ],
+    "eie_2025": [
+      "电信",
+      "电子信息",
+      "电工电子",
+      "EIE"
+    ],
+    "comm_eng_2025": [
+      "通信",
+      "通工",
+      "通信工程专业",
+      "电信通信"
+    ],
+    "est_2025": [
+      "电科",
+      "电子科学",
+      "EST",
+      "电子科学与技术专业"
+    ],
+    "ic_design_2025": [
+      "集电",
+      "集成电路",
+      "IC设计",
+      "芯片设计专业"
+    ],
+    "microelec_2025": [
+      "微电子",
+      "微电",
+      "半导体器件"
+    ],
+    "me_2025": [
+      "机自",
+      "机械工程",
+      "机械",
+      "机械系",
+      "ME机械"
+    ],
+    "ee_auto_2025": [
+      "电气",
+      "电气自动化",
+      "强电电气",
+      "机电电气"
+    ],
+    "smart_mfg_2025": [
+      "智造",
+      "智能制造",
+      "智能制造专业"
+    ],
+    "transportation_2025": [
+      "交运",
+      "交通运输工程",
+      "交通规划"
+    ],
+    "smart_trans_2025": [
+      "智交",
+      "智慧交通工程",
+      "智能交通"
+    ],
+    "vehicle_eng_2025": [
+      "车辆",
+      "车工",
+      "车辆工程专业",
+      "汽车工程"
+    ],
+    "rail_signal_2025": [
+      "轨交信号",
+      "轨道信号",
+      "通号",
+      "信号控制"
+    ],
+    "ee_smart_ctrl_2025": [
+      "电气智控",
+      "电智控",
+      "轨道电气",
+      "智能控制电气"
+    ],
+    "bldg_env_2025": [
+      "建环",
+      "暖通",
+      "建筑环境",
+      "HVAC"
+    ],
+    "new_energy_mat_2025": [
+      "新能源材料",
+      "新能材",
+      "新能源器件",
+      "锂电材料"
+    ],
+    "new_energy_mat_coop_2025": [
+      "中外新能源材料",
+      "新能源材料中外合作",
+      "中外新能材"
+    ],
+    "energy_power_2025": [
+      "能动",
+      "能源动力",
+      "热能动力",
+      "能源与动力"
+    ],
+    "textile_eng_2025": [
+      "纺工",
+      "纺织",
+      "纺织工程专业",
+      "紫卿纺织"
+    ],
+    "apparel_eng_2025": [
+      "服工",
+      "服装工程",
+      "服装制版"
+    ],
+    "nonwoven_2025": [
+      "非织",
+      "非织造",
+      "无纺布工程"
+    ],
+    "light_chem_2025": [
+      "轻化",
+      "染整",
+      "轻化工程专业"
+    ],
+    "metallurgy_2025": [
+      "冶金",
+      "沙钢冶金",
+      "钢铁冶金"
+    ],
+    "metal_mat_2025": [
+      "金材",
+      "金属材料",
+      "沙钢金材"
+    ],
+    "clinical_med_2025": [
+      "临医",
+      "临床",
+      "临床五年",
+      "五年制临床"
+    ],
+    "clinical_med_5plus3_2025": [
+      "5+3临床",
+      "临床5+3",
+      "临医5+3",
+      "一体化临床"
+    ],
+    "pediatrics_2025": [
+      "儿科",
+      "儿科医学",
+      "小儿临床"
+    ],
+    "stomatology_2025": [
+      "口腔",
+      "牙科",
+      "口腔医学专业"
+    ],
+    "basic_med_2025": [
+      "基医",
+      "基础医科",
+      "基础医学专业"
+    ],
+    "prev_med_2025": [
+      "预防",
+      "公卫",
+      "预防医",
+      "公共卫生预防"
+    ],
+    "forensic_med_2025": [
+      "法医",
+      "法医学专业",
+      "法医鉴定"
+    ],
+    "radiation_med_2025": [
+      "放医",
+      "放射医学专业",
+      "核医学放射",
+      "苏大放射"
+    ],
+    "med_imaging_2025": [
+      "影像",
+      "医学影像",
+      "影像医学"
+    ],
+    "med_lab_2025": [
+      "医检",
+      "检验技术",
+      "医学检验",
+      "医学检验专业"
+    ],
+    "anesthesiology_2025": [
+      "麻醉",
+      "麻醉医学",
+      "麻醉学专业"
+    ],
+    "nursing_2025": [
+      "护理",
+      "护学",
+      "护理专业"
+    ],
+    "pharmacy_2025": [
+      "药学专业",
+      "普通药学",
+      "苏医药学"
+    ],
+    "clin_pharmacy_2025": [
+      "临药",
+      "临床药学专业"
+    ],
+    "tcm_pharm_2025": [
+      "中药",
+      "中药学专业",
+      "本草药学"
+    ],
+    "bio_sci_2025": [
+      "生科",
+      "生物科学专业",
+      "纯生物"
+    ],
+    "bio_tech_2025": [
+      "生技",
+      "生物技术专业"
+    ],
+    "bioinfo_2025": [
+      "生信",
+      "生物信息",
+      "Bioinfo"
+    ],
+    "biopharm_2025": [
+      "生药",
+      "生物制药专业",
+      "医学院生药"
+    ],
+    "pharmacy_coop_2025": [
+      "中外药学",
+      "药学中外合作",
+      "国创药药学",
+      "国际药学"
+    ],
+    "biopharm_coop_2025": [
+      "中外生物制药",
+      "生物制药中外合作",
+      "国创药生药",
+      "国际生药"
+    ],
+    "finance_2025": [
+      "金融",
+      "金融专业",
+      "商学院金融"
+    ],
+    "finance_coop_2025": [
+      "中外金融",
+      "金融中外合作",
+      "中外合办金融"
+    ],
+    "economics_2025": [
+      "经学",
+      "经济学专业",
+      "理论经济",
+      "纯经济"
+    ],
+    "public_fin_2025": [
+      "财政",
+      "财税",
+      "财政学专业"
+    ],
+    "intl_econ_2025": [
+      "国贸",
+      "国际经贸",
+      "国际贸易"
+    ],
+    "digital_econ_2025": [
+      "数经",
+      "数字经济专业",
+      "平台经济"
+    ],
+    "biz_admin_2025": [
+      "工商",
+      "工管",
+      "工商管理专业",
+      "BBA"
+    ],
+    "accounting_2025": [
+      "会计",
+      "注会",
+      "ACCA会计",
+      "财会会计"
+    ],
+    "fin_mgmt_2025": [
+      "财管",
+      "财务管理专业",
+      "公司理财"
+    ],
+    "marketing_2025": [
+      "市营",
+      "市场营销专业",
+      "营销学"
+    ],
+    "ecommerce_2025": [
+      "电商",
+      "电子商务专业",
+      "网购运营"
+    ],
+    "law_2025": [
+      "法学专业",
+      "法律",
+      "王健法学",
+      "法学系"
+    ],
+    "ip_law_2025": [
+      "知产",
+      "知识产权专业",
+      "专利法学"
+    ],
+    "chinese_2025": [
+      "汉语言",
+      "中文",
+      "中文系",
+      "非师汉语言"
+    ],
+    "chinese_norm_2025": [
+      "汉师",
+      "中文师范",
+      "汉语言师范",
+      "语文师范"
+    ],
+    "tcsol_2025": [
+      "汉教",
+      "对外汉语",
+      "国际中文教育",
+      "TCSOL"
+    ],
+    "secretarial_2025": [
+      "秘书",
+      "文秘",
+      "秘书学专业"
+    ],
+    "journalism_2025": [
+      "新闻",
+      "新传",
+      "传媒新闻",
+      "新闻系"
+    ],
+    "advertising_2025": [
+      "广告",
+      "广告系",
+      "品牌广告"
+    ],
+    "broadcast_2025": [
+      "广电",
+      "广电学",
+      "电视新闻"
+    ],
+    "broadcast_host_2025": [
+      "播音",
+      "播主",
+      "播音主持",
+      "主持艺术"
+    ],
+    "net_new_media_2025": [
+      "网新",
+      "网络新媒体",
+      "新媒体专业"
+    ],
+    "digital_pub_2025": [
+      "数出",
+      "数字出版专业",
+      "电子出版"
+    ],
+    "english_2025": [
+      "英专",
+      "英语专业",
+      "非师英语"
+    ],
+    "english_norm_2025": [
+      "英师",
+      "英语师范",
+      "师范英语"
+    ],
+    "translation_2025": [
+      "翻译专业",
+      "MTI本科",
+      "口笔译专业",
+      "外院翻译"
+    ],
+    "japanese_2025": [
+      "日专",
+      "日语专业",
+      "日本语"
+    ],
+    "russian_2025": [
+      "俄专",
+      "俄语专业",
+      "俄罗斯语"
+    ],
+    "french_2025": [
+      "法专",
+      "法语专业",
+      "法兰西语"
+    ],
+    "german_2025": [
+      "德专",
+      "德语专业",
+      "德意志语"
+    ],
+    "korean_2025": [
+      "韩专",
+      "朝语",
+      "朝鲜语专业",
+      "韩语专业"
+    ],
+    "spanish_2025": [
+      "西专",
+      "西语",
+      "西班牙语专业"
+    ],
+    "history_norm_2025": [
+      "历史",
+      "历师",
+      "历史系",
+      "历史师范"
+    ],
+    "archives_2025": [
+      "档案",
+      "档案系",
+      "档管",
+      "档案管理"
+    ],
+    "info_res_mgmt_2025": [
+      "信管",
+      "信资管",
+      "信息管理",
+      "图情档",
+      "IRM"
+    ],
+    "sociology_2025": [
+      "社会学系",
+      "社会学专业",
+      "社学"
+    ],
+    "social_work_2025": [
+      "社工",
+      "社会工作专业",
+      "MSW本科"
+    ],
+    "tourism_mgmt_2025": [
+      "旅管",
+      "旅游",
+      "旅游管理专业",
+      "酒旅"
+    ],
+    "labor_soc_sec_2025": [
+      "劳保",
+      "社保",
+      "劳动社保",
+      "社会保障"
+    ],
+    "philosophy_2025": [
+      "哲学系",
+      "哲学专业",
+      "哲思"
+    ],
+    "pol_sci_admin_2025": [
+      "政行",
+      "政治学",
+      "政行专业"
+    ],
+    "admin_mgmt_2025": [
+      "行管",
+      "行政管理专业",
+      "公共行政"
+    ],
+    "pub_mgmt_2025": [
+      "公管",
+      "公事管",
+      "公共事业"
+    ],
+    "hrm_2025": [
+      "人力",
+      "人资",
+      "人力资源",
+      "HRM"
+    ],
+    "logistics_mgmt_2025": [
+      "物流",
+      "物管",
+      "物流管理专业",
+      "供应链物流"
+    ],
+    "urban_mgmt_2025": [
+      "城管",
+      "城市管理专业",
+      "市政管理"
+    ],
+    "mgmt_sci_2025": [
+      "管科",
+      "管理科学专业",
+      "运筹管科"
+    ],
+    "ideol_pol_edu_2025": [
+      "思政",
+      "马院思政",
+      "思政师范",
+      "思想政治教育专业"
+    ],
+    "education_2025": [
+      "教院教育学",
+      "教育学师范",
+      "教育学专业"
+    ],
+    "edu_tech_2025": [
+      "教技",
+      "教育技术",
+      "电化教育",
+      "EdTech"
+    ],
+    "app_psych_2025": [
+      "应心",
+      "心理",
+      "心理学",
+      "心理系"
+    ],
+    "preschool_edu_2025": [
+      "学前",
+      "幼教专业",
+      "学前教育专业"
+    ],
+    "pe_norm_2025": [
+      "体教",
+      "体育师范",
+      "体育教育专业"
+    ],
+    "sports_training_2025": [
+      "运训",
+      "运动训练专业",
+      "体训"
+    ],
+    "wushu_2025": [
+      "武术",
+      "民传",
+      "武术传统体育",
+      "武体"
+    ],
+    "sports_rehab_2025": [
+      "运康",
+      "运动康复专业",
+      "体康"
+    ],
+    "visual_comm_2025": [
+      "视传",
+      "视觉设计",
+      "平面设计专业",
+      "视觉传达"
+    ],
+    "env_design_2025": [
+      "环艺",
+      "环设",
+      "环境设计专业",
+      "室内景观艺术"
+    ],
+    "prod_design_2025": [
+      "产设",
+      "工设",
+      "产品设计专业",
+      "工业设计专业"
+    ],
+    "fashion_design_2025": [
+      "服设",
+      "服装设计",
+      "服饰设计",
+      "时尚设计"
+    ],
+    "dig_media_art_2025": [
+      "数媒",
+      "数字媒体",
+      "数媒艺术",
+      "DMA"
+    ],
+    "art_design_sci_2025": [
+      "艺设",
+      "艺术设计",
+      "设学"
+    ],
+    "fine_arts_2025": [
+      "美术",
+      "纯艺",
+      "美术专业",
+      "非师美术"
+    ],
+    "fine_arts_norm_2025": [
+      "美师",
+      "美术师范",
+      "师范美术"
+    ],
+    "architecture_2025": [
+      "建筑",
+      "建学",
+      "建筑系",
+      "金螳螂建筑"
+    ],
+    "urban_plan_2025": [
+      "城规",
+      "规划",
+      "城乡规划专业",
+      "城市规划"
+    ],
+    "landscape_arch_2025": [
+      "风园",
+      "风景园林专业",
+      "景观设计",
+      "LA景观"
+    ],
+    "hist_arch_pres_2025": [
+      "历建",
+      "古建保护",
+      "历史建筑",
+      "建筑遗产"
+    ],
+    "garden_agri_2025": [
+      "园林专业",
+      "农学园林",
+      "园林规划"
+    ],
+    "horticulture_2025": [
+      "园艺专业",
+      "花卉园艺",
+      "设施园艺"
+    ],
+    "musicology_norm_2025": [
+      "音师",
+      "音乐师范",
+      "音教",
+      "音乐学专业"
+    ],
+    "music_perf_2025": [
+      "音表",
+      "音乐表演专业",
+      "声乐器乐表演"
+    ]
+  },
+  "work_style_triggers": {
+    "build_code_tools": [
+      "写代码",
+      "做软件",
+      "做网站",
+      "写程序",
+      "做小游戏",
+      "开发工具",
+      "喜欢编程",
+      "造产品",
+      "写App",
+      "做智能体",
+      "折腾开源",
+      "搭系统"
+    ],
+    "build_hardware_lab": [
+      "焊板子",
+      "搭硬件",
+      "做实验",
+      "画三维模型",
+      "跑仿真",
+      "搞机器人",
+      "调电路",
+      "实验室动手",
+      "做合成表征",
+      "装智能车",
+      "3D打印",
+      "动手拼装"
+    ],
+    "analyze_data_biz": [
+      "分析数据",
+      "做报表",
+      "搭看板",
+      "商业分析",
+      "看财报",
+      "市场调研",
+      "量化策略",
+      "优化供应链",
+      "玩Excel",
+      "数据洞察",
+      "做行研",
+      "拆业务指标"
+    ],
+    "create_content_visual": [
+      "画画排版",
+      "剪视频",
+      "拍Vlog",
+      "做设计",
+      "讲故事",
+      "写文案",
+      "做动效",
+      "编曲配乐",
+      "做自媒体",
+      "做品牌",
+      "做海报",
+      "审美创作"
+    ],
+    "help_teach_med_law": [
+      "当老师",
+      "教书育人",
+      "治病救人",
+      "帮别人",
+      "做心理咨询",
+      "做社工",
+      "维护公正",
+      "做法务",
+      "做康复",
+      "进医院护理",
+      "公益助人",
+      "做咨询辅导"
+    ],
+    "organize_gov_public": [
+      "带队统筹",
+      "当班委",
+      "组织活动",
+      "写汇报材料",
+      "搞政策调研",
+      "进体制",
+      "服务基层",
+      "做项目管理",
+      "拉团队创业",
+      "协调资源",
+      "公共治理",
+      "办赛事"
+    ],
+    "academic_theory_research": [
+      "读论文",
+      "做科研",
+      "进课题组",
+      "发顶会",
+      "理论推导",
+      "做学术",
+      "保研直博",
+      "冲刺名校",
+      "科学探索",
+      "写综述",
+      "打基础研究",
+      "想读博士"
+    ]
+  },
+  "pace_hour_triggers": {
+    "academic_pace": {
+      "先稳住课程与绩点": [
+        "稳住绩点",
+        "先把课学好",
+        "课程压力大",
+        "怕挂科",
+        "课业太重",
+        "先保GPA",
+        "刚适应大学",
+        "先把期末考好",
+        "不想太赶",
+        "慢慢来"
+      ],
+      "按部就班": [
+        "按部就班",
+        "正常节奏",
+        "稳步推进",
+        "一步步来",
+        "跟着培养方案",
+        "兼顾课内课外",
+        "中等节奏",
+        "保持平衡",
+        "不急不躁"
+      ],
+      "想加速探索": [
+        "加速探索",
+        "想卷起来",
+        "抢跑",
+        "提前起步",
+        "想多尝试",
+        "多线并进",
+        "时间充裕",
+        "想冲奖冲保研",
+        "拉满效率",
+        "快点入门"
+      ]
+    },
+    "weekly_hours": {
+      "3 小时以内": [
+        "3小时以内",
+        "不到3小时",
+        "每周两三个小时",
+        "几乎没空",
+        "时间很少",
+        "课满到爆",
+        "每天半小时",
+        "极少课外时间",
+        "碎片时间"
+      ],
+      "3–6 小时": [
+        "3到6小时",
+        "每周5小时",
+        "每天一小时",
+        "周末抽半天",
+        "大概四五个小时",
+        "课余抽一点",
+        "中等投入",
+        "每周六小时"
+      ],
+      "7–12 小时": [
+        "7到12小时",
+        "每周10小时",
+        "每天一两小时",
+        "周末一整天",
+        "大概八九个小时",
+        "比较充裕",
+        "能稳定投入"
+      ],
+      "12 小时以上": [
+        "12小时以上",
+        "每天两三小时以上",
+        "每周十五小时",
+        "每周二十小时",
+        "大把时间",
+        "全情投入",
+        "课很少",
+        "时间非常充裕"
+      ]
+    },
+    "special_concerns": {
+      "贫困助学金与资助": [
+        "助学金",
+        "困难认定",
+        "贫困生",
+        "家里条件一般",
+        "预算有限",
+        "勤工助学",
+        "勤工俭学",
+        "助学贷款",
+        "贫补",
+        "省钱",
+        "绿色通道"
+      ],
+      "奖学金": [
+        "奖学金",
+        "国奖",
+        "国家奖学金",
+        "国家励志",
+        "评奖评优",
+        "综测加分",
+        "人民综合奖学金",
+        "朱敬文奖学金",
+        "拿奖"
+      ],
+      "入团入党": [
+        "入党",
+        "入团",
+        "团推优",
+        "积极分子",
+        "预备党员",
+        "智慧团建",
+        "入党申请书",
+        "思想汇报",
+        "党校",
+        "发展对象"
+      ],
+      "转专业": [
+        "转专业",
+        "换专业",
+        "想转院",
+        "降转",
+        "平转",
+        "跨学院转",
+        "辅修",
+        "双学位",
+        "微专业"
+      ],
+      "大创": [
+        "大创",
+        "大学生创新训练",
+        "国创",
+        "省创",
+        "校创",
+        "创新创业训练",
+        "双创项目",
+        "报大创",
+        "结题"
+      ],
+      "通识与美育学分": [
+        "通识选修",
+        "美育",
+        "文化与艺术",
+        "新生研讨课",
+        "劳育",
+        "选课学分",
+        "公选课",
+        "毕业学分",
+        "双创置换"
+      ],
+      "大学生征兵入伍与退役优待": [
+        "当兵",
+        "入伍",
+        "参军",
+        "征兵",
+        "退伍",
+        "退役",
+        "兵役登记",
+        "士兵专项",
+        "女兵",
+        "学费补偿",
+        "保留学籍"
+      ]
+    }
+  },
+  "goal_trigger_phrases": {
+    "direct_employment": [
+      "直接就业",
+      "本科毕业工作",
+      "早点工作",
+      "不想读研",
+      "想进大厂做后端",
+      "找实习",
+      "冲暑期实习",
+      "秋招拿offer",
+      "进国企",
+      "去外企",
+      "去银行工作",
+      "进医院工作",
+      "进四大",
+      "去上海工作",
+      "去杭州找工作",
+      "苏州工业园区就业",
+      "进互联网",
+      "做开发岗",
+      "做产品经理",
+      "做数据分析师"
+    ],
+    "postgrad_exam": [
+      "国内考研",
+      "准备考研",
+      "想考苏大本校专硕",
+      "考本校研究生",
+      "跨考计算机",
+      "跨考法硕",
+      "考408",
+      "一战上岸",
+      "考研二战",
+      "考专硕",
+      "考学硕",
+      "冲击985考研",
+      "考医学院专硕",
+      "考MPAcc",
+      "考MTI",
+      "考研数学一",
+      "研招统考",
+      "择校备考"
+    ],
+    "postgrad_recommend": [
+      "保研",
+      "拿推免",
+      "保研推免",
+      "保研夏令营",
+      "预推免",
+      "九推捡漏",
+      "想保研去外校",
+      "冲直博",
+      "硕博连读",
+      "研支团",
+      "研究生支教团",
+      "行政保研",
+      "国优计划",
+      "拉高绩点保研",
+      "综测冲推免"
+    ],
+    "civil_service": [
+      "考公",
+      "考公务员",
+      "进体制",
+      "上岸",
+      "国考",
+      "江苏省考",
+      "想考江苏选调",
+      "名校优生选调",
+      "定向选调",
+      "事业编",
+      "考教编",
+      "军队文职",
+      "三支一扶",
+      "西部计划",
+      "去街道社区",
+      "进机关单位",
+      "选调生"
+    ],
+    "study_abroad": [
+      "出国留学",
+      "海外读研",
+      "申港新",
+      "申请香港硕士",
+      "申请新加坡硕士",
+      "申英硕",
+      "去北美读博",
+      "欧陆公立留学",
+      "2+2联培",
+      "校际交换",
+      "公派CSC",
+      "考雅思",
+      "考托福",
+      "考GRE",
+      "海外访学",
+      "想出国看看"
+    ],
+    "research_lab": [
+      "进课题组",
+      "进实验室",
+      "做科研",
+      "想发顶会论文",
+      "发SCI",
+      "跟导师做项目",
+      "本科科研",
+      "套磁导师",
+      "读顶会论文",
+      "复现开源论文",
+      "做生信科研",
+      "进湿实验组",
+      "报科研大创",
+      "走学术路线",
+      "为读博做准备"
+    ],
+    "entrepreneurship": [
+      "创新创业",
+      "搞创业",
+      "想搞一人公司",
+      "做OPC",
+      "休学创业",
+      "打国创赛",
+      "打互联网+",
+      "打挑战杯创业",
+      "申请算力券",
+      "做独立开发产品",
+      "孵化项目",
+      "写BP路演",
+      "进苏大天宫",
+      "注册公司创业",
+      "做校园副业项目"
+    ],
+    "undecided": [
+      "目前迷茫",
+      "没想好",
+      "不知道干嘛",
+      "好纠结",
+      "完全没规划",
+      "不确定毕业去哪",
+      "走一步看一步",
+      "还在探索",
+      "想多了解选项",
+      "不知道自己喜欢啥",
+      "刚入学很懵",
+      "什么都想试试"
+    ],
+    "major_transfer": [
+      "转专业",
+      "想换专业",
+      "不喜欢本专业",
+      "跨院转专业",
+      "转去计科",
+      "转去临床",
+      "转去法学",
+      "转去金融",
+      "准备转专业考核",
+      "退役复学转专业",
+      "转去热门专业",
+      "不适应现在专业"
+    ],
+    "scholarship": [
+      "拿奖学金",
+      "冲国奖",
+      "国家奖学金",
+      "国家励志奖学金",
+      "评奖评优",
+      "综合奖学金",
+      "卷绩点拿奖",
+      "补齐志愿时长评奖",
+      "申请朱敬文",
+      "奖学金叠加",
+      "校设奖学金"
+    ]
+  },
+  "supplement_situation_playbooks": [
+    {
+      "playbook_id": "failed_course_gpa_recovery",
+      "topic": "挂科/补考重修/低GPA翻盘",
+      "trigger_phrases": [
+        "挂科",
+        "重修",
+        "补考",
+        "缓考",
+        "绩点低",
+        "GPA低",
+        "高数挂了",
+        "学业预警",
+        "挂科影响保研",
+        "毕业学分不够",
+        "大一摆烂补救"
+      ],
+      "diagnosis_angle": "在苏州大学，无挂科记录与无学术不端通常是推免综合评价、国励及多数综合奖学金评定的重要底线，单次挂科或低绩点确实会压缩纯拼GPA的通道，但绝不等于大学出路被锁死。若课程仍可补考或重修，及时清零挂科并优先修复核心基础课是止损关键；同时考研初试、企业实习、作品集与学科竞赛并不只看前两年绩点。",
+      "concrete_advice": "把策略拆成“止损”与“另起炉灶”两条线：先对照教务处培养方案排清必修课补考/重修与六大模块学分缺口，确保按期毕业并避免触发学业预警；再结合目标选择弱化历史GPA影响的增量赛道——如备战考研统考、积累暑期/日常实习、打造可演示作品集或参加白名单竞赛，用近期硬成果对冲过往成绩短板。",
+      "immediate_step": "本周花30分钟登录教务系统导出全部成绩单与未修模块清单，标出待补考/重修科目及先修依赖课程，预约学业导师或班主任核对一次本学期选课减负方案。",
+      "recommended_module": "courses"
+    },
+    {
+      "playbook_id": "financial_aid_zero_cost",
+      "topic": "家庭经济困难/助学金/勤工助学/零成本自学",
+      "trigger_phrases": [
+        "家里条件一般",
+        "预算有限",
+        "贫困生",
+        "困难认定",
+        "国家助学金",
+        "助学贷款",
+        "勤工助学",
+        "勤工俭学",
+        "穷学生",
+        "没钱报班",
+        "零成本"
+      ],
+      "diagnosis_angle": "完全不需要为高价留学或付费培训班焦虑。苏州大学学生资助体系覆盖“困难认定（三档量化评议，严禁当众比困、保护个人隐私）—国家助学金—国家励志奖学金（可与国助兼得）—生源地/校园地国家助学贷款（在校贴息、须按期偿还）—勤工助学与绿色通道”，先兜住基本生活与学费压力，再谈能力跃迁。",
+      "concrete_advice": "经济稳住后，优先依托“零成本高质量公共资源”建立竞争力：工科/数据走官方文档、GitHub开源与Kaggle/天池，经管/法学/师范/人文利用苏大图书馆免费数据库、公开课与校内竞赛/大创资助（国创/省创/校创立项经费支持）。同时可优先关注公费/资助型机会，如校内交换、CSC公派以及志愿服务结合的校设奖学金通道。",
+      "immediate_step": "本周在学校学生资助中心与“江苏省学生资助申请平台”核对家庭经济困难认定时间窗口与材料清单，并在校内勤工助学渠道收藏2个不影响核心课学习的岗位。",
+      "recommended_module": "awards_academies"
+    },
+    {
+      "playbook_id": "dilemma_grad_vs_job",
+      "topic": "考研/保研 vs 直接就业纠结",
+      "trigger_phrases": [
+        "考研还是找工作",
+        "保研还是工作",
+        "不想考研",
+        "读研还是就业",
+        "要不要考研",
+        "直接工作还是深造",
+        "推免边缘",
+        "二战还是工作"
+      ],
+      "diagnosis_angle": "这场纠结的本质不是“哪个选项更高级”，而是目标岗位是否真需要硕士学历门槛，以及你能否承受备考期间的精力机会成本。像临床医学、基础科研、算法研究及部分高校/选调方向研究生优势明显，而许多软件工程、新媒体、跨境运营、产品和实务技能岗位更看重可验证的实习与项目作品。",
+      "concrete_advice": "建议按年级采用“双线验证、再做收口”的做法：大二至大三上保留核心课绩点并做一次短周期项目或日常实习，用真实体验判断自己更享受做题研究还是落地交付；若决定冲击推免或考研，同步列出1–2类可复用的求职作品与秋招/春招时间节点作为保底退路，避免孤注一掷。",
+      "immediate_step": "本周挑出你最感兴趣的3个目标岗位，查看招聘要求里的学历偏好、核心技能与实习经验项，在辩论台里把“读研回报”与“早入职积累”写下3条各自硬证据。",
+      "recommended_module": "play_debates"
+    },
+    {
+      "playbook_id": "dilemma_abroad_vs_domestic",
+      "topic": "出国留学 vs 国内升学纠结",
+      "trigger_phrases": [
+        "保研还是出国",
+        "出国还是考研",
+        "留学还是国内",
+        "申港新",
+        "英硕水硕",
+        "新加坡硕士",
+        "港校申硕",
+        "留学性价比",
+        "校际交换"
+      ],
+      "diagnosis_angle": "国内保研/考研与海外申研的核心差异在于评价机制与时间节奏：国内推免看院内综合排名与无挂科底线，考研看统考/自命题硬分数；而港新/英澳/北美/欧陆则采用“GPA+语言（雅思/托福）+先修课程匹配+科研/实习文书”的申请制，且苏州大学“双一流”背景在港新及英澳申请中具备一定认可基础。",
+      "concrete_advice": "先算清预算、语言与时间三本账：预算友好可先关注苏大免学费校际交换、CSC公派优秀本科生项目及校内交流奖学金，或低成本评估欧陆公立高校（留意先修学分匹配与APS审核）；若同时观望保研与港新，两者在大三下之前高度重合（高GPA+科研/实习+英语），把大三夏令营和早批网申时间线并排规划即可。",
+      "immediate_step": "本周花1小时在苏大国际合作交流处与留学政策解读页对照目标地区的申请轮次与语言要求，做一次真题阅读/听力摸底，确认自己离目标分数差多少备考周期。",
+      "recommended_module": "grad_paths"
+    },
+    {
+      "playbook_id": "niche_major_breakthrough",
+      "topic": "冷门/传统专业求职破局",
+      "trigger_phrases": [
+        "冷门专业怎么办",
+        "天坑专业",
+        "生化环材出路",
+        "文科找不到工作",
+        "天坑转行",
+        "本专业没出路",
+        "传统专业就业",
+        "冷门专业找工作"
+      ],
+      "diagnosis_angle": "很多看似“冷门”的专业并非没有岗位，而是直接对口岗位数量少、校园信息差大，且容易停留在课堂理论而缺少商业与数字化工具连接。在苏州及长三角产业生态里，生物医药、新能源材料、先进制造、双碳ESG、涉外知识产权、数字人文和跨境电商都在寻找“懂专业语境+会通用工具”的复合型新人。",
+      "concrete_advice": "使用“本专业护城河 + 一项通用硬技能 + 一段对口/泛对口实习”的三件套策略：无需盲目转码卷底层开发，而是叠加SQL/BI看板、Python自动化、Coze/Dify零代码工作流或行业专业软件（如Aspen/CAD/SPSS/Trados），同时重点参考分学科求职攻略库，把专业课程作业改写为能放进简历的真实业务案例。",
+      "immediate_step": "本周在分学科求职攻略中查出自己所属学科的3条高匹配破局路径，并挑选1个与苏州/长三角产业相关的小方向，在本月内做出1份公开可展示的分析报告或工具作品。",
+      "recommended_module": "career_playbooks"
+    },
+    {
+      "playbook_id": "ai_impact_anxiety",
+      "topic": "担心AI替代/行业内卷与不可替代护城河",
+      "trigger_phrases": [
+        "怕被AI替代",
+        "AI冲击",
+        "会被AI取代",
+        "AI抢饭碗",
+        "行业太卷",
+        "AI替代",
+        "学什么不被AI替代",
+        "AI时代怎么选"
+      ],
+      "diagnosis_angle": "AI最先压缩的是纯重复执行环节（如基础翻译初稿、模板化写码、常规报表汇总和简单素材生成），而真正具备人类护城河的能力集中在四处：复杂现场问题定义、跨领域实验与工程闭环、需要担责签字或共情信任的专业判断（医疗、法务、教育、心理、公共治理），以及把AI编排进业务流程的系统集成能力。",
+      "concrete_advice": "不要和AI比拼“手工快”，而是把自己升级为“懂AI协同并能对结果兜底的人”。先对照岗位AI冲击评估区分目标岗位的“可替代任务”与“人类护城河”，再花2–4周掌握与本专业直接结合的AI提效工具（Prompt工程、RAG知识库、Coze/Dify工作流、数据评测与核验习惯），并在简历里记录你如何用AI提效以及如何纠正AI幻觉。",
+      "immediate_step": "本周在岗位库检索你最关心的2个目标岗位，精读其中的AI冲击提示与人类护城河清单，并用本专业一门课程的资料亲手搭出1个带引用核验的最小AI助手或工作流。",
+      "recommended_module": "outlets"
+    },
+    {
+      "playbook_id": "suda_kaoyan_408",
+      "topic": "苏大本校研招/跨考/408备考",
+      "trigger_phrases": [
+        "考408",
+        "本校考研",
+        "上岸苏大",
+        "苏大本校专硕",
+        "跨考计算机",
+        "跨考法硕",
+        "考研择校",
+        "考研一志愿",
+        "考研调剂",
+        "专硕学硕",
+        "考研复试"
+      ],
+      "diagnosis_angle": "苏州大学研招专业覆盖29个学院，但不同学科初试科目差异极大：例如计算机与AI方向已全面对接408全国统考，金融学硕/专硕与法学学硕/非法学法硕、汉语言学硕各自有明确的统考或自命题科目要求，且跨考法学一般仅可报考法律硕士（非法学）。盲目按经验帖买书容易复习跑偏，务必以当年官方招生专业目录为准。",
+      "concrete_advice": "备考分三步推进：先在研招目录确认学硕/专硕、初试科目、是否接收跨考及复试要求，避免后期换专业重头来；再评估公共课（数学/英语/政治）与专业课的复习体量，把408四门（数据结构、计组、操作系统、计网）或自命题大纲拆成基础—强化—真题三轮；同时留出课程设计/实验或本科论文亮点作为复试表达素材。",
+      "immediate_step": "本周在升学政策与研招目录模块锁定2个备选院系专业，核对官方初试科目代码与近一年招生说明，并用1小时排好未来3个月的第一轮基础课推进表。",
+      "recommended_module": "grad_paths"
+    },
+    {
+      "playbook_id": "yrd_city_internship",
+      "topic": "苏州工业园区/上海/杭州/南京江浙沪实习落位",
+      "trigger_phrases": [
+        "苏州工业园区",
+        "去上海实习",
+        "去杭州工作",
+        "去南京发展",
+        "长三角找工作",
+        "江浙沪就业",
+        "留苏州发展",
+        "生物医药园区",
+        "没实习经历",
+        "秋招春招",
+        "实习转正"
+      ],
+      "diagnosis_angle": "苏州大学坐拥长三角区位与苏州本地产业双优势：苏州工业园区在生物医药、集成电路、人工智能及OPC生态上岗位密集，上海偏金融/外企/咨询/互联网总部，杭州突出电商/AI/数字经济，南京集中软件/科研/体制内。很多同学卡在“想找好实习却无第一段经历”，其实应先用校内项目或苏州本地日常实习完成0→1突破。",
+      "concrete_advice": "建议按“梯度投递+简历对齐”执行：先筛选长三角实习企业库中的苏州/南京/上海/杭州分层目标（头部冲刺+中坚稳投+本地日常积累），针对每类岗位的JD关键词把课程实验、竞赛或大创改写为“背景—行动—可验证结果”的STAR要点，并把大二下至大三上的日常实习作为大三暑期实习与秋招提前批的跳板。",
+      "immediate_step": "本周在长三角企业库挑出5家与你专业/方向匹配的苏州或江浙沪目标企业，收藏官方招聘入口链接，并完成1份一页纸岗位定向简历初稿。",
+      "recommended_module": "companies"
+    },
+    {
+      "playbook_id": "lab_cold_email_beginner",
+      "topic": "零基础本科生进课题组与套磁准备",
+      "trigger_phrases": [
+        "进组",
+        "套磁",
+        "怎么进实验室",
+        "本科科研",
+        "没做过科研",
+        "零基础进组",
+        "发论文",
+        "导师双选",
+        "想进课题组"
+      ],
+      "diagnosis_angle": "导师招本科生进组并非要求你大一就能独立发论文，真正看重的是“靠谱、时间稳定、愿意查文献干活、有基础自学执行力”。常见的套磁失败原因有两个：一是群发模板信不看老师近两年方向，二是完全空手发信、没体现自己愿意投入的每周时长和已经完成的小准备。",
+      "concrete_advice": "套磁前做好三件事：先在课题组库选定2–3位方向契合的校内导师（可兼顾本学院与交叉学科），精读其主页简介及1–2篇近期代表作摘要；再整理一页简洁简历（课程基础、工具技能、项目/实验经验及可稳定投入时间）；最后用一封真诚、短小、带具体问题思考的邮件单发联系，若遇暂未回复可在合理间隔后礼貌跟进或同步探索大创团队。",
+      "immediate_step": "本周从实验室库筛出3个感兴趣的课题组，各记下1个核心关键词与1篇近两年论文标题，并按“你是谁+为什么找这位老师+能帮组里做什么”的结构写完第一封套磁信草稿。",
+      "recommended_module": "labs"
+    },
+    {
+      "playbook_id": "time_crunch_anti_burnout",
+      "topic": "课业繁重/时间紧张/防内卷减负",
+      "trigger_phrases": [
+        "时间不够用",
+        "课业繁重",
+        "课太多",
+        "防内卷",
+        "减负",
+        "很焦虑",
+        "摆烂",
+        "压力大",
+        "内耗",
+        "不想太累",
+        "每周3小时"
+      ],
+      "diagnosis_angle": "很多同学越焦虑越想同时塞进“考研+实习+竞赛+考证+社团”，结果每一件事都浅尝辄止、期末崩盘陷入自责。本科阶段真正有效的是“主线聚焦+学期留白”：不同年级和课表负荷下，一周能挤出3小时与12小时的策略完全不同，少做两件低收益的事往往比硬熬夜更有用。",
+      "concrete_advice": "立刻执行“1主线 + 1微习惯 + 1减法”原则：本学期只保留1个与毕业出口强相关的核心课外主线（如一个课程/开源小项目或一门准入证备考），把每周任务切分成可落地的30–45分钟块；同时果断退出与自己目标无关的事务性消耗，用低成本模拟器先体验一次取舍后果，安心接受不必处处第一。",
+      "immediate_step": "本周花20分钟写下你手头正在做的全部课外事项，划掉至少1项“做了只为心理安慰、与目标无关”的事，并在日历里固定留出2个不受打扰的45分钟专注块。",
+      "recommended_module": "play_simulator"
+    },
+    {
+      "playbook_id": "opc_and_dachuang_startup",
+      "topic": "大创/休学创业/苏州OPC一人公司",
+      "trigger_phrases": [
+        "一人公司",
+        "OPC",
+        "休学创业",
+        "算力券",
+        "词元券",
+        "大创",
+        "校园创业",
+        "孵化器",
+        "苏大天宫",
+        "独立开发",
+        "国创赛",
+        "写BP"
+      ],
+      "diagnosis_angle": "苏州大学对创新创业的校内支撑非常成体系：既有国创/省创/校创三级大创项目和“苏大天宫”众创空间/国家大学科技园等孵化载体，又规定双创成果可按条例累计认定并置换四类选修课学分、符合条件可申请休学创业顺延修业年限。校外叠加苏州工业园区OPC“一人公司”生态（如模术空间、独墅湖青年创新创业港及算力券/词元券/零租工位政策），试错门槛远低于盲目重资产创业。",
+      "concrete_advice": "新手切忌一上来就注册公司或投入积蓄，推荐遵循“验证问题→大创/国创赛拿资源→轻量MVP→再考虑OPC/孵化入驻”的阶梯：先围绕你熟悉的校园或垂直产业痛点做出最小可用原型，通过春季大创申报或国创赛/服创/三创赛打磨商业计划书并验证真实用户反馈，有稳定需求后再对接校内孵化器或苏州OPC政策包。",
+      "immediate_step": "本周在政策解读的“双创/OPC创业”标签页确认春季大创申报节点与双创学分置换规则，并用一页纸写清你想解决的1个具体用户痛点和2周内能做的最小验证版本。",
+      "recommended_module": "competitions"
+    },
+    {
+      "playbook_id": "civil_service_party_xuandiao",
+      "topic": "考公/江苏选调/入党五阶段与学生干部",
+      "trigger_phrases": [
+        "考公",
+        "江苏选调",
+        "名校优生",
+        "定向选调",
+        "入党申请书",
+        "团推优",
+        "预备党员转正",
+        "思想汇报",
+        "当班委",
+        "进体制",
+        "国考",
+        "江苏省考"
+      ],
+      "diagnosis_angle": "苏州大学属于江苏省名校优生选调生重点范围高校，但选调比普通国省考多出明确的“提前量硬门槛”：须为中共党员（含预备党员）、担任规定学生干部满1学年、成绩达要求并有校级（或放宽院系级）表彰奖励。而从递交入党申请书到成为预备党员往往需要一年半到两年，大三下才想起入党基本来不及赶上大四上选调窗口。",
+      "concrete_advice": "走体制路线请把“身份资格”和“笔面试能力”分开排期：大一满18周岁第一时间递交手写入党申请书，积极参加团推优并按季度坚持手写思想汇报，同时竞选班长/团支书/学委等受认可的学生干部岗位、维持志愿时长与专业成绩达标；大三下起再集中推进国考/江苏省考/选调的行测申论与无领导小组模拟训练。",
+      "immediate_step": "本周对照党团与选调政策页自检4项硬门槛（党员进度、学生干部任职时长、年级成绩排名段、校/院级表彰及志愿时长），把缺口项填进你本学期的提醒清单。",
+      "recommended_module": "public_party"
+    },
+    {
+      "playbook_id": "military_service_plan",
+      "topic": "大学生当兵入伍/保留学籍/复学转专业/士兵专项",
+      "trigger_phrases": [
+        "想当兵",
+        "大学生入伍",
+        "参军",
+        "退役复学转专业",
+        "士兵专项计划",
+        "兵役登记",
+        "女兵报名",
+        "退伍",
+        "学费补偿",
+        "一年两征"
+      ],
+      "diagnosis_angle": "国家与苏州大学对大学生应征入伍提供完整政策保障：实行春秋“一年两征”，服役期间保留学籍或入学资格至退役后2年，按规定享受学费补偿/代偿/减免政策；退役复学可按学校规定申请转专业并免修军事技能、军事理论与公共体育等课程，同时还有退役大学生士兵专项硕士研究生招生计划与退役士兵国家助学金等后续支持。",
+      "concrete_advice": "决策前先结合毕业节点选定“在校生入伍”还是“毕业班/毕业生入伍”：在校生入伍适合想锻炼意志、借退役优待重新规划专业或后续考研的同学，须提前核对退役复学转专业接收条件与本专业培养方案衔接；有参军意愿的同学务必关注全国征兵网报名窗口（春季/秋季两批），并主动咨询学校人武部获取体检、政审与学籍保留的准确操作指引。",
+      "immediate_step": "本周登录“全国征兵网”与校内征兵政策页核对兵役登记和最近一批应征报名截止时间，并列出3个需要向苏大人武部或学院辅导员确认的具体问题（学籍、资助手续、复学衔接）。",
+      "recommended_module": "public_party"
+    },
+    {
+      "playbook_id": "cert_vs_internship_balance",
+      "topic": "教资/法考/CPA/规培/CATTI考证与实习时间统筹",
+      "trigger_phrases": [
+        "考证还是实习",
+        "教资",
+        "法考",
+        "CPA",
+        "ACCA",
+        "规培",
+        "执医",
+        "CATTI",
+        "注会",
+        "初级会计",
+        "证照冲突",
+        "时间统筹",
+        "社工证"
+      ],
+      "diagnosis_angle": "并非所有证书都值得盲目堆砌，但对师范（教资/教编）、法学（法考）、医学（执医/规培）、财会（CPA/ACCA）、翻译（CATTI）及社工等强准入领域，关键证照与实务实习都是硬通货。最大陷阱是把所有考试压在同一年，导致既没系统复习好，又错过暑期实习或毕业论文开题。",
+      "concrete_advice": "按“报名资格门槛”和“含金量梯度”排成学年错峰表：大一至大二优先扫清四六级、普通话、计算机等前置证照，并尝试轻量入门证或基础专业实训；大三错峰集中攻克核心准入考试（如教资笔面试、法考准备、CPA部分核心科、CATTI等级），同时把寒暑假留给与证照直接挂钩的教育见习、律所/医院/事务所/翻译实习，形成“持证+实务”双闭环。",
+      "immediate_step": "本周把你本专业最核心的1–2张准入证照报名月份、考试月份与本学年实习/大创/期末时间画在同一张年度时间轴上，标出冲突最激烈的月份并提前2个月预留备考窗口。",
+      "recommended_module": "courses"
     }
   ]
 }

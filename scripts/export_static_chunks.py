@@ -48,7 +48,12 @@ def export_interview_opening(data: dict) -> None:
     fields = ("major_id", "major_name", "college", "duration_years")
     opening = {
         "majors": [{key: row[key] for key in fields} for row in data["majors_catalog"]["majors"]],
+        "major_aliases": data["intent_taxonomy"].get("major_aliases", {}),
         "questions": interview["questions"][:2],
+        "profile_labels": {
+            **{row["pref_id"]: row["label"] for row in data["intent_taxonomy"]["work_style_preferences"]},
+            **{row["constraint_id"]: row["label"] for row in data["advisor"]["supplement_rules"]["additional_constraints"]},
+        },
         "goals": {key: values[0] for key, values in interview["goals"].items()},
         "preferences": [{"value": row["constraint_id"], "label": row["label"]}
                         for row in data["intent_taxonomy"]["negative_constraints"]],
@@ -60,10 +65,8 @@ def main() -> int:
     if not SNAPSHOT.exists():
         raise FileNotFoundError(f"Missing {SNAPSHOT}; run scripts/sync_static_data.py first.")
     data = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    # The test snapshot predates the expanded company catalog.
-    source = ROOT / "data/pathways/yrd_internship_companies.json"
-    companies = json.loads(source.read_text(encoding="utf-8"))["companies"]
-    company_rows = [YrdCompanyItem.model_validate(row).model_dump(mode="json") for row in companies]
+    # Use the normalized, privacy-checked snapshot for both export formats.
+    company_rows = [YrdCompanyItem.model_validate(row).model_dump(mode="json") for row in data["yrd_companies"]]
     if len({row["company_id"] for row in company_rows}) < 235:
         raise ValueError("Expected at least 235 unique internship companies.")
     export_interview_opening(data)

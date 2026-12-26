@@ -174,12 +174,13 @@ function formatClock(sec: number) {
 }
 
 export function DongwuMascotPet({
-  onNavigate,
+  onNavigate, reading = false,
 }: {
+  reading?: boolean;
   onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies") => void;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [minimized, setMinimized] = useState(false);
+  const [dockChoice, setMinimized] = useState<boolean>();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hopeOpen, setHopeOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -187,6 +188,7 @@ export function DongwuMascotPet({
   const [pointerHeld, setPointerHeld] = useState(false);
   const [dragTilt, setDragTilt] = useState(0);
   const [action, setAction] = useState<PetAction>("idle");
+  const minimized = dockChoice ?? (reading && !dragging && !menuOpen && action === "idle");
   const [facingLeft, setFacingLeft] = useState(false);
   const [speech, setSpeech] = useState(SPEECH_BY_ACTION.wave[0]);
   const [showBubble, setShowBubble] = useState(true);

@@ -19,6 +19,7 @@ import {
 } from "@/lib/workspace";
 import type { PolicyTab } from "@/types/api";
 import { ConversationalHubView, type ChatPrompt, type ResourceTarget } from "./ConversationalHubView";
+import { AdvisorChatDrawer } from "./AdvisorChatDrawer";
 import { CourseDagView } from "./CourseDagView";
 import { PrintStudyPlan, StudyPlanList } from "./StudyPlanList";
 import { CommandSearchModal } from "./CommandSearchModal";
@@ -70,6 +71,8 @@ export function WorkspaceShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mac, setMac] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const [advisorOpen, setAdvisorOpen] = useState(false);
+  const [readingAdvice, setReadingAdvice] = useState(false);
   const [navigationVersion, setNavigationVersion] = useState(0);
   const [view, setView] = useState<View>("chat");
   const [counselor, setCounselor] = useState(false);
@@ -208,10 +211,10 @@ export function WorkspaceShell() {
     openResource(resource);
   }
 
-  function askAboutPage() {
+  function questionAboutPage() {
     const title = context || (view === "courses" ? (courseMajor?.major_name ?? profileMajorName) + "培养方案"
       : navigation.find((item) => item.id === view)?.title);
-    ask(title ? "关于「" + title + "」，我想了解" : "");
+    return title ? "关于「" + title + "」，我想了解" : "";
   }
 
   return <AchievementContext.Provider value={achievements}>
@@ -241,8 +244,12 @@ export function WorkspaceShell() {
         </div>
         {!counselor && <button type="button" className="studio-button whitespace-nowrap tabular-nums" aria-haspopup="dialog"
           onClick={() => setListOpen(true)}><Bookmark size={16} className="text-dongwu" /> 我的清单（{bookmarks.length}）</button>}
-        {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap" onClick={askAboutPage}>
+        {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap" onClick={() => ask(questionAboutPage())}>
           <Sparkles size={16} className="text-dongwu" /> 去问 AI 参谋
+        </button>}
+        {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap"
+          aria-haspopup="dialog" aria-label="打开侧边参谋" title="打开侧边参谋" onClick={() => setAdvisorOpen(true)}>
+          <MessageSquare size={16} className="text-lake" /> 侧边问答
         </button>}
       </div>
     </header>
@@ -272,7 +279,7 @@ export function WorkspaceShell() {
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
         <ConversationalHubView key={profileSession.current} profileSession={profileSession}
           profile={profile} active={!counselor && view === "chat"} prompt={prompt}
-          onOpen={openResource} onProfile={saveProfile} onPersona={syncPersona}
+          onOpen={openResource} onProfile={saveProfile} onPersona={syncPersona} onReading={setReadingAdvice}
           interviewLabel="6 步深度诊断访谈" onDiagnosis={completeDiagnosis} />
         <InteractivePlayHubView active={!counselor && view === "play"} profile={profile}
           initialTab={target?.view === "play" ? target.id : undefined} navigationVersion={navigationVersion}
@@ -306,7 +313,7 @@ export function WorkspaceShell() {
       </main>
     </div>
     <CommandSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openSearchResult} />
-    <DongwuMascotPet onNavigate={(nextView: View | "companies") => {
+    <DongwuMascotPet reading={readingAdvice} onNavigate={(nextView: View | "companies") => {
       setCounselor(false);
       if (nextView === "companies") openResource({ view: "companies", id: "" });
       else navigate(nextView);
@@ -317,6 +324,10 @@ export function WorkspaceShell() {
         <CircleHelp size={15} /> 提交数据纠错
       </button>
     </footer>
+    {!counselor && <AdvisorChatDrawer key={profileSession.current} profile={profile} open={advisorOpen} initialQuestion={questionAboutPage()}
+      onClose={() => setAdvisorOpen(false)} onInterview={() => {
+        setAdvisorOpen(false); setPrompt({ text: "", interview: true }); navigate("chat");
+      }} />}
     <Modal open={listOpen} onClose={() => setListOpen(false)} label="我的学途清单" drawer>
       <div className="section-bar"><h2 className="section-title">我的清单（{bookmarks.length}）</h2>
         <button type="button" className="studio-button" aria-label="关闭我的清单" onClick={() => setListOpen(false)}><X size={17} /></button></div>

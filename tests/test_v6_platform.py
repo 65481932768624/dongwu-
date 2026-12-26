@@ -466,7 +466,10 @@ assert.equal(runState.find((value) => value?.events), progress);
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             return result.stdout
 
-        self.assertIn("54 个 JSON 文件，0 个错误", run("scripts/validate_data.py"))
+        # The v14 Hope Corner catalog is part of the full release as well.
+        expected = len(list((ROOT / "data").rglob("*.json")))
+        self.assertGreaterEqual(expected, 55)
+        self.assertIn(f"共校验 {expected} 个 JSON 文件，0 个错误", run("scripts/validate_data.py"))
         self.assertIn("SECURITY SCAN PASSED", run("scripts/security_scan.py"))
         with TemporaryDirectory() as tmp:
             output = Path(tmp) / "v6-snapshot.json"
