@@ -276,3 +276,67 @@ process.stdout.write(JSON.stringify(fixture.map(([endpoint, payload]) =>
                 error = difference(online, offline)
                 self.assertFalse(error, error)
 
+    def test_stale_advisor_chunk_cache_self_heal(self):
+        result = frontend(r"""
+const src = fs.readFileSync('./src/lib/staticDemo.ts', 'utf8');
+assert.doesNotMatch(src, /cache:\s*["']force-cache["']/);
+const { staticDemoApi, CHUNK_VERSION } = require('./src/lib/staticDemo');
+const { requestError } = require('./src/lib/workspace');
+assert.ok(typeof CHUNK_VERSION === 'string' && CHUNK_VERSION !== '11.0', 'CHUNK_VERSION must bust v11.0 cache');
+
+const freshAdvisor = JSON.parse(fs.readFileSync('public/data-chunks/advisor.json', 'utf8'));
+const staleAdvisor = {
+  advisor: { ...freshAdvisor.advisor },
+  intent_taxonomy: { ...freshAdvisor.intent_taxonomy },
+};
+delete staleAdvisor.advisor.supplement_rules;
+delete staleAdvisor.advisor.module_patterns;
+delete staleAdvisor.advisor.startup_cards;
+delete staleAdvisor.intent_taxonomy.major_aliases;
+delete staleAdvisor.intent_taxonomy.supplement_situation_playbooks;
+
+const advisorCalls = [];
+global.fetch = async (url, init) => {
+  const clean = url.split('?')[0];
+  if (clean.endsWith('/advisor.json')) {
+    advisorCalls.push({ url, cache: init?.cache });
+    if (advisorCalls.length === 1) {
+      return { ok: true, json: async () => staleAdvisor };
+    }
+    return { ok: true, json: async () => freshAdvisor };
+  }
+  const chunk = JSON.parse(fs.readFileSync('public' + clean, 'utf8'));
+  return { ok: true, json: async () => chunk };
+};
+
+(async () => {
+  const step1 = await staticDemoApi.advisorInterview({
+    protocol_version: 5,
+    intake: { step: 1, primary_goals: [], interest_areas: [], skill_level: '', extra_notes: '' },
+    user_input: '大二计科，想保研',
+  });
+  assert.equal(step1.intake.major_id, 'cs_2025');
+  assert.equal(step1.intake.step, 2);
+  assert.equal(advisorCalls.length, 2);
+  assert.equal(advisorCalls[1].cache, 'reload');
+
+  const chat = await staticDemoApi.advisorChat({
+    major_id: 'cs_2025', grade: 2, goals: [], message: '大二想了解当兵入伍政策', history: [],
+  });
+  assert.ok(chat.reply.length > 0);
+
+  const prevMode = process.env.NEXT_PUBLIC_STATIC_DEMO;
+  process.env.NEXT_PUBLIC_STATIC_DEMO = '1';
+  try {
+    assert.equal(requestError(new Error('静态演示快照版本不完整，请刷新重试')), '静态演示快照版本不完整，请刷新重试');
+    assert.doesNotMatch(requestError(new TypeError('unexpected')), /确认后端已启动/);
+  } finally {
+    if (prevMode === undefined) delete process.env.NEXT_PUBLIC_STATIC_DEMO;
+    else process.env.NEXT_PUBLIC_STATIC_DEMO = prevMode;
+  }
+  process.stdout.write("true");
+})().catch((error) => { console.error(error); process.exitCode = 1; });
+""", None)
+        self.assertTrue(result)
+
+

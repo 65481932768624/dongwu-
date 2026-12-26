@@ -95,7 +95,7 @@ interface DirectionsChunk {
   direction_matches: AdvisorCatalog["direction_matches"];
 }
 
-const CHUNK_VERSION = "11.0";
+export const CHUNK_VERSION = "16.1";
 const chunkCache = new Map<string, Promise<unknown>>();
 let monolithSnapshot: DemoSnapshot | null = null;
 let bootstrapPromise: Promise<BootstrapChunk> | null = null;
@@ -138,6 +138,37 @@ function rankByMajor<T>(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === "object" && !Array.isArray(value));
+}
+
+function isCompleteAdvisorChunk(value: unknown): value is AdvisorChunk {
+  if (!isRecord(value)) return false;
+  const advisor = value.advisor;
+  const taxonomy = value.intent_taxonomy;
+  if (!isRecord(advisor) || !isRecord(advisor.supplement_rules) || !isRecord(advisor.interview)) return false;
+  const rules = advisor.supplement_rules;
+  if (
+    ![
+      rules.identity,
+      rules.grade,
+      rules.reference,
+      rules.split,
+      rules.separator,
+      rules.hour,
+      rules.job,
+      rules.grad,
+      rules.plan,
+      rules.change,
+    ].every((field) => typeof field === "string" && field.length > 0)
+  ) {
+    return false;
+  }
+  if (!isRecord(rules.situations) || !isRecord(rules.exclude_directions) || !Array.isArray(rules.additional_constraints)) {
+    return false;
+  }
+  if (!isRecord(taxonomy) || !isRecord(taxonomy.major_aliases) || !Array.isArray(taxonomy.supplement_situation_playbooks)) {
+    return false;
+  }
+  return true;
 }
 
 function completeSnapshot(value: unknown): value is DemoSnapshot {
@@ -257,7 +288,8 @@ function completeSnapshot(value: unknown): value is DemoSnapshot {
     !Array.isArray(interview.levels) ||
     !Array.isArray(interview.interests) ||
     !Array.isArray(interview.stage_advice) ||
-    interview.stage_advice.length < 5
+    interview.stage_advice.length < 5 ||
+    !isCompleteAdvisorChunk({ advisor: data.advisor, intent_taxonomy: data.intent_taxonomy })
   ) {
     return false;
   }
@@ -332,11 +364,29 @@ function sanitizeStoredCorrections(catalog: AllMajorsCatalogResponse) {
   }
 }
 
-async function fetchJson<T>(relativePath: string): Promise<T> {
-  const url = `${basePrefix()}/data-chunks/${relativePath}?v=${CHUNK_VERSION}`;
-  const res = await fetch(url, { cache: "force-cache" });
-  if (!res.ok) throw new Error(`无法加载静态数据分片：${relativePath}`);
-  return (await res.json()) as T;
+async function fetchJson<T>(relativePath: string, cache: RequestCache = "default", cacheBust = false): Promise<T> {
+  const bust = cacheBust ? `&r=${Date.now()}` : "";
+  const url = `${basePrefix()}/data-chunks/${relativePath}?v=${CHUNK_VERSION}${bust}`;
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(attempt === 0 ? url : `${url}${cacheBust ? "" : `&retry=${attempt}`}`, {
+        cache: attempt === 0 ? cache : "reload",
+      });
+      if (!res.ok) {
+        if (res.status >= 500 && attempt === 0) continue;
+        throw new Error(`无法加载静态数据分片：${relativePath}`);
+      }
+      return (await res.json()) as T;
+    } catch (error) {
+      lastError = error;
+      if (attempt === 0 && !(error instanceof Error && error.message.startsWith("无法加载静态数据分片："))) {
+        continue;
+      }
+      throw error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error(`无法加载静态数据分片：${relativePath}`);
 }
 
 function acceptSnapshot(data: unknown): DemoSnapshot {
@@ -380,11 +430,17 @@ function loadChunk<T>(key: string, path: string, monolithPicker: (s: DemoSnapsho
   if (cached) return cached;
   const pending = (async () => {
     try {
-      const chunk = await fetchJson<T>(path);
+      const parse = (chunk: T) => (isRecord(chunk) && "major_plans" in chunk ? monolithPicker(acceptSnapshot(chunk)) : chunk);
+      let chunk = await fetchJson<T>(path);
       if (monolithSnapshot) return monolithPicker(monolithSnapshot);
-      const data = isRecord(chunk) && "major_plans" in chunk ? monolithPicker(acceptSnapshot(chunk)) : chunk;
+      let data = parse(chunk);
       if (validator && !validator(data)) {
-        throw new Error("静态演示快照版本不完整，请刷新重试");
+        chunk = await fetchJson<T>(path, "reload", true);
+        if (monolithSnapshot) return monolithPicker(monolithSnapshot);
+        data = parse(chunk);
+        if (!validator(data)) {
+          throw new Error("静态演示快照版本不完整，请刷新重试");
+        }
       }
       return data;
     } catch (error) {
@@ -414,7 +470,12 @@ const loadCounselor = () => loadChunk<CounselorOverviewResponse>("counselor", "c
 const loadTransfer = () =>
   loadChunk<Record<string, Record<string, TransferCandidate[]>>>("transfer", "transfer.json", (s) => s.transfer_candidates);
 const loadAdvisorChunk = () =>
-  loadChunk<AdvisorChunk>("advisor", "advisor.json", (s) => ({ advisor: s.advisor, intent_taxonomy: s.intent_taxonomy }));
+  loadChunk<AdvisorChunk>(
+    "advisor",
+    "advisor.json",
+    (s) => ({ advisor: s.advisor, intent_taxonomy: s.intent_taxonomy }),
+    (value) => isCompleteAdvisorChunk(value),
+  );
 const loadDirectionsChunk = () =>
   loadChunk<DirectionsChunk>("directions", "directions.json", (s) => ({
     directions: s.directions,

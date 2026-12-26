@@ -339,7 +339,7 @@ class FullPlatformTest(unittest.TestCase):
 
     def test_static_opening_and_independent_chunks(self):
         self.run_frontend(r"""
-const { staticDemoApi } = require('./src/lib/staticDemo');
+const { staticDemoApi, CHUNK_VERSION } = require('./src/lib/staticDemo');
 const { interviewFromSnapshot } = require('./src/lib/staticAdvisor');
 const requests = [];
 global.fetch = async (url) => {
@@ -355,7 +355,7 @@ global.fetch = async (url) => {
   assert.deepEqual(requests, []);
 
   const pending = staticDemoApi.listOutlets();
-  assert.deepEqual(requests, ['/data-chunks/bootstrap.json?v=11.0', '/data-chunks/outlets.json?v=11.0']);
+  assert.deepEqual(requests, [`/data-chunks/bootstrap.json?v=${CHUNK_VERSION}`, `/data-chunks/outlets.json?v=${CHUNK_VERSION}`]);
   await pending;
   const majors = await staticDemoApi.listMajors();
   assert.equal(majors.length, snapshot.majors_catalog.majors.length);
