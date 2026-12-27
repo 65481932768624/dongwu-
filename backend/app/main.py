@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from .config import BACKEND_DIR, Settings
 from .data_loader import DataLoader
-from .llm.guardrail import Guardrail
+from .core.guardrail import Guardrail
 from .llm.provider import LLMProvider
 from .routers.api import CorrectionLog, router
 from .student_auth import StudentAuth

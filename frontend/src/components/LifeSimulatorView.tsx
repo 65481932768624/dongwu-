@@ -9,7 +9,7 @@ import { api } from "@/lib/api";
 import { policyTabs } from "@/lib/policyNavigation";
 import { copyStudentCard, useRemote, useUnlockedEndings, type Profile } from "@/lib/workspace";
 import type { LifeChoice, LifeDiscipline, LifeEvent, LifeOrigin, LifeStats, LifeTalent, PolicyTab, V6Experiences } from "@/types/api";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { AchievementContext, Failure, Loading, MajorPicker, Meter, Tags } from "./WorkspaceUI";
 
 type Simulator = V6Experiences["life_simulator"];

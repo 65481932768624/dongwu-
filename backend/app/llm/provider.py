@@ -12,7 +12,7 @@ from ..engines.recommender import (
     key, policy_entries, policy_excerpt,
 )
 from ..schemas import AdvisorChatRequest, AdvisorChatResponse, ChatMessage, CitedSource, PlannerResponse
-from .guardrail import Guardrail
+from ..core.guardrail import Guardrail
 
 TOPIC_TERMS = {
     "academic": ("课程", "选课", "学分", "绩点", "培养方案", "先修", "转专业", "补修", "置换"),

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { CourseItem } from "@/types/api";
 import type { Profile } from "@/lib/workspace";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { CareerRoadmapsView } from "./CareerRoadmapsView";
 import { useCompare } from "./CompareTray";
 import { DirectionsCatalogView } from "./DirectionsCatalogView";

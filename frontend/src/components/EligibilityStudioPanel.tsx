@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import type { TransferRules } from "@/types/api";
 import { grades, httpUrl, safeStudentText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 
 const numericEligibility = [
   ["rank", "学业成绩排名百分比", 1, 100],

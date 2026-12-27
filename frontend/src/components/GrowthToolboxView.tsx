@@ -6,7 +6,7 @@ import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, Responsi
 import { api } from "@/lib/api";
 import { grades, undergraduateYears, useInterviewMastery, useRemote, useStoredState, useUnlockedEndings, type Profile } from "@/lib/workspace";
 import type { CourseItem, MajorPlan } from "@/types/api";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { StudyPlanList, type StudyPlanProps } from "./StudyPlanList";
 import { AchievementContext, BookmarkContext, Empty, Failure, Loading, PageHeading } from "./WorkspaceUI";
 

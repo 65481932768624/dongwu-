@@ -1,0 +1,309 @@
+/* =====================================================================
+ * Draggable Mascot Desktop Pet (苏小吴) & Hope Corner Cinema Modal (希望角)
+ * ===================================================================== */
+.jn-mascot-pet {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+.jn-mascot-pet.is-dragging {
+  cursor: grabbing;
+  z-index: 50;
+}
+.jn-mascot-avatar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: calc(100% - 24px);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: grab;
+  transition: transform 220ms var(--jn-spring);
+}
+.jn-mascot-menu-pill {
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 180ms var(--jn-spring), box-shadow 180ms ease;
+}
+.jn-mascot-menu-pill:hover {
+  transform: translateX(-50%) scale(1.06);
+  box-shadow: 0 6px 16px -2px rgba(142, 31, 50, 0.62);
+}
+.jn-mascot-avatar:hover {
+  transform: scale(1.04);
+}
+.jn-mascot-avatar:active,
+.jn-mascot-pet.is-dragging .jn-mascot-avatar {
+  cursor: grabbing;
+  transform: scale(1.03);
+}
+.jn-rig-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.jn-mascot-canvas {
+  display: block;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+  filter: drop-shadow(0 8px 14px rgba(25, 36, 50, 0.22));
+}
+.jn-mascot-pet.is-sleep .jn-mascot-canvas {
+  filter: drop-shadow(0 6px 10px rgba(25, 36, 50, 0.20)) brightness(0.97);
+}
+.jn-mascot-pet.is-study .jn-mascot-canvas {
+  filter: drop-shadow(0 6px 16px rgba(166, 118, 38, 0.34));
+}
+.jn-mascot-pet.is-dragging .jn-mascot-canvas {
+  filter: drop-shadow(0 16px 24px rgba(142, 31, 50, 0.34));
+}
+.jn-mascot-img {
+  position: absolute;
+  inset: 6px;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(25, 36, 50, 0.22));
+  pointer-events: none;
+}
+.jn-pet-status-pill {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #1E6358, #23527C);
+  border: 1px solid rgba(255, 240, 210, 0.65);
+  color: #FFFDF8;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 14px -6px rgba(30, 99, 88, 0.55);
+  pointer-events: none;
+}
+.jn-pet-zzz {
+  position: absolute;
+  top: -18px;
+  right: 8px;
+  display: flex;
+  gap: 3px;
+  font-family: var(--jn-serif);
+  font-weight: 700;
+  color: #23527C;
+  pointer-events: none;
+}
+.jn-pet-zzz span {
+  display: inline-block;
+  font-size: 13px;
+  animation: jn-zzz-rise 2.2s ease-in-out infinite;
+}
+.jn-pet-zzz span:nth-child(2) { font-size: 11px; animation-delay: 0.4s; }
+.jn-pet-zzz span:nth-child(3) { font-size: 9px; animation-delay: 0.8s; }
+
+.jn-pet-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.jn-pet-particle {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  font-size: 14px;
+  animation: jn-particle-burst 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.jn-pet-particle.kind-heart { color: #B82A42; }
+.jn-pet-particle.kind-spark { color: #C89B3C; }
+.jn-pet-particle.kind-note { color: #9E2136; font-size: 16px; }
+
+/* Behavior Action Menu Popover */
+.jn-pet-menu {
+  position: absolute;
+  bottom: 148px;
+  width: 228px;
+  max-height: min(390px, calc(100dvh - 170px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: 13px;
+  border: 1px solid rgba(166, 118, 38, 0.45);
+  background: linear-gradient(180deg, #FFFEFB 0%, #F8F4EA 100%);
+  box-shadow: 0 18px 36px -14px rgba(25, 36, 50, 0.34), 0 0 0 1px rgba(142, 31, 50, 0.10);
+  z-index: 60;
+  animation: jn-modal-spring 220ms var(--jn-spring) both;
+}
+.jn-pet-menu.is-left { right: 0; }
+.jn-pet-menu.is-right { left: 0; }
+.jn-pet-menu.is-below { bottom: auto; top: 152px; }
+.jn-pet-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--jn-border);
+  background: linear-gradient(90deg, #FAF0F1 0%, #FBF5E8 100%);
+}
+.jn-pet-menu-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  color: var(--jn-ink-2);
+}
+.jn-pet-menu-close:hover { background: rgba(142, 31, 50, 0.12); color: var(--jn-crimson); }
+.jn-pet-menu-list {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  gap: 2px;
+}
+.jn-pet-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6.5px 9px;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--jn-ink);
+  transition: transform 160ms var(--jn-spring), background-color 140ms ease, color 140ms ease;
+}
+.jn-pet-menu-item:hover {
+  background: #EBF2F8;
+  color: var(--jn-indigo);
+  transform: translateX(2px);
+}
+.jn-pet-menu-item.is-hope {
+  background: linear-gradient(120deg, #FAF0F1 0%, #FBF5E8 100%);
+  color: #8E1F32;
+  font-weight: 700;
+  border: 1px solid rgba(142, 31, 50, 0.22);
+}
+.jn-pet-menu-item.is-hope:hover {
+  background: linear-gradient(120deg, #8E1F32 0%, #A92A3E 100%);
+  color: #FFF8EB;
+}
+.jn-pet-menu-item.is-desktop {
+  color: #1E6358;
+  font-weight: 600;
+  border-top: 1px dashed var(--jn-border);
+  margin-top: 2px;
+  padding-top: 7.5px;
+}
+.jn-pet-menu-item.is-desktop:hover {
+  background: #EBF4F2;
+  color: #154B42;
+}
+.jn-pet-menu-item.is-muted {
+  color: var(--jn-ink-2);
+  font-size: 12px;
+}
+.jn-mascot-badge {
+  position: absolute;
+  bottom: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #9C2236 0%, #741626 100%);
+  border: 1px solid rgba(255, 232, 188, 0.72);
+  color: #FFF8EB;
+  font-family: var(--jn-serif);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  box-shadow: 0 4px 10px -2px rgba(142, 31, 50, 0.48);
+}
+.jn-mascot-hide {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  border: 1px solid rgba(138, 126, 102, 0.35);
+  background: rgba(255, 254, 250, 0.94);
+  color: var(--jn-ink-2);
+  opacity: 0;
+  transition: opacity 180ms ease, transform 200ms var(--jn-spring);
+}
+.jn-mascot-pet:hover .jn-mascot-hide,
+.jn-mascot-hide:focus-visible {
+  opacity: 1;
+}
+.jn-mascot-hide:hover {
+  background: #FAF0F1;
+  color: var(--jn-crimson);
+  transform: scale(1.12);
+}
+.jn-mascot-bubble {
+  position: absolute;
+  bottom: 136px;
+  width: 216px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(166, 118, 38, 0.40);
+  background: linear-gradient(160deg, #FFFEFB 0%, #FBF5E8 100%);
+  color: var(--jn-ink);
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 24px -10px rgba(25, 36, 50, 0.28);
+  pointer-events: none;
+  animation: jn-tab-reveal 220ms var(--jn-silk-ease) both;
+}
+.jn-mascot-bubble.is-left { right: 0; }
+.jn-mascot-bubble.is-right { left: 0; }
+.jn-mascot-bubble.is-below { bottom: auto; top: 150px; }
+.jn-mascot-pet.is-study .jn-mascot-bubble:not(.is-below) { bottom: 168px; }
+
+.jn-mascot-dock {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 1px solid rgba(248, 224, 178, 0.72);
+  background: linear-gradient(135deg, #9B2135, #741626);
+  color: #FFF8EB;
+  font-family: var(--jn-serif);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -8px rgba(142, 31, 50, 0.55);
+  transition: transform 240ms var(--jn-spring);
+}
+.jn-mascot-dock:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+

@@ -9,7 +9,7 @@ import { bestArchetype } from "@/lib/personaQuiz";
 import { contains } from "@/lib/matching";
 import { copyStudentCard, useRemote } from "@/lib/workspace";
 import type { PersonaDimension, V6Experiences } from "@/types/api";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { AchievementContext, BulletList, Failure, Loading, Meter, Tags } from "./WorkspaceUI";
 
 type PersonaProps = { onOpen: (target: ResourceTarget) => void; onSync: (text: string) => void };

@@ -7,7 +7,7 @@ import { safeSourceUrl } from "@/lib/privacy";
 import { checklistItemKey, grades, safeStudentText, useCalendarChecks, useRemote, type Profile } from "@/lib/workspace";
 import type { CalendarEvent } from "@/types/api";
 import { policyTabs } from "@/lib/policyNavigation";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { Empty, Failure, Loading, Source } from "./WorkspaceUI";
 
 const categories: Record<string, string> = {

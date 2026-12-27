@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { grades, majorName, toggleStoredCheck, useDebateExperiments, useRemote, type Profile } from "@/lib/workspace";
 import { buildCustomDebate, validateCustomOptions } from "@/lib/customDebate";
 import type { CrossroadsDebateData, DebateCategory } from "@/types/api";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { PolicyJump } from "./LifeSimulatorView";
 import { AchievementContext, Tags } from "./WorkspaceUI";
 

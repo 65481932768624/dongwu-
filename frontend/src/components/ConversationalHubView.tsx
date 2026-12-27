@@ -16,14 +16,9 @@ import { ProvenanceBadge } from "./ProvenanceBadge";
 import { PersonaQuizLoader } from "./PersonaQuiz";
 import { JiangnanHeroArtwork, JiangnanRibbon } from "./JiangnanArt";
 import { BookmarkButton, BulletList, Failure, Loading, MajorPicker, PageHeading, Source, Tags } from "./WorkspaceUI";
+import { directionQuestion, ResourceButton, Tier, type ChatPrompt, type ResourceTarget } from "./shared/NavigationUI";
 
-export type ResourceTarget = { view: "directions" | "labs" | "competitions" | "courses"; id: string; sectionId?: string; mode?: "all" | "skill_match" | "undecided_major_infer" }
-  | { view: "outlets"; id: string; risk?: import("@/types/api").AIRiskLevel }
-  | { view: "companies"; id: string; city?: string }
-  | { view: "career_playbooks"; id: string }
-  | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string; jargon?: string; exam408?: boolean }
-  | { view: "play"; id: "simulator" | "quiz" | "debates"; debateId?: string; archetypeId?: string };
-export type ChatPrompt = { text: string; send?: boolean; interview?: boolean };
+export { directionQuestion, ResourceButton, Tier, type ChatPrompt, type ResourceTarget };
 
 const starters = [
   "大二想了解当兵入伍政策（转专业/考研加分/学费补偿），顺便看看智能车和电赛什么时候报名",
@@ -33,10 +28,6 @@ const starters = [
   "我还没想好要干什么，按我的专业未来会学的能力能进哪些课题组？",
   "苏州园区有哪些本科直通岗位？能按校招面试轮次给我模拟题和准备思路吗？",
 ];
-
-export function directionQuestion(name: string) {
-  return "我想深入了解「" + name + "」方向，我该学什么、大概要干什么、推荐哪些苏大课题组和比赛？";
-}
 
 type Turn = { question: string; answer?: AdvisorChatResponse; error?: string };
 const openingIntake: AdvisorIntake = { step: 1, primary_goals: [], interest_areas: [], skill_level: "", extra_notes: "" };
@@ -728,13 +719,4 @@ function DirectionPicker({ representatives, busy, onAsk }: {
       </div>)}
     </div>
   </section>;
-}
-
-export function Tier({ tier }: { tier: string }) {
-  const style = tier === "T0" ? "studio-tag-brand" : tier === "T1" ? "studio-tag-lake" : tier === "T2" ? "studio-tag-pine" : "studio-tag-neutral";
-  return <span className={"studio-tag " + style}>{tier}</span>;
-}
-
-export function ResourceButton({ children, onClick }: { children: string; onClick: () => void }) {
-  return <button type="button" className="resource-link" onClick={onClick}>{children}<ArrowRight size={14} className="shrink-0" /></button>;
 }

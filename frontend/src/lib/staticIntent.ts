@@ -1,20 +1,8 @@
 import type { AdvisorIntake, IntentTaxonomy, OutletFilters, PolicyTab } from "@/types/api";
-import type { AdvisorCatalog } from "./staticAdvisor";
+import type { AdvisorCatalog, SupplementRules } from "@/types/advisorCatalog";
 import { includesTerm, searchKey, termPattern, unique } from "./matching";
 
-export interface SupplementRules {
-  composite: string; grade: string; identity: string; target: string; skill: string; interest: string; achievement: string;
-  past: string; future: string; negative: string; skip_skill: string; split: string; separator: string;
-  hour: string; job: string; grad: string; plan: string; reference: string; change: string;
-  levels: [string, string][];
-  labels: Record<string, string>;
-  constraints: Record<string, string[]>;
-  additional_constraints: Omit<IntentTaxonomy["negative_constraints"][number], "recommended_alternative_tags">[];
-  extras: Record<string, string>;
-  concerns: Record<string, number>;
-  situations: Record<string, string>;
-  exclude_directions: Record<string, string[]>;
-}
+export type { SupplementRules } from "@/types/advisorCatalog";
 
 type Synonym = IntentTaxonomy["colloquial_synonyms"][string];
 

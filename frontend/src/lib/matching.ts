@@ -1,5 +1,5 @@
 import type { CatalogMajorItem, DirectionItem, LabFilters, LabItem, OutletItem, OutletFilters, OutletResourcesResponse } from "@/types/api";
-import type { AdvisorCatalog } from "./staticAdvisor";
+import type { AdvisorCatalog } from "@/types/advisorCatalog";
 
 export function unique<T>(items: Iterable<T>): T[] {
   return Array.from(new Set(items));

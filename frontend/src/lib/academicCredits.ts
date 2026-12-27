@@ -1,5 +1,5 @@
 import type { CourseItem, MajorPlan, ModuleGapItem } from "@/types/api";
-import type { ManualCredits } from "./workspace";
+import type { ManualCredits } from "./core/profileConstants";
 
 export const roundCredits = (value: number) => Math.round(value * 100) / 100;
 

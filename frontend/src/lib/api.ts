@@ -106,6 +106,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  prefetchIdle: (majorId: string) => {
+    if (USE_STATIC) staticDemoApi.prefetchIdle(majorId);
+  },
   health: () => (USE_STATIC ? staticDemoApi.health() : request<{ status: string; llm_mode: string; models: string[] }>("/health")),
   listMajors: () => (USE_STATIC ? staticDemoApi.listMajors() : request<MajorSummary[]>("/majors")),
   getMajorsCatalog: (params: MajorCatalogFilters = {}) => {

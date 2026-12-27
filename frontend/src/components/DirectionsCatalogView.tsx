@@ -5,7 +5,7 @@ import { ChevronRight, Search, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { DirectionDetailResponse, DirectionWhatToLearn } from "@/types/api";
-import { directionQuestion, ResourceButton, Tier, type ResourceTarget } from "./ConversationalHubView";
+import { directionQuestion, ResourceButton, Tier, type ResourceTarget } from "./shared/NavigationUI";
 import { rankDirectionsForMajor } from "@/lib/matching";
 import { ScenarioFilters, matchesScenario } from "./ScenarioFilters";
 import { CompareButton, CompareTray, directionCompare, type CompareState } from "./CompareTray";

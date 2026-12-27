@@ -5,7 +5,7 @@ import { Gamepad2, Scale, Sparkles } from "lucide-react";
 import { completeExperiences, experienceError } from "@/lib/experienceValidation";
 import { api } from "@/lib/api";
 import { useRemote, type Profile } from "@/lib/workspace";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { CrossroadsDebateView } from "./CrossroadsDebateView";
 import { LifeSimulator } from "./LifeSimulatorView";
 import { PersonaQuiz } from "./PersonaQuiz";

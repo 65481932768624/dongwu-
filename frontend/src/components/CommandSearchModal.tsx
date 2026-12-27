@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { searchKey } from "@/lib/matching";
 import { policyTabs } from "@/lib/policyNavigation";
 import { useRemote } from "@/lib/workspace";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { Empty, Failure, Loading, Modal } from "./WorkspaceUI";
 
 interface SearchRow {

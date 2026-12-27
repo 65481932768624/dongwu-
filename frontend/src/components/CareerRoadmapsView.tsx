@@ -7,7 +7,7 @@ import { copyStudentCard, majorName as defaultMajorName, safeText, toggleStoredC
 import { explainOutletSkillMatches, freshGradReference, majorFit, majorKey, outletRequiredSkills } from "@/lib/matching";
 import { safeSourceUrl } from "@/lib/privacy";
 import type { AIImpactWarning, AIRiskLevel, CourseItem, OutletFilters, OutletItem } from "@/types/api";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { ScenarioFilters, matchesScenario } from "./ScenarioFilters";
 import { CompareButton, CompareTray, outletCompare, type CompareState } from "./CompareTray";
 import { AchievementContext, BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, MajorPicker, Meter, Source, Tags } from "./WorkspaceUI";

@@ -2,7 +2,7 @@ import type {
   ActionRoadmapItem, AdvisorChatResponse, CompetitionItem, DirectionItem, GraduateProgramItem,
   OutletItem, PolicyCard, SupplementResponseItem, YrdCompanyItem,
 } from "@/types/api";
-import type { AdvisorCatalog } from "./staticAdvisor";
+import type { AdvisorCatalog } from "@/types/advisorCatalog";
 import type { understandQuery } from "./staticIntent";
 import { catalogMajorRank, includesTerm, majorFit, searchKey } from "./matching";
 import { safeSourceUrl } from "./privacy";

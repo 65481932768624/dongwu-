@@ -10,7 +10,7 @@ import type { ManualCredits } from "@/lib/workspace";
 import { api } from "@/lib/api";
 import { explainOutletSkillMatches } from "@/lib/matching";
 import { grades, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import type { CourseNodeStatus, CourseTreeNode, PoliciesBundle } from "@/types/api";
 import { openPolicySection, RecordFields } from "./PoliciesHubView";
 import { AchievementContext, BulletList, DataNote, Empty, Failure, Loading, MajorPicker, MajorSelect, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";

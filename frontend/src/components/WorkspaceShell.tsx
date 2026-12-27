@@ -9,7 +9,6 @@ import {
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
 import { sanitizeCorrection } from "@/lib/privacy";
-import { staticDemoApi } from "@/lib/staticDemo";
 import { DongwuSeal, JiangnanSidebarCrest } from "./JiangnanArt";
 import { JiangnanMotionLayer } from "./JiangnanMotionLayer";
 import { DongwuMascotPet } from "./DongwuMascotPet";
@@ -18,7 +17,8 @@ import {
   sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
 } from "@/lib/workspace";
 import type { PolicyTab } from "@/types/api";
-import { ConversationalHubView, type ChatPrompt, type ResourceTarget } from "./ConversationalHubView";
+import type { ChatPrompt, ResourceTarget } from "@/types/navigation";
+import { ConversationalHubView } from "./ConversationalHubView";
 import { AdvisorChatDrawer } from "./AdvisorChatDrawer";
 import { CourseDagView } from "./CourseDagView";
 import { PrintStudyPlan, StudyPlanList } from "./StudyPlanList";
@@ -137,9 +137,7 @@ export function WorkspaceShell() {
   }, []);
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_STATIC_DEMO === "1") {
-      staticDemoApi.prefetchIdle(profile.major);
-    }
+    api.prefetchIdle(profile.major);
   }, [profile.major]);
 
   function toggleBookmark(item: BookmarkItem) {

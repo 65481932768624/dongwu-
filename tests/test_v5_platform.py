@@ -238,7 +238,7 @@ class V5PlatformTest(unittest.TestCase):
         self.assertEqual(Guardrail().filter_text("2026-12-20"), ("2026-12-20", True))
         saved = self.post("/feedback/correction", target_type="other", target_id="example", issue_description=sensitive)
         self.assertFalse(saved["guardrail_passed"])
-        with patch("backend.app.routers.api.filter_labs", return_value=[]) as matching:
+        with patch("backend.app.routers.catalog.filter_labs", return_value=[]) as matching:
             self.post("/labs/match", mode="skill_match", q=sensitive, skill=sensitive,
                       known_skills=[sensitive], completed_skills=[sensitive], interests=[sensitive])
             fields = json.dumps(matching.call_args.kwargs, ensure_ascii=False)

@@ -2,7 +2,7 @@
 from pathlib import Path
 from unicodedata import normalize
 
-from .llm.guardrail import (
+from .core.guardrail import (
     ACADEMIC_AID, COMMERCIAL_CONTEXT, DATE_OR_YEAR_RANGE, EMAIL, EXPLICIT_PAY, LABELED_STUDENT_ID,
     NAME_REDACTION, PHONE, SALARY_REDACTION,
     SEPARATED_STUDENT_ID, STUDENT_ID, Guardrail, verified_lab_email,

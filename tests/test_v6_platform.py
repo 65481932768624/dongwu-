@@ -438,7 +438,7 @@ assert.equal(runState.find((value) => value?.events), progress);
             def today(cls):
                 return cls(2027, 3, 20)
 
-        with patch("backend.app.data_loader.date", ReviewDate):
+        with patch("backend.app.data.repository.date", ReviewDate):
             snapshot = DataLoader(ROOT / "data").reload(strict=True)
         self.app.dependency_overrides[get_data] = lambda: snapshot
         try:

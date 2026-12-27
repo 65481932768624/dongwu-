@@ -1,7 +1,7 @@
 import type { AdvisorChatResponse, AdvisorIntake, AdvisorInterviewResponse } from "@/types/api";
 import opening from "./interviewOpening.json";
 import { redactActiveStudent, safeSourceUrl, safeStudentText } from "./privacy";
-import { goalLabels, grades, type Profile } from "./workspace";
+import { goalLabels, grades, type Profile } from "./core/profileConstants";
 
 const aliases = new Set(Object.values(opening.major_aliases).flat());
 const names = new Set(opening.majors.map((row) => row.major_name));

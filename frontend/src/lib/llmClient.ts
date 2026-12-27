@@ -2,7 +2,7 @@
 
 import type { AdvisorChatResponse, AdvisorInterviewResponse } from "@/types/api";
 import { advisorText, profileMajor } from "./advisorPresentation";
-import { grades, officialModels, type Profile } from "./workspace";
+import { grades, officialModels, type Profile } from "./core/profileConstants";
 
 export interface SessionLlmConfig {
   enabled: boolean;

@@ -7,7 +7,7 @@ import { advisorContext, advisorText, displayReply, downloadReport, printReport,
 import { activeLlmMode, clearSessionLlmConfig, getEnvProxyUrl, loadSessionLlmConfig, saveSessionLlmConfig, type SessionLlmConfig } from "@/lib/llmClient";
 import { safeSourceUrl } from "@/lib/privacy";
 import { grades, officialModels, type Profile } from "@/lib/workspace";
-import type { ResourceTarget } from "./ConversationalHubView";
+import type { ResourceTarget } from "@/types/navigation";
 import { DongwuSeal } from "./JiangnanArt";
 import { Source, Tags } from "./WorkspaceUI";
 
