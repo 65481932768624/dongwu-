@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import dynamic from "next/dynamic";
 import {
   Bookmark, BookOpenCheck, Gauge, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
-  BriefcaseBusiness, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, X,
+  BriefcaseBusiness, Compass, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, X,
 } from "lucide-react";
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
@@ -12,6 +12,7 @@ import { sanitizeCorrection } from "@/lib/privacy";
 import { DongwuSeal, JiangnanSidebarCrest } from "./JiangnanArt";
 import { JiangnanMotionLayer } from "./JiangnanMotionLayer";
 import { DongwuMascotPet } from "./DongwuMascotPet";
+import { ExploreSpotlightTour, useExploreTour } from "./ExploreSpotlightTour";
 import {
   bookmarkKey, emptyManualCredits, goalLabels, grades, majorName, presets, requestError, sanitizeBookmark, sanitizeBookmarks, undergraduateYears,
   sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
@@ -76,6 +77,12 @@ export function WorkspaceShell() {
   const [navigationVersion, setNavigationVersion] = useState(0);
   const [view, setView] = useState<View>("chat");
   const [counselor, setCounselor] = useState(false);
+  const exploreGroupsRef = useRef<HTMLDivElement>(null);
+  const { tourOpen, setTourOpen, dismissTour } = useExploreTour();
+  const openSearch = useCallback(() => {
+    setTourOpen(false);
+    setSearchOpen(true);
+  }, [setTourOpen]);
   const [editProfile, setEditProfile] = useState(false);
   const [prompt, setPrompt] = useState<ChatPrompt>();
   const [target, setTarget] = useState<ResourceTarget>();
@@ -115,11 +122,11 @@ export function WorkspaceShell() {
           !dialog?.contains(focused)) return;
       event.preventDefault();
       if (dialog) dialog.querySelector<HTMLInputElement>("input")?.focus();
-      else setSearchOpen(true);
+      else openSearch();
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [openSearch]);
 
   useEffect(() => {
     const competitions = bookmarks.filter((item) => item.type === "competition");
@@ -215,6 +222,19 @@ export function WorkspaceShell() {
     return title ? "关于「" + title + "」，我想了解" : "";
   }
 
+  function renderNavGroup({ label, items }: (typeof groups)[number]) {
+    return <section className="workspace-nav-group" key={label} aria-label={label}>
+      <h2 className="sidebar-heading">{label}</h2>
+      {items.map(({ id, title, icon: Icon }) => <button type="button" key={id} aria-current={view === id ? "page" : undefined}
+        onClick={() => {
+          if (tourOpen) dismissTour();
+          if (view !== id) navigate(id);
+        }}>
+        <Icon size={17} className="shrink-0" /><span className="whitespace-nowrap">{title}</span><ChevronRight size={13} className="nav-arrow" />
+      </button>)}
+    </section>;
+  }
+
   return <AchievementContext.Provider value={achievements}>
     <CompareContext.Provider value={compare}>
     <CorrectionContext.Provider value={(target = blankTarget) => setCorrection(target)}>
@@ -230,15 +250,17 @@ export function WorkspaceShell() {
         </div>
       </div>
       <div className="top-tools">
+        {!counselor && <button type="button" className="studio-button whitespace-nowrap" aria-haspopup="dialog"
+          aria-expanded={Boolean(tourOpen)} onClick={() => setTourOpen(true)}><Compass size={16} className="text-dongwu" /> 探索指南</button>}
         <button type="button" className="studio-button whitespace-nowrap" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
-          onClick={() => setSearchOpen(true)}><Search size={16} className="text-lake" /> 全站秒搜 <kbd className="command-key">{mac ? "⌘K" : "Ctrl+K"}</kbd></button>
+          onClick={openSearch}><Search size={16} className="text-lake" /> 全站秒搜 <kbd className="command-key">{mac ? "⌘K" : "Ctrl+K"}</kbd></button>
         {!counselor && <button type="button" className="studio-button profile-trigger" onClick={() => setEditProfile(true)}
           aria-label="切换学生画像" aria-haspopup="dialog"><GraduationCap size={17} className="shrink-0 text-lake" />
           <span>{grades[profile.grade - 1]} · {profileMajorName}</span><ChevronDown size={14} className="ml-auto shrink-0 text-ink-muted" />
         </button>}
         <div className="role-switch" role="group" aria-label="工作台权限视图">
           <button type="button" aria-pressed={!counselor} onClick={() => setCounselor(false)}>学生端</button>
-          <button type="button" aria-pressed={counselor} onClick={() => setCounselor(true)}>辅导员脱敏看板</button>
+          <button type="button" aria-pressed={counselor} onClick={() => { setTourOpen(false); setCounselor(true); }}>辅导员脱敏看板</button>
         </div>
         {!counselor && <button type="button" className="studio-button whitespace-nowrap tabular-nums" aria-haspopup="dialog"
           onClick={() => setListOpen(true)}><Bookmark size={16} className="text-dongwu" /> 我的清单（{bookmarks.length}）</button>}
@@ -252,15 +274,13 @@ export function WorkspaceShell() {
       </div>
     </header>
     <div className={counselor ? "workspace-layout counselor-layout" : "workspace-layout"}>
-      {!counselor && <aside className="workspace-sidebar">
+      {!counselor && <aside className="workspace-sidebar" data-spotlight-active={tourOpen || undefined}>
         <nav aria-label="工作台导航">
-          {groups.map(({ label, items }) => <section className="workspace-nav-group" key={label} aria-label={label}>
-            <h2 className="sidebar-heading">{label}</h2>
-            {items.map(({ id, title, icon: Icon }) => <button type="button" key={id} aria-current={view === id ? "page" : undefined}
-              onClick={() => { if (view !== id) navigate(id); }}>
-              <Icon size={17} className="shrink-0" /><span className="whitespace-nowrap">{title}</span><ChevronRight size={13} className="nav-arrow" />
-            </button>)}
-          </section>)}
+          {renderNavGroup(groups[0])}
+          <div ref={exploreGroupsRef} className="workspace-explore-groups" data-spotlight-target="true">
+            {renderNavGroup(groups[1])}
+            {renderNavGroup(groups[2])}
+          </div>
         </nav>
         <section className="sidebar-profile">
           <div className="flex items-center justify-between gap-2"><h2 className="text-xs font-semibold text-ink-muted">当前规划目标</h2>
@@ -310,6 +330,8 @@ export function WorkspaceShell() {
         </>}
       </main>
     </div>
+    {!counselor && <ExploreSpotlightTour targetRef={exploreGroupsRef} open={tourOpen} onDismiss={dismissTour}
+      onCourses={() => navigate("courses")} />}
     <CommandSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openSearchResult} />
     <DongwuMascotPet reading={readingAdvice} onNavigate={(nextView: View | "companies") => {
       setCounselor(false);

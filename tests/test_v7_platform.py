@@ -17,7 +17,10 @@ from backend.app.main import create_app
 from backend.app.experience_validation import complete_experiences
 from scripts.sync_static_data import validate_release
 from scripts.validate_data import scan_text_compliance
-from test_v4_full_platform import NODE_SETUP
+if __package__:
+    from .test_v4_full_platform import NODE_SETUP
+else:
+    from test_v4_full_platform import NODE_SETUP
 
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -376,6 +376,24 @@
   background: linear-gradient(90deg, #EBF2F8 0%, #EBF4F2 65%, #FBF5E8 100%);
   border-left: 3px solid var(--jn-indigo);
 }
+.lab-pagination {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.4rem 0.2rem;
+  padding: 0.65rem 0.5rem;
+  border-top: 1px solid var(--jn-border);
+  border-radius: 0 0 0 10px;
+  background: linear-gradient(110deg, #f9f4e7, #f3f7f3);
+  text-align: center;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.lab-pagination .studio-button {
+  padding-inline: 0.55rem;
+  font-size: inherit;
+}
+
 .master-option {
   transition: transform 180ms var(--jn-spring), background-color 160ms var(--jn-silk-ease), border-color 160ms var(--jn-silk-ease);
 }

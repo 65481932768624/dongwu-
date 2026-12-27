@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Copy, FlaskConical, Mail, Search } from "lucide-react";
 import { api } from "@/lib/api";
 import { grades, requestError, safeStudentText, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
@@ -10,6 +10,7 @@ import { LabMatchInsight } from "./LabMatchInsight";
 import { CompareButton, CompareTray, labCompare, useCompare } from "./CompareTray";
 import { AchievementContext, BookmarkButton, BulletList, DataNote, Empty, External, Failure, Loading, PageHeading, Source, Tags } from "./WorkspaceUI";
 
+const PAGE_SIZE = 36;
 const labModes = [
   ["all", "全校 29 学院浏览"], ["skill_match", "按我已会技能精准匹配"],
   ["undecided_major_infer", "我比较迷茫 · 按本专业将学能力推荐"],
@@ -56,11 +57,51 @@ export function ResearchLabsView({ profile, profileMajorName, profileCollege, sk
   const directory = useRemote("labs-directory", () => api.listLabs());
   const filters = { mode, college, campus, major_id: mode !== "all" || ownMajor ? profile.major : "", skill, q,
     ...(mode === "skill_match" ? { known_skills: knownSkills, completed_skills: completedSkills, interests: profile.direction ? [profile.direction] : [] } : {}) };
-  const filtered = Boolean(mode !== "all" || college || campus || ownMajor || skill || q);
-  const matches = useRemote(JSON.stringify(filters), () => api.listLabs(filters), filtered);
+  // Public advisor names can look like private student names. Resolve exact matches
+  // in the downloaded directory without sending the name through the search API.
+  const localAdvisor = Boolean(q && directory.data?.some((row) => row.advisor_name === q));
+  const requestFilters = localAdvisor ? { ...filters, q: "" } : filters;
+  const filtered = Boolean(mode !== "all" || college || campus || ownMajor || skill || requestFilters.q);
+  // Only user edits reset the selection. A late course plan changes the request and ranking.
+  const filterKey = JSON.stringify({ mode, college, campus, ownMajor, skill, q, custom, hidden });
+  const waitingForDirectory = Boolean(q && directory.loading);
+  const matches = useRemote(JSON.stringify(requestFilters), () => api.listLabs(requestFilters), filtered && !waitingForDirectory);
   const results = filtered ? matches : directory;
-  const colleges = Array.from(new Set(directory.data?.map((lab) => lab.college) ?? []));
-  const lab = results.data?.find((item) => item.lab_id === selected) ?? results.data?.[0];
+  const { colleges, campusCounts } = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { college } of directory.data ?? []) counts.set(college, (counts.get(college) ?? 0) + 1);
+    return {
+      colleges: Array.from(counts).sort((a, b) => b[1] - a[1]),
+      campusCounts: campuses.map((name) => directory.data?.filter((row) =>
+        contains(name, row.campus ?? "", ...(row.secondary_campuses ?? []))).length),
+    };
+  }, [directory.data]);
+
+  const previousFilter = useRef(filterKey);
+  useEffect(() => {
+    if (previousFilter.current !== filterKey) setSelected(undefined);
+    previousFilter.current = filterKey;
+  }, [filterKey]);
+  useEffect(() => setSelected(initialId), [initialId]);
+
+  // Keep the page and detail pane anchored to the same record, even after an async deep link.
+  const rows = useMemo(() => localAdvisor ? results.data?.filter((row) => row.advisor_name === q) ?? []
+    : results.data ?? [], [results.data, localAdvisor, q]);
+  const selectedIndex = selected ? Math.max(0, rows.findIndex((item) => item.lab_id === selected)) : 0;
+  const lab = rows[selectedIndex];
+  const page = Math.floor(selectedIndex / PAGE_SIZE) + 1;
+  const pageCount = Math.ceil(rows.length / PAGE_SIZE);
+  const start = (page - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(start, start + PAGE_SIZE);
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = 0;
+  }, [start, filterKey]);
+  useEffect(() => {
+    if (selected && lab?.lab_id === selected) {
+      listRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [selected, lab?.lab_id, selectedIndex]);
   const collegeInfo = experiences.data?.college_directory_and_campuses.find((item) => item.college === lab?.college);
   const context = lab ? `${lab.advisor_name}老师 · ${lab.lab_name}` : "全校科研课题组";
   useEffect(() => onContext(context), [context, onContext]);
@@ -87,15 +128,15 @@ export function ResearchLabsView({ profile, profileMajorName, profileCollege, sk
     </section>}
     <div className="studio-panel space-y-3 p-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label="校区课题组快筛">
-        {campuses.map((name) => <button className="filter-chip" type="button" key={name} aria-pressed={campus === name}
+        {campuses.map((name, index) => <button className="filter-chip" type="button" key={name} aria-pressed={campus === name}
           onClick={() => setCampus(campus === name ? "" : name)}>{name}
-          {directory.data ? " · " + directory.data.filter((row) => contains(name, row.campus ?? "", ...(row.secondary_campuses ?? []))).length : ""}
+          {directory.data ? " · " + campusCounts[index] : ""}
         </button>)}
       </div>
       <div className="flex flex-wrap gap-2">
         <select className="studio-input" aria-label="学院筛选" value={college} onChange={(event) => setCollege(event.target.value)}>
           <option value="">全部学院</option>
-          {colleges.map((item) => <option key={item}>{safeText(item)}</option>)}
+          {colleges.map(([name, count]) => <option key={name} value={name}>{safeText(name)}（{count}）</option>)}
         </select>
         <select className="studio-input" aria-label="校区筛选" value={campus} onChange={(event) => setCampus(event.target.value)}>
           <option value="">全部校区</option>{campuses.map((value) => <option key={value}>{value}</option>)}
@@ -111,15 +152,16 @@ export function ResearchLabsView({ profile, profileMajorName, profileCollege, sk
           onClick={() => setSkill(skill === item ? "" : item)} key={item}>{item}</button>)}
       </div>
     </div>
-    {results.loading && <Loading label="正在检索课题组…" />}
+    {waitingForDirectory ? <Loading label="正在加载学院目录，稍后检索导师或方向…" />
+      : results.loading && <Loading label="正在检索课题组…" />}
     {results.error && <Failure message={results.error} retry={results.retry} />}
-    {filtered && directory.error && <Failure message="学院目录暂时未能加载。" retry={directory.retry} />}
+    {filtered && directory.error && <Failure message="学院目录暂时未能加载。仍可按方向检索，按导师姓名精确查找请重试加载目录。" retry={directory.retry} />}
     {results.data && !lab && <Empty>没有匹配的课题组，可以清除筛选或调整关键词。</Empty>}
     {lab && <div className="master-grid studio-panel">
       <nav aria-label="课题组名录" className="master-list">
-        <div className="section-bar"><h2 className="section-title">课题组名录</h2><span className="text-xs text-ink-muted">{results.data?.length} 条</span></div>
-        <div className="master-scroll">
-          {results.data?.map((item) => <div key={item.lab_id} className="border-b border-stone">
+        <div className="section-bar"><h2 className="section-title">课题组名录</h2><span className="text-xs text-ink-muted">{rows.length} 条</span></div>
+        <div className="master-scroll" ref={listRef}>
+          {pageRows.map((item) => <div key={item.lab_id} className="border-b border-stone">
             <button type="button" className="master-option border-b-0" aria-current={item.lab_id === lab.lab_id ? "true" : undefined}
               onClick={() => setSelected(item.lab_id)}>
               <span className="flex items-center justify-between gap-2">
@@ -135,6 +177,14 @@ export function ResearchLabsView({ profile, profileMajorName, profileCollege, sk
             <div className="px-4 pb-3"><Source value={item} compact /></div>
           </div>)}
         </div>
+        {pageCount > 1 && <div className="lab-pagination" role="group" aria-label="课题组分页">
+          <button type="button" className="studio-button" aria-label="课题组上一页" disabled={page === 1}
+            onClick={() => setSelected(rows[start - PAGE_SIZE].lab_id)}>上一页</button>
+          <span className="font-semibold text-dongwu">第 {page} / {pageCount} 页</span>
+          <button type="button" className="studio-button" aria-label="课题组下一页" disabled={page === pageCount}
+            onClick={() => setSelected(rows[start + PAGE_SIZE].lab_id)}>下一页</button>
+          <span className="col-span-3 text-ink-secondary" role="status">当前展示 {start + 1}–{start + pageRows.length} / 共 {rows.length} 条</span>
+        </div>}
       </nav>
       <LabDetails key={lab.lab_id} lab={lab} collegeInfo={collegeInfo} coach={experiences.data?.lab_outreach_coach} profile={profile} profileMajorName={profileMajorName} profileCollege={profileCollege} skills={activeSkills} courses={courses}
         profileReady={profileReady} profileError={profileError} retryProfile={retryProfile} />
@@ -213,7 +263,7 @@ function LabDetails({ lab, profile, profileMajorName, profileCollege, skills, co
     </header>
     <section className="space-y-3 p-5 lg:p-6">
       {collegeInfo && <div className="studio-callout lake space-y-2 text-sm">
-        <h3 className="section-title">本院官网最新全量师资直达</h3>
+        <h3 className="section-title">本院官网师资名录直达</h3>
         <div className="flex flex-wrap gap-3"><External url={collegeInfo.official_site_url}>学院官网</External>
           <External url={collegeInfo.faculty_directory_url}>师资名录</External><Source value={collegeInfo} compact /></div>
         <p>{collegeInfo.undergrad_research_tip}</p>
@@ -247,7 +297,8 @@ function LabDetails({ lab, profile, profileMajorName, profileCollege, skills, co
     <section className="space-y-3 p-5 lg:p-6">
       <h3 className="section-title">导师套磁实战演练舱</h3>
       <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        <span>办公邮箱 <span className="ml-1 break-all text-ink-secondary">{safeText(lab.public_email || "未检索到公开信息")}</span></span>
+        <span>办公邮箱 <span className="ml-1 break-all text-ink-secondary">{lab.public_email?.includes("@")
+          ? safeText(lab.public_email) : "暂未查到公开邮箱，请点击「导师或课题组主页」查看最新联系方式。"}</span></span>
         <External url={lab.homepage_url}>导师或课题组主页</External>
       </div>
       {coach && <div className="space-y-3">

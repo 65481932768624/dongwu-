@@ -16,7 +16,10 @@ from backend.app.llm.guardrail import SALARY_REDACTION, Guardrail
 from backend.app.main import create_app
 from backend.app.routers.api import get_data
 from scripts.validate_data import scan_text_compliance
-from test_v4_full_platform import NODE_SETUP
+if __package__:
+    from .test_v4_full_platform import NODE_SETUP
+else:
+    from test_v4_full_platform import NODE_SETUP
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_TABS = {

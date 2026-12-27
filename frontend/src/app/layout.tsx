@@ -4,6 +4,7 @@ import "./styles/jiangnan.css";
 import "./styles/mascot.css";
 import "./styles/hope-corner.css";
 import "./styles/advisor.css";
+import "./styles/spotlight.css";
 
 export const metadata: Metadata = {
   title: "东吴学途参谋 · 苏州大学学业发展与成长规划智能体",
