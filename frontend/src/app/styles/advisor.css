@@ -141,3 +141,54 @@
   .advisor-print h2 { break-after: avoid; margin: 10pt 0 4pt; color: var(--jn-crimson); font-size: 13pt; }
   .advisor-print p { margin-bottom: 3pt; break-inside: avoid; }
 }
+
+/* 东吴参谋 · 松青批注与朱砂题签 */
+.engine-active, .agent-verdict {
+  display: inline-flex; align-items: center; gap: .45rem; border-radius: 2rem;
+  background: #e6f0e9; color: #235747; padding: .26rem .72rem; font-weight: 600;
+}
+.agent-verdict[data-clean="false"] { color: #824323; background: #fff2dc; }
+.agent-trace, .agent-sources, .agent-resources {
+  font-size: .82rem; line-height: 1.65; color: var(--jn-ink-2); margin: .75rem 0;
+}
+.agent-trace summary, .agent-sources summary, .agent-resources summary { cursor: pointer; padding: .45rem 0; }
+.agent-trace summary span:first-child { margin-right: .85rem; }
+.agent-trace ol { padding: .6rem 1rem; border-left: 2px solid #97b6ac; background: #f3f7f4; }
+.agent-trace li {
+  display: grid; grid-template-columns: 5em 1fr auto; gap: .75rem; align-items: baseline; padding: .25rem 0;
+}
+.agent-trace small { font-variant-numeric: tabular-nums; }
+.agent-answer { white-space: pre-line; line-height: 1.8; font-size: .95rem; max-width: 86ch; }
+.agent-answer .agent-source { font-size: .78rem; vertical-align: .16em; }
+.hub-layout:has(.agent-answer) .advisor-thread { max-height: 68svh; }
+.hub-layout:has(.agent-answer) .advisor-input { min-height: 3rem; height: 4.5rem; }
+.hub-layout:has(.agent-answer) .advisor-turn { scroll-margin-top: 5rem; }
+.agent-paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; margin: 1.15rem 0; }
+.agent-paths article, .agent-question {
+  padding: 1rem 1.1rem; background: linear-gradient(130deg,#fffdf6,#faf7ee);
+  border: 1px solid var(--jn-border); border-top: 2px solid #527f70; border-radius: .45rem;
+  font-size: .86rem; line-height: 1.7; box-shadow: 0 3px 12px #57482708;
+}
+.agent-paths h3, .agent-question h3 { font: 600 1.05rem/1.55 var(--jn-serif); margin: .25rem 0 .6rem; }
+.agent-path-index { font-size: .75rem; color: var(--jn-crimson); letter-spacing: .08em; }
+.agent-paths b { color: #386254; margin-right: .7rem; }
+.agent-paths p { margin-top: .35rem; }
+.agent-caution b { color: var(--jn-crimson); }
+.agent-source { color: #295874; text-decoration: underline; text-underline-offset: .2rem; padding: .15rem .25rem; }
+.agent-sources > :is(span,a) { display: block; margin-top: .3rem; }
+.agent-question { background: linear-gradient(110deg,#f0f6f1,#fbfcf7); margin-bottom: .6rem; }
+.agent-choices, .agent-question form { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin: .7rem 0; }
+.agent-choices button {
+  background: #fffefa; border: 1px solid #b3c9be; color: #254f42; border-radius: 1.5rem;
+  font-size: .82rem; min-height: 2.4rem; padding: .35rem .85rem; transition: color .18s, background-color .18s;
+}
+.agent-choices button:is(:hover,:focus-visible,[aria-pressed="true"]):not(:disabled) { background: #285c50; color: white; }
+.agent-question input { flex: 1 1 10rem; min-width: 0; }
+.agent-choices button:disabled { opacity: .55; }
+.agent-resources { border-top: 1px solid var(--jn-border); }
+@media (max-width: 480px) {
+  .agent-paths article, .agent-question { padding: .85rem; }
+  .agent-trace li { gap: .35rem; grid-template-columns: 4.5em 1fr auto; }
+  .agent-verdict { margin-top: .35rem; }
+  .advisor-engine-grid { grid-template-columns: minmax(0, 1fr); }
+}

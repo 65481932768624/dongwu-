@@ -9,6 +9,8 @@ from .config import BACKEND_DIR, Settings
 from .data_loader import DataLoader
 from .core.guardrail import Guardrail
 from .llm.provider import LLMProvider
+from .data.rag_store import RagStore
+from .llm.agent_runtime import AgentRuntime
 from .routers.api import CorrectionLog, router
 from .student_auth import StudentAuth
 
@@ -21,6 +23,8 @@ def create_app(settings: Settings | None = None, *, correction_log_path: Path | 
     app.state.student_auth = StudentAuth(settings.student_db_path)
     app.state.guardrail = Guardrail()
     app.state.provider = LLMProvider(settings, app.state.guardrail)
+    app.state.rag_store = RagStore.load(settings.rag_index_dir)
+    app.state.agent_runtime = AgentRuntime(settings, app.state.rag_store, app.state.guardrail)
     app.state.correction_log = CorrectionLog(correction_log_path or BACKEND_DIR / "corrections_log.jsonl")
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                        allow_methods=["GET", "POST"], allow_headers=["*"])

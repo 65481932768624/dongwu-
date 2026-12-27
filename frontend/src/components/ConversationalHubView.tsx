@@ -5,8 +5,12 @@ import { labSkillFields, outletRequiredSkills, skillTokens } from "@/lib/matchin
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { ArrowRight, Compass, Send, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
+import { AgentTracePanel } from "./AgentTracePanel";
+import { AgentAnswer, DecisionTradeoffCards } from "./DecisionTradeoffCards";
+import { FollowUpCardGroup } from "./FollowUpCardGroup";
+import type { AgentTurnRequest, AgentTurnResponse, FollowUpOption, SessionMemoryState } from "@/types/api";
 import { advisorContext, advisorText, assistantHistory, profileLabel, profileLines } from "@/lib/advisorPresentation";
-import { enhanceReplyWithLlm } from "@/lib/llmClient";
+import { enhanceReplyWithLlm, explicitOffline } from "@/lib/llmClient";
 import { ActionRoadmap, CareerInsights, ContextQuestions, ConversationMemory, FilterableChoiceGroup, LlmEngineBar, ReplyTools, ReportBanner, SupplementInsights } from "./AdvisorInsights";
 import { goalLabels, grades, requestError, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { AdvisorChatResponse, AdvisorIntake, AdvisorInterviewResponse, DirectionItem, GoalType, LabItem, PolicyCard, PolicyTab } from "@/types/api";
@@ -29,7 +33,8 @@ const starters = [
   "苏州园区有哪些本科直通岗位？能按校招面试轮次给我模拟题和准备思路吗？",
 ];
 
-type Turn = { question: string; answer?: AdvisorChatResponse; error?: string };
+type Slot = AgentTurnRequest["target_slot"];
+type Turn = { question: string; profileKey?: string; option?: FollowUpOption; skip?: boolean; target?: Slot; answer?: AdvisorChatResponse; agent?: AgentTurnResponse; error?: string };
 const openingIntake: AdvisorIntake = { step: 1, primary_goals: [], interest_areas: [], skill_level: "", extra_notes: "" };
 const steps = ["学籍起点", "毕业主线", "已会技能", "兴趣方式", "节奏关切", "自由倾诉"];
 const stepFields = [["grade"], ["primary_goals", "excluded_preferences"], ["known_skills", "prior_achievements", "skill_level"],
@@ -78,7 +83,10 @@ function stepExamplesFor(step: number, majorName?: string): string[] {
   return [`${majorName}挂科后怎么补救，考研还是直接找实习？`, `想在苏州工业园区或上海找${majorName}相关实习，如何选课题组？`];
 }
 
-export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile, onPersona, onDiagnosis, onReading, interviewLabel = "引导式诊断访谈（推荐）" }: {
+export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile, onPersona, onDiagnosis, onReading,
+  defaultMode = "interview", agentEnabled = false, interviewLabel = "引导式诊断访谈（推荐）" }: {
+  defaultMode?: "interview" | "chat";
+  agentEnabled?: boolean;
   profile: Profile;
   active: boolean;
   prompt?: ChatPrompt;
@@ -90,7 +98,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   interviewLabel?: string;
   profileSession?: RefObject<number>;
 }) {
-  const [mode, setMode] = useState<"interview" | "quiz" | "chat">("interview");
+  const [mode, setMode] = useState<"interview" | "quiz" | "chat">(defaultMode);
   const [intake, setIntake] = useState<AdvisorIntake>(openingIntake);
   const [interview, setInterview] = useState<AdvisorInterviewResponse>();
   useEffect(() => { if (interview?.completed) onDiagnosis?.(); }, [interview?.completed, onDiagnosis]);
@@ -113,11 +121,16 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   const [queue, setQueue] = useState("");
   const [busy, setBusy] = useState(false);
   const [redacted, setRedacted] = useState(false);
-  const inFlight = useRef(false);
+  const chatRequest = useRef<AbortController | null>(null);
+  const interviewRequest = useRef<AbortController | null>(null);
   const requestVersion = useRef(0);
   const latestProfile = useRef(profile);
   useLayoutEffect(() => { latestProfile.current = profile; }, [profile]);
-  useLayoutEffect(() => () => { requestVersion.current += 1; }, []);
+  useLayoutEffect(() => () => {
+    requestVersion.current++;
+    chatRequest.current?.abort();
+    interviewRequest.current?.abort();
+  }, []);
   const composer = useRef<HTMLTextAreaElement>(null);
   const latest = useRef<HTMLElement>(null);
   const intro = stepReplies[intake.step] ?? (interview?.intake.step === intake.step ? interview : undefined) ?? opening.data;
@@ -149,8 +162,10 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   async function submitInterview(generate = false) {
     if (interviewBusy) return;
     const version = requestVersion.current;
+    interviewRequest.current?.abort();
+    const controller = interviewRequest.current = new AbortController();
     const session = profileSession?.current;
-    const isCurrent = () => version === requestVersion.current && session === profileSession?.current;
+    const isCurrent = () => !controller.signal.aborted && version === requestVersion.current && session === profileSession?.current;
     const clean = advisorText;
     const cleaned = clean(supplement.trim());
     const cleanList = (values: string[] = []) => values.map((value) => clean(value).slice(0, 100)).slice(0, 24);
@@ -167,7 +182,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     setInterviewBusy(true);
     setInterviewError("");
     try {
-      let answer = await api.advisorInterview({ protocol_version: 5, intake: safeIntake, user_input: cleaned.slice(0, 1200), generate_now: generate });
+      let answer = await api.advisorInterview({ protocol_version: 5, intake: safeIntake, user_input: cleaned.slice(0, 1200), generate_now: generate }, controller.signal);
       if (!isCurrent()) return;
       if (answer.completed) {
         const majorForLlm = answer.intake.major_id ?? latestProfile.current.major;
@@ -175,7 +190,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         answer = await enhanceReplyWithLlm(
           cleaned || answer.intake.extra_notes || `${answer.intake.major_name ?? ""}全景学途规划`,
           answer,
-          { ...latestProfile.current, major: majorForLlm, grade: gradeForLlm, knownSkills: answer.intake.known_skills },
+          { ...latestProfile.current, major: majorForLlm, grade: gradeForLlm, knownSkills: answer.intake.known_skills }, controller.signal,
         );
         if (!isCurrent()) return;
       }
@@ -214,32 +229,52 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     }
   }
 
-  async function send(raw: string, retry = false) {
+  async function send(raw: string, retry = false, option?: FollowUpOption, skip = false, target?: Slot) {
     const input = raw.trim();
-    if (!input || inFlight.current) return;
-    const version = requestVersion.current;
+    if (!input) return;
+    chatRequest.current?.abort();
+    const controller = chatRequest.current = new AbortController();
+    const { signal } = controller;
+    const profileKey = JSON.stringify([profile.major, profile.grade, profile.goals, profile.knownSkills,
+      profile.direction, profile.interviewContext]);
     const cleaned = advisorText(input);
     const question = cleaned.slice(0, 1200);
-    const prior = retry ? turns.slice(0, -1) : turns;
+    const prior = (retry ? turns.slice(0, -1) : turns).filter(t => t.answer || t.error);
     const pending = [...prior, { question }];
     setRedacted(cleaned !== input);
     setDraft("");
     setTurns(pending);
     setBusy(true);
-    inFlight.current = true;
     try {
-      let answer = await api.advisorChat({
+      const payload = {
         major_id: profile.major, grade: profile.grade, goals: profile.goals, message: question,
         profile_context: advisorContext(profile),
         history: prior.flatMap((turn) => turn.answer ? [
           { role: "user" as const, content: advisorText(turn.question) },
           { role: "assistant" as const, content: assistantHistory(turn.answer) },
         ] : []).slice(-24),
-      });
-      if (version !== requestVersion.current) return;
+      };
+      if (agentEnabled && mode === "chat") {
+        const last = prior.slice().reverse().find(t => t.agent);
+        const previous = last?.profileKey === profileKey ? last.agent?.updated_memory : undefined;
+        const memory: SessionMemoryState = previous ?? {
+          major_id: profile.major, grade: profile.grade, goals: profile.goals,
+          known_skills: profile.knownSkills?.slice(0,24) ?? [], interests: profile.direction ? [profile.direction] : [],
+          asked_slots: [], skipped_slots: [], excluded_preferences: [], weekly_hours: "", academic_pace: "", special_concerns: [], clarify_rounds_used: 0,
+        };
+        const agent = await api.agentTurn({ ...payload, session_memory: { ...memory, ...option?.slot_patch },
+          selected_option_id: option?.option_id, target_slot: target, force_skip_clarify: skip }, signal);
+        if (signal.aborted) return;
+        const answer: AdvisorChatResponse = { ...agent, suggested_actions: [], intent_mode: "general_guidance",
+          show_all_directions_picker: false };
+        setTurns([...prior, { question, agent, answer, profileKey }]);
+        return;
+      }
+      let answer = await api.advisorChat(payload, signal);
+      if (signal.aborted) return;
       const inferMajor = /课题组|进组|实验室/.test(question) && /专业|培养方案/.test(question)
         && /没想好|迷茫|会学|将学|未来/.test(question);
-      if (inferMajor && !answer.recommended_labs?.some((lab) => lab.match_mode === "undecided_major_infer")) {
+      if (!explicitOffline() && inferMajor && !answer.recommended_labs?.some((lab) => lab.match_mode === "undecided_major_infer")) {
         try {
           const ranked = await api.listLabs({ mode: "undecided_major_infer", major_id: profile.major });
           const colleges = new Set<string>();
@@ -254,15 +289,13 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
           // Keep the advisor reply usable when the separate lab directory is unavailable.
         }
       }
-      answer = await enhanceReplyWithLlm(question, answer, latestProfile.current);
-      if (version === requestVersion.current) setTurns([...prior, { question, answer }]);
+      if (!agentEnabled || mode !== "chat") answer = await enhanceReplyWithLlm(question, answer, latestProfile.current, signal);
+      if (!signal.aborted) setTurns([...prior, { question, answer }]);
     } catch (error) {
-      if (version === requestVersion.current) setTurns([...prior, { question, error: requestError(error) }]);
+      if (!signal.aborted) setTurns([...prior, { question, option, skip, target,
+        error: explicitOffline() ? "离线资料暂时无法加载，请重试。对话未发送到服务器。" : requestError(error) }]);
     } finally {
-      if (version === requestVersion.current) {
-        inFlight.current = false;
-        setBusy(false);
-      }
+      if (!signal.aborted) setBusy(false);
     }
   }
 
@@ -278,12 +311,12 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   }, [prompt]);
 
   useEffect(() => {
-    if (!active || !queue || busy) return;
+    if (!active || !queue) return;
     setQueue("");
     void send(queue);
     // The queue represents a single navigation action.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, queue, busy]);
+  }, [active, queue]);
 
   useEffect(() => {
     if (active && busy) latest.current?.scrollIntoView({ block: "start" });
@@ -295,7 +328,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   }
 
   return <div hidden={!active} className={active ? "hub-layout v10-view-stage" : "hub-layout"}>
-    <PageHeading title="AI 引导访谈参谋" description="从年级、专业和兴趣出发，制定课程、岗位、科研与升学计划。" />
+    <PageHeading title={agentEnabled ? "东吴学途参谋" : "AI 引导访谈参谋"} description="从年级、专业和兴趣出发，制定课程、岗位、科研与升学计划。" />
     <dl className="knowledge-strip studio-panel">{[["143", "专业计分表"], ["1105", "苏大课题组"], ["306", "全专业岗位"],
       ["60", "全学科方向"], ["227", "研究生方向"], ["235", "实习企业"], ["14", "政策专题"]].map(([number, label]) =>
       <div key={label}><dt>{label}</dt><dd className="tabular-nums">{number}</dd></div>)}</dl>
@@ -314,7 +347,8 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         <h2 className="section-title">{interview?.completed ? "全景定制学途诊断报告" : `第 ${intake.step}/6 步 · ${steps[intake.step - 1]}`}</h2>
         {(interview?.completed || intake.step > 1 || interviewBusy) && <button className="studio-button" type="button" onClick={() => {
           requestVersion.current += 1;
-          inFlight.current = false;
+          chatRequest.current?.abort();
+          interviewRequest.current?.abort();
           setBusy(false); setInterviewBusy(false); setDraft(""); setQueue(""); setRedacted(false);
           setVisited(1); setUpdates([]); drafts.current = {};
           setIntake(openingIntake); setInterview(undefined); setStepReplies({}); setSupplement(""); setInterviewError(""); setInterviewRedacted(false); setTurns([]);
@@ -462,14 +496,24 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
           <p className="advisor-question"><span>你</span>{turn.question}</p>
           <div className="advisor-reply">
             <div className="advisor-reply-label"><Sparkles size={17} /> 东吴学途参谋</div>
-            {turn.answer && <Reply answer={turn.answer} busy={busy} onAsk={(text) => void send(text)} onOpen={onOpen} />}
-            {turn.error && <Failure message={turn.error} retry={index === turns.length - 1 ? () => void send(turn.question, true) : undefined} />}
+            {turn.agent && <AgentTracePanel answer={turn.agent} />}
+            {turn.agent && <AgentAnswer answer={turn.agent} />}
+            {turn.agent && <DecisionTradeoffCards answer={turn.agent} />}
+            {turn.agent && index === turns.length - 1 && <FollowUpCardGroup cards={turn.agent.follow_up_cards} disabled={busy}
+              onChoose={(text,option,skip,slot) => void send(text,false,option,skip,slot)} />}
+            {turn.agent && turn.answer && turn.agent.cited_sources.length > 0 && <details className="agent-resources">
+              <summary>展开详细资料与站内入口</summary>
+              <Reply answer={turn.answer} resourcesOnly busy={busy}
+                onAsk={(text) => void send(text)} onOpen={onOpen} />
+            </details>}
+            {!turn.agent && turn.answer && <Reply answer={turn.answer} busy={busy} onAsk={(text) => void send(text)} onOpen={onOpen} />}
+            {turn.error && <Failure message={turn.error} retry={index === turns.length - 1 ? () => void send(turn.question, true, turn.option, turn.skip, turn.target) : undefined} />}
             {!turn.error && !turn.answer && <Loading label="正在查找与你的问题相关的资料…" />}
           </div>
         </section>)}
       </div>}
       <form onSubmit={submit} className="advisor-composer">
-        <ContextQuestions profile={profile} busy={busy} last={turns.at(-1)?.answer} onAsk={(text) => void send(text)} />
+        {(!agentEnabled || !turns.length) && <ContextQuestions profile={profile} busy={busy} last={turns.at(-1)?.answer} onAsk={(text) => void send(text)} />}
         <label htmlFor="advisor-message" className="sr-only">向东吴学途参谋提问</label>
         <textarea id="advisor-message" className="studio-input advisor-input" ref={composer} value={draft}
           onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={1200}
@@ -506,7 +550,8 @@ function catalogTarget(link: NonNullable<AdvisorChatResponse["module_links"]>[nu
   }
 }
 
-function Reply({ answer, busy, onAsk, onOpen, report }: {
+function Reply({ answer, busy, onAsk, onOpen, report, resourcesOnly }: {
+  resourcesOnly?: boolean;
   report?: boolean;
   answer: AdvisorChatResponse; busy: boolean; onAsk: (text: string) => void; onOpen: (target: ResourceTarget) => void;
 }) {
@@ -521,7 +566,7 @@ function Reply({ answer, busy, onAsk, onOpen, report }: {
     <SupplementInsights answer={answer} onOpen={onOpen} />
     <ActionRoadmap answer={answer} />
     {report && <ReplyTools answer={answer} report />}
-    {!!answer.top_three_actions?.length && <section className="core-actions space-y-2">
+    {!resourcesOnly && !!answer.top_three_actions?.length && <section className="core-actions space-y-2">
       <h3 className="section-title text-dongwu">三行核心行动置顶</h3>
       <ol className="space-y-2">{answer.top_three_actions.map((action, index) => <li key={action} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
         <span className="font-semibold tabular-nums text-dongwu">{index + 1}.</span>
@@ -533,9 +578,9 @@ function Reply({ answer, busy, onAsk, onOpen, report }: {
       <Tags items={answer.understood_signals} color="lake" /></div>}
     {!!answer.excluded_notes?.length && <div className="studio-callout amber"><h3>已考虑你的排除偏好</h3>
       <BulletList items={answer.excluded_notes} /></div>}
-    <p className="max-w-prose whitespace-pre-line text-sm leading-7">
+    {!resourcesOnly && <p className="max-w-prose whitespace-pre-line text-sm leading-7">
       {answer.reply.split("\n").map((line) => safeText(policyDisplayText(line), officialLines.has(line), officialLines.has(line))).join("\n")}
-    </p>
+    </p>}
     {!!catalogLinks.length && <nav className="flex flex-wrap gap-2" aria-label="参谋推荐资源">
       {catalogLinks.map(({ target, label, key }) => <ResourceButton key={key} onClick={() => onOpen(target)}>{label}</ResourceButton>)}
     </nav>}
@@ -618,7 +663,7 @@ function Reply({ answer, busy, onAsk, onOpen, report }: {
         </article>; })}
       </div>
     </section>}
-    {(questions.length > 0 || answer.cited_sources.length > 0) && <div className="space-y-3 border-t border-stone pt-3">
+    {!resourcesOnly && (questions.length > 0 || answer.cited_sources.length > 0) && <div className="space-y-3 border-t border-stone pt-3">
       <div className="flex flex-wrap gap-2">
         {questions.slice(0, 3).map((question) => <button type="button" key={question} className="follow-up" disabled={busy}
           onClick={() => onAsk(question)}>{safeText(question)}<ArrowRight size={14} className="shrink-0" /></button>)}

@@ -11,7 +11,6 @@ The full demo-snapshot.json file is intentionally preserved for automated Python
 from __future__ import annotations
 
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -20,6 +19,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from backend.app.schemas import YrdCompanyItem
+from backend.app.data.rag_store import RagStore
+from scripts.build_rag_index import validate_public_index
 
 SNAPSHOT = ROOT / "frontend/public/demo-snapshot.json"
 OUT_DIR = ROOT / "frontend/public/data-chunks"
@@ -28,7 +29,9 @@ OUT_DIR = ROOT / "frontend/public/data-chunks"
 def dump_compact(path: Path, payload) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-    path.write_text(text, encoding="utf-8")
+    content = text.encode("utf8")
+    if not path.exists() or path.read_bytes() != content:
+        path.write_bytes(content)
     return path.stat().st_size
 
 
@@ -69,9 +72,14 @@ def main() -> int:
     company_rows = [YrdCompanyItem.model_validate(row).model_dump(mode="json") for row in data["yrd_companies"]]
     if len({row["company_id"] for row in company_rows}) < 235:
         raise ValueError("Expected at least 235 unique internship companies.")
+    source = ROOT / "data" / "rag"
+    assets = {name: (source / name).read_bytes() for name in
+              ("rag_meta.json", "rag_bm25_index.json", "rag_vectors_i8.bin")}
+    validate_public_index(json.loads(assets["rag_meta.json"]), json.loads(assets["rag_bm25_index.json"]))
+    store = RagStore(source)
+    if not store.bm25 or not store.vectors:
+        raise ValueError("Incomplete or inconsistent RAG index")
     export_interview_opening(data)
-    if OUT_DIR.exists():
-        shutil.rmtree(OUT_DIR)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     sizes: dict[str, int] = {}
@@ -82,6 +90,10 @@ def main() -> int:
         "majors_catalog": strip_course_plans(data["majors_catalog"], data["major_plans"]),
     }
     sizes["bootstrap.json"] = dump_compact(OUT_DIR / "bootstrap.json", bootstrap)
+    (OUT_DIR / "rag").mkdir(exist_ok=True)
+    for name, content in assets.items():
+        (OUT_DIR / "rag" / name).write_bytes(content)
+        sizes[f"rag/{name}"] = len(content)
 
     plan_total = 0
     for major_id, plan in data["major_plans"].items():

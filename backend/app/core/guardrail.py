@@ -5,6 +5,12 @@ from threading import Lock
 from unicodedata import normalize
 from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
 
+INVISIBLE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
+
+
+def normalized_text(text: str) -> str:
+    return normalize("NFKC", INVISIBLE.sub("", text))
+
 PAY_MODIFIER = r"(?:约莫|大约|大概|大致|约为|约|将近|接近|左右|上下|[:=\s])"
 MONEY_START = r"[¥$￥\d零一二两三四五六七八九十百千万]"
 
@@ -24,6 +30,8 @@ COMMERCIAL_SALARY = re.compile(
     r"薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|基本|税前|税后|实习|总)薪"
     r"|授薪|带薪|工\s*资|薪金|薪俸|劳务报酬|劳动报酬|工资待遇|总包|年包|年终奖"
     rf"|(?:月|年|日)(?:收入|入账|入(?={PAY_MODIFIER}*{MONEY_START}))"
+    rf"|(?:每个?|一)?(?:月|年)\s*(?:能|可以|可)?\s*(?:拿到?|赚到?|收|挣到?){PAY_MODIFIER}*"
+    rf"{RATE_AMOUNT}\s*(?:[kw](?![a-z])|[千万元块]|人民币)"
     rf"|{DAILY_HOURLY_PAY}|{DAY_PAY_VERB}"
     rf"|(?:到手|税前|税后)(?={PAY_MODIFIER}*{MONEY_START})|\d+\s*薪"
     r"|\b(?:salar(?:y|ies)|wages?|payroll|pay\s*(?:grade|band|range|rate|scale|package)|base\s*pay|"
@@ -44,10 +52,10 @@ SALARY_TERMS = re.compile(
 )
 PHONE_SEPARATOR = r"[ \t().\-‐‑–\u200b\u200c\u200d]*"
 PHONE = re.compile(
-    rf"(?<![A-Za-z0-9])(?:(?:\+86|0086){PHONE_SEPARATOR})?1{PHONE_SEPARATOR}[3-9]"
-    rf"(?:{PHONE_SEPARATOR}[0-9]){{9}}(?![A-Za-z0-9])"
+    rf"(?<![A-Za-z0-9])(?:tel(?:ephone)?|mobile|phone)?(?:(?:\+86|0086){PHONE_SEPARATOR})?1{PHONE_SEPARATOR}[3-9]"
+    rf"(?:{PHONE_SEPARATOR}[0-9]){{9}}(?![A-Za-z0-9])", re.I
 )
-LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([0-9](?:[ \t\-‐‑–]*[0-9]){7,11})(?![ \t\-‐‑–]*[0-9])")
+LABELED_STUDENT_ID = re.compile(r"(学号(?:是|为)?\s*[:=]?\s*)([A-Za-z]{0,4}[0-9](?:[ \t\-‐‑–]*[0-9]){7,11})(?![ \t\-‐‑–]*[0-9])")
 STUDENT_ID = re.compile(r"(?<![A-Za-z0-9])[0-9]{8,12}(?![A-Za-z0-9])")
 SEPARATED_STUDENT_ID = re.compile(
     r"(?<![A-Za-z0-9-])\d{4}(?:(?P<separator>[-\s])\d{2,4}(?:(?P=separator)\d{2,4}){1,3}|[-\s]\d{4,8})(?![A-Za-z0-9-])"
@@ -169,7 +177,7 @@ class Guardrail:
     def filter_text(self, text: str, *, audit: bool = True, free_text: bool = True,
                     major_names=(), preserve_scholarship: bool = False, academic_field=None,
                     structured_names=(), statutory_cell: bool = False, advisor_aliases=()) -> tuple[str, bool]:
-        normalized = normalize("NFKC", text)
+        normalized = normalized_text(text)
         filtered = normalized
         student_ids = emails = names = 0
         if free_text:
@@ -273,7 +281,7 @@ class Guardrail:
 
         filtered = CLAUSE.sub(redact_salary, filtered)
         if not (phones or student_ids or emails or names or salaries):
-            return text, True
+            return INVISIBLE.sub("", text), True
         if audit:
             with self._lock:
                 self._counts.update(phone_blocked=phones, student_id_blocked=student_ids, email_blocked=emails,

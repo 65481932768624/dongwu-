@@ -74,7 +74,7 @@ def classify_frontend_module(mod: str) -> str:
         return "L5_UI"
     if mod.startswith("lib/state/") or mod in FRONTEND_STATE_MODULES:
         return "L4_STATE"
-    if mod in FRONTEND_ADAPTER_MODULES:
+    if mod in FRONTEND_ADAPTER_MODULES or mod.startswith("lib/adapter/"):
         return "L3_ADAPTER"
     if mod.startswith("lib/static/") or mod in FRONTEND_STATIC_MODULES:
         return "L2_STATIC"

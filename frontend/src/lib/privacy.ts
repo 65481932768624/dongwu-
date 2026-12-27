@@ -1,5 +1,8 @@
 import type { LabFilters } from "@/types/api";
 
+const stripInvisible = (text: string) => text.replace(/[\u200b-\u200f\u2060\ufeff]/g, "");
+export const normalizedText = (text: string) => stripInvisible(text).normalize("NFKC");
+
 export function sanitizeLabFilters(params: LabFilters): LabFilters {
   const clean = (value: string) => safeStudentText(redactActiveStudent(value));
   const cleanList = (values?: string[]) => values?.slice(0, 256).map((value) => clean(value).slice(0, 160));
@@ -15,6 +18,7 @@ export function sanitizeLabFilters(params: LabFilters): LabFilters {
 }
 
 export function safeText(value: string, preserveAid = false, statutoryCell = false) {
+  value = stripInvisible(value);
   const modifier = String.raw`(?:约莫|大约|大概|大致|约为|约|将近|接近|左右|上下|[:=\s])`;
   const moneyStart = String.raw`[¥$￥\d零一二两三四五六七八九十百千万]`;
   const dayOrHour = String.raw`(?:天|日|小时|钟头|时|h(?:ou)?rs?\b|hours?\b|days?\b)`;
@@ -22,7 +26,8 @@ export function safeText(value: string, preserveAid = false, statutoryCell = fal
   const rate = String.raw`(?<![a-z0-9])${rateAmount}\s*(?:人民币|元|块钱?|[kw千万元])?\s*[/／]\s*(?:${dayOrHour}|月|months?\b)|(?:日给|时给|日结|月结|每天|每日|每小时|按天给|按小时给|月给)\s*(?:给|发)?${modifier}*${rateAmount}\s*(?:元|块钱?|人民币|[kw千万元](?![a-z])|(?=$|[，。！？；,!?;）)]))|${rateAmount}\s*(?:元|块钱?|人民币)\s*(?:一|每)\s*(?:${dayOrHour}|个?月)|\b(?:day|daily|hourly|monthly)[ -]+(?:pay[ -]+)?rate\b|(?:日给|时给|日结|月结|按天给|按小时给|每天给|每小时给|每日给)\s*${modifier}*${rateAmount}`;
   const commercial = new RegExp(String.raw`薪[\s资酬水金俸级]{0,3}(?:资|酬|水|金|俸|级)|(?:月|年|日|周|时|起|底|实习|税前|税后|基本|总)薪|授薪|带薪|工\s*资|薪金|薪俸|总包|年包|年终奖|劳务报酬|劳动报酬|(?:月|年|日)(?:收入|入账|入(?=${modifier}*${moneyStart}))|${rate}|\d+\s*薪|\b(?:salar(?:y|ies)|wages?|payroll|compensation|remuneration|stipends?|earnings|base\s*pay|take[- ]home pay|pay\s*(?:grade|band|range|rate|scale|package)|paid\s+per)\b|(?:到手|税前|税后)(?=${modifier}*${moneyStart})`, "i");
   const commercialRateShorthand = String.raw`(?<![a-z0-9.])\d+(?:\.\d+)?${modifier}*(?:k|w)(?![a-z])${modifier}*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)|(?:每月|每年|按月|按年)${modifier}*\d+(?:\.\d+)?\s*(?:k|w)(?![a-z])|(?<![a-z0-9.])\d+(?:\.\d+)?\s*万\s*(?:[/／每]\s*(?:月|年)|annually|monthly)`;
-  const explicitPay = new RegExp(commercial.source + String.raw`|(?<![a-z0-9.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k(?![a-z0-9])|${commercialRateShorthand}`, "i");
+  const colloquial = String.raw`(?:每个?|一)?(?:月|年)\s*(?:能|可以|可)?\s*(?:拿到?|赚到?|收|挣到?)${modifier}*${rateAmount}\s*(?:[kw](?![a-z])|[千万元块]|人民币)`;
+  const explicitPay = new RegExp(commercial.source + String.raw`|${colloquial}|(?<![a-z0-9.])\d+(?:\.\d+)?\s*k\s*[-~～–—]\s*\d+(?:\.\d+)?\s*k(?![a-z0-9])|${commercialRateShorthand}`, "i");
   const restricted = new RegExp(explicitPay.source + String.raw`|\d+(?:\.\d+)?${modifier}*(?:k|w|千|万|元|人民币)${modifier}*(?:[/／每]月|[/／每]年|[/／每]小时|monthly|annually)`, "i");
   const periodicPay = /(?:\d[\d,.]*\s*(?:[kw千万元块]|人民币)+|[零一二两三四五六七八九十百千万]+[元块万])\s*(?:[/／每]\s*(?:月|年|小时)|monthly|annually)/i;
   const amount =
@@ -66,10 +71,11 @@ export function safeText(value: string, preserveAid = false, statutoryCell = fal
 }
 
 export function redactPhone(value: string) {
+  value = stripInvisible(value);
   const separator = "[ \\t().\\-‐‑–\\u200b\\u200c\\u200d]*";
   const phone = new RegExp(
-    `(?<![A-Za-z0-9])(?:(?:\\+86|0086)${separator})?1${separator}[3-9](?:${separator}[0-9]){9}(?![A-Za-z0-9])`,
-    "g"
+    `(?<![A-Za-z0-9])(?:tel(?:ephone)?|mobile|phone)?(?:(?:\\+86|0086)${separator})?1${separator}[3-9](?:${separator}[0-9]){9}(?![A-Za-z0-9])`,
+    "gi"
   );
   const normalized = value.replace(/[０-９＋（）．－　]/g, (character) => character.normalize("NFKC"));
   let result = "";
@@ -88,11 +94,12 @@ const standaloneName = new RegExp(String.raw`^(?:${commonSurname})[\u3400-\u9fff
 const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split(" "));
 
 export function isStandaloneStudentName(value: string, majorNames?: ReadonlySet<string>) {
-  const label = value.normalize("NFKC").trim().replace(/^[「『“"']+|[」』”"']+$/g, "").trim();
+  const label = normalizedText(value).trim().replace(/^[「『“"']+|[」』”"']+$/g, "").trim();
   return standaloneName.test(label) && !academicLabels.has(label) && !majorNames?.has(label);
 }
 
 export function safeStudentText(value: string, majorNames?: ReadonlySet<string>, preserveAid = false, statutoryCell = false, advisorAliases?: ReadonlySet<string>) {
+  value = stripInvisible(value);
   if (isStandaloneStudentName(value, majorNames) && !advisorAliases?.has(value.trim()) && !(advisorAliases && advisorTerms.has(value.trim()))) return "[已脱敏姓名]";
   const normalized = value.normalize("NFKC");
   const withoutContacts = normalized
@@ -100,7 +107,7 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>,
       /[A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}(?![A-Za-z0-9-])/g,
       "[已脱敏邮箱]"
     )
-    .replace(/(学号(?:是|为)?\s*[:=]?\s*)[0-9](?:[ \t\-‐‑–]*[0-9]){7,11}(?![ \t\-‐‑–]*[0-9])/g, "$1[已脱敏学号]");
+    .replace(/(学号(?:是|为)?\s*[:=]?\s*)[A-Za-z]{0,4}[0-9](?:[ \t\-‐‑–]*[0-9]){7,11}(?![ \t\-‐‑–]*[0-9])/g, "$1[已脱敏学号]");
   const cleaned = redactPhone(withoutContacts)
     .replace(/(?<![A-Za-z0-9-])\d{4}(?:([-\s])\d{2,4}(?:\1\d{2,4}){1,3}|[-\s]\d{4,8})(?![A-Za-z0-9-])/g, (candidate) => {
       const digits = candidate.replace(/\D/g, "").length;
@@ -187,6 +194,7 @@ export function setPrivateStudent(student: { student_id: string; name: string } 
 }
 
 export function redactActiveStudent(value: string) {
+  value = stripInvisible(value);
   if (!activeStudent) return value;
   const rawFields: Array<[string, string, boolean]> = [
     [activeStudent.student_id, "[已脱敏学号]", true],
@@ -196,7 +204,7 @@ export function redactActiveStudent(value: string) {
   const normalized = value.normalize("NFKC");
   let cleaned = normalized;
   for (const [field, label, isId] of fields) {
-    const trimmed = field.normalize("NFKC").trim();
+    const trimmed = normalizedText(field).trim();
     if (!trimmed) continue;
     const isAsciiToken = /^[A-Za-z0-9._-]+$/.test(trimmed);
     if (isId && isAsciiToken && trimmed.length < 2) continue;
@@ -205,6 +213,11 @@ export function redactActiveStudent(value: string) {
     cleaned = cleaned.replace(new RegExp(pattern, "giu"), label);
   }
   return cleaned === normalized ? value : cleaned;
+}
+
+export function cleanPayload<T>(payload: T): T {
+  return JSON.parse(JSON.stringify(payload, (_, value) =>
+    typeof value === "string" ? safeStudentText(redactActiveStudent(value), undefined, true) : value));
 }
 
 export function sanitizeCorrection(payload: CorrectionPayload, majorNames?: ReadonlySet<string>) {

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Copy, Cpu, Download, ExternalLink, Printer, Search } from "lucide-react";
 import type { AdvisorChatResponse, AdvisorInterviewResponse, SupplementResponseItem } from "@/types/api";
 import { advisorContext, advisorText, displayReply, downloadReport, printReport, profileLabel, profileMajor, reportMarkdown } from "@/lib/advisorPresentation";
-import { activeLlmMode, clearSessionLlmConfig, getEnvProxyUrl, loadSessionLlmConfig, saveSessionLlmConfig, type SessionLlmConfig } from "@/lib/llmClient";
+import { activeAgentMode, agentProxyUrl, localAgentUrl, loadSessionLlmConfig, saveSessionLlmConfig, type SessionLlmConfig } from "@/lib/llmClient";
+import { api } from "@/lib/api";
 import { safeSourceUrl } from "@/lib/privacy";
 import { grades, officialModels, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "@/types/navigation";
@@ -201,70 +202,72 @@ export function FilterableChoiceGroup({
   </div>;
 }
 
+const engines = {
+  cloud_proxy: "云端智能体代理", local_gguf: "本地自训东吴 3B", direct_api: "自定义 API", offline_hybrid: "离线混合检索",
+};
+type Engine = keyof typeof engines;
+
 export function LlmEngineBar() {
   const [config, setConfig] = useState<SessionLlmConfig>(() => loadSessionLlmConfig());
-  const [savedTip, setSavedTip] = useState("");
-  useEffect(() => { setConfig(loadSessionLlmConfig()); }, []);
-  const mode = activeLlmMode(config);
-  const envProxy = getEnvProxyUrl();
-  const statusLabel = mode === "proxy"
-    ? `云端赛事大模型代理 · ${config.model}`
-    : mode === "direct"
-      ? `会话大模型 RAG 增强 · ${config.model}`
-      : "内置精准混合检索引擎（零幻觉 · 零配置即用）";
-
-  function apply(next: SessionLlmConfig, tip: string) {
+  const [active,setActive] = useState<Engine>("offline_hybrid");
+  const [tip,setTip] = useState("");
+  const configVersion = useRef(0);
+  useEffect(() => {
+    const saved = loadSessionLlmConfig();
+    setConfig(saved);
+    const version = ++configVersion.current;
+    void api.agentStatus().then(status => {
+      if (version === configVersion.current) setActive(status.backend_mode === "cloud_api" ? "direct_api" : status.backend_mode);
+    }).catch(() => { if (version === configVersion.current) setActive(activeAgentMode(saved)); });
+    return () => { configVersion.current++; };
+  }, []);
+  const selected = config.agentMode ?? activeAgentMode(config);
+  function choose(mode: Engine) {
+    const next = { enabled:mode !== "offline_hybrid", agentMode:mode, model:mode === "local_gguf" ? "soopath-3b" : "deepseek-chat",
+      baseUrl:mode === "local_gguf" ? localAgentUrl : mode === "cloud_proxy" ? agentProxyUrl : "", apiKey:"" };
     setConfig(next);
-    saveSessionLlmConfig(next);
-    setSavedTip(tip);
-    window.setTimeout(() => setSavedTip(""), 2600);
+    setTip("");
+    if (!next.enabled) save(next);
   }
-
+  function save(next: SessionLlmConfig) {
+    const mode = activeAgentMode(next);
+    if (next.enabled && mode === "offline_hybrid") {
+      setTip("请核对地址和密钥。本地服务需使用环回地址，外部服务需使用 HTTPS。");
+      return;
+    }
+    configVersion.current++;
+    const stored = saveSessionLlmConfig(next);
+    setActive(mode);
+    setTip(!stored ? "当前会话仅内存生效（浏览器禁用了 sessionStorage）" : mode === "offline_hybrid" ? "已清除本页密钥，后续对话使用本地检索。" : "已保存，下轮生效。连接失败时自动使用离线资料。");
+  }
   return <details className="advisor-engine-bar studio-panel">
-    <summary>
-      <span className="flex items-center gap-2 font-medium"><Cpu size={15} className="text-dongwu" /> 推理引擎：{statusLabel}</span>
-      <span className="text-xs text-ink-muted">支持接入赛事 8 款大模型 / 自动降级</span>
-    </summary>
+    <summary><span className="engine-active"><Cpu size={15} /> {engines[active]}</span><span>切换对话引擎</span></summary>
     <div className="advisor-engine-body">
-      <p className="text-xs leading-6 text-ink-muted">
-        默认采用<strong>「混合检索 + 重排 + 苏大真实数据裁判」</strong>双底座（0 幻觉、任意电脑打开即用）。
-        如需体验真大模型深度润色，可部署免费 Cloudflare Worker 云端代理（见仓库 <code>deploy/llm-proxy/</code>），
-        或在下方临时填入 OpenAI 兼容接口（<strong>仅存当前浏览器会话内存，关闭页面自动销毁，绝不上传或写入代码</strong>）。
-      </p>
-      <div className="advisor-engine-grid">
-        <label className="text-xs font-medium">目标模型（大赛官方清单）
-          <select className="studio-input mt-1 w-full" value={config.model}
-            onChange={(event) => apply({ ...config, model: event.target.value }, "已切换模型")}>
-            {officialModels.map((m) => <option key={m} value={m}>{m}</option>)}
-            <option value="deepseek-chat">deepseek-chat</option>
-            <option value="qwen-plus">qwen-plus</option>
-            <option value="glm-4-flash">glm-4-flash</option>
-          </select>
-        </label>
-        <label className="text-xs font-medium">OpenAI 兼容接口地址（HTTPS，留空走云端代理）
-          <input className="studio-input mt-1 w-full" type="url" value={config.baseUrl}
-            placeholder={envProxy ? `已配置云端代理 (${envProxy})` : "例如 https://api.deepseek.com/v1"}
-            onChange={(event) => setConfig({ ...config, baseUrl: event.target.value })} />
-        </label>
-        <label className="text-xs font-medium">临时 API Key（仅存本页 sessionStorage）
-          <input className="studio-input mt-1 w-full" type="password" autoComplete="off" value={config.apiKey}
-            placeholder="可选；填后自动启用 RAG 增强综合"
-            onChange={(event) => setConfig({ ...config, apiKey: event.target.value })} />
-        </label>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="studio-primary" onClick={() => apply({ ...config, enabled: true }, "已启用大模型 RAG 增强（失败时自动回退本地精准引擎）")}>
-          启用并保存本页配置
-        </button>
-        <button type="button" className="studio-button" onClick={() => {
-          clearSessionLlmConfig();
-          const reset = { enabled: false, model: config.model, baseUrl: "", apiKey: "" };
-          setConfig(reset);
-          setSavedTip("已切回纯本地混合检索引擎并清除临时密钥");
-          window.setTimeout(() => setSavedTip(""), 2600);
-        }}>切回纯本地并清除密钥</button>
-        {savedTip && <span className="text-xs text-pine" role="status">{savedTip}</span>}
-      </div>
+      <div className="agent-choices" aria-label="对话引擎">{(Object.keys(engines) as Engine[]).map(mode =>
+        <button type="button" key={mode} aria-pressed={selected === mode} onClick={() => choose(mode)}>{engines[mode]}</button>)}</div>
+      <p className="text-xs leading-6 text-ink-muted">{selected === "offline_hybrid" ? "在浏览器内检索苏大资料，无需模型密钥。" :
+        selected === "local_gguf" ? "请先启动本机 Ollama 或 llama-server，填入已安装的模型名。" :
+        "启用后会将脱敏问题、近期对话和检索依据发往所选服务。配置仅保存在当前标签页的会话存储中。"}</p>
+      {selected !== "offline_hybrid" && <>
+        <div className="advisor-engine-grid">
+          {selected !== "cloud_proxy" && <label>模型名
+            <input className="studio-input mt-1 w-full" list="agent-models" value={config.model}
+              onChange={e => setConfig({ ...config, model:e.target.value })} />
+            <datalist id="agent-models">{[...officialModels,"deepseek-chat","qwen-plus","glm-4-flash","soopath-3b"].map(m => <option value={m} key={m} />)}</datalist>
+          </label>}
+          <label>{selected === "cloud_proxy" ? "已部署的 Agent 代理根地址或以 /v1/agent 结尾的地址" : "OpenAI 兼容接口地址"}
+            <input type="url" className="studio-input mt-1 w-full" value={config.baseUrl}
+              placeholder={selected === "local_gguf" ? localAgentUrl : "https://…/v1"}
+              onChange={e => setConfig({ ...config, baseUrl:e.target.value.trim() })} />
+          </label>
+          {selected === "direct_api" && <label>临时 API Key
+            <input type="password" autoComplete="off" className="studio-input mt-1 w-full" value={config.apiKey}
+              onChange={e => setConfig({ ...config, apiKey:e.target.value.trim() })} />
+          </label>}
+        </div>
+        <button className="studio-primary" type="button" onClick={() => save({ ...config, agentMode:selected, enabled:true })}>启用并保存本页配置</button>
+      </>}
+      {tip && <p role="status" className="text-xs">{tip}</p>}
     </div>
   </details>;
 }

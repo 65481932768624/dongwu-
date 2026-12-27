@@ -15,7 +15,10 @@ from backend.app.engines.advisor import policy_index
 from backend.app.engines.intent_nlu import discipline_skill_bucket, understand_query
 from backend.app.llm.guardrail import Guardrail
 from backend.app.main import create_app
-from test_v4_full_platform import NODE_SETUP
+if __package__:
+    from .test_v4_full_platform import NODE_SETUP
+else:
+    from test_v4_full_platform import NODE_SETUP
 
 
 ROOT = Path(__file__).resolve().parents[1]

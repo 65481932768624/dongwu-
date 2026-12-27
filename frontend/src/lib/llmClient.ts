@@ -1,18 +1,47 @@
 "use client";
 
 import type { AdvisorChatResponse, AdvisorInterviewResponse } from "@/types/api";
+import { cleanPayload } from "./privacy";
 import { advisorText, profileMajor } from "./advisorPresentation";
 import { grades, officialModels, type Profile } from "./core/profileConstants";
 
 export interface SessionLlmConfig {
+  agentMode?: "cloud_proxy" | "local_gguf" | "direct_api" | "offline_hybrid";
   enabled: boolean;
   model: string;
   baseUrl: string;
   apiKey: string;
 }
 
+let memoryConfig: SessionLlmConfig | undefined;
+let configController = new AbortController();
+export const configSignal = () => configController.signal;
+export const explicitOffline = () => loadSessionLlmConfig().agentMode === "offline_hybrid";
+
 const SESSION_KEY = "soopath-llm-session-config";
 const ENV_PROXY_URL = (process.env.NEXT_PUBLIC_LLM_PROXY_URL || "").trim().replace(/\/$/, "");
+export const agentProxyUrl = (process.env.NEXT_PUBLIC_AGENT_PROXY_URL || "").trim().replace(/\/$/, "");
+export const localAgentUrl = "http://127.0.0.1:11434/v1";
+
+export function validEndpoint(value: string, localOnly = false) {
+  try {
+    const url = new URL(value);
+    if (!/^https?:\/\/(?:\[::1\]|[a-z0-9.-]+)(?::\d{1,5})?(?:\/[^\s\\?#]*)?$/i.test(value) || url.port === "0") return false;
+    const local = /^(?:https?):\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/i.test(value);
+    return !url.username && !url.password && !url.hash && !url.search && (!localOnly || local)
+      && (url.protocol === "https:" || local && url.protocol === "http:");
+  } catch { return false; }
+}
+
+export function activeAgentMode(c = loadSessionLlmConfig()): NonNullable<SessionLlmConfig["agentMode"]> {
+  if (!c.enabled || c.agentMode === "offline_hybrid") return "offline_hybrid";
+  if (c.agentMode === "local_gguf") return validEndpoint(c.baseUrl || localAgentUrl, true) ? "local_gguf" : "offline_hybrid";
+  if (c.agentMode === "direct_api" || !c.agentMode && c.baseUrl)
+    return c.apiKey && validEndpoint(c.baseUrl) ? "direct_api" : "offline_hybrid";
+  const root = (c.baseUrl || agentProxyUrl).replace(/\/$/, "");
+  return (!c.agentMode || c.agentMode === "cloud_proxy") && validEndpoint(root)
+    && (root === agentProxyUrl || /\/v1\/agent$/.test(root)) ? "cloud_proxy" : "offline_hybrid";
+}
 
 export function getEnvProxyUrl(): string {
   return ENV_PROXY_URL;
@@ -20,17 +49,19 @@ export function getEnvProxyUrl(): string {
 
 export function loadSessionLlmConfig(): SessionLlmConfig {
   const defaults: SessionLlmConfig = {
-    enabled: Boolean(ENV_PROXY_URL),
+    enabled: Boolean(agentProxyUrl),
     model: officialModels[1] ?? "DeepSeek-v4.1-flash-1017",
     baseUrl: "",
     apiKey: "",
   };
   if (typeof window === "undefined") return defaults;
+  if (memoryConfig) return { ...memoryConfig };
   try {
     const raw = window.sessionStorage.getItem(SESSION_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<SessionLlmConfig>;
     return {
+      agentMode: parsed.agentMode,
       enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : defaults.enabled,
       model: typeof parsed.model === "string" && parsed.model.trim() ? parsed.model.trim() : defaults.model,
       baseUrl: typeof parsed.baseUrl === "string" ? parsed.baseUrl.trim() : "",
@@ -41,12 +72,22 @@ export function loadSessionLlmConfig(): SessionLlmConfig {
   }
 }
 
-export function saveSessionLlmConfig(config: SessionLlmConfig) {
-  if (typeof window === "undefined") return;
+function updateConfig(config: SessionLlmConfig | undefined) {
+  memoryConfig = config && { ...config };
+  configController.abort();
+  configController = new AbortController();
+}
+
+export function saveSessionLlmConfig(config: SessionLlmConfig): boolean {
+  if (typeof window === "undefined") return false;
+  updateConfig(config);
   try {
     window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(config));
+    return true;
   } catch {
-    // Ignore restricted sessionStorage environments.
+    // Avoid reviving an older key on refresh if storage is full but removal still works.
+    try { window.sessionStorage.removeItem(SESSION_KEY); } catch { /* restricted storage */ }
+    return false;
   }
 }
 
@@ -54,15 +95,17 @@ export function clearSessionLlmConfig() {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.removeItem(SESSION_KEY);
+    updateConfig(undefined);
   } catch {
-    // Ignore restricted sessionStorage environments.
+    updateConfig({ enabled:false, agentMode:"offline_hybrid", model:"", baseUrl:"", apiKey:"" });
   }
 }
 
 export function activeLlmMode(config = loadSessionLlmConfig()): "proxy" | "direct" | "offline" {
-  if (!config.enabled) return "offline";
-  if (config.baseUrl && config.apiKey && /^https:\/\//i.test(config.baseUrl)) return "direct";
-  if (ENV_PROXY_URL && /^https:\/\//i.test(ENV_PROXY_URL)) return "proxy";
+  if (!config.enabled || config.agentMode === "cloud_proxy") return "offline";
+  if (config.agentMode === "local_gguf" || config.agentMode === "offline_hybrid") return "offline";
+  if (config.baseUrl && config.apiKey && validEndpoint(config.baseUrl)) return "direct";
+  if (!config.agentMode && ENV_PROXY_URL && validEndpoint(ENV_PROXY_URL)) return "proxy";
   return "offline";
 }
 
@@ -118,8 +161,12 @@ async function callLlmEndpoint(
   mode: "proxy" | "direct",
   config: SessionLlmConfig,
   messages: Array<{ role: "system" | "user"; content: string }>,
+  signal?: AbortSignal,
 ): Promise<{ content: string; model: string } | null> {
+  if (explicitOffline()) return null;
+  messages = cleanPayload(messages);
   const controller = new AbortController();
+  const combined = AbortSignal.any([controller.signal, configSignal(), ...(signal ? [signal] : [])]);
   const timer = window.setTimeout(() => controller.abort(), 14000);
   try {
     if (mode === "proxy") {
@@ -127,7 +174,7 @@ async function callLlmEndpoint(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model: config.model, messages }),
-        signal: controller.signal,
+        signal: combined,
       });
       if (!res.ok) return null;
       const data = (await res.json()) as { content?: string; model?: string };
@@ -147,7 +194,7 @@ async function callLlmEndpoint(
         temperature: 0.3,
         max_tokens: 900,
       }),
-      signal: controller.signal,
+      signal: combined,
     });
     if (!res.ok) return null;
     const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
@@ -165,6 +212,7 @@ export async function enhanceReplyWithLlm<T extends AdvisorChatResponse>(
   question: string,
   base: T,
   profile: Profile,
+  signal?: AbortSignal,
 ): Promise<T> {
   const config = loadSessionLlmConfig();
   const mode = activeLlmMode(config);
@@ -175,7 +223,7 @@ export async function enhanceReplyWithLlm<T extends AdvisorChatResponse>(
   const res = await callLlmEndpoint(mode, config, [
     { role: "system", content: SYSTEM_PROMPT },
     { role: "user", content: `【学生问题/访谈需求】\n${safeQuestion}\n\n【已核实苏大知识库证据】\n${evidence}\n\n【确定性底座摘要（仅供参考，可重组润色）】\n${advisorText(base.reply).slice(0, 600)}` },
-  ]);
+  ], signal);
   if (!res) return base;
 
   const cleanedReply = advisorText(res.content);

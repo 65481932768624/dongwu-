@@ -25,6 +25,8 @@ import type {
 
 import { completeExperiences, experienceError } from "./experienceValidation";
 import { staticDemoApi } from "./staticDemo";
+import { agentClient, agentStatus, type AgentStatus } from "./adapter/agentClient";
+import { explicitOffline, configSignal } from "./llmClient";
 import { sanitizeLabFilters } from "./privacy";
 
 const USE_STATIC = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
@@ -106,6 +108,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  agentTurn: (payload: import("@/types/api").AgentTurnRequest, signal?: AbortSignal) =>
+    agentClient(payload, USE_STATIC || explicitOffline() ? undefined :
+      (clean, abort) => request<import("@/types/api").AgentTurnResponse>("/advisor/agent-turn", {
+        method: "POST", body: JSON.stringify(clean), signal: abort,
+      }), signal),
+  agentStatus: () => agentStatus(USE_STATIC ? undefined : () => request<AgentStatus>("/advisor/agent-status")),
   prefetchIdle: (majorId: string) => {
     if (USE_STATIC) staticDemoApi.prefetchIdle(majorId);
   },
@@ -254,16 +262,19 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  advisorInterview: (payload: AdvisorInterviewRequest = {}) =>
-    USE_STATIC ? staticDemoApi.advisorInterview(payload)
-      : request<AdvisorInterviewResponse>("/advisor/interview", { method: "POST", body: JSON.stringify(payload) }),
+  advisorInterview: (payload: AdvisorInterviewRequest = {}, signal?: AbortSignal) =>
+    USE_STATIC || explicitOffline() ? staticDemoApi.advisorInterview(payload)
+      : request<AdvisorInterviewResponse>("/advisor/interview", {
+          method: "POST", body: JSON.stringify(payload),
+          signal: AbortSignal.any([configSignal(), AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
+        }),
 
-  advisorChat: (payload: AdvisorChatRequest) =>
-    USE_STATIC
+  advisorChat: (payload: AdvisorChatRequest, signal?: AbortSignal) =>
+    USE_STATIC || explicitOffline()
       ? staticDemoApi.advisorChat(payload)
       : request<AdvisorChatResponse>("/advisor/chat", {
-          method: "POST",
-          body: JSON.stringify(payload),
+          method: "POST", body: JSON.stringify(payload),
+          signal: AbortSignal.any([configSignal(), AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
         }),
 
   submitCorrection: async (payload: {

@@ -56,6 +56,7 @@ export function understandQuery(message: string, data: AdvisorCatalog, majorId =
   const hits: [string, Synonym][] = [];
   for (const [phrase, entry] of Object.entries(taxonomy?.colloquial_synonyms ?? {}).sort((a, b) => b[0].length - a[0].length)) {
     const trigger = searchKey(phrase);
+    if (["绩点", "gpa"].includes(trigger) && /怎么算|如何算|计算|换算|折算|算法|公式/.test(text)) continue;
     const useOriginal = entry.intent === "negative" || patterns.some(([tab, pattern]) => tab === "financial_aid" && pattern.test(entry.canonical));
     let matched = false;
     for (const occurrence of Array.from((useOriginal ? text : positive).matchAll(termPattern(trigger, "g")))) {

@@ -295,7 +295,7 @@ export function WorkspaceShell() {
         <JiangnanSidebarCrest />
       </aside>}
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
-        <ConversationalHubView key={profileSession.current} profileSession={profileSession}
+        <ConversationalHubView key={profileSession.current} profileSession={profileSession} defaultMode="chat" agentEnabled
           profile={profile} active={!counselor && view === "chat"} prompt={prompt}
           onOpen={openResource} onProfile={saveProfile} onPersona={syncPersona} onReading={setReadingAdvice}
           interviewLabel="6 步深度诊断访谈" onDiagnosis={completeDiagnosis} />

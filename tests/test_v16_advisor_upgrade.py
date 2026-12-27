@@ -9,7 +9,10 @@ from fastapi.testclient import TestClient
 from backend.app.config import Settings
 from backend.app.engines.intent_nlu import stated_major, weekly_budget
 from backend.app.main import create_app
-from test_v4_full_platform import NODE_SETUP
+if __package__:
+    from .test_v4_full_platform import NODE_SETUP
+else:
+    from test_v4_full_platform import NODE_SETUP
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = {"grade": 2, "major_id": "cs_2025"}

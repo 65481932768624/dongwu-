@@ -5,7 +5,7 @@ from unicodedata import normalize
 from .core.guardrail import (
     ACADEMIC_AID, COMMERCIAL_CONTEXT, DATE_OR_YEAR_RANGE, EMAIL, EXPLICIT_PAY, LABELED_STUDENT_ID,
     NAME_REDACTION, PHONE, SALARY_REDACTION,
-    SEPARATED_STUDENT_ID, STUDENT_ID, Guardrail, verified_lab_email,
+    SEPARATED_STUDENT_ID, STUDENT_ID, Guardrail, normalized_text, verified_lab_email,
 )
 
 STRUCTURAL_FIELDS = frozenset({
@@ -145,7 +145,7 @@ def catalog_privacy_issues(value, *, major_names=None, preserve_scholarship=Fals
                 yield from scan(child, f"{location}[{index}]", field, (*path, index),
                                 item if "comparison_table" in path else row)
         elif isinstance(item, str) or type(item) is int:
-            text = normalize("NFKC", str(item))
+            text = normalized_text(str(item))
             if SALARY_REDACTION in text or "[已脱敏" in text:
                 yield location, "PRIVACY", "发现已脱敏占位内容"
             if EMAIL.search(text):

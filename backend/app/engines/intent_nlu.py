@@ -266,6 +266,9 @@ def understand_query(message: str, data: DataSnapshot, *, major_id: str | None =
     synonyms = sorted(taxonomy.get("colloquial_synonyms", {}).items(), key=lambda pair: -len(pair[0]))
     for phrase, entry in synonyms:
         trigger = key(phrase)
+        # A grade calculation is an academic question, not an achievement signal.
+        if trigger in {"绩点", "gpa"} and re.search(r"怎么算|如何算|计算|换算|折算|算法|公式", text):
+            continue
         # Explicit aid needs and negative phrases still expand on the original text.
         haystack = text if entry["intent"] == "negative" or re.search(POLICY_PATTERNS["financial_aid"], key(entry["canonical"])) else masked
         matched = False
