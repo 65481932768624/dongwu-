@@ -1,0 +1,45 @@
+component: scf
+name: soopath-agent
+app: soopath
+stage: prod
+inputs:
+  name: soopath-agent-proxy
+  region: ap-shanghai
+  type: event
+  src: ./.bundle
+  runtime: Nodejs20.19
+  handler: index.main_handler
+  timeout: 15
+  memorySize: 512
+  installDependency: false
+  environment:
+    variables:
+      LLM_BASE_URL: ${env:LLM_BASE_URL}
+      LLM_API_KEY: ${env:LLM_API_KEY}
+      DEFAULT_MODEL: ${env:DEFAULT_MODEL}
+      LOCK_MODEL: "1"
+      ALLOWED_ORIGIN: "https://65481932768624.github.io"
+      # 无 Origin 的服务端调用和旧版 POST / 默认禁用。仅在受控入口后按需改为 "1"。
+      ALLOW_ORIGINLESS_REQUESTS: "0"
+      ENABLE_LEGACY_CHAT: "0"
+      RATE_LIMIT_PER_MIN: "24"
+      HEALTH_RATE_LIMIT_PER_MIN: "6"
+      DAILY_MAX_REQUESTS: "600"
+      DAILY_MAX_EST_TOKENS: "600000"
+      # 先执行 ../budget.sql，多实例共用同一主库和令牌。仅单实例联调时可同时移除这两行。
+      BUDGET_DB_URL: ${env:BUDGET_DB_URL}
+      BUDGET_DB_TOKEN: ${env:BUDGET_DB_TOKEN}
+      # EXTRA_ALLOWED_MODELS: ${env:EXTRA_ALLOWED_MODELS}
+      # EMBED_BASE_URL: ${env:EMBED_BASE_URL}
+      # EMBED_MODEL: BAAI/bge-small-zh-v1.5
+      # EMBED_API_KEY: ${env:EMBED_API_KEY}
+  # 旧 apigw 触发器已下线。函数 URL 使用兼容 API 网关响应集成的事件格式。
+  events:
+    # 匿名函数 URL 用于联调。公网生产入口应启用网关鉴权、WAF 分路径限频和并发上限，禁止绕过网关直连。
+    - http:
+        parameters:
+          netConfig:
+            enableIntranet: false
+            enableExtranet: true
+          qualifier: $DEFAULT
+          authType: NONE

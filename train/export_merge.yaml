@@ -1,0 +1,10 @@
+# For a winning SimPO adapter change adapter_name_or_path and use a separate export_dir.
+model_name_or_path: Qwen/Qwen2.5-3B-Instruct
+adapter_name_or_path: E:/soopath_models/sft
+template: qwen
+finetuning_type: lora
+infer_dtype: bfloat16
+export_dir: E:/soopath_models/merged
+export_size: 2
+export_device: cpu
+export_legacy_format: false

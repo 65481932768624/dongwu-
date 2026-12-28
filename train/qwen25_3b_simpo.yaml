@@ -1,0 +1,36 @@
+# Continue the SFT adapter in a separate output directory.
+# 仅当同一套 300 题评测实测优于 SFT 才替换交付，否则保留 SFT 权重。
+model_name_or_path: Qwen/Qwen2.5-3B-Instruct
+adapter_name_or_path: E:/soopath_models/sft
+template: qwen
+stage: dpo
+do_train: true
+pref_loss: simpo
+simpo_gamma: 0.5
+pref_beta: 2.0
+finetuning_type: lora
+quantization_bit: 4
+quantization_method: bnb
+quantization_type: nf4
+double_quantization: true
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target: all
+bf16: true
+flash_attn: disabled
+enable_liger_kernel: false
+dataset_dir: train
+dataset: soopath_simpo_train_exact
+cutoff_len: 1536
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 16
+gradient_checkpointing: true
+learning_rate: 5.0e-6
+num_train_epochs: 1.0
+optim: paged_adamw_8bit
+seed: 42
+output_dir: E:/soopath_models/simpo
+logging_steps: 5
+save_strategy: epoch
+report_to: none

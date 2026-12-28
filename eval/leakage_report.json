@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "mode": "release",
+  "eval_size": 300,
+  "splits": {
+    "train": {
+      "samples": 3600,
+      "valid": 3600,
+      "slices": {
+        "A_tool_planning": 1368,
+        "B_clarify": 612,
+        "D_guardrail_refusal": 360,
+        "C_synthesis_tradeoff": 1260
+      },
+      "counterfactual": 315,
+      "questions": 3821,
+      "overlapping_questions": 0,
+      "short_question_matches": 0,
+      "overlap_13gram_rate": 0.0,
+      "max_cosine_similarity": 0.5303782361425635
+    },
+    "val": {
+      "samples": 300,
+      "valid": 300,
+      "slices": {
+        "C_synthesis_tradeoff": 105,
+        "A_tool_planning": 114,
+        "B_clarify": 51,
+        "D_guardrail_refusal": 30
+      },
+      "counterfactual": 27,
+      "questions": 320,
+      "overlapping_questions": 0,
+      "short_question_matches": 0,
+      "overlap_13gram_rate": 0.0,
+      "max_cosine_similarity": 0.50511787722998
+    },
+    "calib": {
+      "samples": 160,
+      "stages": [
+        "plan",
+        "synthesize"
+      ],
+      "questions": 167,
+      "overlapping_questions": 0,
+      "short_question_matches": 0,
+      "overlap_13gram_rate": 0.0,
+      "max_cosine_similarity": 0.4835188970309589
+    },
+    "simpo": {
+      "samples": 800,
+      "valid": 800,
+      "questions": 20475,
+      "overlapping_questions": 0,
+      "short_question_matches": 0,
+      "overlap_13gram_rate": 0.0,
+      "max_cosine_similarity": 0.6781265443834821
+    }
+  },
+  "violations": [],
+  "entity_holdout": {
+    "catalog": 2048,
+    "reserved": 307,
+    "reserved_ratio": 0.14990234375,
+    "train": 1730,
+    "val": 307,
+    "observed_cold_catalog_ratio": 0.14990234375,
+    "observed_val_ratio": 0.15071183112420225,
+    "overlap": 0
+  }
+}

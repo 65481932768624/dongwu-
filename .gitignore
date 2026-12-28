@@ -29,3 +29,8 @@ backend/corrections_log.jsonl
 backend/runtime/
 frontend/tsconfig.tsbuildinfo
 frontend/next-env.d.ts
+
+# Reproducible training data and individual benchmark runs
+train/generated/*.jsonl
+train/generated/*.txt
+eval/results/*.json

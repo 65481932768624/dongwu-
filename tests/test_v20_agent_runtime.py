@@ -524,7 +524,7 @@ const cfg = require("./src/lib/llmClient");
 const {agentClient} = require("./src/lib/adapter/agentClient");
 const source = fs.readFileSync("../deploy/llm-proxy/cloudflare-worker.js","utf8");
 const worker = (await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"))).default;
-const env = {LLM_BASE_URL:"https://upstream.test/v1",LLM_API_KEY:"stub",ALLOWED_ORIGIN:"https://site.test"};
+const env = {LLM_BASE_URL:"https://upstream.test/v1",LLM_API_KEY:"stub",ALLOWED_ORIGIN:"https://65481932768624.github.io"};
 const request = (path,body,origin=env.ALLOWED_ORIGIN) => new Request("https://worker.test"+path,{
   headers:{Origin:origin},method:"POST",body:JSON.stringify(body)});
 const sent = [], upstream = [];
@@ -538,10 +538,14 @@ global.fetch = async (url,opt={})=>{
   }
   sent.push([url,body]);
   response = JSON.stringify(url.endsWith("/plan") ?
-    {action:"call_tools",calls:[{name:"search_labs_hybrid",arguments:{query:"Agent"}}]} : {reply:"核对 [E1]"});
+    {action:"call_tools",calls:[{name:"search_labs_hybrid",arguments:{query:"Agent"}}]} :
+    {reply:"核对 [E1]",decision_tradeoffs:[]});
   return worker.fetch(request(new URL(url).pathname,body),env);
 };
 const legacy = {messages:[{role:"user",content:"旧接口"}]};
+assert.equal((await worker.fetch(request("/",legacy),env)).status,403);
+assert.equal(upstream.length,0);
+env.ENABLE_LEGACY_CHAT = "1";
 assert.equal((await worker.fetch(request("/",legacy,"https://bad.test"),env)).status,403);
 assert.equal((await (await worker.fetch(request("/",legacy),env)).json()).content,response);
 assert.equal((await worker.fetch(request("/v1/agent/plan",legacy),env)).status,400);

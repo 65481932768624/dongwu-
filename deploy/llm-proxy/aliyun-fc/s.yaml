@@ -1,0 +1,44 @@
+edition: 3.0.0
+name: soopath-agent
+access: default
+resources:
+  proxy:
+    component: fc3
+    props:
+      region: cn-shanghai
+      functionName: soopath-agent-proxy
+      runtime: nodejs20
+      code: ./.bundle
+      handler: index.handler
+      timeout: 15
+      memorySize: 512
+      cpu: 0.5
+      internetAccess: true
+      environmentVariables:
+        LLM_BASE_URL: ${env('LLM_BASE_URL')}
+        LLM_API_KEY: ${env('LLM_API_KEY')}
+        DEFAULT_MODEL: ${env('DEFAULT_MODEL')}
+        LOCK_MODEL: "1"
+        ALLOWED_ORIGIN: "https://65481932768624.github.io"
+        # 无 Origin 的服务端调用和旧版 POST / 默认禁用。仅在受控入口后按需改为 "1"。
+        ALLOW_ORIGINLESS_REQUESTS: "0"
+        ENABLE_LEGACY_CHAT: "0"
+        RATE_LIMIT_PER_MIN: "24"
+        HEALTH_RATE_LIMIT_PER_MIN: "6"
+        DAILY_MAX_REQUESTS: "600"
+        DAILY_MAX_EST_TOKENS: "600000"
+        # 先执行 ../budget.sql，多实例共用同一主库和令牌。仅单实例联调时可同时移除这两行。
+        BUDGET_DB_URL: ${env('BUDGET_DB_URL')}
+        BUDGET_DB_TOKEN: ${env('BUDGET_DB_TOKEN')}
+        # EXTRA_ALLOWED_MODELS: ${env('EXTRA_ALLOWED_MODELS')}
+        # EMBED_BASE_URL: ${env('EMBED_BASE_URL')}
+        # EMBED_MODEL: BAAI/bge-small-zh-v1.5
+        # EMBED_API_KEY: ${env('EMBED_API_KEY')}
+      triggers:
+        # 匿名触发器用于联调。公网生产入口应启用网关鉴权、WAF 分路径限频和并发上限，禁止绕过网关直连。
+        - triggerName: public-https
+          triggerType: http
+          triggerConfig:
+            authType: anonymous
+            disableURLInternet: false
+            methods: [GET, POST, OPTIONS]
