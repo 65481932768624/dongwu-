@@ -22,6 +22,11 @@ class SessionMemoryState(BaseModel):
     weekly_hours: str = Field(default="", max_length=40)
     academic_pace: str = Field(default="", max_length=60)
     special_concerns: list[str] = Field(default_factory=list, max_length=12)
+    active_topic: str = ""
+    active_goals: list[str] = Field(default_factory=list)
+    active_interests: list[str] = Field(default_factory=list)
+    last_shown_entities: list[dict] = Field(default_factory=list, max_length=8)
+    weekly_hours_num: int | None = Field(default=None, strict=True, ge=1, le=84)
     asked_slots: list[str] = Field(default_factory=list, max_length=3)
     skipped_slots: list[str] = Field(default_factory=list, max_length=3)
     clarify_rounds_used: int = Field(default=0, ge=0, le=3)
@@ -65,7 +70,7 @@ class ToolTraceStep(BaseModel):
 class GroundingIssue(BaseModel):
     code: Literal[
         "FABRICATED_EMAIL", "UNGROUNDED_ADVISOR", "INVENTED_ADVISOR",
-        "UNGROUNDED_ENTITY", "UNVERIFIED_NUMBER", "INVALID_CITATION", "COMPLIANCE_REDACTED",
+        "UNGROUNDED_ENTITY", "UNVERIFIED_POLICY", "UNVERIFIED_NUMBER", "INVALID_CITATION", "COMPLIANCE_REDACTED",
     ]
     severity: Literal["minor", "major", "critical"]
     span: str = Field(max_length=120)

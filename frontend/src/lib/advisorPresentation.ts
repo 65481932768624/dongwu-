@@ -1,4 +1,4 @@
-import type { AdvisorChatResponse, AdvisorIntake, AdvisorInterviewResponse } from "@/types/api";
+import type { AdvisorChatResponse, AdvisorIntake, AdvisorInterviewResponse, GoalType, SessionMemoryState } from "@/types/api";
 import opening from "./interviewOpening.json";
 import { redactActiveStudent, safeSourceUrl, safeStudentText } from "./privacy";
 import { goalLabels, grades, type Profile } from "./core/profileConstants";
@@ -38,15 +38,40 @@ export function advisorContext(profile: Profile) {
   return advisorText(lines.join("\n")).slice(0, 6000);
 }
 
-// Preserve visible card order even when the short reply only names the leading result.
+// Entity IDs travel separately in session memory.
 export function assistantHistory(answer: AdvisorChatResponse) {
-  const titles = [
-    ...(answer.recommended_directions ?? []).map((row) => row.name),
-    ...(answer.recommended_outlets ?? []).map((row) => row.title),
-    ...(answer.recommended_labs ?? []).map((row) => row.lab_name),
-    ...(answer.recommended_competitions ?? []).map((row) => row.name),
+  return advisorText(answer.reply.replace(/\s+/g, " ").trim()).slice(0, 260);
+}
+
+export function reportMemory(report: AdvisorInterviewResponse): SessionMemoryState {
+  const p = report.intake;
+  // Match the citation order of interview_evidence() on the server.
+  const groups = [
+    report.recommended_directions?.map(r=>["direction",r.direction_id,r.name]),
+    report.recommended_labs?.map(r=>["lab",r.lab_id,r.lab_name]),
+    report.recommended_outlets?.map(r=>["outlet",r.outlet_id,r.title]),
+    report.recommended_competitions?.map(r=>["competition",r.comp_id,r.name]),
+    report.policy_cards?.map((r,i)=>["policy","report_policy_"+i,r.title]),
   ];
-  return advisorText([...titles.map((name) => "「" + name + "」"), answer.reply].join("\n")).slice(0, 6000);
+  const shown: NonNullable<SessionMemoryState["last_shown_entities"]> = [];
+  for (let i=0; i<8; i++) for (const group of groups) {
+    const item = group?.[i];
+    if (!item || shown.length >= 8) continue;
+    const [entity_type,entity_id,title] = item;
+    shown.push({eid:"E"+(shown.length+1),entity_type,entity_id,title});
+  }
+  const hours = Array.from((p.extra_notes || "").matchAll(/(?:每周|一周|周末|^)(?:只|能|可|有|投入|大约|约|腾出|安排|\s)*(\d{1,2})\s*(?:个?小时|h)(?!以上|以内)/gi)).at(-1)?.[1]
+    ?? p.weekly_hours?.match(/^\s*(\d+)\s*(?:小时|h)$/i)?.[1];
+  const exactHours = Number(hours) >= 1 && Number(hours) <= 84 ? Number(hours) : null;
+  const goals = p.primary_goals.filter((g): g is GoalType => Object.hasOwn(goalLabels,g));
+  const interests = p.interest_areas.slice(0,16);
+  return {
+    major_id:p.major_id || "", grade:p.grade, goals, active_goals:goals, interests, active_interests:interests,
+    known_skills:p.known_skills?.slice(0,24) ?? [], excluded_preferences:p.excluded_preferences?.slice(0,12) ?? [],
+    weekly_hours:exactHours ? exactHours+"小时" : p.weekly_hours?.slice(0,40) || "", weekly_hours_num:exactHours,
+    academic_pace:p.academic_pace?.slice(0,60) || "", special_concerns:p.special_concerns?.slice(0,12) ?? [],
+    last_shown_entities:shown, clarify_rounds_used:0, asked_slots:[], skipped_slots:[],
+  };
 }
 
 export function displayReply(answer: AdvisorChatResponse) {

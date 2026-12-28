@@ -70,7 +70,7 @@ ACADEMIC_CLASSMATE_SUFFIX = re.compile(
 CLASSMATE_INSTRUCTION = re.compile(r"同学\s*[:=]\s*(?:聚焦|掌握|在虚拟机)")
 COMMON_SURNAME = r"欧阳|司马|上官|诸葛|[赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜谢邹苏潘葛范彭鲁韦马苗方俞任袁柳唐罗薛贺倪汤滕殷傅余顾孟黄萧尹姚邵汪毛戴宋庞熊纪舒屈项祝董梁杜阮蓝闵席季麻强贾路江童颜郭梅盛林刁钟徐邱高夏蔡田胡霍万卢莫经房解丁邓洪包左石崔龚程邢裴陆翁荀于惠甄曲封储靳段富巫乌焦巴弓牧山车侯宁甘文温庄阎谭廖易龙曾谌覃赖肖叶白米岳关康仇涂艾单翟牟冉欧]"
 STANDALONE_NAME = re.compile(rf"(?:{COMMON_SURNAME})[\u3400-\u9fff]{{1,2}}")
-ACADEMIC_LABELS = frozenset("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split())
+ACADEMIC_LABELS = frozenset("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法 金融".split())
 ADVISOR_NAME = re.compile(
     rf"(^|[,。;、!?\n][ \t]*)((?:{COMMON_SURNAME})[\u3400-\u9fff]{{1,2}})"
     r"(?=[ \t]*(?:[,。;、!?\n]|学号|手机|电话|邮箱|\[已脱敏|1[3-9]\d{9}|$))"
@@ -102,7 +102,10 @@ INTRO_NAME = re.compile(
 )
 MAJOR_SUFFIX = re.compile(r"(?:学|工程|技术|科学|管理|设计|教育|医学|艺术|专业)$")
 PRIVATE_URL_KEY = re.compile(r"email|mail|phone|mobile|tel|student.?id|name|token|secret|password|session|credential|auth|学号|姓名|邮箱|手机", re.I)
-CLAUSE = re.compile(r"(?:\d,\d|[^,，。！？!?；;\r\n])+|[。！？!?\r\n]")
+CLAUSE = re.compile(r"(?:\d,\d|[^,，。！？!?；;\r\n])+|[。！？!?；;\r\n]")
+POLICY_JOIN = re.compile(
+    r"(?:和|以及|另外)\s*(?=(?:请问|想问|苏大|苏州大学|国家|励志|学校|校内|学院|的)*"
+    r"(?:内部|关系|推免|保研|保送|政策|奖学金|助学金|国奖|资助|校赛|竞赛))")
 AMOUNT = re.compile(
     r"(?:[¥$]\s*\d[\d,.]*|\d[\d,.]*\s*(?:[kw](?![a-z])|[千万元块]|人民币|rmb\b|usd\b)"
     r"|[零一二两三四五六七八九十百千万]+\s*[元块万](?!别|不要|不能|不可))",
@@ -252,17 +255,19 @@ class Guardrail:
         salaries = 0
         previous_pay_context = False
 
-        def redact_salary(match: re.Match[str]) -> str:
+        def redact_pay_clause(part: str, first: bool) -> str:
             nonlocal salaries, previous_pay_context
-            part = match[0]
             if part in "。！？!?\r\n":
                 previous_pay_context = False
+                return part
+            # Semicolons and whitespace alone do not settle an outstanding pay amount.
+            if part in "；;" or not part.strip():
                 return part
             detached_pay = previous_pay_context and bool(LEADING_AMOUNT.match(part.lstrip()))
             commercial = EXPLICIT_PAY.search(part) or COMMERCIAL_CONTEXT.search(part) or detached_pay
             # Structured aid fields may open with the canonical amount without repeating the label.
             official_amount = preserve_scholarship and (
-                (match.start() == 0 and OFFICIAL_STANDALONE_AMOUNT.fullmatch(part))
+                (first and OFFICIAL_STANDALONE_AMOUNT.fullmatch(part))
                 or (statutory_cell and STATUTORY_ANNUAL_AMOUNT.search(part))
             )
             aid_label = (ACADEMIC_AID if preserve_scholarship else LEGACY_ACADEMIC_AID).search(part)
@@ -279,6 +284,16 @@ class Guardrail:
                 return SALARY_REDACTION
             return part
 
+        def redact_salary(match: re.Match[str]) -> str:
+            part = match[0]
+            # Split only a pay clause, leaving other policy conjunctions intact.
+            if join := POLICY_JOIN.search(part):
+                prefix = part[:join.start()]
+                if EXPLICIT_PAY.search(prefix) or PAY_CONTEXT.search(prefix) or (
+                        previous_pay_context and LEADING_AMOUNT.match(prefix.lstrip())):
+                    return redact_pay_clause(prefix, match.start() == 0) + ";" + redact_pay_clause(part[join.end():], False)
+            return redact_pay_clause(part, match.start() == 0)
+
         filtered = CLAUSE.sub(redact_salary, filtered)
         if not (phones or student_ids or emails or names or salaries):
             return INVISIBLE.sub("", text), True
@@ -290,6 +305,8 @@ class Guardrail:
 
     def filter_fields(self, value, *, major_names=(), advisor_aliases=(), _field=None):
         """Clean a validated request or response tree and report whether any value changed."""
+        if _field == "weekly_hours_num" and value is not None:
+            return (value, True) if type(value) is int and 1 <= value <= 84 else (None, False)
         if isinstance(value, str):
             return self.filter_text(value, major_names=major_names, advisor_aliases=advisor_aliases, academic_field=_field)
         if isinstance(value, list):

@@ -72,6 +72,19 @@ export function WorkspaceShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mac, setMac] = useState(false);
   const [listOpen, setListOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const measure = () => {
+      const sticky = getComputedStyle(header).position === "sticky";
+      document.documentElement.style.setProperty("--workspace-top-height", (sticky ? header.offsetHeight : 0) + "px");
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
   const [advisorOpen, setAdvisorOpen] = useState(false);
   const [readingAdvice, setReadingAdvice] = useState(false);
   const [navigationVersion, setNavigationVersion] = useState(0);
@@ -241,7 +254,7 @@ export function WorkspaceShell() {
     <BookmarkContext.Provider value={{ bookmarks, onToggleBookmark: toggleBookmark }}>
     <PrintStudyPlan {...studyPlan} />
     <a className="skip-link" href="#workspace-main">跳到主工作区</a>
-    <header className="workspace-top">
+    <header className="workspace-top" ref={headerRef}>
       <JiangnanMotionLayer />
       <div className="brand-lockup"><DongwuSeal size={38} />
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -250,6 +263,7 @@ export function WorkspaceShell() {
         </div>
       </div>
       <div className="top-tools">
+        <span id="advisor-pet-dock" />
         {!counselor && <button type="button" className="studio-button whitespace-nowrap" aria-haspopup="dialog"
           aria-expanded={Boolean(tourOpen)} onClick={() => setTourOpen(true)}><Compass size={16} className="text-dongwu" /> 探索指南</button>}
         <button type="button" className="studio-button whitespace-nowrap" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
@@ -331,9 +345,10 @@ export function WorkspaceShell() {
       </main>
     </div>
     {!counselor && <ExploreSpotlightTour targetRef={exploreGroupsRef} open={tourOpen} onDismiss={dismissTour}
+      onAdvisor={interview => { setPrompt({text:"",interview}); navigate("chat"); }}
       onCourses={() => navigate("courses")} />}
     <CommandSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openSearchResult} />
-    <DongwuMascotPet reading={readingAdvice} onNavigate={(nextView: View | "companies") => {
+    <DongwuMascotPet reading={readingAdvice || !counselor && view === "chat"} onNavigate={(nextView: View | "companies") => {
       setCounselor(false);
       if (nextView === "companies") openResource({ view: "companies", id: "" });
       else navigate(nextView);

@@ -1,5 +1,6 @@
 import type { GroundingAudit, GroundingIssue } from "@/types/api";
 import { normalizedText as norm, redactActiveStudent, safeStudentText } from "../privacy";
+import { guaranteeClaims } from "./policyClaims";
 
 export interface EvidenceItem {
   eid: string; title: string; snippet: string; source_url: string; entity_id: string; entity_type: string;
@@ -35,6 +36,14 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
   const sources = norm(evidence.map(e => e.title + " " + e.snippet).join("\n"));
   const allowed = new Set(sources.match(numeric)?.map(digits));
   const emails: string[] = [];
+  const claims = guaranteeClaims(text);
+  if (claims.length) {
+    const verified = new Set(evidence.flatMap(e => guaranteeClaims(e.snippet)));
+    if (claims.some(claim => !verified.has(claim))) {
+      issue("UNVERIFIED_POLICY", "major", "改用本轮已核实的政策依据");
+      text = "";
+    }
+  }
   let reply = norm(text).replace(/[\ue000\ue001]/g, "")
     .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, mail => {
       if (/@suda\.edu\.cn$/i.test(mail) && evidence.some(e => e.entity_type === "lab" && e.public_email?.toLowerCase() === mail.toLowerCase()))
@@ -57,6 +66,11 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
       issue("INVENTED_ADVISOR", "major", "改用目录证据");
       return "校内教师";
     })
+    .replace(/[\u3400-\u9fffA-Za-z·]{2,48}有限公司/g, name => {
+      if (sources.match(/[\u3400-\u9fffA-Za-z·]{2,48}有限公司/g)?.some(company=>name.endsWith(company))) return name;
+      issue("UNGROUNDED_ENTITY", "major", "改用已核实的企业名称");
+      return "相关企业";
+    })
     .replace(index.pattern, name => {
       if (index.names.has(name)) {
         if (evidence.some(e => e.advisor_name === name)) return name;
@@ -67,9 +81,10 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
       issue("UNGROUNDED_ENTITY", "minor", "移除未引证条目");
       return "相关方向";
     })
-    .replace(/([\u3400-\u9fff]{2,4}?)(副教授|教授|老师|导师|课题组)/g, (match, name: string) => {
+    .replace(/([\u3400-\u9fff]{2,4}?)(副教授|教授|老师|导师|课题组)/g, (match, name: string, role: string) => {
+      if (role === "课题组" && evidence.some(e => e.entity_type === "lab" && e.title.includes(name))) return match;
       if (sources.includes(match) || evidence.some(e => e.advisor_name && name.endsWith(e.advisor_name)) ||
-          /(?:专业|辅导员|任课|学院|指导|联系|授课|相关|目标|对口|咨询|匹配|科研|推荐|校内|的)$/.test(name)) return match;
+          /(?:专业|辅导员|任课|学院|指导|联系|授课|相关|目标|对口|咨询|匹配|科研|推荐|校内|苏大|已核验|未核验|核验|的)$/.test(name)) return match;
       issue("INVENTED_ADVISOR", "major", "改用目录证据");
       return "校内教师";
     })

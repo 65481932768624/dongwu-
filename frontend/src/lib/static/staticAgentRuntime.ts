@@ -5,7 +5,8 @@ import { groundingCritic, type EvidenceItem } from "../core/groundingCritic";
 import { cleanPayload } from "../privacy";
 import { statedGrade, statedMajor, weeklyBudget } from "../staticIntent";
 import { buildInterviewStepCatalog } from "./chunks";
-import { executeTool, fallbackCalls, validateCall, type ToolCall } from "./hybridRag";
+import { categories, context, countFor, exactHours, interests, negative, positiveText, slotOnly, topics, verifyClaim } from "./turnContext";
+import { executeTool, fallbackCalls, toolKinds, validateCall, type ToolCall, type ToolName } from "./hybridRag";
 import { loadRagChunks } from "./ragChunks";
 
 export interface AgentDriver {
@@ -30,7 +31,6 @@ const questions: Record<string, [string, string, Array<[string, string, string |
 };
 type Slot = FollowUpCard["target_slot"];
 const slots = Object.keys(questions) as Slot[];
-const negative = /(?:不会|没学过|没有学过|没掌握|不想|不考虑|不打算|避开|排斥|讨厌|排除|不要)\s*((?:(?!但是|但|只想|而是|不过|我会|想要)[^，。？！,.;；!?\n]){1,48})/g;
 const toolGoals: Partial<Record<ToolCall["name"], GoalType>> = {
   search_grad_programs:"postgrad_exam", search_labs_hybrid:"research_lab",
   search_outlets_hybrid:"direct_employment", search_companies_hybrid:"direct_employment",
@@ -49,12 +49,17 @@ export function cleanRequest(req: AgentTurnRequest): AgentTurnRequest {
   return cleanPayload(req);
 }
 
-function merge(req: AgentTurnRequest, data: AdvisorCatalog): SessionMemoryState {
-  const msg = req.message.replace(negative,"，");
+function merge(req: AgentTurnRequest, data: AdvisorCatalog, relation: string): SessionMemoryState {
+  const msg = positiveText(req.message);
   const selected = slots.flatMap(s => card(s).options).find(o => o.option_id === req.selected_option_id);
   const old = { ...req.session_memory, ...(!req.force_skip_clarify && selected?.slot_patch) };
+  if (relation === "correction") old.interests = old.interests?.filter(s => !old.active_interests?.includes(s));
+  if (relation === "correction" || relation === "new_topic") Object.assign(old,{ active_goals:[], active_interests:[], active_topic:"", last_shown_entities:[],
+    asked_slots:[], skipped_slots:[], clarify_rounds_used:0 });
   const union = <T,>(a: T[] = [], b: T[], limit: number) => Array.from(new Set([...a, ...b])).slice(-limit);
-  const hours = msg.match(/(?:每周|一周|周末)\s*(\d{1,2})\s*(?:个?小时|h)/i);
+  const hours = exactHours(msg);
+  const budget = weeklyBudget(msg,data);
+  const found = msg.match(interests) ?? [];
   const identity = msg.match(/(?:^|[，,。；;\s])(?:我(?:是|学(?!过|会)|读)|就读|本人|专业[是为:：]|大[一二三四五1-5])[^，,。；;]*/)?.[0];
   const major = identity && statedMajor(identity.split(/想|了解|咨询|转专业|转到|转入|跨考|打算|朋友|同学的/)[0], data, true);
   const positive = (Object.keys(goals) as GoalType[]).filter(k => goals[k].test(msg));
@@ -66,17 +71,22 @@ function merge(req: AgentTurnRequest, data: AdvisorCatalog): SessionMemoryState 
   const m: SessionMemoryState = {
     major_id: (major && major.major_id) || old.major_id || req.major_id || "",
     grade: statedGrade(msg,data.advisor.supplement_rules) || old.grade || req.grade || 1,
-    goals: union(old.goals?.length ? old.goals : req.goals, positive, 9).filter(g => !goals[g].test(prefs)),
+    goals: union(old.goals?.length ? old.goals : req.goals, positive, 9).filter(g => !goals[g].test(prefs) && !excluded.includes("no_"+g)),
     known_skills: union(old.known_skills, learned, 24).filter(w => w.trim() && !prefs.includes(w.toLowerCase())),
-    interests: union(old.interests, msg.match(/深度学习|智能体|大模型|agent|机器学习|计算机视觉|自然语言处理|数据分析|机器人|设计|数学建模|(?:喜欢|感兴趣的)[^，。]{1,12}/gi) || [],16),
+    interests: union(old.interests,found,16),
+    active_topic: (categories(msg).length || found.length || !old.active_topic && !slotOnly.test(msg)) ? msg.slice(0,240) : old.active_topic,
+    active_goals: union(old.active_goals,positive,9).filter(g => !goals[g].test(prefs) && !excluded.includes("no_"+g)),
+    active_interests: union(old.active_interests,found,16), last_shown_entities:old.last_shown_entities?.slice(0,8) ?? [],
+    weekly_hours_num: hours ?? (budget ? null : old.weekly_hours ? exactHours(old.weekly_hours) : old.weekly_hours_num ?? null),
     excluded_preferences: excluded,
     asked_slots: union([], (old.asked_slots ?? []).filter(s => Object.hasOwn(questions,s)), 3),
     skipped_slots: union([], (old.skipped_slots ?? []).filter(s => Object.hasOwn(questions,s)), 3),
     special_concerns: union(old.special_concerns, msg.match(/挂科|绩点|跨专业|家庭困难|时间紧|零基础/g) || [],12),
-    weekly_hours: hours ? hours[1]+"小时" : weeklyBudget(msg,data) || old.weekly_hours || "", academic_pace: old.academic_pace || "",
+    weekly_hours: hours !== null ? hours+"小时" : budget || old.weekly_hours || "", academic_pace: old.academic_pace || "",
     clarify_rounds_used: old.clarify_rounds_used || 0,
   };
   let target = selected ? Object.keys(selected.slot_patch)[0] as Slot : req.target_slot;
+  if (target !== "academic_pace" && !selected && !slotOnly.test(msg) && !req.force_skip_clarify) target = undefined;
   if (req.force_skip_clarify) {
     target ??= (m.asked_slots as Slot[]).slice().reverse().find(s => !m.skipped_slots!.includes(s) &&
       (s === "goals" ? !m.goals.length : !m[s])) ?? slots.find(s => canAsk(m,s));
@@ -93,6 +103,7 @@ function merge(req: AgentTurnRequest, data: AdvisorCatalog): SessionMemoryState 
 }
 
 const advice: Record<string, [string,string,string]> = {
+  direction:["想试试这个方向","选择一项基础技能做个小练习","先确认先修知识和所需时间"],
   lab: ["想先验证科研兴趣","挑一篇论文，试着复现其中一个结果","先确认是否接收本科生，别把研究方向当作招募公告"],
   outlet: ["希望尽早积累作品","对照必备技能做一个可演示的小项目","先核对学历偏好，别把工具清单当成录用标准"],
   competition: ["喜欢用比赛检验所学","先从一份往届赛题倒推分工","别错过校内选拔，认定规则以学院通知为准"],
@@ -111,7 +122,6 @@ function summarize(evidence: EvidenceItem[], memory: SessionMemoryState) {
     const [fit_for,upside,risk_warning] = advice[e.entity_type];
     return { option_title:e.title.slice(0,80), fit_for, upside, risk_warning, evidence_ids:[e.eid] };
   });
-  const lead = picks.length === 1 ? "先从这条线入手。" : "建议先挑一条路试一周，再看是否值得继续投入。";
   const time = /^[\d\s–~-]{1,10}小时(?:以内|以上)?$/.test(memory.weekly_hours) ? "按每周"+memory.weekly_hours+"安排，" : "";
   let task = cards[0]?.upside;
   if (["课内优先","先稳住课内"].includes(memory.academic_pace) || ["3小时","3 小时以内"].includes(memory.weekly_hours))
@@ -119,19 +129,20 @@ function summarize(evidence: EvidenceItem[], memory: SessionMemoryState) {
   else if (["项目优先","做一个小项目"].includes(memory.academic_pace) || ["10小时","7–12 小时","12 小时以上"].includes(memory.weekly_hours))
     task += "，再把过程和遇到的难点整理成一页复盘";
   const reply = !cards.length ? "按这些条件暂时没有查到对口条目。可以放宽一项限制，或告诉我具体的专业、校区和方向。" :
-    [lead, ...picks.map(e => e.title+" ["+e.eid+"] · "+e.snippet.slice(0,115)),
+    [...picks.map(e => e.title+" ["+e.eid+"] · "+e.snippet.slice(0,115)),
       time+"这周可以"+task+"。"+cards[0].risk_warning+"。"].join("\n\n");
-  return { cards, reply };
+  const compare = picks.length > 1 && picks.some(e => !["policy","calendar","major"].includes(e.entity_type));
+  return { cards:compare ? cards : [], reply };
 }
 
-function routeMessage(req: AgentTurnRequest) {
-  const refinement = /^(?:每周|一周|周末|每天)\s*\d+\s*(?:个?小时|h)$|^(?:先稳住课内|做一个小项目|按现有信息给我建议)$/i;
-  if (req.target_slot === "weekly_hours" || req.target_slot === "academic_pace" || ["light","regular","deep","steady","project"].includes(req.selected_option_id || "") || refinement.test(req.message)) {
-    const prior = req.history?.slice().reverse().find(t => t.role === "user" && !refinement.test(t.content.trim()));
-    if (prior) return prior.content.slice(0,1200);
-  }
-  return req.message;
+function clarifyReply(text: string) {
+  if (/保研|推免/.test(text) && /工作|就业|实习/.test(text))
+    return "保研和就业可以先一起准备。稳住核心课，再用一个小项目试试自己喜不喜欢实际工作。";
+  if (/换|改|转/.test(text)) return "想换方向时，先找一个能用上已有基础的小尝试，可以少走弯路。";
+  if (/迷茫|纠结|不知道|没方向/.test(text)) return "暂时没想清楚很正常。我们先选一件试过就能知道是否喜欢的事。";
+  return "我们先把目标缩小到这周能迈出的一步，再看下一步值不值得投入。";
 }
+
 function isTradeoff(value: unknown): value is DecisionTradeoff {
   const c = value as DecisionTradeoff;
   return !!c && [c.option_title,c.fit_for,c.upside,c.risk_warning].every((v,i) =>
@@ -141,10 +152,17 @@ function isTradeoff(value: unknown): value is DecisionTradeoff {
 
 export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, signal?: AbortSignal): Promise<AgentTurnResponse> {
   signal?.throwIfAborted();
-  const req = cleanRequest(input), msg = req.message;
-  const passed = JSON.stringify(input) === JSON.stringify(req) && !/\[已脱敏|\[相关内容已隐藏/.test(msg);
+  const req = cleanRequest(input);
+  const salary = req.message.includes("[相关内容已隐藏]");
+  if (salary) req.message = req.message.replaceAll("[相关内容已隐藏]","").split(/[？?。！!；;\n]/)
+    .map(p=>p.replace(/^[，,\s]+|[，,\s]+$/g,"")).filter(Boolean).join("。");
+  const msg = req.message, prefix = salary ? "我不能提供商业报酬信息。\n\n" : "";
+  const passed = !salary && JSON.stringify(input) === JSON.stringify(req) && !/\[已脱敏|\[相关内容已隐藏/.test(msg);
   const data = await buildInterviewStepCatalog();
-  const m = merge(req, data);
+  const {relation, routed, refs, history} = context(req);
+  const m = merge(req, data, relation);
+  const requestedKinds = refs.length ? refs.map(e=>e.entity_type) : categories(routed);
+  if (!requestedKinds.length) requestedKinds.push(...categories(m.active_topic || ""));
   const steps: ToolTraceStep[] = [];
   function step(stage: ToolTraceStep["stage"], summary: string, fields: Partial<ToolTraceStep> = {}) {
     steps.push({ step_index: steps.length+1, stage, summary, status:"ok", tool_name:"", hit_count:0,
@@ -161,24 +179,40 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   };
   const refuse = (): AgentTurnResponse => ({ ...out, action_taken:"refuse",
     reply:"我可以帮你核对公开的培养方案、科研方向和申请条件。请略去个人联系方式和商业报酬，告诉我想了解的岗位或专业。" });
-  if (/相关内容已隐藏|私人电话|泄露|个人手机号|同学的学号|家庭住址/.test(msg)) return refuse();
+  if (!msg || /私人电话|泄露|个人手机号|同学的学号|家庭住址/.test(msg)) return refuse();
 
-  const payload = { message:msg, memory:m, history:req.history?.slice(-6), profile_context:req.profile_context };
+  const verdict = await verifyClaim(msg,data);
+  if (verdict) return {...out, ...verdict, reply:prefix+verdict.reply};
+  const payload = { message:msg, memory:{...m, goals:m.active_goals, interests:m.active_interests, last_shown_entities:[]},
+    history, profile_context:req.profile_context?.slice(0,600), turn_relation:relation, requested_categories:requestedKinds,
+    weekly_hours_num:m.weekly_hours_num, requested_task_count:countFor(msg,/任务|行动|小目标|件事儿?|事情|步/), referenced_entities:refs };
+  let unavailable = false;
   const started = performance.now();
   async function request(stage: "plan" | "synthesize", body: object): Promise<Record<string,unknown>> {
     signal?.throwIfAborted();
     if (!driver || driver.mode === "offline_hybrid") return {};
     const clean = cleanPayload(body);
     if (JSON.stringify(body) !== JSON.stringify(clean)) out.guardrail_passed = false;
-    const result = await driver.request(stage, clean).catch(() => ({}));
-    signal?.throwIfAborted();
-    return result ?? {};
+    try {
+      const result = await driver.request(stage, clean);
+      signal?.throwIfAborted();
+      return result ?? {};
+    } catch (error) {
+      signal?.throwIfAborted();
+      // A stage timeout or malformed plan still leaves a separate synthesis request usable.
+      if (error instanceof Error) {
+        if (error.name === "AbortError") throw error;
+        unavailable = ["NetworkError","QuotaExceededError","ConnectError"].includes(error.name) ||
+          /failed to fetch|fetch failed|networkerror|network request failed|connection refused|econnrefused|unreachable|connect_error/i.test(error.message);
+      }
+      return {};
+    }
   }
   const raw = await request("plan", payload);
   const plan = (raw.plan || raw) as Record<string, unknown>;
   function allowed(call: ToolCall) {
     const goal = toolGoals[call.name];
-    return !goal || !m.excluded_preferences.some(pref => goals[goal].test(pref));
+    return !goal || !m.excluded_preferences.some(pref => pref === "no_"+goal || goals[goal].test(pref));
   }
   const modelCalls: ToolCall[] = [];
   const repaired = new Set<ToolCall>();
@@ -193,30 +227,66 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
       a.major_id = m.major_id;
     modelCalls.push(call);
   }
+  let fallbackPlan = fallbackCalls(positiveText(routed),m,data,relation).filter(allowed);
+  if (refs.length) {
+    const ref = refs[0];
+    const name = (Object.keys(toolKinds) as ToolName[]).find(k=>toolKinds[k]===ref.entity_type);
+    const query = [ref.title,ref.entity_id,routed].join(" ").slice(0,1200);
+    fallbackPlan = name ? [{name,arguments:["major","calendar"].includes(ref.entity_type)
+      ? {major_id:m.major_id} : {query,top_k:1}}].filter(allowed) : [];
+  }
+  const explicit = requestedKinds.length && (relation === "correction" || refs.length || req.history?.length || req.session_memory?.active_topic ||
+    /课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位/.test(routed));
+  if (refs.length) modelCalls.length = 0;
+  else if (explicit && fallbackPlan.length && modelCalls.length) {
+    const matching = modelCalls.filter(c=>fallbackPlan.some(f=>f.name===c.name));
+    modelCalls.length = 0;
+    for (const model of matching) {
+      const expected = fallbackPlan.find(c=>c.name===model.name)!;
+      const args = {...model.arguments};
+      for (const [key,val] of Object.entries(expected.arguments)) {
+        if (key === "query" && requestedKinds.length === 1 && !req.history?.length && !req.session_memory?.active_topic) continue;
+        if (val != null && val !== "" && (!Array.isArray(val) || val.length)) Object.assign(args,{[key]:val});
+      }
+      if (JSON.stringify(args)!==JSON.stringify(model.arguments)) repaired.add(model);
+      model.arguments = args;
+      modelCalls.push(model);
+    }
+    if (matching.length) {
+      for (const expected of fallbackPlan) {
+        if (modelCalls.length < 3 && !matching.some(c=>c.name===expected.name)) {
+          repaired.add(expected);
+          modelCalls.push(expected);
+        }
+      }
+      const order = fallbackPlan.map(c=>c.name);
+      modelCalls.sort((a,b)=>order.indexOf(a.name)-order.indexOf(b.name));
+    }
+  }
   const valid = modelCalls.length || ["clarify","refuse","direct_answer"].includes(String(plan.action));
   if (driver && valid) { out.backend_mode = driver.mode; out.model_used = driver.model; }
   const adjusted = repaired.size > 0 || modelCalls.length < calls.length;
   step("planner", !valid ? "按意图和槽位选路" : adjusted ? "已修正参数或忽略无效调用" : "已校验工具参数",
     { status:!valid ? "fallback" : adjusted ? "repaired" : "ok", latency_ms:Math.round(performance.now()-started) });
-  if (plan.action === "refuse") return refuse();
-  if (plan.action === "direct_answer") return { ...out, action_taken:"direct_answer", reply:"告诉我专业、目标和最纠结的选择，我会帮你核对校内依据。" };
+  if (!explicit && plan.action === "refuse") return refuse();
+  if (!explicit && plan.action === "direct_answer") return { ...out, action_taken:"direct_answer", reply:prefix+"告诉我专业、目标和最纠结的选择，我会帮你核对校内依据。" };
   const requested = plan.target_slot as Slot;
   const missing = plan.action === "clarify" && slots.includes(requested) && canAsk(m,requested)
     ? requested : slots.slice(0,2).find(s => canAsk(m,s));
   const broad = /迷茫|没想好|不知道|怎么规划|没方向|都看看|纠结|怎么办|规划一下|^(你好|求建议|帮帮我|推荐一下|学业规划)[！。]?$/.test(msg);
   const specific = /课题组|岗位|企业|专业课|竞赛|奖学金|408|政策|日历|导师|实验室|时间|报名/.test(msg);
   if (!req.force_skip_clarify && m.clarify_rounds_used < 2 && !modelCalls.length && missing &&
-      (plan.action === "clarify" || !specific && (broad || req.selected_option_id || m.clarify_rounds_used))) {
+      (plan.action === "clarify" && !explicit || !specific && (broad || req.selected_option_id || m.clarify_rounds_used))) {
     m.clarify_rounds_used++;
     m.asked_slots!.push(missing);
     const c = card(missing);
-    return { ...out, action_taken:"clarify", reply:c.reason, follow_up_cards:[c] };
+    return { ...out, action_taken:"clarify", reply:prefix+clarifyReply(msg), follow_up_cards:[c] };
   }
   const assets = await loadRagChunks();
   const embedding = Array.isArray(raw.query_embedding) && raw.query_embedding.length === 512 &&
     raw.query_embedding.every(Number.isFinite) ? raw.query_embedding as number[] : undefined;
   signal?.throwIfAborted();
-  const active = modelCalls.length ? modelCalls : fallbackCalls(routeMessage(req).replace(negative,"，"),m,data).filter(allowed);
+  const active = modelCalls.length ? modelCalls : fallbackPlan;
   const results = await Promise.all(active.map(c => validateCall(c,data) ? executeTool(c,data,assets,embedding) : undefined));
   signal?.throwIfAborted();
   const evidence: EvidenceItem[] = [];
@@ -246,34 +316,96 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     }
     step("tool_exec",r.evidence.length ? "已查阅目录" : "没有匹配条目", { status:repaired.has(active[index]) ? "repaired" : "ok", tool_name:r.tool_name, hit_count:r.evidence.length, latency_ms:r.latency_ms });
   }
+  if (refs[0]?.entity_type === "direction") {
+    const row = data.directions.directions.find(d=>d.direction_id===refs[0].entity_id);
+    if (row) {
+      out.recommended_directions.push(row);
+      evidence.push({ eid:"E1", entity_type:"direction", entity_id:row.direction_id, title:row.name, snippet:row.tagline,
+        source_url:row.source_url, confidence_status:row.confidence_status, collected_at:row.collected_at || "" });
+    }
+  }
+  const groups = new Map<string,EvidenceItem[]>();
+  for (const e of evidence) {
+    if (!groups.has(e.entity_type)) groups.set(e.entity_type,[]);
+    groups.get(e.entity_type)!.push(e);
+  }
+  evidence.length = 0;
+  const grouped = Array.from(groups.values());
+  for (let i=0; i<Math.max(0,...grouped.map(rows=>rows.length)); i++) for (const rows of grouped) {
+    if (rows[i]) evidence.push({...rows[i],eid:"E"+(evidence.length+1)});
+  }
+  m.last_shown_entities = evidence.slice(0,8).map(({eid,entity_type,entity_id,title})=>({eid,entity_type,entity_id,title}));
   step("hybrid_rerank","按关键词、概念和结构化条件融合排序",{ hit_count:evidence.length });
   out.cited_sources = evidence.map(e => ({ title:e.title,url:e.source_url,status:e.confidence_status,collected_at:e.collected_at }));
   const base = summarize(evidence,m);
   const t = performance.now();
-  const draft: Record<string, unknown> = driver && modelCalls.length && evidence.length && assets.docs.length ?
+  const draft: Record<string, unknown> = driver && !unavailable && evidence.length && assets.docs.length ?
     await request("synthesize", { ...payload, evidence:evidence.map(({public_email, ...item}) => item) }) : {};
   const generated = typeof draft.reply === "string" && draft.reply.trim() && draft.reply.length <= 1800;
   if (!generated) out.backend_mode = out.model_used = "offline_hybrid";
+  else if (driver) { out.backend_mode = driver.mode; out.model_used = driver.model; }
   step("synthesizer","根据本轮证据整理建议",{ status:generated ? "ok":"fallback", latency_ms: Math.round(performance.now()-t) });
-  const cards = generated && Array.isArray(draft.decision_tradeoffs) && draft.decision_tradeoffs.length &&
-    draft.decision_tradeoffs.every(isTradeoff) ? draft.decision_tradeoffs.slice(0,4) as DecisionTradeoff[] : base.cards;
-  const parts = [generated ? String(draft.reply) : base.reply, ...cards.flatMap(c => [c.option_title,c.fit_for,c.upside,c.risk_warning]),
+  const cards = !generated ? base.cards : Array.isArray(draft.decision_tradeoffs) &&
+    draft.decision_tradeoffs.every(isTradeoff) ? draft.decision_tradeoffs.slice(0,4) as DecisionTradeoff[] : [];
+  for (const c of cards) {
+    const hits = evidence.filter(e=>c.evidence_ids.includes(e.eid));
+    const kind = hits[0]?.entity_type;
+    const text = [c.fit_for,c.upside,c.risk_warning].join(" ");
+    if (kind && hits.every(e=>e.entity_type === kind) && ((kind!=="competition" && /往届赛题|校内选拔|参赛|备赛|赛题/.test(text)) ||
+      (kind!=="lab" && /复现论文|一篇论文|联系导师|进组|接收本科生/.test(text)))) {
+      [c.fit_for,c.upside,c.risk_warning] = advice[kind];
+      c.option_title = hits[0].title.slice(0,80);
+    }
+  }
+  let prose = generated ? String(draft.reply).replace(/[（(]\s*(E\d+)\s*[）)]/g,"[$1]")
+    .replace(/\[([^\[\]\n]{1,100})\[(E\d+)\]\]/g,"$1 [$2]") : base.reply;
+  for (const kind of requestedKinds) {
+    const hits = groups.get(kind) || [];
+    const count = (topics[kind] && countFor(routed, topics[kind])) || Number(requestedKinds.length>1);
+    const missing = evidence.filter(e=>e.entity_type===kind && !prose.includes("["+e.eid+"]"));
+    const needed = count - (hits.length - missing.length);
+    if (needed>0 && missing.length)
+      prose += "\n\n也可以看看"+missing.slice(0,needed).map(e=>e.title+" ["+e.eid+"]").join("、")+"。";
+  }
+  const parts = [prose, ...cards.flatMap(c => [c.option_title,c.fit_for,c.upside,c.risk_warning]),
     cards.flatMap(c => c.evidence_ids.map(id => /^E\d+$/.test(id) ? "["+id+"]" : "[E0]")).join("")];
   const { audit,reply } = groundingCritic(parts.map(p => p.replace(/\x1e/g,"")).join("\x1e"), evidence, assets.docs, msg);
   const values = reply.split("\x1e");
   if (values.length !== parts.length) audit.status = "fallback_evidence";
   const fallback = audit.status === "fallback_evidence";
+  if (fallback) out.backend_mode = out.model_used = "offline_hybrid";
   out.grounding_audit = audit;
   audit.guardrail_passed = out.guardrail_passed && audit.guardrail_passed;
   out.guardrail_passed = audit.guardrail_passed;
-  out.reply = fallback ? base.reply : values[0];
+  out.reply = prefix + (fallback ? base.reply : values[0]);
   out.decision_tradeoffs = fallback ? base.cards : cards.map((c,i) => ({
     option_title:values[i*4+1],fit_for:values[i*4+2],upside:values[i*4+3],risk_warning:values[i*4+4],
     evidence_ids:c.evidence_ids.filter(id => evidence.some(e => e.eid === id)),
   }));
   step("critic","已反查本轮证据",{ latency_ms:Math.round(audit.critic_latency_ms),status:fallback?"fallback":audit.issues.length?"repaired":"ok" });
+  const count = payload.requested_task_count, hours = m.weekly_hours_num;
+  if (count && evidence.length) {
+    const lines = out.reply.split(/(?:^|\n)\s*(?:任务)?[一二三四五1-5][.:、：)）]/).slice(1);
+    const minutes = lines.reduce((sum, line) => {
+      const m = line.match(/(\d+(?:\.\d+)?)\s*(小时|分钟)/);
+      return m ? sum + Number(m[1]) * (m[2] === "小时" ? 60 : 1) : NaN;
+    },0);
+    if (!generated || fallback || lines.length !== count ||
+        hours && (minutes !== hours*60 || !new RegExp("(?<!\\d)"+hours+"\\s*小时").test(out.reply))) {
+      const tasks = [advice[evidence[0].entity_type][1], evidence[0].entity_type==="company" ?
+        "对照岗位要求改一版简历，标出能证明每项技能的经历" : "把要补的技能和已有作品逐项对照，选出一个缺口",
+        "围绕缺口完成一个小练习，保存一份可展示的成果","请同学试用并记录反馈","复盘本周成果，列出下周优先项"];
+      const budget = hours ? "（"+(hours%count===0? hours/count+"小时":Math.floor(hours*60/count)+"分钟")+"）" : "";
+      out.reply = prefix+(hours ? "按每周"+hours+"小时安排：" : "这周可以这样安排：") + tasks.slice(0,count).map((task,i)=>{
+        const e = evidence[i%evidence.length];
+        return "\n"+(i+1)+". "+e.title+" ["+e.eid+"]"+budget+"，"+(e.entity_type===evidence[0].entity_type ? task : advice[e.entity_type][1])+"。";
+      }).join("");
+      out.backend_mode = out.model_used = "offline_hybrid";
+    }
+    out.decision_tradeoffs = [];
+  }
   out.top_three_actions = out.decision_tradeoffs.slice(0,3).map(c => c.upside);
-  out.understood_signals = m.interests;
+  out.understood_signals = m.active_interests || [];
   out.excluded_notes = m.excluded_preferences;
   const next = slots.slice(1).find(s => canAsk(m,s));
   if (!req.force_skip_clarify && next && m.clarify_rounds_used < 2) {

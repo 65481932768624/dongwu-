@@ -1,17 +1,24 @@
 """One stateless turn. The caller owns session memory, the catalog owns facts."""
 import asyncio
 from dataclasses import asdict
+from itertools import zip_longest
+import logging
 import math
 import re
 from threading import Lock
-from time import perf_counter
+from time import monotonic, perf_counter
 
 from ..core.agent_schemas import AgentTurnRequest, AgentTurnResponse, GroundingAudit, ToolTraceStep
+from ..core.catalog_schemas import CitedSource
 from ..core.guardrail import SALARY_REDACTION
 from ..data.rag_store import BGE, DIM
-from ..engines.agent_tools.fallback_router import OPTIONS, can_ask, tool_allowed, card, fallback_tool_plan, merge_memory, route_message, summarize
-from ..engines.agent_tools.grounding_critic import CatalogEntityIndex, GroundingCritic
-from ..engines.agent_tools.registry import EvidenceBundle, TOOLS, ToolRegistry
+from ..engines.advisor.interview_engine import policy_appendix
+from ..engines.agent_tools.fallback_router import (
+    ADVICE, OPTIONS, TOPICS, can_ask, tool_allowed, card, categories, clarify_reply, count_for, exact_hours,
+    fallback_tool_plan, merge_memory, positive_text, references, route_message, summarize, turn_relation,
+)
+from ..engines.agent_tools.grounding_critic import CatalogEntityIndex, GroundingCritic, repair_synthesis
+from ..engines.agent_tools.registry import EvidenceBundle, TOOLS, ToolRegistry, add_row
 from ..engines.rag.hybrid_index import HybridIndex
 from .agent_prompts import PlannerPlan, Synthesis
 from .model_client import ModelClient, parse_json
@@ -21,11 +28,14 @@ RESULTS = {"lab": "recommended_labs", "outlet": "recommended_outlets", "competit
 REFUSAL = "我可以帮你核对公开的培养方案、科研方向和申请条件。请略去个人联系方式和商业报酬，告诉我想了解的岗位或专业。"
 
 
+def cited_sources(bundle):
+    return [CitedSource(title=e.title, url=e.source_url, status=e.confidence_status, collected_at=e.collected_at)
+            for e in bundle.evidence]
+
+
 def response_fields(bundle):
-    fields = {"cited_sources": [], "policy_cards": []}
+    fields = {"cited_sources": cited_sources(bundle), "policy_cards": []}
     for e, r in zip(bundle.evidence, bundle.items):
-        fields["cited_sources"].append(dict(title=e.title, url=e.source_url, status=e.confidence_status,
-                                           collected_at=e.collected_at))
         if e.entity_type in RESULTS:
             fields.setdefault(RESULTS[e.entity_type], []).append(r)
         elif e.entity_type == "playbook":
@@ -42,6 +52,70 @@ def valid_vector(value):
             all(type(v) in (float, int) and -1000 < v < 1000 and math.isfinite(v) for v in value))
 
 
+def matches_budget(reply, count, hours):
+    tasks = re.split(r"(?:^|\n)\s*(?:任务)?[一二三四五1-5][.:、：)）]", reply)[1:]
+    if len(tasks) != count:
+        return False
+    if not hours:
+        return True
+    durations = [re.search(r"(\d+(?:\.\d+)?)\s*(小时|分钟)", t) for t in tasks]
+    return bool(re.search(fr"(?<!\d){hours}\s*小时", reply) and all(durations) and
+                sum(float(m[1]) * (60 if m[2] == "小时" else 1) for m in durations) == hours * 60)
+
+
+def action_plan(evidence, count, hours):
+    tasks = [ADVICE[evidence[0].entity_type][1], "把要补的技能和已有作品逐项对照，选出一个缺口",
+             "围绕缺口完成一个小练习，保存一份可展示的成果", "请同学试用并记录反馈", "复盘本周成果，列出下周优先项"]
+    if evidence[0].entity_type == "company":
+        tasks[1] = "对照岗位要求改一版简历，标出能证明每项技能的经历"
+    lines = [f"按每周{hours}小时安排：" if hours else "这周可以这样安排："]
+    for i, task in enumerate(tasks[:count]):
+        e = evidence[i % len(evidence)]
+        if i and e.entity_type != evidence[0].entity_type:
+            task = ADVICE[e.entity_type][1]
+        budget = (f"（{hours // count}小时）" if hours % count == 0 else f"（{hours * 60 // count}分钟）") if hours else ""
+        lines.append(f"{i+1}. {e.title} [{e.eid}]{budget}，{task}。")
+    return "\n".join(lines)
+
+
+def balanced(results):
+    groups = {}
+    bundle = EvidenceBundle()
+    for result in results:
+        if result:
+            for e, row in zip(result.evidence, result.items):
+                groups.setdefault(e.entity_type, []).append((e, row))
+    for group in zip_longest(*groups.values()):
+        for pair in group:
+            if pair:
+                bundle.append(*pair)
+    return bundle
+
+
+def interview_evidence(report):
+    bundle = EvidenceBundle()
+    groups = [(kind, getattr(report, field)) for kind, field in (
+        ("direction", "recommended_directions"), ("lab", "recommended_labs"),
+        ("outlet", "recommended_outlets"), ("competition", "recommended_competitions"),
+        ("policy", "policy_cards"))]
+    for i, rows in enumerate(zip_longest(*(rows for _, rows in groups))):
+        for (kind, _), item in zip(groups, rows):
+            if item is None:
+                continue
+            if kind == "policy":
+                add_row(bundle, kind, dict(item, entity_id=f"report_policy_{i}"), item.get("official_policy_text"))
+            else:
+                add_row(bundle, kind, item.model_dump())
+            if bundle.hit_count == 8:
+                return bundle
+    return bundle
+
+
+def prompt_evidence(bundle):
+    return [{k: v for k, v in asdict(e).items() if k in ("eid", "entity_id", "entity_type", "title", "snippet")}
+            for e in bundle.evidence[:8]]
+
+
 class AgentRuntime:
     def __init__(self, settings, store, guardrail):
         self.client, self.guardrail = ModelClient(settings), guardrail
@@ -54,7 +128,8 @@ class AgentRuntime:
         return {"backend_mode": self.client.mode, "model_used": self.client.settings.agent_model
                 if self.client.mode != "offline_hybrid" else "offline_hybrid",
                 "vector_mode": self.index.store.vector_mode, "document_count": len(self.index.store.docs),
-                "tools": list(TOOLS)}
+                "turn_timeout_ms": round(self.client.turn_timeout_s*1000), "synth_model": self.client.synth_model,
+                "lora_split_enabled": self.client.lora_split_enabled, "tools": list(TOOLS)}
 
     def tools_for(self, data):
         with self.lock:
@@ -63,7 +138,50 @@ class AgentRuntime:
                 self.critic = GroundingCritic(CatalogEntityIndex.from_snapshot(data), self.guardrail)
             return self.registry, self.critic
 
+    async def synthesize_interview(self, request, result, data):
+        if not result.completed or self.client.mode == "offline_hybrid":
+            return result
+        try:
+            deadline = monotonic() + self.client.turn_timeout_s
+            registry, critic = await asyncio.to_thread(self.tools_for, data)
+            bundle = interview_evidence(result)
+            profile = result.intake.model_dump(exclude={"extra_notes"})
+            if not bundle.hit_count or critic.verify_claim(result.intake.extra_notes, registry):
+                return result
+            profile["step_notes"] = {k: v[:180] for k, v in profile["step_notes"].items()}
+            profile["weekly_hours_num"] = exact_hours(result.intake.extra_notes) or exact_hours(result.intake.weekly_hours)
+            if profile["weekly_hours_num"] is not None:
+                profile["weekly_hours"] = f"{profile['weekly_hours_num']}小时"
+            profile["extra_notes"] = result.intake.extra_notes[-360:]
+            instruction = "直接回应学生最在意的问题。引用校内事实时写出条目名称和 citation。"
+            if hours := profile["weekly_hours_num"]:
+                instruction += f"明确写出每周{hours}小时，给出具体用时和可检验的产出，各项用时合计{hours}小时。"
+            else:
+                instruction += "按学生可用的时间安排实践。"
+            payload, _ = self.guardrail.filter_fields(dict(
+                message="请根据六步访谈给我具体诊断和本周安排。" + result.intake.step_notes.get(str(request.intake.step), "")[:240],
+                profile=profile, memory=profile if self.client.mode == "cloud_proxy" else {}, evidence=[dict(e, citation=f"[{e['eid']}]") for e in prompt_evidence(bundle)],
+                instruction=instruction))
+            raw = await self.client.complete("interview_synthesize", payload, deadline=deadline)
+            draft = Synthesis.model_validate(parse_json(raw))
+            reply, _ = repair_synthesis(draft.reply, [], bundle.evidence, [])
+            text, audit = critic.check(reply, bundle.whitelist_delta, payload["message"])
+            if audit.status == "fallback_evidence" or not re.search(r"\[E\d+\]", text):
+                return result
+            # These cards were sanitized by the interview engine, independently of the generated prose.
+            text += policy_appendix(result.policy_cards, include_summaries=True)
+            return result.model_copy(update={"reply": text, "diagnosis_summary": text,
+                                             "cited_sources": cited_sources(bundle),
+                                             "guardrail_passed": result.guardrail_passed and audit.guardrail_passed,
+                                             "model_used": self.client.synth_model})
+        except (ValueError, TimeoutError):
+            return result
+        except Exception:
+            logging.getLogger(__name__).warning("Interview synthesis failed, keeping deterministic report")
+            return result
+
     async def turn(self, request: AgentTurnRequest, data):
+        deadline = monotonic() + self.client.turn_timeout_s
         trace = []
         def step(stage, summary, **extras):
             trace.append(ToolTraceStep(step_index=len(trace)+1, stage=stage, summary=summary, **extras))
@@ -76,27 +194,57 @@ class AgentRuntime:
         model_name = (clean["model_name"] or "")[:120]
         clean["model_name"] = model_name if re.fullmatch(r"[A-Za-z0-9_./:-]+", model_name) else None
         clean["profile_context"] = clean["profile_context"][:6000]
+        clean["history"] = clean["history"][-4:]
         for row in clean["history"]:
-            row["content"] = row["content"][:6000]
+            row["content"] = row["content"][:260 if row["role"] == "assistant" else 1200]
+        clean["session_memory"]["last_shown_entities"] = [
+            {k: str(e[k])[:128] for k in ("eid", "entity_id", "entity_type", "title")}
+            for e in clean["session_memory"]["last_shown_entities"]
+            if all(isinstance(e.get(k), str) for k in ("eid", "entity_id", "entity_type", "title"))]
         for key, limit in (("weekly_hours", 40), ("academic_pace", 60)):
             clean["session_memory"][key] = clean["session_memory"][key][:limit]
         req = AgentTurnRequest.model_validate(clean)
-        memory = merge_memory(req, data)
+        salary = SALARY_REDACTION in req.message
+        if salary:
+            passed = False
+            req.message = "。".join(p.strip(" ，,") for p in re.split(r"[？?。！!；;\n]", req.message.replace(SALARY_REDACTION, ""))
+                                   if p.strip(" ，,"))
+        relation = turn_relation(req)
+        refs = references(req) if relation == "reference" else []
+        memory = merge_memory(req, data, relation)
         step("guardrail_in", "已检查问题与会话记忆" if passed else "已隐藏敏感信息", status="ok" if passed else "repaired")
         mode, model = "offline_hybrid", "offline_hybrid"
 
         def finish(action, reply, **fields):
             audit = fields.pop("grounding_audit", GroundingAudit())
             audit.guardrail_passed &= passed
+            if salary and reply != REFUSAL:
+                reply = "我不能提供商业报酬信息。\n\n" + reply
             return AgentTurnResponse(action_taken=action, reply=reply, updated_memory=memory, tool_trace=trace,
                                      model_used=model, backend_mode=mode, grounding_audit=audit,
                                      guardrail_passed=audit.guardrail_passed, **fields)
 
-        if SALARY_REDACTION in req.message or re.search("私人电话|泄露|个人手机号|同学的学号|家庭住址", req.message):
+        if not req.message or re.search("私人电话|泄露|个人手机号|同学的学号|家庭住址", req.message):
             return finish("refuse", REFUSAL)
         registry, critic = await asyncio.to_thread(self.tools_for, data)
-        payload = dict(message=req.message, memory=memory.model_dump(), history=clean["history"][-6:],
-                       profile_context=req.profile_context)
+        verdict = critic.verify_claim(req.message, registry)
+        if verdict:
+            return finish(*verdict)
+        routed = route_message(req)
+        requested = [e["entity_type"] for e in refs] or categories(routed) or categories(memory.active_topic)
+        history = [] if relation in ("new_topic", "correction") else clean["history"]
+        for i, row in enumerate(history):
+            if row["role"] == "user" and positive_text(row["content"]).startswith(req.session_memory.active_topic or "\0"):
+                history = history[i:]
+                break
+        scoped = memory.model_dump(exclude={"last_shown_entities"})
+        scoped.update(goals=memory.active_goals, interests=memory.active_interests)
+        payload = dict(message=req.message, memory=scoped,
+                       history=history,
+                       profile_context=req.profile_context[:600], turn_relation=relation,
+                       requested_categories=requested, weekly_hours_num=memory.weekly_hours_num,
+                       requested_task_count=count_for(req.message, "任务|行动|小目标|件事儿?|事情|步"), referenced_entities=refs)
+
         def outbound(body):
             nonlocal passed
             filtered, ok = self.guardrail.filter_fields(body)
@@ -106,7 +254,11 @@ class AgentRuntime:
         # S1. A failed or empty plan never consumes a second planning request.
         start = perf_counter()
         use_embed = self.index.store.vector_mode == BGE and not self.index.encoder
-        raw, vector = await asyncio.gather(self.client.complete("plan", outbound(payload)),
+        async def plan_with_reason():
+            raw = await self.client.complete("plan", outbound(payload), deadline=deadline)
+            return raw, self.client.last_error_reason
+
+        (raw, reason), vector = await asyncio.gather(plan_with_reason(),
             self.client.embedding(req.message) if use_embed else asyncio.sleep(0, result=None))
         raw = parse_json(raw)
         plan, dropped = None, 0
@@ -140,13 +292,42 @@ class AgentRuntime:
             pass
         if plan and plan["action"] == "clarify" and (req.force_skip_clarify or memory.clarify_rounds_used >= 2):
             plan = None
+        fallback = fallback_tool_plan(routed, memory, data, skip=req.force_skip_clarify,
+                                      selected=req.selected_option_id, turn_relation=relation, refs=refs)
+        # A syntactically valid plan can still repeat the previous question.
+        explicit = bool(requested and (relation == "correction" or refs or req.history or req.session_memory.active_topic or
+                        re.search("课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位", routed)))
+        if refs:
+            # Free-form model filters must not displace a specifically referenced entry.
+            plan = fallback
+        elif explicit and fallback["action"] == "call_tools" and fallback["calls"]:
+            expected = {c["name"]: c for c in fallback["calls"]}
+            if plan and plan["action"] == "call_tools":
+                matching = [c for c in plan["calls"] if c["name"] in expected]
+                dropped += len(plan["calls"]) - len(matching)
+                for c in matching:
+                    filters = expected[c["name"]]["arguments"]
+                    for k, v in filters.items():
+                        if v is not None and v != "" and v != [] and (
+                                k != "query" or len(requested) > 1 or req.history or req.session_memory.active_topic):
+                            if c["arguments"].get(k) != v:
+                                c["arguments"][k], c["repaired"] = v, True
+                if matching:
+                    missing = [c for name, c in expected.items() if all(t["name"] != name for t in matching)]
+                    plan["calls"] = (matching + [dict(c, repaired=True) for c in missing])[:3]
+                    plan["calls"].sort(key=lambda c: list(expected).index(c["name"]))
+                else:
+                    plan = None
+            else:
+                plan = None
+        used_fallback = not plan
         if plan:
             mode, model = self.client.mode, self.client.settings.agent_model
         else:
-            plan = fallback_tool_plan(route_message(req), memory, data, skip=req.force_skip_clarify, selected=req.selected_option_id)
-        step("planner", ("按意图和槽位选路" if mode == "offline_hybrid" else "已校验工具参数") +
-             (f"，忽略 {dropped} 项无效或排除的调用" if dropped else ""),
-             status="fallback" if mode == "offline_hybrid" else "repaired" if dropped or any(
+            plan = fallback
+        step("planner", ("按意图和槽位选路" if used_fallback else "已校验工具参数") +
+             (f" ({reason})" if reason else "") + (f"，忽略 {dropped} 项无效或排除的调用" if dropped else ""),
+             status="fallback" if used_fallback else "repaired" if dropped or any(
                  c.get("repaired") for c in plan.get("calls", [])) else "ok", latency_ms=round((perf_counter()-start)*1000))
         if plan["action"] == "refuse":
             return finish("refuse", REFUSAL)
@@ -155,7 +336,7 @@ class AgentRuntime:
         if plan["action"] == "clarify":
             memory.asked_slots.append(plan["cards"][0].target_slot)
             memory.clarify_rounds_used += 1
-            return finish("clarify", plan["cards"][0].reason, follow_up_cards=plan["cards"])
+            return finish("clarify", clarify_reply(req.message), follow_up_cards=plan["cards"])
 
         # S2. Parallel independent searches, stable evidence order after joining.
         vector = raw.get("query_embedding", vector)
@@ -168,12 +349,18 @@ class AgentRuntime:
                 return None
 
         results = await asyncio.gather(*(execute(c) for c in plan["calls"]))
-        bundle = EvidenceBundle()
+        bundle = balanced(results)
+        if refs and refs[0]["entity_type"] == "direction":
+            row = next((d for d in data.directions.directions if d.direction_id == refs[0]["entity_id"]), None)
+            if row:
+                add_row(bundle, "direction", row.model_dump())
+        memory.last_shown_entities = [
+            dict(eid=e.eid, entity_id=e.entity_id, entity_type=e.entity_type, title=e.title)
+            for e in bundle.evidence[:8]]
         for result, call in zip(results, plan["calls"]):
             if result is None:
                 step("tool_exec", "已跳过无效检索条件", tool_name=call["name"], status="skipped")
                 continue
-            bundle.extend(result)
             step("tool_exec", "已查阅目录" if result.hit_count else "没有匹配条目", tool_name=result.tool_name,
                  status="repaired" if call.get("repaired") else "ok",
                  hit_count=result.hit_count, latency_ms=result.latency_ms,
@@ -181,21 +368,32 @@ class AgentRuntime:
         step("hybrid_rerank", "按关键词、概念和结构化条件融合排序", hit_count=bundle.hit_count)
 
         # S3. No unaudited generated strings may enter cards, sources or memory.
-        base, cards = summarize(bundle, memory)
+        quantities = {kind: count_for(routed, TOPICS[kind]) for kind in requested if kind in TOPICS}
+        base, cards = summarize(bundle, memory, quantities)
         reply = base
         start = perf_counter()
         generated = False
-        if mode != "offline_hybrid" and bundle.hit_count:
-            output = await self.client.complete("synthesize", outbound({**payload, "evidence": [asdict(e) for e in bundle.evidence]}))
+        synth_error = ""
+        count, hours = payload["requested_task_count"], memory.weekly_hours_num
+        synth_available = reason != "connect_error" or self.client.synth_url != self.client.url
+        if self.client.mode != "offline_hybrid" and synth_available and bundle.hit_count:
+            instruction = "请用自然的中文直接回答当前问题，每项建议说明具体理由，附上 [E1] 格式的证据编号。不要在正文中重复结构化字段。"
+            if count:
+                instruction = f"逐行列出{count}个具体任务，用阿拉伯数字依次编号，每项说明用时、产出和证据编号。不做方案比较。"
+                if hours:
+                    instruction += f"开头写明每周{hours}小时，各任务用时之和必须等于{hours}小时。"
+            body = {**payload, "evidence": prompt_evidence(bundle), "instruction": instruction}
+            output = await self.client.complete("synthesize", outbound(body), deadline=deadline)
             try:
                 draft = Synthesis.model_validate(parse_json(output))
-                reply, generated = draft.reply, True
-                if draft.decision_tradeoffs:
-                    cards = draft.decision_tradeoffs
+                reply, cards = repair_synthesis(draft.reply, draft.decision_tradeoffs, bundle.evidence, requested, quantities)
+                mode, model = self.client.mode, self.client.synth_model
+                generated = True
             except ValueError:
+                synth_error = self.client.last_error_reason or "invalid_json"
                 mode = model = "offline_hybrid"
-        step("synthesizer", "根据本轮证据整理建议", status="ok" if generated else "fallback",
-             latency_ms=round((perf_counter()-start)*1000))
+        step("synthesizer", "根据本轮证据整理建议" + (f" ({synth_error})" if synth_error else ""),
+             status="ok" if generated else "fallback", latency_ms=round((perf_counter()-start)*1000))
         # S4. One audit over all displayed prose, including evidence IDs on model cards.
         fields = ("option_title", "fit_for", "upside", "risk_warning")
         parts = [reply, *(getattr(c, k) for c in cards for k in fields)]
@@ -204,7 +402,8 @@ class AgentRuntime:
         cleaned, audit = critic.check(joined, bundle.whitelist_delta, req.message)
         values = cleaned.split("\x1e")
         if audit.status == "fallback_evidence" or len(values) != len(parts)+1:
-            reply, cards = summarize(bundle, memory)
+            reply, cards = summarize(bundle, memory, quantities)
+            mode = model = "offline_hybrid"
             audit.status = "fallback_evidence"
         else:
             reply = values[0]
@@ -213,6 +412,13 @@ class AgentRuntime:
                      for i, c in enumerate(cards)]
         step("critic", "已反查本轮证据", latency_ms=round(audit.critic_latency_ms),
              status="ok" if audit.status == "passed" else "fallback" if audit.status == "fallback_evidence" else "repaired")
+        if count and bundle.evidence:
+            if not generated or audit.status == "fallback_evidence" or not matches_budget(reply, count, hours):
+                reply = action_plan(bundle.evidence, count, hours)
+                mode = model = "offline_hybrid"
+                trace[-1].status = "repaired"
+                trace[-1].summary = "已按任务数量和每周时间调整行动计划"
+            cards = []
         # S5. Optional refinement is never a mandatory third clarification.
         next_slot = next((k for k in ("weekly_hours", "academic_pace") if can_ask(memory, k)), "")
         follow_up = []
@@ -221,5 +427,5 @@ class AgentRuntime:
             follow_up = [card(next_slot)]
         return finish("call_tools", reply, decision_tradeoffs=cards, grounding_audit=audit,
                       follow_up_cards=follow_up,
-                      top_three_actions=[c.upside for c in cards[:3]], understood_signals=memory.interests,
+                      top_three_actions=[c.upside for c in cards[:3]], understood_signals=memory.active_interests,
                       excluded_notes=memory.excluded_preferences, **response_fields(bundle))

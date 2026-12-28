@@ -22,14 +22,6 @@
 .advisor-portrait { padding: .85rem 1.25rem; border-bottom: 1px solid var(--jn-border); background: #faf8f1; }
 .advisor-portrait summary, .advisor-feedback h3 { font-weight: 600; }
 .advisor-portrait summary { cursor: pointer; }
-@media (min-width: 1024px) {
-  body:has(.hub-layout:not([hidden]) :is(.advisor-report, .advisor-turn)) .jn-mascot-dock { left: 18px; right: auto; }
-}
-@media (max-width: 1023px) {
-  body:has(.hub-layout:not([hidden]) :is(.advisor-report, .advisor-turn)) .jn-mascot-dock {
-    position: static; margin: .5rem 1rem;
-  }
-}
 .advisor-portrait p { font-size: .76rem; }
 .advisor-portrait > div, .advisor-feedback > div, .advisor-pills {
   display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
@@ -108,7 +100,13 @@
 }
 .advisor-option-filter svg { color: var(--jn-ink-2); flex-shrink: 0; }
 .advisor-option-filter input { flex: 1 1 12rem; min-width: 0; padding: .35rem .6rem; font-size: .84rem; }
-.advisor-engine-bar { padding: .65rem 1rem; border-left: 3px solid var(--jn-indigo); }
+.advisor-engine-bar {
+  position: sticky; top: var(--workspace-top-height, 4rem); z-index: 22;
+  padding: .65rem 1rem; border-left: 3px solid var(--jn-indigo);
+  max-height: calc(100dvh - var(--workspace-top-height, 4rem) - 1rem);
+  overflow: auto; background: var(--jn-silk);
+}
+.advisor-turn, .advisor-interview { scroll-margin-top: calc(var(--workspace-top-height, 4rem) + 4rem); }
 .advisor-engine-bar summary {
   cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem;
   font-size: .86rem; color: var(--jn-ink); list-style: none;

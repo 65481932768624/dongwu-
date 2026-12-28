@@ -307,7 +307,7 @@ export function interviewFromSnapshot(data: AdvisorCatalog, payload: AdvisorInte
     step += 1;
   }
   const accepted = completed || step > original.step;
-  if (answer && accepted && !updates.length && answer !== saved.step_notes[original.step]) updates.push("补充要点：" + answer.slice(0, 64));
+  if (answer && accepted && (!updates.length || !completed) && answer !== saved.step_notes[original.step]) updates.push("补充要点：" + answer.slice(0, 64));
   Object.assign(intake, mergeNotes(original, accepted ? answer : "", clean, legacy), { step });
   const safe = cleanTree(intake, (value) => clean(value));
   const checked = updates.map((value) => clean(value));

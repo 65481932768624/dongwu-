@@ -9,7 +9,7 @@ import { AgentTracePanel } from "./AgentTracePanel";
 import { AgentAnswer, DecisionTradeoffCards } from "./DecisionTradeoffCards";
 import { FollowUpCardGroup } from "./FollowUpCardGroup";
 import type { AgentTurnRequest, AgentTurnResponse, FollowUpOption, SessionMemoryState } from "@/types/api";
-import { advisorContext, advisorText, assistantHistory, profileLabel, profileLines } from "@/lib/advisorPresentation";
+import { advisorContext, advisorText, assistantHistory, reportMemory, profileLabel, profileLines } from "@/lib/advisorPresentation";
 import { enhanceReplyWithLlm, explicitOffline } from "@/lib/llmClient";
 import { ActionRoadmap, CareerInsights, ContextQuestions, ConversationMemory, FilterableChoiceGroup, LlmEngineBar, ReplyTools, ReportBanner, SupplementInsights } from "./AdvisorInsights";
 import { goalLabels, grades, requestError, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
@@ -83,6 +83,10 @@ function stepExamplesFor(step: number, majorName?: string): string[] {
   return [`${majorName}挂科后怎么补救，考研还是直接找实习？`, `想在苏州工业园区或上海找${majorName}相关实习，如何选课题组？`];
 }
 
+function profileKeyFor(profile: Profile) {
+  return JSON.stringify([profile.major,profile.grade,profile.goals,profile.knownSkills,profile.direction,profile.interviewContext]);
+}
+
 export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile, onPersona, onDiagnosis, onReading,
   defaultMode = "interview", agentEnabled = false, interviewLabel = "引导式诊断访谈（推荐）" }: {
   defaultMode?: "interview" | "chat";
@@ -115,7 +119,8 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   const opening = useRemote("interview-opening", () => api.advisorInterview({ protocol_version: 5 }), active && mode === "interview" && !interview);
   const profileCatalog = useRemote("interview-majors", () => api.getMajorsCatalog(), active);
   const [turns, setTurns] = useState<Turn[]>([]);
-  const reading = active && (mode === "interview" && !!interview?.completed || mode === "chat" && !!turns.length);
+  const reading = active;
+  const reportSeed = useRef<{key: string; memory: SessionMemoryState} | null>(null);
   useEffect(() => { onReading?.(reading); }, [reading, onReading]);
   const [draft, setDraft] = useState("");
   const [queue, setQueue] = useState("");
@@ -184,7 +189,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     try {
       let answer = await api.advisorInterview({ protocol_version: 5, intake: safeIntake, user_input: cleaned.slice(0, 1200), generate_now: generate }, controller.signal);
       if (!isCurrent()) return;
-      if (answer.completed) {
+      if (answer.completed && (!answer.model_used || ["offline-deterministic-v2","offline_hybrid"].includes(answer.model_used))) {
         const majorForLlm = answer.intake.major_id ?? latestProfile.current.major;
         const gradeForLlm = answer.intake.grade ?? latestProfile.current.grade;
         answer = await enhanceReplyWithLlm(
@@ -217,10 +222,16 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         const directions = answer.show_all_directions_picker ? [] : answer.recommended_directions.map((row) => row.name);
         const summary = [...profileLines(collected), directions.length ? "推荐方向 " + directions.join("、") : ""].filter(Boolean).join("\n");
         const current = latestProfile.current;
-        onProfile({ ...current, major: answer.intake.major_id, grade: answer.intake.grade, goals,
+        const updated = { ...current, major: answer.intake.major_id, grade: answer.intake.grade, goals,
           direction: collected.interest_areas[0], interviewContext: clean(summary).slice(0, 6000),
           knownSkills: answer.completed ? cleanList(collected.known_skills) : current.knownSkills,
-          priorAchievements: answer.completed ? cleanList(collected.prior_achievements) : current.priorAchievements });
+          priorAchievements: answer.completed ? cleanList(collected.prior_achievements) : current.priorAchievements };
+        if (answer.completed) {
+          chatRequest.current?.abort();
+          setTurns([]); setBusy(false); setQueue(""); setDraft("");
+          reportSeed.current = { key:profileKeyFor(updated), memory:reportMemory(answer) };
+        }
+        onProfile(updated);
       }
     } catch (error) {
       if (isCurrent()) setInterviewError(requestError(error));
@@ -229,17 +240,32 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     }
   }
 
+  function newChat() {
+    requestVersion.current++;
+    chatRequest.current?.abort();
+    interviewRequest.current?.abort();
+    reportSeed.current = null;
+    setTurns([]); setDraft(""); setQueue(""); setRedacted(false);
+    setBusy(false); setInterviewBusy(false); setMode("chat");
+    composer.current?.focus();
+  }
+
   async function send(raw: string, retry = false, option?: FollowUpOption, skip = false, target?: Slot) {
     const input = raw.trim();
     if (!input) return;
     chatRequest.current?.abort();
     const controller = chatRequest.current = new AbortController();
     const { signal } = controller;
-    const profileKey = JSON.stringify([profile.major, profile.grade, profile.goals, profile.knownSkills,
-      profile.direction, profile.interviewContext]);
+    const version = requestVersion.current;
+    const profileKey = profileKeyFor(profile);
+    const fromReport = mode === "interview" && interview?.completed;
+    if (fromReport) setMode("chat");
+    const seed = fromReport ? reportMemory(interview) :
+      reportSeed.current?.key === profileKey ? reportSeed.current.memory : undefined;
     const cleaned = advisorText(input);
     const question = cleaned.slice(0, 1200);
-    const prior = (retry ? turns.slice(0, -1) : turns).filter(t => t.answer || t.error);
+    const prior = (fromReport ? [] : retry ? turns.slice(0,-1) : turns)
+      .filter(t => (t.answer || t.error) && t.profileKey === profileKey);
     const pending = [...prior, { question }];
     setRedacted(cleaned !== input);
     setDraft("");
@@ -252,19 +278,20 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         history: prior.flatMap((turn) => turn.answer ? [
           { role: "user" as const, content: advisorText(turn.question) },
           { role: "assistant" as const, content: assistantHistory(turn.answer) },
-        ] : []).slice(-24),
+        ] : []).slice(-4),
       };
-      if (agentEnabled && mode === "chat") {
+      if (fromReport || seed || agentEnabled && mode === "chat") {
         const last = prior.slice().reverse().find(t => t.agent);
         const previous = last?.profileKey === profileKey ? last.agent?.updated_memory : undefined;
-        const memory: SessionMemoryState = previous ?? {
+        const memory: SessionMemoryState = previous ?? seed ?? {
           major_id: profile.major, grade: profile.grade, goals: profile.goals,
           known_skills: profile.knownSkills?.slice(0,24) ?? [], interests: profile.direction ? [profile.direction] : [],
           asked_slots: [], skipped_slots: [], excluded_preferences: [], weekly_hours: "", academic_pace: "", special_concerns: [], clarify_rounds_used: 0,
         };
-        const agent = await api.agentTurn({ ...payload, session_memory: { ...memory, ...option?.slot_patch },
+        const agent = await api.agentTurn({ ...payload, major_id:memory.major_id, grade:memory.grade ?? profile.grade,
+          goals:memory.goals, session_memory: { ...memory, ...option?.slot_patch },
           selected_option_id: option?.option_id, target_slot: target, force_skip_clarify: skip }, signal);
-        if (signal.aborted) return;
+        if (signal.aborted || version !== requestVersion.current) return;
         const answer: AdvisorChatResponse = { ...agent, suggested_actions: [], intent_mode: "general_guidance",
           show_all_directions_picker: false };
         setTurns([...prior, { question, agent, answer, profileKey }]);
@@ -290,9 +317,9 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         }
       }
       if (!agentEnabled || mode !== "chat") answer = await enhanceReplyWithLlm(question, answer, latestProfile.current, signal);
-      if (!signal.aborted) setTurns([...prior, { question, answer }]);
+      if (!signal.aborted) setTurns([...prior, { question, answer, profileKey }]);
     } catch (error) {
-      if (!signal.aborted) setTurns([...prior, { question, option, skip, target,
+      if (!signal.aborted) setTurns([...prior, { question, option, skip, target, profileKey,
         error: explicitOffline() ? "离线资料暂时无法加载，请重试。对话未发送到服务器。" : requestError(error) }]);
     } finally {
       if (!signal.aborted) setBusy(false);
@@ -347,6 +374,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         <h2 className="section-title">{interview?.completed ? "全景定制学途诊断报告" : `第 ${intake.step}/6 步 · ${steps[intake.step - 1]}`}</h2>
         {(interview?.completed || intake.step > 1 || interviewBusy) && <button className="studio-button" type="button" onClick={() => {
           requestVersion.current += 1;
+          reportSeed.current = null;
           chatRequest.current?.abort();
           interviewRequest.current?.abort();
           setBusy(false); setInterviewBusy(false); setDraft(""); setQueue(""); setRedacted(false);
@@ -391,7 +419,11 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         <div>{updates.map((item) => <span key={item}>{item}</span>)}</div>
       </aside>}
       {interview?.completed ? <div className="advisor-reply advisor-report p-4 lg:p-5">
-        <ReportBanner answer={interview} onChat={() => { setMode("chat"); requestAnimationFrame(() => composer.current?.focus()); }} />
+        <ReportBanner answer={interview} onChat={() => {
+          newChat();
+          reportSeed.current = {key:profileKeyFor(profile),memory:reportMemory(interview)};
+          requestAnimationFrame(() => composer.current?.focus());
+        }} />
         <Reply answer={interview} report busy={busy} onAsk={(text) => void send(text)} onOpen={onOpen} />
       </div> : <form className="space-y-4 p-4 lg:p-5" onSubmit={(event) => { event.preventDefault(); void submitInterview(); }}>
         <div className="advisor-reply-label"><Sparkles size={17} /> 东吴学途参谋</div>
@@ -478,8 +510,12 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
       </form>}
     </section>}
     {(mode === "chat" || mode === "interview" && interview?.completed) && <div className="studio-panel advisor-workbench v10-tab-stage">
-      <ConversationMemory profile={profile} last={turns.at(-1)?.answer} disabled={busy || !turns.length}
-        onClear={() => { setTurns([]); setDraft(""); setQueue(""); setRedacted(false); }}
+      {mode === "chat" && <div className="section-bar">
+        <h2 className="section-title">自由多轮对话</h2>
+        <button type="button" className="studio-button" onClick={newChat}>新对话</button>
+      </div>}
+      <ConversationMemory profile={profile} last={turns.at(-1)?.answer} disabled={!turns.length}
+        onClear={newChat}
         onInterview={() => { setMode("interview"); if (interview?.completed) goToStep(1); }} />
       {turns.length === 0 && mode === "chat" ? <section className="advisor-welcome">
         <JiangnanHeroArtwork />
@@ -499,7 +535,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
             {turn.agent && <AgentTracePanel answer={turn.agent} />}
             {turn.agent && <AgentAnswer answer={turn.agent} />}
             {turn.agent && <DecisionTradeoffCards answer={turn.agent} />}
-            {turn.agent && index === turns.length - 1 && <FollowUpCardGroup cards={turn.agent.follow_up_cards} disabled={busy}
+            {turn.agent && index === turns.length - 1 && <FollowUpCardGroup reply={turn.agent.reply} cards={turn.agent.follow_up_cards} disabled={busy}
               onChoose={(text,option,skip,slot) => void send(text,false,option,skip,slot)} />}
             {turn.agent && turn.answer && turn.agent.cited_sources.length > 0 && <details className="agent-resources">
               <summary>展开详细资料与站内入口</summary>
@@ -517,7 +553,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         <label htmlFor="advisor-message" className="sr-only">向东吴学途参谋提问</label>
         <textarea id="advisor-message" className="studio-input advisor-input" ref={composer} value={draft}
           onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={1200}
-          placeholder={interview?.completed ? "继续追问你的报告，例如这个学期先做哪个项目？" : "例如，我喜欢做游戏，但没学过编程，可以从哪里开始？"}
+          placeholder={mode === "interview" && interview?.completed ? "继续追问你的报告，例如这个学期先做哪个项目？" : "例如，我喜欢做游戏，但没学过编程，可以从哪里开始？"}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();

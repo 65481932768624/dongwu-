@@ -1,6 +1,7 @@
 """Phase 4. Loopback HTTP only, including both real AgentRuntime clients."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import aclosing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -552,13 +553,22 @@ const assert = require("node:assert/strict");
         request = AgentTurnRequest(**QUERY)
         # Simulate the trusted gateway adding the site's Origin for server-to-server calls.
         post = httpx.AsyncClient.post
+        clients = []
 
         async def gateway(client, url, **kwargs):
+            clients.append(client)
             kwargs["headers"]["Origin"] = SITE
             return await post(client, url, **kwargs)
 
+        async def turn():
+            # This standalone runtime owns its sockets, outside FastAPI's lifespan.
+            async with aclosing(runtime.client):
+                return await runtime.turn(request, data)
+
         with patch.object(httpx.AsyncClient, "post", gateway):
-            first = asyncio.run(runtime.turn(request, data))
+            first = asyncio.run(turn())
+        self.assertIs(clients[0], clients[1])
+        self.assertTrue(clients[0].is_closed)
         self.assertEqual(first.backend_mode, "cloud_proxy")
         self.assertTrue(first.recommended_labs)
         self.assertIn(("synthesizer", "ok"), [(s.stage, s.status) for s in first.tool_trace])
@@ -584,7 +594,9 @@ global.fetch = async (url,opts) => {
 })().catch(e => {console.error(e); process.exitCode = 1});
 """, NEXT_PUBLIC_AGENT_PROXY_URL=url)
         with patch.object(httpx.AsyncClient, "post", gateway):
-            second = asyncio.run(runtime.turn(request, data))
+            second = asyncio.run(turn())
+        self.assertIsNot(clients[0], clients[-1])
+        self.assertTrue(clients[-1].is_closed)
         self.assertEqual(second.backend_mode, "offline_hybrid")
         self.assertTrue(second.recommended_labs)
         self.assertEqual(len(self.server.calls), 6)

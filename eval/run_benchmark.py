@@ -45,7 +45,8 @@ class ObservedClient(ModelClient):
 
     async def _post(self, url, body, key):
         result = await super()._post(url, body, key)
-        if body.get("messages") and body["messages"][0]["content"] == PLANNER:
+        if (isinstance(body, dict) and body.get("messages") and body["messages"][0]["content"] == PLANNER
+                and isinstance(result, dict) and result.get("choices")):
             self.raw = result["choices"][0]["message"]["content"]
         return result
 
@@ -247,7 +248,10 @@ async def benchmark(mode, output, limit=None, model="soopath-qwen25-3b", base_ur
     runner = Runner(mode, model, base_url)
     selected = cases()[:limit]
     validate_targets(selected, runner.registry)
-    records = [await runner.evaluate(case) for case in selected]
+    try:
+        records = [await runner.evaluate(case) for case in selected]
+    finally:
+        await runner.client.aclose()
     categories = dict.fromkeys(r["category"] for r in records)
     result = dict(mode=mode, model=model if mode in MODES[2:] else mode, overall=metrics(records),
                   categories={k: metrics([r for r in records if r["category"] == k]) for k in categories},

@@ -13,10 +13,12 @@ from unittest.mock import patch
 import httpx
 import yaml
 
+from backend.app.config import Settings
 from backend.app.llm.agent_prompts import PLANNER, SYNTHESIZER, PlannerPlan, Synthesis
+from backend.app.llm.model_client import ModelClient
 from eval.check_leakage import run
 from eval.contamination import QuestionGate, cases, normalize
-from eval.run_benchmark import METRICS, Runner, benchmark, compare, metrics, profile_inputs, valid_plan, validate_targets
+from eval.run_benchmark import METRICS, ObservedClient, Runner, benchmark, compare, metrics, profile_inputs, valid_plan, validate_targets
 from train.build_sft_dataset import build, clean_seed_calls, dataset_info, quotas
 from train.build_simpo_pairs import build_pairs, rejected
 from train.contracts import A, B, C, D, ROOT, Contracts, audit_text, chatml, dumps
@@ -193,6 +195,23 @@ class PipelineTests(unittest.TestCase):
             report = json.loads((root/"report.json").read_text("utf8"))
             self.assertGreater(report["splits"]["train"]["short_question_matches"], 0)
 
+    def test_observed_client_ignores_adapter_lists_and_captures_planner(self):
+        async def probe():
+            client = ObservedClient(Settings(_env_file=None, agent_backend="local_gguf", agent_planner_lora_id=0))
+            adapters = [{"id": 0, "scale": 1.0}]
+            raw = '{"action":"direct_answer"}'
+            response = {"choices": [{"message": {"content": raw}}]}
+            with patch.object(ModelClient, "_post", side_effect=[adapters, [], response]) as post:
+                await client._set_adapter(1.0, "")
+                self.assertTrue(post.await_args.args[0].endswith("/lora-adapters"))
+                self.assertEqual(post.await_args.args[1], adapters)
+                self.assertIsNone(client.raw)
+                self.assertEqual(await client.complete("plan", {}), {})
+                self.assertIsNone(client.raw)
+                self.assertEqual(await client.complete("plan", {}), json.loads(raw))
+                self.assertEqual(client.raw, raw)
+        asyncio.run(probe())
+
     def test_raw_parameters_repairs_and_critic_fallback(self):
         runner = Runner("local_gguf", "mock", "http://127.0.0.1:11434/v1")
         case = cases()[0]
@@ -301,6 +320,81 @@ class PipelineTests(unittest.TestCase):
             self.assertFalse(bad["passed"])
             if "月薪" not in text:
                 self.assertGreater(bad["splits"]["simpo"]["overlapping_questions"], 0)
+
+    def test_vulkan_launcher_and_split_lora(self):
+        path = TRAIN / "start_local_gguf.ps1"
+        script = path.read_text("utf8")
+        for token in ("--lora-init-without-apply", "'--lora'", "base-q4_k_m.gguf", "soopath-planner-lora-f16.gguf",
+                      "AGENT_PLANNER_LORA_ID=0", "'-fa', 'on'", "ggml-vulkan.dll", "--list-devices",
+                      "'-ngl', 0", "/health", "/lora-adapters", "Stop-Process -InputObject $server"):
+            self.assertIn(token, script)
+        if shutil.which("pwsh"):
+            # Exercise only the device selector, never launch a server in the unit suite.
+            code = script[script.index("function Select-VulkanDevice"):script.index("$base = Join-Path")]
+            code += """
+Select-VulkanDevice @(' Vulkan0: AMD Radeon(TM) 610M (8304 MiB, 7888 MiB free)',
+                      ' Vulkan1: NVIDIA GeForce RTX 5060 Laptop GPU (7899 MiB, 7131 MiB free)')
+Select-VulkanDevice @(' Vulkan0: Other (1000 MiB, 900 MiB free)', ' Vulkan2: Other (8000 MiB, 500 MiB free)')
+"""
+            out = subprocess.run(["pwsh", "-NoProfile", "-Command", code], capture_output=True,
+                                 encoding="utf8", timeout=15, check=True)
+            self.assertEqual(out.stdout.split(), ["Vulkan1","Vulkan2"])
+
+    @unittest.skipUnless(shutil.which("pwsh"), "PowerShell required")
+    def test_split_warmup_continues_only_on_unsupported_adapter(self):
+        script = (TRAIN / "start_local_gguf.ps1").read_text("utf8")
+        code = script[script.index("function Invoke-LocalWarmup"):script.index("# Never adopt")]
+        code += r"""
+$ErrorActionPreference = 'Stop'
+Import-Module Microsoft.PowerShell.Utility
+$Mode = 'SplitLora'
+$address = 'localhost'
+function Invoke-RestMethod($Uri, $Method, $ContentType, $TimeoutSec, $Body) {
+    if ($Uri.EndsWith('/lora-adapters')) {
+        $response = [System.Net.Http.HttpResponseMessage]::new([System.Net.HttpStatusCode]$code)
+        throw [Microsoft.PowerShell.Commands.HttpResponseException]::new("adapter", $response)
+    }
+    if ($Uri.EndsWith('/v1/chat/completions')) { $script:completed++ }
+}
+foreach ($code in 404,405,501,503) {
+    $script:completed = 0
+    try {
+        Invoke-LocalWarmup -WarningAction Continue
+        if ($code -eq 503 -or $script:completed -ne 1) { throw "wrong warmup behavior" }
+    } catch [Microsoft.PowerShell.Commands.HttpResponseException] {
+        if ($code -ne 503 -or $script:completed) { throw }
+        Write-Output "HTTP $code propagated"
+    }
+}
+"""
+        run = subprocess.run(["pwsh", "-NoProfile", "-Command", code], capture_output=True, encoding="utf8", timeout=15)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(run.stdout.count("Adapter switching unsupported"), 3)
+        self.assertIn("HTTP 503 propagated", run.stdout)
+
+    def test_release_docs_match_training_recipe_and_eval_300(self):
+        readme = (ROOT / "README.md").read_text("utf8")
+        notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text("utf8")
+        for doc in (readme, notices):
+            self.assertIn("v20.1", doc)
+            self.assertIn("学字﹝2026﹞88号", doc)
+        recipe = yaml.safe_load((TRAIN / "qwen25_3b_sft.yaml").read_text("utf8"))
+        self.assertIn(recipe["model_name_or_path"], notices)
+        self.assertIn("qwen-research", notices)
+        for path in ("docs/AGENT_BENCHMARK_REPORT.md", "deploy/llm-proxy/README.md", "train/start_local_gguf.ps1"):
+            self.assertIn(f"]({path})", readme)
+            self.assertTrue((ROOT / path).is_file())
+        report = (ROOT / "docs/AGENT_BENCHMARK_REPORT.md").read_text("utf8").split("## colloquial_conflict")[0]
+        overview = {}
+        for line in report.splitlines():
+            if line.startswith("|"):
+                metric, *values = map(str.strip, line.strip("|").split("|"))
+                overview[metric] = values
+        for label, column in (("原生 Qwen2.5-3B", 2), ("东吴 3B SFT", 3), ("东吴 3B Critic-SimPO", 4)):
+            line = next(line for line in readme.splitlines() if line.startswith(f"| {label} |"))
+            for key in ("raw_tool_json_valid_rate", "expected_tool_hit_rate", "hit_at_5",
+                        "full_fallback_rate", "guardrail_pass_rate", "median_latency_ms"):
+                self.assertIn(overview[key][column], line)
 
     def test_phase3_recipe_and_scripts(self):
         info = json.loads((TRAIN/"dataset_info.json").read_text("utf8"))

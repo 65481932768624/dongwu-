@@ -1,4 +1,6 @@
 """Conversational AI advisor and 6-step guided interview endpoints."""
+import asyncio
+
 from fastapi import APIRouter, Request
 
 from ..engines.advisor import conduct_interview
@@ -21,8 +23,12 @@ async def advisor_chat(payload: AdvisorChatRequest, request: Request, data: Data
 
 
 @router.post("/advisor/interview", response_model=AdvisorInterviewResponse)
-def advisor_interview(payload: AdvisorInterviewRequest, request: Request, data: Data):
-    return conduct_interview(payload, data, request.app.state.guardrail)
+async def advisor_interview(payload: AdvisorInterviewRequest, request: Request, data: Data):
+    result = await asyncio.to_thread(conduct_interview, payload, data, request.app.state.guardrail)
+    runtime = request.app.state.agent_runtime
+    if result.completed and runtime.client.mode != "offline_hybrid":
+        return await runtime.synthesize_interview(payload, result, data)
+    return result
 
 
 @router.post("/advisor/agent-turn", response_model=AgentTurnResponse)

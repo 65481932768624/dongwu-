@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
   Candy,
@@ -28,6 +29,7 @@ import { MascotRigCanvas, type RigAction } from "./MascotRigCanvas";
 import {
   bondLevel,
   clampPos,
+  composerPlacement,
   EDGE_MARGIN,
   formatClock,
   FORTUNE_SLIPS,
@@ -58,7 +60,7 @@ export function DongwuMascotPet({
   const [pointerHeld, setPointerHeld] = useState(false);
   const [dragTilt, setDragTilt] = useState(0);
   const [action, setAction] = useState<PetAction>("idle");
-  const minimized = dockChoice ?? (reading && !dragging && !menuOpen && action === "idle");
+  const minimized = dockChoice ?? (reading && !dragging && !menuOpen);
   const [facingLeft, setFacingLeft] = useState(false);
   const [speech, setSpeech] = useState(SPEECH_BY_ACTION.wave[0]);
   const [showBubble, setShowBubble] = useState(true);
@@ -695,13 +697,44 @@ export function DongwuMascotPet({
     }
   }
 
-  if (!mounted) return null;
+  const [composerBounds, setComposerBounds] = useState<DOMRect>();
+  useEffect(() => {
+    if (!mounted || !reading || minimized) return;
+    const measure = () => setComposerBounds(document.querySelector(".hub-layout:not([hidden]) .advisor-composer")?.getBoundingClientRect());
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    window.addEventListener("scroll", measure, true);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", measure, true);
+      window.removeEventListener("resize", measure);
+    };
+  }, [mounted, reading, minimized]);
 
+  if (!mounted) return null;
+  const dock = reading && document.getElementById("advisor-pet-dock");
+  const restore = (
+    <button
+      type="button"
+      className="jn-mascot-dock"
+      onClick={() => {
+        setMinimized(false);
+        triggerTransientAction("wave", 2400, 1);
+      }}
+      aria-label="唤回东吴星穹桌宠苏小吴"
+    >
+      <Sparkles size={15} />
+      <span>唤回苏小吴</span>
+    </button>
+  );
   const viewportW = typeof window !== "undefined" ? window.innerWidth : 1280;
   const viewportH = typeof window !== "undefined" ? window.innerHeight : 800;
+  const { safeY, bubbleBelow } = composerPlacement(pos, spec, viewportH, reading ? composerBounds : undefined);
   const panelOnLeft = pos.x > viewportW * 0.45;
-  const spaceAbove = Math.max(0, pos.y - 14);
-  const spaceBelow = Math.max(0, viewportH - (pos.y + spec.h) - 14);
+  const spaceAbove = Math.max(0, safeY - 14);
+  const spaceBelow = Math.max(0, viewportH - (safeY + spec.h) - 14);
   const panelBelow = spaceBelow > spaceAbove && spaceAbove < 300;
   const menuMaxHeight = Math.max(165, Math.min(430, Math.floor(panelBelow ? spaceBelow : spaceAbove)));
   const rigAction: RigAction = dragging ? "drag" : flinging ? "fling" : action;
@@ -709,27 +742,14 @@ export function DongwuMascotPet({
 
   return (
     <>
-      {minimized ? (
-        <button
-          type="button"
-          className="jn-mascot-dock"
-          onClick={() => {
-            setMinimized(false);
-            triggerTransientAction("wave", 2400, 1);
-          }}
-          aria-label="唤回东吴星穹桌宠苏小吴"
-        >
-          <Sparkles size={15} />
-          <span>唤回苏小吴</span>
-        </button>
-      ) : (
+      {minimized ? (dock ? createPortal(restore, dock) : restore) : (
         <div
           ref={petWrapRef}
           className={`jn-mascot-pet is-${action} ${dragging || flinging ? "is-dragging" : ""}`}
           style={{
             width: spec.w,
             height: spec.h,
-            transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+            transform: `translate3d(${pos.x}px, ${safeY}px, 0)`,
           }}
           onMouseEnter={() => {
             if (!dragging && !menuOpen) setShowBubble(true);
@@ -769,8 +789,8 @@ export function DongwuMascotPet({
 
           {showBubble && !menuOpen && (
             <div
-              className={`jn-mascot-bubble ${panelOnLeft ? "is-left" : "is-right"} ${pos.y < 115 ? "is-below" : ""}`}
-              style={! (pos.y < 115) ? { bottom: `${spec.h + (action === "study" ? 26 : 6)}px` } : { top: `${spec.h + 6}px` }}
+              className={`jn-mascot-bubble ${panelOnLeft ? "is-left" : "is-right"} ${bubbleBelow ? "is-below" : ""}`}
+              style={bubbleBelow ? { top: `${spec.h + 6}px` } : { bottom: `${spec.h + (action === "study" ? 26 : 6)}px` }}
               role="status"
             >
               <Sparkles size={12} className="mt-0.5 shrink-0 text-[#A67626]" />

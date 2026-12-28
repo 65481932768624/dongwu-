@@ -25,7 +25,7 @@ import type {
 
 import { completeExperiences, experienceError } from "./experienceValidation";
 import { staticDemoApi } from "./staticDemo";
-import { agentClient, agentStatus, type AgentStatus } from "./adapter/agentClient";
+import { agentClient, agentStatus, serverStatus, serverTurnSignal, type AgentStatus } from "./adapter/agentClient";
 import { explicitOffline, configSignal } from "./llmClient";
 import { sanitizeLabFilters } from "./privacy";
 
@@ -107,13 +107,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+const probeAgent = () => request<AgentStatus>("/advisor/agent-status");
+
 export const api = {
   agentTurn: (payload: import("@/types/api").AgentTurnRequest, signal?: AbortSignal) =>
     agentClient(payload, USE_STATIC || explicitOffline() ? undefined :
       (clean, abort) => request<import("@/types/api").AgentTurnResponse>("/advisor/agent-turn", {
         method: "POST", body: JSON.stringify(clean), signal: abort,
-      }), signal),
-  agentStatus: () => agentStatus(USE_STATIC ? undefined : () => request<AgentStatus>("/advisor/agent-status")),
+      }), signal, probeAgent),
+  agentStatus: (probeServer = false) => {
+    if (USE_STATIC) return agentStatus();
+    return probeServer ? serverStatus(probeAgent) : agentStatus(probeAgent);
+  },
   prefetchIdle: (majorId: string) => {
     if (USE_STATIC) staticDemoApi.prefetchIdle(majorId);
   },
@@ -262,11 +267,11 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  advisorInterview: (payload: AdvisorInterviewRequest = {}, signal?: AbortSignal) =>
+  advisorInterview: async (payload: AdvisorInterviewRequest = {}, signal?: AbortSignal) =>
     USE_STATIC || explicitOffline() ? staticDemoApi.advisorInterview(payload)
       : request<AdvisorInterviewResponse>("/advisor/interview", {
           method: "POST", body: JSON.stringify(payload),
-          signal: AbortSignal.any([configSignal(), AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
+          signal: await serverTurnSignal(AbortSignal.any([configSignal(), ...(signal ? [signal] : [])]), probeAgent),
         }),
 
   advisorChat: (payload: AdvisorChatRequest, signal?: AbortSignal) =>

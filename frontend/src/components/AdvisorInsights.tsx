@@ -6,6 +6,7 @@ import type { AdvisorChatResponse, AdvisorInterviewResponse, SupplementResponseI
 import { advisorContext, advisorText, displayReply, downloadReport, printReport, profileLabel, profileMajor, reportMarkdown } from "@/lib/advisorPresentation";
 import { activeAgentMode, agentProxyUrl, localAgentUrl, loadSessionLlmConfig, saveSessionLlmConfig, type SessionLlmConfig } from "@/lib/llmClient";
 import { api } from "@/lib/api";
+import { usesServerAgent, type AgentStatus } from "@/lib/adapter/agentClient";
 import { safeSourceUrl } from "@/lib/privacy";
 import { grades, officialModels, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "@/types/navigation";
@@ -206,10 +207,13 @@ const engines = {
   cloud_proxy: "云端智能体代理", local_gguf: "本地自训东吴 3B", direct_api: "自定义 API", offline_hybrid: "离线混合检索",
 };
 type Engine = keyof typeof engines;
+const engineFor = (status: AgentStatus): Engine => status.backend_mode === "cloud_api" ? "cloud_proxy" : status.backend_mode;
 
 export function LlmEngineBar() {
   const [config, setConfig] = useState<SessionLlmConfig>(() => loadSessionLlmConfig());
   const [active,setActive] = useState<Engine>("offline_hybrid");
+  const [managed,setManaged] = useState<AgentStatus>();
+  const [discovering,setDiscovering] = useState(false);
   const [tip,setTip] = useState("");
   const configVersion = useRef(0);
   useEffect(() => {
@@ -217,14 +221,38 @@ export function LlmEngineBar() {
     setConfig(saved);
     const version = ++configVersion.current;
     void api.agentStatus().then(status => {
-      if (version === configVersion.current) setActive(status.backend_mode === "cloud_api" ? "direct_api" : status.backend_mode);
+      if (version !== configVersion.current) return;
+      const mode = engineFor(status);
+      if (process.env.NEXT_PUBLIC_STATIC_DEMO !== "1" && usesServerAgent(saved) &&
+          (mode === "local_gguf" || mode === "cloud_proxy")) setManaged(status);
+      setActive(mode);
     }).catch(() => { if (version === configVersion.current) setActive(activeAgentMode(saved)); });
     return () => { configVersion.current++; };
   }, []);
-  const selected = config.agentMode ?? activeAgentMode(config);
+  const selected = config.serverManaged ? active : config.agentMode ?? active;
+  const managedMode = managed && engineFor(managed);
   function choose(mode: Engine) {
     const next = { enabled:mode !== "offline_hybrid", agentMode:mode, model:mode === "local_gguf" ? "soopath-3b" : "deepseek-chat",
       baseUrl:mode === "local_gguf" ? localAgentUrl : mode === "cloud_proxy" ? agentProxyUrl : "", apiKey:"" };
+    const version = ++configVersion.current;
+    setDiscovering(false);
+    const useServer = (status: AgentStatus) => {
+      const server = { ...next, serverManaged:true, model:status.model_used, baseUrl:"" };
+      setManaged(status);
+      setConfig(server);
+      save(server);
+    };
+    if (managed && managedMode === mode) return useServer(managed);
+    if ((mode === "local_gguf" || mode === "cloud_proxy") && process.env.NEXT_PUBLIC_STATIC_DEMO !== "1") {
+      setDiscovering(true);
+      void api.agentStatus(true).then(status => {
+        if (version !== configVersion.current) return;
+        setDiscovering(false);
+        if (engineFor(status) === mode) useServer(status);
+      }).catch(() => {
+        if (version === configVersion.current) setDiscovering(false);
+      });
+    }
     setConfig(next);
     setTip("");
     if (!next.enabled) save(next);
@@ -241,14 +269,17 @@ export function LlmEngineBar() {
     setTip(!stored ? "当前会话仅内存生效（浏览器禁用了 sessionStorage）" : mode === "offline_hybrid" ? "已清除本页密钥，后续对话使用本地检索。" : "已保存，下轮生效。连接失败时自动使用离线资料。");
   }
   return <details className="advisor-engine-bar studio-panel">
-    <summary><span className="engine-active"><Cpu size={15} /> {engines[active]}</span><span>切换对话引擎</span></summary>
+    <summary><span className="engine-active"><Cpu size={15} /> {active === "cloud_proxy" && managedMode === active ?
+      "云端大模型（服务托管）" : engines[active]}</span><span>切换对话引擎</span></summary>
     <div className="advisor-engine-body">
       <div className="agent-choices" aria-label="对话引擎">{(Object.keys(engines) as Engine[]).map(mode =>
         <button type="button" key={mode} aria-pressed={selected === mode} onClick={() => choose(mode)}>{engines[mode]}</button>)}</div>
       <p className="text-xs leading-6 text-ink-muted">{selected === "offline_hybrid" ? "在浏览器内检索苏大资料，无需模型密钥。" :
+        selected === "cloud_proxy" && managedMode === selected ? `由本机 FastAPI 托管云端大模型（${managed?.model_used}），当前标签页无需填写密钥。` :
+        selected === "local_gguf" && managedMode === selected ? "由本机 FastAPI 管理模型和检索，下一轮继续使用本地服务。" :
         selected === "local_gguf" ? "请先启动本机 Ollama 或 llama-server，填入已安装的模型名。" :
         "启用后会将脱敏问题、近期对话和检索依据发往所选服务。配置仅保存在当前标签页的会话存储中。"}</p>
-      {selected !== "offline_hybrid" && <>
+      {selected !== "offline_hybrid" && selected !== managedMode && <>
         <div className="advisor-engine-grid">
           {selected !== "cloud_proxy" && <label>模型名
             <input className="studio-input mt-1 w-full" list="agent-models" value={config.model}
@@ -265,7 +296,8 @@ export function LlmEngineBar() {
               onChange={e => setConfig({ ...config, apiKey:e.target.value.trim() })} />
           </label>}
         </div>
-        <button className="studio-primary" type="button" onClick={() => save({ ...config, agentMode:selected, enabled:true })}>启用并保存本页配置</button>
+        <button className="studio-primary" type="button" disabled={discovering}
+          onClick={() => { if (!discovering) save({ ...config, agentMode:selected, enabled:true }); }}>启用并保存本页配置</button>
       </>}
       {tip && <p role="status" className="text-xs">{tip}</p>}
     </div>

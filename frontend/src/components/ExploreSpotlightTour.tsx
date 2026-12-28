@@ -14,6 +14,7 @@ interface TourProps {
   open: boolean;
   onDismiss: () => void;
   onCourses: () => void;
+  onAdvisor: (interview: boolean) => void;
 }
 
 // Keep the first-visit check in the shell so returning from counselor mode cannot replay it.
@@ -104,7 +105,7 @@ function measure(target: HTMLElement, card: HTMLElement) {
   return { ...frame, cardTop, arrow: !lost, maxHeight: `calc(100dvh - ${cardTop + MARGIN}px)` };
 }
 
-export function ExploreSpotlightTour({ targetRef, open, onDismiss, onCourses }: TourProps) {
+export function ExploreSpotlightTour({ targetRef, open, onDismiss, onCourses, onAdvisor }: TourProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<ReturnType<typeof measure>>();
 
@@ -182,13 +183,13 @@ export function ExploreSpotlightTour({ targetRef, open, onDismiss, onCourses }: 
           <JiangnanBannerBackdrop />
           <span className="spotlight-seal">初访东吴 · 探索指南</span>
           <button type="button" className="spotlight-close" aria-label="关闭探索指南" onClick={close}><X size={17} /></button>
-          <h2 id="spotlight-title">建议您先自行探索这边的核心资源</h2>
+          <h2 id="spotlight-title">从 AI 引导访谈参谋开始</h2>
         </header>
         <div className="spotlight-body">
           {frame?.mobile && <p className="spotlight-hint">可左右滑动顶部导航条查看更多资源入口。</p>}
           {frame?.lost && <button type="button" className="studio-button"
             onClick={() => targetRef.current?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" })}>定位回高亮入口</button>}
-          <p id="spotlight-intro">欢迎来到东吴学途参谋！平台已整理苏州大学 143 个本科培养方案、1,100+ 官网核验科研课题组、分档竞赛时间线与全套升学奖助政策。建议先花 1 分钟浏览高亮区域的两大核心板块，摸清全校资源全貌。有了具体方向或纠结问题后，再随时通过「AI 引导访谈参谋」生成个性化规划。</p>
+          <p id="spotlight-intro">有具体问题，就用自由多轮对话和参谋聊聊。还没想好方向，可以做一次 6 步深度诊断，从专业、兴趣和可用时间出发，找到本周能做的第一件事。随时可以打开下方资源核对建议。</p>
           <div className="spotlight-columns">
             <section>
               <h3><BookOpen size={16} />学业与能力探索</h3>
@@ -202,7 +203,9 @@ export function ExploreSpotlightTour({ targetRef, open, onDismiss, onCourses }: 
           <p className="spotlight-hint">可直接点击高亮区域的任意入口一步进入，或随时通过顶部栏「探索指南」重看。</p>
         </div>
         <footer>
-          <button type="button" className="studio-primary" onClick={() => { close(); onCourses(); }}>先看培养方案与学分<ArrowRight size={16} /></button>
+          <button type="button" className="studio-primary" onClick={() => { close(); onAdvisor(false); }}>自由多轮对话<ArrowRight size={16} /></button>
+          <button type="button" className="studio-button" onClick={() => { close(); onAdvisor(true); }}>开始 6 步深度诊断</button>
+          <button type="button" className="text-link" onClick={() => { close(); onCourses(); }}>先看培养方案与学分</button>
           <button type="button" className="studio-button" onClick={close}>我知道了，留在当前页</button>
         </footer>
       </div>

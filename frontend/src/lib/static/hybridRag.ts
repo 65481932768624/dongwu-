@@ -1,3 +1,4 @@
+import { categories, countFor, focus, topics } from "./turnContext";
 import MiniSearch from "minisearch";
 import type { AgentTurnResponse, PolicyCard, SessionMemoryState } from "@/types/api";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
@@ -123,39 +124,48 @@ function rank<T extends Row>(rows: T[], kind: string, input: string, assets: Rag
   return scores.filter(r => r.score > 0).sort((a,b) => b.literal-a.literal || b.score-a.score || b.structural-a.structural).slice(0, count);
 }
 
-export function fallbackCalls(msg: string, m: SessionMemoryState, catalog: AdvisorCatalog) {
+export function fallbackCalls(msg: string, m: SessionMemoryState, catalog: AdvisorCatalog, relation="follow_up") {
   const calls: ToolCall[] = [];
   const signals = understandQuery(msg, catalog, m.major_id, m.excluded_preferences);
-  const query = !m.interests.length && /^(?:(?:每周|一周|周末|每天)\s*\d+\s*(?:个?小时|h)|先稳住课内|做一个小项目|按现有信息给我建议)$/i.test(msg)
-    ? "" : Array.from(new Set([msg, ...m.interests])).join(" ").slice(0,1200);
-  const add = (name: ToolName, args: ToolArgs = {}) => calls.push({ name, arguments: {
-    major_id:m.major_id, ...(!["major","calendar"].includes(toolKinds[name]) ? {query} : {}), ...args } });
-  if (/培养方案|专业课|的课|课程|选课|转专业|转到|转入|修多少|毕业学分/.test(msg))
+  const current = categories(msg);
+  const continued = !current.length && ["refinement","follow_up"].includes(relation);
+  const kinds = continued ? categories(m.active_topic || "") : current;
+  const goals = m.active_goals?.length ? m.active_goals : !kinds.length && !m.active_topic ? m.goals : [];
+  const add = (name: ToolName, args: ToolArgs = {}) => {
+    const kind = toolKinds[name];
+    const query = Array.from(new Set([kinds.length > 1 ? focus(msg,kind) : msg,
+      ...(continued ? m.active_interests ?? [] : [])])).join(" ").slice(0,1200);
+    const count = countFor(msg,topics[kind]);
+    calls.push({name, arguments:{major_id:m.major_id, ...(!["major","calendar"].includes(kind) ?
+      {query,...(count ? {top_k:count} : {})} : {}), ...args}});
+  };
+  if (kinds.includes("major"))
     add("query_major_plan", { major_query: msg.includes("转") ? "" : statedMajor(msg,catalog,true)?.major_id, target_transfer_major_id: msg.includes("转") ? statedMajor(msg.split(/转专业(?:到)?|转到|转入/).at(-1)!, catalog, true)?.major_id : "" });
-  if (/考研|研招|硕士|408|专硕|学硕|自命题|跨考/.test(msg)) add("search_grad_programs", {
+  if (kinds.includes("grad")) add("search_grad_programs", {
     uses_408: /408|自命题/.test(msg) ? !/不考\s*408|自命题/.test(msg) : undefined, math_level: msg.match(/数学[一二三]/)?.[0],
     degree_type: msg.includes("专硕") ? "专业学位" : msg.includes("学硕") ? "学术学位" : "" });
-  if (/企业|公司|实习|通勤|园区/.test(msg)) add("search_companies_hybrid", { city: msg.match(/上海|苏州|南京|杭州|无锡|宁波|常州|合肥|嘉兴/)?.[0] });
-  if (/竞赛|比赛|电赛|建模|白名单|蓝桥杯|挑战杯|T[0-3]/i.test(msg) || signals.competitions.length)
+  if (kinds.includes("company")) add("search_companies_hybrid", { city: (msg+" "+m.active_topic).match(/上海|苏州|南京|杭州|无锡|宁波|常州|合肥|嘉兴/)?.[0] });
+  if (kinds.includes("competition") || signals.competitions.length)
     add("search_competitions_hybrid", { tier: msg.match(/T[0-3]/i)?.[0].toUpperCase(), only_84_whitelist: msg.includes("白名单") });
-  const policy = /政策|推免|保研|留学|征兵|入伍|考公|选调|资助|助学|奖学|国奖|党|团员|创业|补贴|贷款/.test(msg);
+  const policy = kinds.includes("policy");
   if (policy) {
     add("lookup_policy_clauses", { policy_tabs: signals.tabs.slice(0,3) });
     calls.unshift(calls.pop()!);
   }
-  if (/绩点|学分|挂科|日历|红线|求职攻略|gpa|[0-9]月/i.test(msg))
+  if (kinds.includes("calendar"))
     add("check_gpa_and_calendar", { topic: msg, grade: m.grade ?? undefined, month: Number(msg.match(/(1[0-2]|[1-9])月/)?.[1]) || undefined,
       include_playbook: msg.includes("求职"), urgency: msg.includes("红线") ? "红线必办" : "" });
-  const tech = /深度学习|agent|智能体|神经网络|大模型|机器学习|科研|课题组|进组|导师|实验室|老师/i.test(msg);
+  const tech = kinds.includes("lab") || !kinds.length && /深度学习|agent|智能体|神经网络|大模型|机器学习/i.test(msg);
   const general = !calls.length, prefs = m.excluded_preferences.join(" ");
-  if (tech || general && (m.goals.includes("research_lab") || !m.goals.length || m.interests.length))
+  if (tech || general && (goals.includes("research_lab") || !goals.length && !kinds.length))
     add("search_labs_hybrid", { known_skills: m.known_skills, open_to_cross_majors: msg.includes("跨专业") ? true : undefined });
-  if (general && m.goals.includes("postgrad_exam")) add("search_grad_programs");
-  if (tech && !/邮箱|老师/.test(msg) || /岗位|就业|面试|工作|求职/.test(msg) || general && (m.goals.includes("direct_employment") || !calls.length))
-    add("search_outlets_hybrid", { exclude_heavy_coding: /代码|编程/.test(prefs), exclude_hardware: /硬件/.test(prefs),
+  if (general && goals.includes("postgrad_exam")) add("search_grad_programs");
+  if (kinds.includes("outlet") || general && (goals.includes("direct_employment") || !kinds.length && !goals.length))
+    add("search_outlets_hybrid", { exclude_heavy_coding: /代码|编程|no_heavy_coding/.test(prefs), exclude_hardware: /硬件|no_hardware/.test(prefs),
       exclude_high_ai_risk: prefs.includes("高风险"), interview_prep: msg.includes("面试"), degree_preference: msg.includes("本科直通") ? "本科直通" : "" });
   const secondary = (c: ToolCall) => Number(["query_major_plan","search_grad_programs"].includes(c.name));
   if (policy && calls.length > 3) calls.sort((a,b) => secondary(a)-secondary(b));
+  if (kinds.includes("lab")) calls.sort((a,b)=> Number(toolKinds[b.name]==="lab")-Number(toolKinds[a.name]==="lab"));
   return calls.slice(0,3);
 }
 

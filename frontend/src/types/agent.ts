@@ -17,6 +17,11 @@ export interface SessionMemoryState {
   weekly_hours: string;
   academic_pace: string;
   special_concerns: string[];
+  active_topic?: string;
+  active_goals?: GoalType[];
+  active_interests?: string[];
+  last_shown_entities?: Array<{ eid: string; entity_id: string; entity_type: string; title: string }>;
+  weekly_hours_num?: number | null;
   asked_slots?: string[];
   skipped_slots?: string[];
   clarify_rounds_used: number;
@@ -60,7 +65,7 @@ export interface ToolTraceStep {
 export interface GroundingIssue {
   code:
     | "FABRICATED_EMAIL" | "UNGROUNDED_ADVISOR" | "INVENTED_ADVISOR"
-    | "UNGROUNDED_ENTITY" | "UNVERIFIED_NUMBER" | "INVALID_CITATION" | "COMPLIANCE_REDACTED";
+    | "UNGROUNDED_ENTITY" | "UNVERIFIED_POLICY" | "UNVERIFIED_NUMBER" | "INVALID_CITATION" | "COMPLIANCE_REDACTED";
   severity: "minor" | "major" | "critical";
   span: string;
   action_taken: string;

@@ -303,6 +303,18 @@
   box-shadow: 0 10px 24px -8px rgba(142, 31, 50, 0.55);
   transition: transform 240ms var(--jn-spring);
 }
+#advisor-pet-dock:empty { display: none; }
+#advisor-pet-dock .jn-mascot-dock {
+  position: relative;
+  inset: auto;
+  white-space: nowrap;
+  margin-inline: .25rem;
+  padding: .4rem .65rem;
+}
+@media (max-width: 1200px) {
+  #advisor-pet-dock .jn-mascot-dock span { display: none; }
+  #advisor-pet-dock .jn-mascot-dock { padding: .6rem; }
+}
 .jn-mascot-dock:hover {
   transform: translateY(-2px) scale(1.04);
 }

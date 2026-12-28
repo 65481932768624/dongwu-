@@ -41,11 +41,13 @@ export function safeText(value: string, preserveAid = false, statutoryCell = fal
   const leadingAmount = new RegExp(`^${modifier}*(?:${amount.source}|${bareAmount})`, "i");
   let previousPay = false;
   const normalized = value.normalize("NFKC");
-  const filtered = normalized.replace(/(?:\d,\d|[^,，。！？!?；;\r\n])+|[。！？!?\r\n]/g, (part, offset: number) => {
+  const policyJoin = /(?:和|以及|另外)\s*(?=(?:请问|想问|苏大|苏州大学|国家|励志|学校|校内|学院|的)*(?:内部|关系|推免|保研|保送|政策|奖学金|助学金|国奖|资助|校赛|竞赛))/;
+  function redactPayClause(part: string, first: boolean) {
     if (/^[。！？!?\r\n]$/.test(part)) {
       previousPay = false;
       return part;
     }
+    if (part === ";" || part === "；" || !part.trim()) return part;
     const text = part;
     const detached = previousPay && leadingAmount.test(text.trimStart());
     const aid = /退役金|学费代偿|补偿代偿|国奖|国励|国助|生源地贷款|校园地贷款|家庭优待金|入伍奖励金|奖学金|助学金|助学贷款|困难补助|学费减免|学费补偿|贷款代偿|资助标准|国家教育资助|勤工助学/;
@@ -53,7 +55,7 @@ export function safeText(value: string, preserveAid = false, statutoryCell = fal
     const commercial = explicitPay.test(text) || /薪|工\s*资|总包|年包|实习|转正|试用期|岗位|待遇|报酬|每小时|招聘|offer|开价|给到|月给|校招给|另外.*[/／每]月/i.test(text) || detached;
     const statutory = /^\s*(?:(?:全日制在校)?退役士兵(?:学生)?(?:全部享受|享受|同步提高至|统一为)3700元(?:\/生)?\/年|(?:高校在)?2500[—–-]5000元(?:范围)?内分2[—–-]3档(?:评定)?)$/;
     const officialAmount = preserveAid && (
-      (offset === 0 && /^\s*(?:20,?000|3,?700|4,?500|8,?000|10,?000[—–-]18,?000)元\/年$/.test(text)) ||
+      (first && /^\s*(?:20,?000|3,?700|4,?500|8,?000|10,?000[—–-]18,?000)元\/年$/.test(text)) ||
       (statutoryCell && /\d[\d,.]*\s*元\s*[/／]\s*(?:生\s*[/／]\s*)?年/.test(text))
     );
     if (!commercial && (aid.test(text) || preserveAid && officialAid.test(text) || statutory.test(text) || officialAmount)) {
@@ -66,6 +68,16 @@ export function safeText(value: string, preserveAid = false, statutoryCell = fal
     const hasBarePay = barePay.test(text);
     previousPay = (hasContext || hasKeyword) && !(hasAmount || hasBarePay);
     return hasKeyword || periodicPay.test(text) || (hasContext && hasAmount) || hasBarePay || detached ? "[相关内容已隐藏]" : part;
+  }
+  const filtered = normalized.replace(/(?:\d,\d|[^,，。！？!?；;\r\n])+|[。！？!?；;\r\n]/g, (part, offset: number) => {
+    const join = policyJoin.exec(part);
+    if (join) {
+      const prefix = part.slice(0,join.index);
+      if (explicitPay.test(prefix) || context.test(prefix) || previousPay && leadingAmount.test(prefix.trimStart())) {
+        return redactPayClause(prefix,offset===0) + ";" + redactPayClause(part.slice(join.index+join[0].length),false);
+      }
+    }
+    return redactPayClause(part,offset===0);
   });
   return filtered === normalized ? value : filtered;
 }
@@ -91,7 +103,7 @@ const commonSurname = String.raw`欧阳|司马|上官|诸葛|[赵钱孙李周吴
 const advisorName = new RegExp(String.raw`(^|[,。;、!?\n][ \t]*)((?:${commonSurname})[\u3400-\u9fff]{1,2})(?=[ \t]*(?:[,。;、!?\n]|学号|手机|电话|邮箱|\[已脱敏|1[3-9]\d{9}|$))`, "g");
 const advisorTerms = new Set("高数 高数挂 高考 高绩点 吴江 宁波 常州 苏州人 苏大人 宿舍 全国 金融 金工 李群 米哈游 周六 周日 周三 周一 周二 周四 周五 周末忙".split(" "));
 const standaloneName = new RegExp(String.raw`^(?:${commonSurname})[\u3400-\u9fff]{1,2}$`);
-const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法".split(" "));
+const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法 金融".split(" "));
 
 export function isStandaloneStudentName(value: string, majorNames?: ReadonlySet<string>) {
   const label = normalizedText(value).trim().replace(/^[「『“"']+|[」』”"']+$/g, "").trim();
@@ -216,8 +228,10 @@ export function redactActiveStudent(value: string) {
 }
 
 export function cleanPayload<T>(payload: T): T {
-  return JSON.parse(JSON.stringify(payload, (_, value) =>
-    typeof value === "string" ? safeStudentText(redactActiveStudent(value), undefined, true) : value));
+  return JSON.parse(JSON.stringify(payload, (key, value) => {
+    if (key === "weekly_hours_num") return Number.isInteger(value) && value >= 1 && value <= 84 ? value : null;
+    return typeof value === "string" ? safeStudentText(redactActiveStudent(value), undefined, true) : value;
+  }));
 }
 
 export function sanitizeCorrection(payload: CorrectionPayload, majorNames?: ReadonlySet<string>) {

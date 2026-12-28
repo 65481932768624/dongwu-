@@ -42,6 +42,14 @@ class Settings(BaseSettings):
     agent_base_url: str = ""
     agent_api_key: SecretStr = SecretStr("")
     agent_model: str = "soopath-3b"
+    agent_timeout_profile: str = "gpu"
+    agent_plan_timeout_s: float = 0.0
+    agent_synth_timeout_s: float = 0.0
+    agent_turn_timeout_s: float = 0.0
+    agent_synth_base_url: str = ""
+    agent_synth_api_key: SecretStr = SecretStr("")
+    agent_synth_model: str = ""
+    agent_planner_lora_id: int = -1
     agent_embed_base_url: str = ""
     agent_embed_api_key: SecretStr = SecretStr("")
     agent_embed_model: str = "BAAI/bge-small-zh-v1.5"

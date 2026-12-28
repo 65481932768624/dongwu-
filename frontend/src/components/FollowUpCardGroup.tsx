@@ -2,16 +2,17 @@ import { useState } from "react";
 import type { FollowUpCard, FollowUpOption } from "@/types/api";
 
 interface Props {
+  reply?: string;
   cards: FollowUpCard[];
   disabled: boolean;
   onChoose: (text: string, option?: FollowUpOption, skip?: boolean, slot?: FollowUpCard["target_slot"]) => void;
 }
 
-function FollowUp({ card, disabled, onChoose }: Omit<Props,"cards"> & { card: FollowUpCard }) {
+function FollowUp({ card, disabled, onChoose, reply }: Omit<Props,"cards"> & { card: FollowUpCard }) {
   const [text,setText] = useState("");
   return <section className="agent-question">
     <h3>{card.question}</h3>
-    <p>{card.reason}</p>
+    {card.reason && card.reason.trim() !== reply?.trim() && <p>{card.reason}</p>}
     <div className="agent-choices">{card.options.map(o =>
       <button type="button" key={o.option_id} disabled={disabled} onClick={() => onChoose(o.prompt_text,o,false,card.target_slot)}>{o.label}</button>)}</div>
     {card.allow_custom_input && <form onSubmit={event => {

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
+from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 
@@ -60,6 +61,7 @@ class AdvisorUpgradeTest(unittest.TestCase):
         settings = Settings(_env_file=None, data_dir=ROOT / "data", app_llm_mode="offline", openai_api_key="")
         app = create_app(settings)
         cls.client = cls.enterClassContext(TestClient(app))
+        cls.runtime = app.state.agent_runtime
         cls.data = app.state.loader.reload(force=False)
         cls.plays = cls.data.intent_taxonomy["supplement_situation_playbooks"]
 
@@ -94,6 +96,58 @@ process.stdout.write("true");
         for text, grade in [("刚入学软工", 1), ("3年级新传", 3), ("毕业班视传", 4), ("大五临医", 5)]:
             profile = self.interview({"step": 1}, text)["intake"]
             self.assertEqual((profile["step"], profile["grade"]), (2, grade), text)
+
+    def test_interview_final_synthesis_and_unchanged_fallback(self):
+        intake = {"step": 1}
+        with patch.object(self.runtime.client, "mode", "local_gguf"), patch.object(
+                self.runtime.client, "complete", new=AsyncMock(return_value={"reply": "先试这个方向 [E1]。"})) as complete:
+            for message in ANSWERS[:5]:
+                step = self.interview(intake, message)
+                self.assertTrue(any(message[:64] in item for item in step["extracted_updates"]))
+                intake = step["intake"]
+                complete.assert_not_awaited()
+            text = "每周12小时，想了解推免和国家奖学金条件"
+            enhanced = self.interview(intake, text)
+            self.assertEqual(enhanced["model_used"], self.runtime.client.synth_model)
+            self.assertEqual(enhanced["reply"], enhanced["diagnosis_summary"])
+            self.assertIn("先试这个方向", enhanced["reply"])
+            stage, payload = complete.await_args.args
+            self.assertEqual(stage, "interview_synthesize")
+            self.assertEqual(payload["profile"]["weekly_hours_num"], 12)
+            self.assertIn("no_hardware", payload["profile"]["excluded_preferences"])
+            self.assertEqual([e["eid"] for e in payload["evidence"]], [f"E{i}" for i in range(1,9)])
+            self.assertIn("policy", {e["entity_type"] for e in payload["evidence"]})
+            complete.side_effect = TimeoutError()
+            timeout = self.interview(intake, text)
+            complete.side_effect = None
+            complete.return_value = {"reply": "请联系齐虚构教授 [E99]"}
+            fallback = self.interview(intake, text)
+        original = self.interview(intake, text)
+        self.assertEqual(timeout, original)
+        self.assertEqual(fallback, original)
+        self.assertTrue(any(c.get("official_policy_text") for c in original["policy_cards"]))
+        for k in ("policy_cards","recommended_labs","recommended_directions","action_roadmap"):
+            self.assertEqual(enhanced[k], original[k])
+
+    def test_interview_keeps_locally_patched_citations_only(self):
+        intake = {"step": 1}
+        for message in ANSWERS[:5]:
+            intake = self.interview(intake, message)["intake"]
+        original = self.interview(intake, ANSWERS[5])
+        with patch.object(self.runtime.client, "mode", "cloud_api"), patch.object(
+                self.runtime.client, "complete", new=AsyncMock()) as complete:
+            # One extra citation is a minor repair. Only the cleaned prose may survive.
+            complete.return_value = {"reply": "先试这个方向 [E1][E99]。"}
+            patched = self.interview(intake, ANSWERS[5])
+            self.assertEqual(patched["reply"].splitlines()[0], "先试这个方向 [E1]。")
+            self.assertNotIn("[E99]", patched["reply"])
+            for card in original["policy_cards"]:
+                self.assertIn(card["title"] + "：" + card["summary"], patched["reply"])
+            self.assertEqual(patched["diagnosis_summary"], patched["reply"])
+            self.assertEqual(patched["model_used"], self.runtime.client.synth_model)
+            for reply in ("请联系齐虚构教授 [E1]。", "先试这个方向 [E99]。", "校赛获奖就能自动保研 [E1]。"):
+                complete.return_value = {"reply": reply}
+                self.assertEqual(self.interview(intake, ANSWERS[5]), original)
 
     def test_six_steps_and_replacement(self):
         intake = {"step": 1}

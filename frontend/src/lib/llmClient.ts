@@ -6,6 +6,7 @@ import { advisorText, profileMajor } from "./advisorPresentation";
 import { grades, officialModels, type Profile } from "./core/profileConstants";
 
 export interface SessionLlmConfig {
+  serverManaged?: boolean;
   agentMode?: "cloud_proxy" | "local_gguf" | "direct_api" | "offline_hybrid";
   enabled: boolean;
   model: string;
@@ -35,6 +36,7 @@ export function validEndpoint(value: string, localOnly = false) {
 
 export function activeAgentMode(c = loadSessionLlmConfig()): NonNullable<SessionLlmConfig["agentMode"]> {
   if (!c.enabled || c.agentMode === "offline_hybrid") return "offline_hybrid";
+  if (c.serverManaged && (c.agentMode === "local_gguf" || c.agentMode === "cloud_proxy")) return c.agentMode;
   if (c.agentMode === "local_gguf") return validEndpoint(c.baseUrl || localAgentUrl, true) ? "local_gguf" : "offline_hybrid";
   if (c.agentMode === "direct_api" || !c.agentMode && c.baseUrl)
     return c.apiKey && validEndpoint(c.baseUrl) ? "direct_api" : "offline_hybrid";
@@ -61,6 +63,7 @@ export function loadSessionLlmConfig(): SessionLlmConfig {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<SessionLlmConfig>;
     return {
+      serverManaged: parsed.serverManaged === true && (parsed.agentMode === "local_gguf" || parsed.agentMode === "cloud_proxy"),
       agentMode: parsed.agentMode,
       enabled: typeof parsed.enabled === "boolean" ? parsed.enabled : defaults.enabled,
       model: typeof parsed.model === "string" && parsed.model.trim() ? parsed.model.trim() : defaults.model,

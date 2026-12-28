@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -15,9 +16,17 @@ from .routers.api import CorrectionLog, router
 from .student_auth import StudentAuth
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        yield
+    finally:
+        await app.state.agent_runtime.client.aclose()
+
+
 def create_app(settings: Settings | None = None, *, correction_log_path: Path | None = None) -> FastAPI:
     settings = settings or Settings()
-    app = FastAPI(title="东吴学途参谋 SooPath Advisor", version="9.0")
+    app = FastAPI(title="东吴学途参谋 SooPath Advisor", version="9.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.loader = DataLoader(settings.data_dir)
     app.state.student_auth = StudentAuth(settings.student_db_path)

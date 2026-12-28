@@ -141,6 +141,18 @@ export function clampPos(x: number, y: number, w: number, h: number) {
   };
 }
 
+export function composerPlacement(pos: { x: number; y: number }, spec: { w: number; h: number },
+  viewportH: number, box?: DOMRect) {
+  let y = pos.y;
+  if (box && pos.x + spec.w > box.left && pos.x < box.right &&
+      y + spec.h + 16 > box.top && y < box.bottom + 16) {
+    const above = box.top >= spec.h + 24 || box.top > viewportH - box.bottom;
+    y = above ? box.top - spec.h - 20 : box.bottom + 16;
+  }
+  const safeY = Math.max(0, Math.min(y, viewportH - spec.h));
+  return { safeY, bubbleBelow: safeY < 115 };
+}
+
 export function formatClock(sec: number) {
   const m = Math.floor(sec / 60);
   const s = sec % 60;

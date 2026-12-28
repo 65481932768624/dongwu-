@@ -54,6 +54,15 @@ from .interview_options import (
 from .policy_index import UNDECIDED_PATTERN, grounded_takeaways, interview_policy_cards
 
 
+def policy_appendix(cards, *, include_summaries=False):
+    lines = []
+    for card in cards:
+        text = card.get("official_policy_text") or (card.get("summary") if include_summaries else "")
+        if text:
+            lines.append(f"\n{card['title']}：{text}")
+    return "".join(dict.fromkeys(lines))
+
+
 def merge_notes(intake, answer, legacy=False):
     """Separate an old caller's free-standing prefix before replacing a submitted step."""
     notes = dict(intake.step_notes)
@@ -164,7 +173,7 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
         step += 1
     accepted = completed or step > intake.step
     step_notes, notes = merge_notes(intake, answer if accepted else "", legacy)
-    if answer and accepted and not updates and answer != intake.step_notes.get(str(intake.step)):
+    if answer and accepted and (not updates or not completed) and answer != intake.step_notes.get(str(intake.step)):
         updates.append("补充要点：" + answer[:64])
     constraints = data.intent_taxonomy.get("negative_constraints", [])
     work_styles = data.intent_taxonomy.get("work_style_preferences", [])
@@ -353,7 +362,7 @@ def conduct_interview(request: AdvisorInterviewRequest, data: DataSnapshot, guar
     ]
     if outlets:
         questions.insert(0, f"我想了解「{outlets[0].title}」，应该先补哪项技能？")
-    summary += "".join(f"\n{card['title']}：{card['official_policy_text']}" for card in cards if card.get("official_policy_text"))
+    summary += policy_appendix(cards)
     records = {k: extra.pop(k) for k in ("matched_companies", "matched_graduate_programs", "matched_playbook")}
     safe, output_passed = sanitize_advisor_output(guardrail, {
         **extra, "extracted_updates": updates, "reply": summary, "follow_up_questions": questions, "policy_cards": cards,

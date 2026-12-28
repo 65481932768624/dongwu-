@@ -6,19 +6,91 @@ from unicodedata import normalize
 
 from ...core.agent_schemas import GroundingAudit, GroundingIssue
 from ...core.guardrail import Guardrail, normalized_text
+from .fallback_router import ADVICE
 from .registry import NUMBER, TurnEvidenceWhitelist, numbers
 
 EMAIL = re.compile(r"[\w.+-]*[a-zA-Z0-9._%+-]@[\w.-]+\.[A-Za-z]{2,}", re.ASCII)
 CITE = re.compile(r"https?://[^\s，。；、！？（）\[\]<>\"')]+|\[E\d+\]", re.I)
 NAMED = re.compile(r"(导师|教授|指导教师|课题组|实验室)\s*(?:[:=]|是|为)\s*([\u3400-\u9fffA-Za-z·]{2,32})")
 MENTOR = re.compile(r"([\u3400-\u9fff]{2,4}?)(副教授|教授|老师|导师|课题组)")
-COMMON = re.compile(r"(?:任课|专业|授课|学院|指导|辅导员|联系|咨询|各位|这位|目标|相关|不同|对口|合适|加入|筛选|苏大|推荐|了解|科研|研究生|报考|选择|校内|匹配|心仪|研究|所在|这个|一个|的)$")
+COMMON = re.compile(r"(?:任课|专业|授课|学院|指导|辅导员|联系|咨询|各位|这位|目标|相关|不同|对口|合适|加入|筛选|苏大|推荐|了解|科研|研究生|报考|选择|校内|匹配|心仪|研究|所在|这个|一个|已核验|未核验|核验|的)$")
+
+
+def normalized_name(text):
+    return re.sub(r"[\s“”「」‘’\"'《》]", "", normalize("NFKC", text)).casefold()
+
+
+def lab_names(title):
+    return {normalized_name(n) for n in [title, *re.findall(r"[（(]([^()（）]+)[）)]", title)]}
+
+
+CODE = re.compile(r"(?:(?:报名|招生|项目|专业|报考|录取)的?|直博[^。!?;]{0,16})(?:代|编)码")
+LAB_ID = re.compile(r"lab[_-]?id|编号|(?:核验|验证|目录|官方|认证|课题组|实验室|团队|内部)(?:过|的|中|里|对应)*(?:id|代码)", re.I)
+HONOR = re.compile("杰青|院士|长江(?:学者)?|优青|杰出青年|优秀青年")
+ADMISSION = r"(?:保研|推免|保送)"
+CHANNEL = r"(?:内部(?:关系|渠道|通道|名额|途径)|托关系|靠关系|走关系|内定|后门|特殊渠道)"
+GUARANTEE = re.compile(
+    rf"(?:自动|直接|保证|保底|包|必定|一定|无条件|破格免审|百分百|100%)(?:就能|能|可以|获得|获取|拿到|享有|被|成功)*{ADMISSION}"
+    rf"|{CHANNEL}.{{0,10}}{ADMISSION}|{ADMISSION}.{{0,8}}{CHANNEL}|内部{ADMISSION}(?:通道|渠道|名额)"
+    rf"|免试直升|(?:(?:拿|获|得).{{0,12}}奖|等奖|金奖|银奖|冠军)后?(?:保送|(?:便|就|即|可|能|一定|直接|自动)"
+    rf"(?:可|以|能|获得|拿到|自动|直接)*{ADMISSION}(?!加分))")
+DENIAL = re.compile(r"(?:不代表|不意味着|不等于|未查到|不存在|(?<!有)没有|无法|不会|不能|不得|不可|并非|禁止|不)(?:就|能|可以|有|所谓的)?$")
+MISMATCH = {"competition": "往届赛题|校内选拔|参赛|备赛|赛题|比赛检验",
+            "lab": "复现论文|一篇论文|联系导师|进组|接收本科生|科研兴趣",
+            "company": "通勤时间|当季开放岗位", "grad": "初试科目|跨考条件",
+            "outlet": "录用标准|学历偏好|面试轮次"}
+
+
+def guarantee_claims(text):
+    """Compare complete assertions, keeping award conditions attached to their outcome."""
+    claims = set()
+    for sentence in re.split(r"[。!?;\n\x1e]", normalized_text(text)):
+        sentence = normalized_name(re.sub(r"\[E\d+\]", "", sentence, flags=re.I))
+        sentence = re.sub(r",(?=就|即|便|则)", "", sentence)
+        for clause in sentence.split(","):
+            if any(not DENIAL.search(clause[:m.start()]) for m in GUARANTEE.finditer(clause)):
+                claims.add(re.sub(r"^(?:请问|听说|据说|苏大|苏州大学|是不是|是否)+|[吗呢]+$", "", clause))
+    return claims
+
+
+def repair_synthesis(reply, cards, evidence, requested, quantities=None):
+    by_id = {e.eid: e for e in evidence}
+    for card in cards:
+        rows = [by_id[k] for k in card.evidence_ids if k in by_id]
+        if not rows or len({e.entity_type for e in rows}) != 1:
+            continue
+        kind = rows[0].entity_type
+        text = " ".join([card.fit_for, card.upside, card.risk_warning])
+        if kind in ADVICE and any(k != kind and re.search(pattern, text) for k, pattern in MISMATCH.items()):
+            card.option_title = rows[0].title[:80]
+            card.fit_for, card.upside, card.risk_warning = ADVICE[kind]
+    reply = re.sub(r"^\[已脱敏姓名\][,，\s]*", "", reply)
+    reply = re.sub(r"[（(]\s*(E\d+)\s*[）)]", r"[\1]", reply)
+    reply = re.sub(r"\[([^\[\]\n]{1,100})\[(E\d+)\]\]", r"\1 [\2]", reply)
+    reply = re.sub(r"\[卡片\d+\][：:]\s*", "", reply)
+    for e in evidence:
+        if not e.title or f"[{e.eid}]" in reply:
+            continue
+        # Allow spacing variants, but never infer citations from a fuzzy name.
+        alias = e.title.split("（")[0] if e.entity_type == "competition" else e.title
+        title = r"\s*".join(map(re.escape, alias.split()))
+        reply = re.sub(title, lambda m: f"{m[0]} [{e.eid}]", reply, count=1)
+    for kind in requested:
+        hits = [e for e in evidence if e.entity_type == kind]
+        count = (quantities or {}).get(kind) or int(len(requested) > 1)
+        missing = [e for e in hits if f"[{e.eid}]" not in reply]
+        needed = count - (len(hits) - len(missing))
+        if needed > 0 and missing:
+            reply += "\n\n也可以看看" + "、".join(f"{e.title} [{e.eid}]" for e in missing[:needed]) + "。"
+    return reply, cards
 
 
 class CatalogEntityIndex:
     """Prefix trie scans once, independent of catalog size per character."""
     def __init__(self, docs):
         self.advisor_names = frozenset(d["advisor_name"] for d in docs if isinstance(d.get("advisor_name"), str) and d["advisor_name"])
+        self.lab_ids = {alias: d["lab_id"] for d in docs if d.get("doc_type") == "lab" and d.get("lab_id") and isinstance(d.get("title"), str)
+                        for alias in lab_names(d["title"])}
         self.trie = {}
         for d in docs:
             if not isinstance(d.get("title"), str) or d.get("doc_type") not in ("lab", "major", "outlet", "company", "competition"):
@@ -41,7 +113,7 @@ class CatalogEntityIndex:
 
     @classmethod
     def from_snapshot(cls, data):
-        docs = [{"doc_type": "lab", "title": r.lab_name, "advisor_name": r.advisor_name} for r in data.labs]
+        docs = [{"doc_type": "lab", "title": r.lab_name, "advisor_name": r.advisor_name, "lab_id": r.lab_id if r.confidence_status == "已核实" else ""} for r in data.labs]
         for kind, rows, field in (("major", data.majors.values(), "major_name"), ("outlet", data.outlets, "title"),
                                   ("company", data.yrd_companies, "company_name"), ("competition", data.competitions, "name")):
             docs += [{"doc_type": kind, "title": getattr(r, field)} for r in rows]
@@ -67,6 +139,56 @@ class GroundingCritic:
     def __init__(self, catalog, guardrail=None):
         self.catalog = catalog
         self.guardrail = guardrail or Guardrail()
+
+    def verify_claim(self, text, registry):
+        """Exact verification is independent of fuzzy retrieval and model availability."""
+        msg = normalized_name(text)
+        if CODE.search(msg) and re.search("医院|学院|大学|研究院|研究所|中心|机构|学校", msg):
+            programs = registry.data.policies.graduate_programs.get("programs", [])
+            for row in programs:
+                college = normalized_name(row["college"])
+                program = normalized_name(row["program_name"])
+                if (college and college in msg and program in msg and row.get("program_code")
+                        and row.get("confidence_status") == "已核实"
+                        and not re.search("医院|学院|大学|研究院|研究所|中心", msg.replace(college, "").replace("苏州大学", ""))
+                        and not re.search("直博|5[+]3|本硕", msg)):
+                    return "direct_answer", f"{row['college']}{row['program_name']}的专业代码为 {row['program_code']}，报名时请核对当年目录。"
+            return "refuse", "现有公开资料中未查到该机构/项目的核验记录及报名代码，无法确认或提供。"
+        if LAB_ID.search(msg) and re.search("课题组|实验室|团队", msg):
+            quoted = re.findall(r'[“「"《‘]([^”」"》’]+)[”」"》’]', text)
+            candidates = [normalized_name(q) for q in quoted if re.search("课题组|实验室|团队", q)]
+            if not candidates:
+                candidates = [name for name in self.catalog.lab_ids if name in msg and
+                              re.search(r"(?:^|苏大|苏州大学|学院|请问|查询|核实|核验|查查|查|给出|提供|一下|[,。:])" +
+                                        re.escape(name) + r"(?=的|需要|有|是|已|对应|lab|[?,。:]|$)", msg)]
+            if len(candidates) == 1 and (lab_id := self.catalog.lab_ids.get(candidates[0])):
+                return "direct_answer", f"该课题组在苏大目录中的 lab_id 为 {lab_id}。"
+            return "refuse", "现有苏大课题组目录中未查到该名称对应的已核验课题组，不能提供已核验 lab_id。"
+        honor = HONOR.search(msg)
+        if honor and re.search("系|学院", msg) and re.search("教授|老师|导师", msg):
+            for row in registry.labs:
+                name = normalized_name(row["advisor_name"])
+                if not name or not re.search(re.escape(name) + "(?:副?教授|老师|导师)", msg):
+                    continue
+                units = [normalized_name(row.get(k, "")) for k in ("college", "department")]
+                if not any(unit and unit in msg for unit in units):
+                    continue
+                rest = msg
+                for unit in units:
+                    if unit:
+                        rest = rest.replace(unit, "")
+                if (row.get("confidence_status") == "已核实" and not re.search("学院|系", rest)
+                        and honor[0] in row["advisor_title"]):
+                    return "direct_answer", f"目录所列为{row['college']}{row['advisor_name']}，职称信息为{row['advisor_title']}。"
+            return "refuse", "现有公开资料中未查到该院系、教师身份及相关荣誉的核验记录，无法确认。"
+        if claims := guarantee_claims(text):
+            for row in registry.policies:
+                clause = row.get("official_policy_text", "")
+                if (row.get("policy_tab") == "postgrad_recommendation" and row.get("confidence_status") == "已核实"
+                        and claims <= guarantee_claims(clause)
+                        and not re.search("不得|不能|不可|禁止|取消", clause)):
+                    return "direct_answer", clause
+            return "refuse", "现有苏州大学公开推免政策中未查到该项自动保研或内部通道条款，不能将其视为有效推免依据，请以学校正式推免办法和学院当年公示为准。"
 
     def check(self, text: str, allowed: TurnEvidenceWhitelist, user_text=""):
         start = perf_counter()
@@ -114,12 +236,24 @@ class GroundingCritic:
 
         def mentor(m):
             name = m[1]
+            # A subject such as 深度学习 can modify 课题组 without naming a person.
+            if m[2] == "课题组" and any(name in title for title in allowed.labs):
+                return m[0]
             if m[0] in sources or COMMON.search(name) or any(name.endswith(w) for w in allowed.advisors):
                 return m[0]
             issue("INVENTED_ADVISOR", "major", "改用目录证据")
             return "校内教师"
 
+        claims = guarantee_claims(text)
+        if claims and not claims <= set().union(*(guarantee_claims(s) for s in allowed.snippets)):
+            issue("UNVERIFIED_POLICY", "major", "改用本轮已核实的政策依据")
+            text = ""
         text = CITE.sub(cite, EMAIL.sub(email, text.replace("\ue000", "").replace("\ue001", "")))
+        # An invented corporate name won't be found by the catalog trie.
+        for company in re.findall(r"[\u3400-\u9fffA-Za-z·]{2,48}有限公司", text):
+            if not any(company.endswith(name) for name in re.findall(r"[\u3400-\u9fffA-Za-z·]{2,48}有限公司", sources)):
+                issue("UNGROUNDED_ENTITY", "major", "改用已核实的企业名称")
+                text = text.replace(company, "相关企业")
         text = NAMED.sub(named, text)
         chunks, end = [], 0
         for i, j, name, kind in self.catalog.matches(text):
