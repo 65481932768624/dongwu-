@@ -27,10 +27,10 @@ const benchmarks = {
 };
 type ReferenceGoal = keyof typeof benchmarks;
 
-export function GrowthToolboxView({ plan, courses, onOpen, onAdvisor, ...studyPlan }: StudyPlanProps & {
-  plan?: MajorPlan; courses: CourseItem[]; onOpen: (target: ResourceTarget) => void; onAdvisor: () => void;
+export function GrowthToolboxView({ plan, courses, initialTab, onOpen, onAdvisor, ...studyPlan }: StudyPlanProps & {
+  plan?: MajorPlan; courses: CourseItem[]; initialTab?: ToolboxTab; onOpen: (target: ResourceTarget) => void; onAdvisor: () => void;
 }) {
-  const [tab, setTab] = useState<ToolboxTab>("radar");
+  const [tab, setTab] = useState<ToolboxTab>(initialTab ?? "radar");
   return <>
     <PageHeading title="成长驾驶舱与工具箱" description="盘点能力、试算绩点、跟踪学校日程，整理可带走的学途规划。" />
     <nav className="section-tabs studio-panel" aria-label="成长工具">{toolboxTabs.map(([id, label]) =>

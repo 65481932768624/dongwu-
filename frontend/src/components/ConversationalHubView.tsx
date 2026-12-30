@@ -8,6 +8,15 @@ import { api } from "@/lib/api";
 import { AgentTracePanel } from "./AgentTracePanel";
 import { AgentAnswer, DecisionTradeoffCards } from "./DecisionTradeoffCards";
 import { FollowUpCardGroup } from "./FollowUpCardGroup";
+import { ActionArtifactCards } from "./advisor/ActionArtifactCards";
+import {
+  ActiveConstraintsBar,
+  clearAllConstraintsFromMemory,
+  removeConstraintFromMemory,
+  type ConstraintRemoval,
+} from "./advisor/ActiveConstraintsBar";
+import { DynamicChipsPanel, DynamicGuideBar } from "./advisor/DynamicGuideBar";
+import { CompareTray, useCompare } from "./CompareTray";
 import type { AgentTurnRequest, AgentTurnResponse, FollowUpOption, SessionMemoryState } from "@/types/api";
 import { advisorContext, advisorText, assistantHistory, reportMemory, profileLabel, profileLines } from "@/lib/advisorPresentation";
 import { enhanceReplyWithLlm, explicitOffline } from "@/lib/llmClient";
@@ -88,7 +97,8 @@ function profileKeyFor(profile: Profile) {
 }
 
 export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile, onPersona, onDiagnosis, onReading,
-  defaultMode = "interview", agentEnabled = false, interviewLabel = "引导式诊断访谈（推荐）" }: {
+  defaultMode = "interview", agentEnabled = false, interviewLabel = "引导式诊断访谈（推荐）",
+  completedCourseIds, completedCourseNames, onToggleCompletedCourse }: {
   defaultMode?: "interview" | "chat";
   agentEnabled?: boolean;
   profile: Profile;
@@ -101,8 +111,13 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   onReading?: (reading: boolean) => void;
   interviewLabel?: string;
   profileSession?: RefObject<number>;
+  completedCourseIds?: string[];
+  completedCourseNames?: string[];
+  onToggleCompletedCourse?: (courseId: string, majorId?: string) => void;
 }) {
   const [mode, setMode] = useState<"interview" | "quiz" | "chat">(defaultMode);
+  const [guideMode, setGuideMode] = useState(false);
+  const [memoryOverride, setMemoryOverride] = useState<{ profileKey: string; memory: SessionMemoryState } | null>(null);
   const [intake, setIntake] = useState<AdvisorIntake>(openingIntake);
   const [interview, setInterview] = useState<AdvisorInterviewResponse>();
   useEffect(() => { if (interview?.completed) onDiagnosis?.(); }, [interview?.completed, onDiagnosis]);
@@ -245,12 +260,13 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     chatRequest.current?.abort();
     interviewRequest.current?.abort();
     reportSeed.current = null;
+    setMemoryOverride(null);
     setTurns([]); setDraft(""); setQueue(""); setRedacted(false);
     setBusy(false); setInterviewBusy(false); setMode("chat");
     composer.current?.focus();
   }
 
-  async function send(raw: string, retry = false, option?: FollowUpOption, skip = false, target?: Slot) {
+  async function send(raw: string, retry = false, option?: FollowUpOption, skip = false, target?: Slot, overrideMemory?: SessionMemoryState) {
     const input = raw.trim();
     if (!input) return;
     chatRequest.current?.abort();
@@ -267,6 +283,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     const prior = (fromReport ? [] : retry ? turns.slice(0,-1) : turns)
       .filter(t => (t.answer || t.error) && t.profileKey === profileKey);
     const pending = [...prior, { question }];
+    setMemoryOverride(null);
     setRedacted(cleaned !== input);
     setDraft("");
     setTurns(pending);
@@ -283,14 +300,17 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
       if (fromReport || seed || agentEnabled && mode === "chat") {
         const last = prior.slice().reverse().find(t => t.agent);
         const previous = last?.profileKey === profileKey ? last.agent?.updated_memory : undefined;
-        const memory: SessionMemoryState = previous ?? seed ?? {
+        const patchedOverride = overrideMemory ?? (memoryOverride?.profileKey === profileKey ? memoryOverride.memory : undefined);
+        const memory: SessionMemoryState = patchedOverride ?? previous ?? seed ?? {
           major_id: profile.major, grade: profile.grade, goals: profile.goals,
           known_skills: profile.knownSkills?.slice(0,24) ?? [], interests: profile.direction ? [profile.direction] : [],
           asked_slots: [], skipped_slots: [], excluded_preferences: [], weekly_hours: "", academic_pace: "", special_concerns: [], clarify_rounds_used: 0,
         };
         const agent = await api.agentTurn({ ...payload, major_id:memory.major_id, grade:memory.grade ?? profile.grade,
           goals:memory.goals, session_memory: { ...memory, ...option?.slot_patch },
-          selected_option_id: option?.option_id, target_slot: target, force_skip_clarify: skip }, signal);
+          selected_option_id: option?.option_id, target_slot: target, force_skip_clarify: skip,
+          ...(completedCourseIds?.length ? { completed_course_ids: completedCourseIds } : {}),
+          ...(guideMode ? { guide_mode: true } : {}) }, signal);
         if (signal.aborted || version !== requestVersion.current) return;
         const answer: AdvisorChatResponse = { ...agent, suggested_actions: [], intent_mode: "general_guidance",
           show_all_directions_picker: false };
@@ -349,6 +369,28 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     if (active && busy) latest.current?.scrollIntoView({ block: "start" });
   }, [active, busy, turns.length]);
 
+  const currentProfileKey = profileKeyFor(profile);
+  const latestAgentMemory = turns.slice().reverse().find((t) => t.agent && t.profileKey === currentProfileKey)?.agent?.updated_memory;
+  const activeMemory = memoryOverride?.profileKey === currentProfileKey ? memoryOverride.memory : latestAgentMemory;
+  const knownMajorIds = profileCatalog.data?.majors.map((row) => row.major_id) ?? [];
+
+  function handleRemoveConstraint(removal: ConstraintRemoval) {
+    if (!activeMemory || busy) return;
+    const nextMemory = removeConstraintFromMemory(activeMemory, removal.kind, removal.value);
+    setMemoryOverride({ profileKey: currentProfileKey, memory: nextMemory });
+    if (removal.kind === "campus") {
+      const terms = nextMemory.active_query_terms?.length ? nextMemory.active_query_terms.join(" ") : nextMemory.active_topic || "";
+      if (terms) void send(`不限校区，全校范围重新查看 ${terms}`, false, undefined, false, undefined, nextMemory);
+    } else if (removal.kind === "query_term" && nextMemory.active_query_terms?.length) {
+      void send(`按剩余条件重新查看 ${nextMemory.active_query_terms.join(" ")}`, false, undefined, false, undefined, nextMemory);
+    }
+  }
+
+  function handleClearAllConstraints() {
+    if (!activeMemory || busy) return;
+    setMemoryOverride({ profileKey: currentProfileKey, memory: clearAllConstraintsFromMemory(activeMemory) });
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void send(draft);
@@ -361,9 +403,10 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
       <div key={label}><dt>{label}</dt><dd className="tabular-nums">{number}</dd></div>)}</dl>
     <LlmEngineBar />
     <nav className="section-tabs studio-panel" aria-label="参谋模式">
+      {agentEnabled && <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>自由多轮对话</button>}
       <button type="button" aria-pressed={mode === "interview"} onClick={() => setMode("interview")}>{interviewLabel}</button>
       <button type="button" aria-pressed={mode === "quiz"} onClick={() => setMode("quiz")}>30 秒人格盲盒破冰</button>
-      <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>自由多轮对话</button>
+      {!agentEnabled && <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>自由多轮对话</button>}
     </nav>
     {mode === "quiz" && active && <div className="v10-tab-stage"><PersonaQuizLoader onOpen={onOpen} onSync={(text) => {
       if (onPersona) onPersona(text);
@@ -517,6 +560,12 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
       <ConversationMemory profile={profile} last={turns.at(-1)?.answer} disabled={!turns.length}
         onClear={newChat}
         onInterview={() => { setMode("interview"); if (interview?.completed) goToStep(1); }} />
+      {mode === "chat" && agentEnabled && <DynamicGuideBar
+        profile={profile} active={active} busy={busy} guideMode={guideMode}
+        onGuideModeChange={setGuideMode} onProfile={onProfile}
+        onAsk={(text) => void send(text)} onOpen={onOpen} />}
+      {agentEnabled && <ActiveConstraintsBar memory={activeMemory} disabled={busy}
+        onRemove={handleRemoveConstraint} onClearAll={handleClearAllConstraints} />}
       {turns.length === 0 && mode === "chat" ? <section className="advisor-welcome">
         <JiangnanHeroArtwork />
         <div className="advisor-symbol"><Compass size={25} strokeWidth={1.5} /></div>
@@ -535,6 +584,15 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
             {turn.agent && <AgentTracePanel answer={turn.agent} />}
             {turn.agent && <AgentAnswer answer={turn.agent} />}
             {turn.agent && <DecisionTradeoffCards answer={turn.agent} />}
+            {turn.agent && Boolean(turn.agent.action_proposals?.length) && <ActionArtifactCards
+              proposals={turn.agent.action_proposals ?? []} answer={turn.agent} profile={profile}
+              completedCourseIds={completedCourseIds} completedCourseNames={completedCourseNames}
+              knownMajorIds={knownMajorIds} onToggleCompletedCourse={onToggleCompletedCourse} onOpen={onOpen} />}
+            {turn.agent && index === turns.length - 1 && Boolean(turn.agent.dynamic_chips?.length) && <DynamicChipsPanel
+              chips={turn.agent.dynamic_chips ?? []} clarifyRounds={turn.agent.updated_memory.clarify_rounds_used}
+              disabled={busy} onAsk={(text) => void send(text)}
+              onSkip={() => void send("按现有信息给我建议", false, undefined, true)}
+              onFocusComposer={() => composer.current?.focus()} />}
             {turn.agent && index === turns.length - 1 && <FollowUpCardGroup reply={turn.agent.reply} cards={turn.agent.follow_up_cards} disabled={busy}
               onChoose={(text,option,skip,slot) => void send(text,false,option,skip,slot)} />}
             {turn.agent && turn.answer && turn.agent.cited_sources.length > 0 && <details className="agent-resources">
@@ -568,7 +626,13 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         </div>
       </form>
     </div>}
+    {active && agentEnabled && <LabCompareTray />}
   </div>;
+}
+
+function LabCompareTray() {
+  const labComparePool = useCompare("labs");
+  return <CompareTray compare={labComparePool} kind="lab" />;
 }
 
 function catalogTarget(link: NonNullable<AdvisorChatResponse["module_links"]>[number]): ResourceTarget | undefined {

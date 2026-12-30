@@ -6,7 +6,8 @@ export type ResourceTarget =
   | { view: "companies"; id: string; city?: string }
   | { view: "career_playbooks"; id: string }
   | { view: "grad_paths" | "public_party" | "awards_academies"; id: PolicyTab; sectionId?: string; jargon?: string; exam408?: boolean }
-  | { view: "play"; id: "simulator" | "quiz" | "debates"; debateId?: string; archetypeId?: string };
+  | { view: "play"; id: "simulator" | "quiz" | "debates"; debateId?: string; archetypeId?: string }
+  | { view: "toolbox"; id: "radar" | "gpa" | "eligibility" | "calendar" | "plan" };
 
 export type ChatPrompt = { text: string; send?: boolean; interview?: boolean };
 

@@ -311,8 +311,20 @@ export function WorkspaceShell() {
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
         <ConversationalHubView key={profileSession.current} profileSession={profileSession} defaultMode="chat" agentEnabled
           profile={profile} active={!counselor && view === "chat"} prompt={prompt}
+          completedCourseIds={completed}
+          completedCourseNames={completedCourses.map((item) => item.name)}
+          onToggleCompletedCourse={(courseId, majorId) => {
+            const targetMajor = majorId || profile.major;
+            setCompletedMap((previous) => {
+              const list = previous[targetMajor] ?? [];
+              return {
+                ...previous,
+                [targetMajor]: list.includes(courseId) ? list.filter((id) => id !== courseId) : [...list, courseId],
+              };
+            });
+          }}
           onOpen={openResource} onProfile={saveProfile} onPersona={syncPersona} onReading={setReadingAdvice}
-          interviewLabel="6 步深度诊断访谈" onDiagnosis={completeDiagnosis} />
+          interviewLabel="6 步诊断访谈（兼容版）" onDiagnosis={completeDiagnosis} />
         <InteractivePlayHubView active={!counselor && view === "play"} profile={profile}
           initialTab={target?.view === "play" ? target.id : undefined} navigationVersion={navigationVersion}
           debateId={target?.view === "play" ? target.debateId : undefined} archetypeId={target?.view === "play" ? target.archetypeId : undefined}
@@ -322,7 +334,9 @@ export function WorkspaceShell() {
             onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} /></div>}
           {view === "toolbox" && <div className="v10-view-stage space-y-4" key={"toolbox-" + navigationVersion}>
             {majorPlan.error && <Failure message={majorPlan.error} retry={majorPlan.retry} />}
-            <GrowthToolboxView {...studyPlan} plan={majorPlan.data} courses={completedCourses} onJump={jumpBookmark} onOpen={openResource} onAdvisor={() => navigate("chat")} />
+            <GrowthToolboxView {...studyPlan} plan={majorPlan.data} courses={completedCourses}
+              initialTab={target?.view === "toolbox" ? target.id : undefined}
+              onJump={jumpBookmark} onOpen={openResource} onAdvisor={() => navigate("chat")} />
           </div>}
           {view === "courses" && <div className="v10-view-stage space-y-4" key={"courses-" + navigationVersion}>{ready && creditsReady ? <CourseDagView profile={courseProfile} completed={completedMap[courseProfile.major] ?? []} onToggle={toggleCourse}
             onOpen={openResource} focusCredits={targetId === "credits"} focusSectionId={policySectionId} onMajor={(major) => { changeMajor(major); setTarget(undefined); }}

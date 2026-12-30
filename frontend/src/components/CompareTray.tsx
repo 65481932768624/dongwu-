@@ -1,13 +1,13 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { outletRequiredSkills, searchKey, unique } from "@/lib/matching";
 import { safeText } from "@/lib/workspace";
 import type { CompetitionItem, DirectionItem, LabItem, OutletItem } from "@/types/api";
 import { BulletList, Modal, Tags } from "./WorkspaceUI";
 
-interface CompareItem {
+export interface CompareItem {
   id: string;
   title: string;
   summary: string;
@@ -19,6 +19,8 @@ interface CompareItem {
   crossMajor?: string;
   ecosystem?: string;
 }
+
+export type CompareAddResult = "added" | "exists" | "full";
 
 export function outletCompare(row: OutletItem): CompareItem {
   return { id: row.outlet_id, title: row.title, summary: row.role_summary,
@@ -35,16 +37,47 @@ export function directionCompare(row: DirectionItem): CompareItem {
 
 export function useComparePool() {
   const [items, setItems] = useState<CompareItem[]>([]);
+  const latest = useRef<CompareItem[]>([]);
+  latest.current = items;
+
   function toggle(item: CompareItem) {
-    setItems((previous) => previous.some((row) => row.id === item.id)
-      ? previous.filter((row) => row.id !== item.id) : previous.length < 2 ? [...previous, item] : previous);
+    const previous = latest.current;
+    const next = previous.some((row) => row.id === item.id)
+      ? previous.filter((row) => row.id !== item.id)
+      : previous.length < 2
+        ? [...previous, item]
+        : previous;
+    latest.current = next;
+    setItems(next);
   }
-  return { items, toggle };
+
+  function add(item: CompareItem): CompareAddResult {
+    const previous = latest.current;
+    if (previous.some((row) => row.id === item.id)) return "exists";
+    if (previous.length >= 2) return "full";
+    const next = [...previous, item];
+    latest.current = next;
+    setItems(next);
+    return "added";
+  }
+
+  function replaceAt(index: 0 | 1, item: CompareItem) {
+    const previous = latest.current;
+    if (index !== 0 && index !== 1) return;
+    if (previous.some((row) => row.id === item.id)) return;
+    const next = [...previous];
+    if (index < next.length) next[index] = item;
+    else if (next.length < 2) next.push(item);
+    latest.current = next;
+    setItems(next);
+  }
+
+  return { items, toggle, add, replaceAt };
 }
 
 export type CompareState = ReturnType<typeof useComparePool>;
 type CompareKind = "outlets" | "directions" | "labs" | "competitions";
-const emptyPool: CompareState = { items: [], toggle: () => {} };
+const emptyPool: CompareState = { items: [], toggle: () => {}, add: () => "full", replaceAt: () => {} };
 export const CompareContext = createContext<Record<CompareKind, CompareState>>({
   outlets: emptyPool, directions: emptyPool, labs: emptyPool, competitions: emptyPool,
 });
