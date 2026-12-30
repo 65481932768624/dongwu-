@@ -16,40 +16,47 @@ export function removeConstraintFromMemory(
   kind: ConstraintRemovalKind,
   value?: string,
 ): SessionMemoryState {
-  if (kind === "campus") {
-    return { ...memory, active_campus: "" };
+  const target = (value ?? "").trim().toLowerCase();
+  const contains = (term: string) => !!target && term.toLowerCase().includes(target);
+  // Rebuild routing text from retained terms and the resource type. Free-form
+  // history may contain several restrictions in the same clause.
+  const subject = memory.active_topic?.match(/课题组|实验室|导师|竞赛|比赛|岗位|实习|企业|培养方案|考研|政策/)?.[0] ?? "";
+  function retained(terms: string[] = []) {
+    return dedupeTerms(terms.flatMap(term => {
+      if (kind === "campus" && /校区|天赐庄|独墅湖|阳澄湖/.test(term)) return [];
+      if (kind === "weekly_hours" && /每周|小时|\d\s*h\b/i.test(term)) return [];
+      if (kind !== "query_term" || !contains(term)) return [term];
+      return term.split(/以及|[和与及、,，/\s]+/).filter(part => !contains(part));
+    }));
   }
+  const next = {
+    ...memory,
+    active_query_terms: retained(memory.active_query_terms),
+    active_interests: retained(memory.active_interests),
+    interests: retained(memory.interests),
+    last_shown_entities: [],
+  };
+  next.active_topic = [...next.active_query_terms, contains(subject) ? "" : subject].filter(Boolean).join(" ");
+  if (kind === "campus") return { ...next, active_campus: "" };
   if (kind === "weekly_hours") {
-    return { ...memory, weekly_hours: "", weekly_hours_num: null };
-  }
-  if (kind === "query_term") {
-    const target = (value ?? "").trim().toLowerCase();
-    const nextQueryTerms = (memory.active_query_terms ?? []).filter((term) => term.trim().toLowerCase() !== target);
-    const nextInterests = (memory.active_interests ?? []).filter((term) => term.trim().toLowerCase() !== target);
-    const nextTopic =
-      memory.active_topic && memory.active_topic.trim().toLowerCase() === target
-        ? nextQueryTerms[0] ?? ""
-        : nextQueryTerms.length === 0 && memory.active_topic?.toLowerCase().includes(target)
-          ? ""
-          : memory.active_topic;
     return {
-      ...memory,
-      active_query_terms: nextQueryTerms,
-      active_interests: nextInterests,
-      active_topic: nextTopic,
+      ...next, weekly_hours: "", weekly_hours_num: null,
+      asked_slots: memory.asked_slots?.filter(slot => slot !== "weekly_hours") ?? [],
+      skipped_slots: memory.skipped_slots?.filter(slot => slot !== "weekly_hours") ?? [],
     };
   }
-  const target = (value ?? "").trim().toLowerCase();
+  if (kind === "query_term") return next;
   return {
-    ...memory,
-    excluded_terms: (memory.excluded_terms ?? []).filter((term) => term.trim().toLowerCase() !== target),
-    excluded_preferences: (memory.excluded_preferences ?? []).filter((term) => term.trim().toLowerCase() !== target),
+    ...next,
+    excluded_terms: (memory.excluded_terms ?? []).filter(term => !contains(term)),
+    excluded_preferences: (memory.excluded_preferences ?? []).filter(term => !contains(term)),
   };
 }
 
 export function clearAllConstraintsFromMemory(memory: SessionMemoryState): SessionMemoryState {
   return {
-    ...memory,
+    ...removeConstraintFromMemory(memory, "weekly_hours"),
+    interests: [],
     active_campus: "",
     active_query_terms: [],
     active_interests: [],

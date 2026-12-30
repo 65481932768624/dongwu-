@@ -3,12 +3,14 @@ import type {
   AgentTurnRequest,
   AgentTurnResponse,
   CalendarEvent,
+  ControlledCandidate,
   DecisionTradeoff,
   FollowUpCard,
   GoalType,
   MajorPlan,
   SessionMemoryState,
   ToolTraceStep,
+  TransferDiffResult,
 } from "@/types/api";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
 import { buildTurnActionProposals } from "../core/actionProposals";
@@ -17,7 +19,7 @@ import { groundingCritic, type EvidenceItem } from "../core/groundingCritic";
 export type { EvidenceItem };
 import { cleanPayload } from "../privacy";
 import { statedGrade, statedMajor, weeklyBudget } from "../staticIntent";
-import type { ToolCall } from "./hybridRag";
+import type { RoutedToolCall, ToolCall } from "./hybridRag";
 import {
   categories,
   countFor,
@@ -133,8 +135,24 @@ export function boundedTerms(values: string[] = [], limit = 12): string[] {
   return Array.from(clean.values()).slice(-limit);
 }
 
-export function cleanRequest(req: AgentTurnRequest): AgentTurnRequest {
-  const input = cleanPayload(req);
+export function controlledCalls(candidate: ControlledCandidate, majorId: string, data: AdvisorCatalog): RoutedToolCall[] {
+  if (candidate.kind === "course") {
+    return [{ name: "query_major_plan", arguments: { major_id: majorId, current_semester: candidate.semester ?? undefined } }];
+  }
+  if (candidate.kind === "direction") {
+    const row = data.directions.directions.find(d => d.direction_id === candidate.entity_id)!;
+    const query = (keys: string[]) => [row.name, ...keys, ...row.recommended_skills.slice(0, 4)].join(" ").slice(0, 1200);
+    return [
+      { name: "search_labs_hybrid", arguments: { query: query(row.related_lab_keywords), top_k: 3 } },
+      { name: "search_competitions_hybrid", arguments: { query: query(row.related_comp_keywords), top_k: 3 } },
+    ];
+  }
+  const names = { competition: "search_competitions_hybrid", lab: "search_labs_hybrid", policy: "search_policy_hybrid" } as const;
+  return [{ name: names[candidate.kind], arguments: { query: candidate.label, top_k: 1 } }];
+}
+
+export function cleanRequest(req: AgentTurnRequest, onRedaction?: () => void): AgentTurnRequest {
+  const input = cleanPayload(req, onRedaction);
   const m = input.session_memory;
   if (m) {
     m.active_query_terms = boundedTerms(m.active_query_terms);
@@ -422,6 +440,7 @@ export function buildStaticActionProposals(params: {
   out: AgentTurnResponse;
   calendarEvents: CalendarEvent[];
   majorPlan?: MajorPlan;
+  transferDiff?: TransferDiffResult | null;
   requestedCount?: number;
 }): ActionProposal[] {
   const { req, memory, data, evidence, out, calendarEvents, majorPlan, requestedCount } = params;
@@ -434,6 +453,8 @@ export function buildStaticActionProposals(params: {
     calendarEvents,
     policyCards: out.policy_cards,
     majorPlan,
+    catalogMajorName: data.majors_catalog.majors.find(row => row.major_id === memory.major_id)?.major_name,
+    transferDiff: params.transferDiff,
     catalogSets: {
       majors: new Set(data.majors_catalog.majors.map((r) => r.major_id)),
       labs: new Set(out.recommended_labs.map((l) => l.lab_id)),

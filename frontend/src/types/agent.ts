@@ -47,6 +47,8 @@ export interface ControlledCandidate {
 }
 
 export interface MajorCurriculumSummary {
+  confidence_status?: string;
+  stale_warning?: boolean;
   total_credits_required: number;
   course_count: number;
   has_detailed_dag: boolean;
@@ -195,6 +197,7 @@ export interface AgentTurnRequest {
   model_name?: string;
   completed_course_ids?: string[];
   guide_mode?: boolean;
+  selected_candidate_id?: string | null;
 }
 
 export interface AgentTurnResponse {

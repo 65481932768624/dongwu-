@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, CheckSquare, RotateCw } from "lucide-react";
 import { api } from "@/lib/api";
 import { requestError, safeText } from "@/lib/workspace";
@@ -52,25 +52,42 @@ export function CreditChecklistArtifactCard({
   const majorName = asString(preview.major_name, "本专业");
   const currentSemester = asNumber(preview.current_semester) ?? 1;
   const totalRequired = asNumber(preview.total_credits_required) ?? 0;
-  const planVerified = Boolean(preview.plan_verified);
+  const planVerified = preview.plan_verified === true;
+  const pendingSource = preview.has_detailed_dag === true && preview.has_prerequisites === true &&
+    preview.confidence_status === "待核实" && !preview.stale_warning;
+  const transferId = asString(proposal.parameters?.target_transfer_major_id);
   const pendingCourses = asArray<PendingCourseRow>(preview.pending_check_courses);
   const previewDoneIds = asArray<string>(preview.completed_course_ids);
 
-  const [localChecked, setLocalChecked] = useState<string[]>(() =>
-    completedCourseIds?.length ? [...completedCourseIds] : [...previewDoneIds],
-  );
-  useEffect(() => {
-    if (completedCourseIds) setLocalChecked(completedCourseIds);
-  }, [completedCourseIds]);
-
-  const [evaluated, setEvaluated] = useState<AcademicEvaluateResponse | null>(null);
+  const source = JSON.stringify([majorId, completedCourseIds ?? previewDoneIds]);
+  const [selection, setSelection] = useState(() => ({ source, ids: completedCourseIds ?? previewDoneIds }));
+  const localChecked = selection.source === source ? selection.ids : completedCourseIds ?? previewDoneIds;
+  const fingerprint = JSON.stringify([majorId, currentSemester, transferId, [...localChecked].sort()]);
+  const sequence = useRef(0);
+  const current = useRef(fingerprint);
+  const [calculation, setEvaluated] = useState<AcademicEvaluateResponse | null>(null);
+  const evaluated = current.current === fingerprint ? calculation : null;
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<{ kind: "idle" | "saved" | "error"; message: string }>({
     kind: "idle",
     message: "",
   });
 
+  useLayoutEffect(() => {
+    if (selection.source !== source) setSelection({ source, ids: localChecked });
+  }, [source, selection.source, localChecked]);
+
+  useLayoutEffect(() => {
+    current.current = fingerprint;
+    setEvaluated(null);
+    setLoading(false);
+    setStatus({ kind: "idle", message: "" });
+    return () => { sequence.current++; };
+  }, [fingerprint]);
+
   const checkedSet = new Set(localChecked);
+  const showCalculation = !!evaluated ||
+    (previewDoneIds.length === checkedSet.size && previewDoneIds.every(id => checkedSet.has(id)));
   const needsInput = localChecked.length === 0;
 
   const completedCredits = evaluated ? evaluated.completed_credits : asNumber(preview.completed_credits) ?? 0;
@@ -111,21 +128,31 @@ export function CreditChecklistArtifactCard({
     : asArray<BlockedCourseRow>(preview.blocked_courses);
 
   function toggleCourse(courseId: string) {
-    setLocalChecked((prev) => (prev.includes(courseId) ? prev.filter((id) => id !== courseId) : [...prev, courseId]));
+    sequence.current++;
+    setLoading(false);
+    setEvaluated(null);
+    setSelection(prev => {
+      const ids = prev.source === source ? prev.ids : localChecked;
+      return { source, ids: ids.includes(courseId) ? ids.filter(id => id !== courseId) : [...ids, courseId] };
+    });
     onToggleCompletedCourse?.(courseId, majorId);
     setStatus({ kind: "idle", message: "" });
   }
 
   async function recalculate() {
     if (!majorId || loading) return;
+    const request = ++sequence.current;
+    const isCurrent = () => sequence.current === request && current.current === fingerprint;
     setLoading(true);
     setStatus({ kind: "idle", message: "" });
     try {
       const res = await api.evaluateAcademic({
         major_id: majorId,
         current_semester: currentSemester,
-        completed_course_ids: localChecked,
+        completed_course_ids: [...localChecked],
+        ...(transferId && { target_transfer_major_id: transferId }),
       });
+      if (!isCurrent()) return;
       setEvaluated(res);
       setStatus({
         kind: "saved",
@@ -138,12 +165,13 @@ export function CreditChecklistArtifactCard({
               )} 学分。`,
       });
     } catch (error) {
+      if (!isCurrent()) return;
       setStatus({
         kind: "error",
         message: `学分缺口重算失败：${requestError(error)}`,
       });
     } finally {
-      setLoading(false);
+      if (isCurrent()) setLoading(false);
     }
   }
 
@@ -156,10 +184,14 @@ export function CreditChecklistArtifactCard({
         </div>
         <div className="artifact-badges">
           <span className="studio-tag studio-tag-lake">{safeText(majorName)}</span>
-          {!planVerified && <span className="studio-tag studio-tag-ginkgo">待核对</span>}
+          {planVerified ? <span className="studio-tag studio-tag-pine">培养方案已核验</span> :
+            <span className="studio-tag studio-tag-ginkgo">{pendingSource ? "含先修图谱 · 来源待核实" : "待核对"}</span>}
         </div>
       </header>
 
+      {!planVerified && <p className="text-xs text-ginkgo">
+        {preview.stale_warning ? "采集时间较早" : pendingSource ? "先修关系仅供参考，来源待核实" : "培养方案信息待核对"}，请核对本入学年份教务处正式版本。
+      </p>}
       {needsInput && (
         <div className="artifact-confirm-box" role="status">
           <AlertTriangle size={14} className="mr-1 inline text-ginkgo" aria-hidden="true" />
@@ -167,7 +199,7 @@ export function CreditChecklistArtifactCard({
         </div>
       )}
 
-      <dl className="artifact-kpi-strip tabular-nums">
+      {showCalculation ? <dl className="artifact-kpi-strip tabular-nums">
         <div>
           <dt>已修学分</dt>
           <dd className="text-pine">{completedCredits}</dd>
@@ -184,12 +216,12 @@ export function CreditChecklistArtifactCard({
           <dt>完成进度</dt>
           <dd className="text-lake">{completionPct}%</dd>
         </div>
-      </dl>
+      </dl> : <p role="status">已修课程已变更，请重新核算学分与先修依赖。</p> }
 
       {pendingCourses.length > 0 && (
         <div className="artifact-course-checklist">
           <p className="text-xs font-semibold text-ink-secondary">
-            勾选已修课程（已选 {localChecked.length} 门 · 实时同步至培养方案进度）
+            勾选已修课程（已选 {localChecked.length} 门{onToggleCompletedCourse ? " · 实时同步至培养方案进度" : " · 仅本卡片测算"}）
           </p>
           <div className="artifact-course-grid">
             {pendingCourses.slice(0, 12).map((course) => {
@@ -214,7 +246,7 @@ export function CreditChecklistArtifactCard({
         </div>
       )}
 
-      <div className="artifact-prereq-columns">
+      {showCalculation && <div className="artifact-prereq-columns">
         <div>
           <h5 className="text-xs font-semibold text-pine">当前可修 / 已解锁课程（{unlockedCourses.length}）</h5>
           {unlockedCourses.length === 0 ? (
@@ -243,7 +275,7 @@ export function CreditChecklistArtifactCard({
             </ul>
           )}
         </div>
-      </div>
+      </div>}
 
       <div className="artifact-actions">
         <button type="button" className="studio-primary" disabled={loading || !majorId} onClick={() => void recalculate()}>
@@ -260,7 +292,7 @@ export function CreditChecklistArtifactCard({
         )}
       </div>
 
-      {status.kind !== "idle" && (
+      {current.current === fingerprint && status.kind !== "idle" && (
         <div className="artifact-status" data-tone={status.kind} role="status">
           <span>{status.message}</span>
           {status.kind === "error" && (

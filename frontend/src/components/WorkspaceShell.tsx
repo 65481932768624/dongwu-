@@ -186,6 +186,10 @@ export function WorkspaceShell() {
   }
 
   function applyProfile(next: Profile) {
+    if (next.major !== profile.major) {
+      setPrompt(undefined);
+      next = { ...next, interviewContext: undefined, direction: undefined };
+    }
     profileSession.current += 1;
     saveProfile(next);
   }
@@ -314,7 +318,8 @@ export function WorkspaceShell() {
           completedCourseIds={completed}
           completedCourseNames={completedCourses.map((item) => item.name)}
           onToggleCompletedCourse={(courseId, majorId) => {
-            const targetMajor = majorId || profile.major;
+            if (majorId !== profile.major) return;
+            const targetMajor = majorId;
             setCompletedMap((previous) => {
               const list = previous[targetMajor] ?? [];
               return {
@@ -323,7 +328,7 @@ export function WorkspaceShell() {
               };
             });
           }}
-          onOpen={openResource} onProfile={saveProfile} onPersona={syncPersona} onReading={setReadingAdvice}
+          onOpen={openResource} onProfile={saveProfile} onGuideProfile={applyProfile} onPersona={syncPersona} onReading={setReadingAdvice}
           interviewLabel="6 步诊断访谈（兼容版）" onDiagnosis={completeDiagnosis} />
         <InteractivePlayHubView active={!counselor && view === "play"} profile={profile}
           initialTab={target?.view === "play" ? target.id : undefined} navigationVersion={navigationVersion}

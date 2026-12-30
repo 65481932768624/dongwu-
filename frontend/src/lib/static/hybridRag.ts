@@ -13,6 +13,21 @@ export const toolKinds = {
   lookup_policy_clauses: "policy", check_gpa_and_calendar: "calendar",
 } as const;
 export type ToolName = keyof typeof toolKinds;
+const textField = { type: "string", default: "", maxLength: 1200 };
+const textList = (maxItems: number) => ({ type: "array", items: { type: "string", maxLength: 1200 }, maxItems });
+const choice = (...values: string[]) => ({ type: "string", default: "", enum: [...values, ""] });
+const flag = { type: "boolean", default: false };
+const optionalFlag = { anyOf: [{ type: "boolean" }, { type: "null" }], default: null };
+const optionalInteger = (maximum: number) => ({
+  anyOf: [{ type: "integer", minimum: 1, maximum }, { type: "null" }], default: null,
+});
+const toolSchema = (fields: object) => ({
+  type: "object", properties: { major_id: textField, ...fields }, additionalProperties: false,
+});
+const searchSchema = (fields: object, maximum = 5) => toolSchema({
+  query: textField, expanded_queries: textList(3), top_k: { type: "integer", default: 3, minimum: 1, maximum }, ...fields,
+});
+
 export const TOOL_ANNOTATIONS: Record<ToolName, {
   title: string; description: string; requires_confirmation: boolean; inputSchema: Record<string, unknown>;
   readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean;
@@ -21,56 +36,56 @@ export const TOOL_ANNOTATIONS: Record<ToolName, {
     title: "查询培养方案与转专业课程折抵",
     description: "查询苏大 143 个本科专业培养方案、分学期课程、毕业学分与转专业课程对照。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { major_id: { type: "string" }, major_query: { type: "string" }, target_transfer_major_id: { type: "string" }, current_semester: { type: "integer", minimum: 1, maximum: 10 } }, additionalProperties: false },
+    inputSchema: toolSchema({ major_query: textField, target_transfer_major_id: textField, current_semester: optionalInteger(10) }),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
   search_labs_hybrid: {
     title: "检索苏大科研课题组",
     description: "按研究方向、导师姓名、学院、校区及已有技能软匹配检索苏大 1,105 个公开课题组，支持两跳邻近扩展。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { query: { type: "string" }, expanded_queries: { type: "array", items: { type: "string" }, maxItems: 3 }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, college: { type: "string" }, campus: { type: "string" }, known_skills: { type: "array", items: { type: "string" } }, excluded_keywords: { type: "array", items: { type: "string" } }, open_to_cross_majors: { type: "boolean" } }, additionalProperties: false },
+    inputSchema: searchSchema({ college: textField, campus: textField, known_skills: textList(24), excluded_keywords: textList(24), open_to_cross_majors: optionalFlag }),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
   search_outlets_hybrid: {
     title: "检索就业岗位与能力画像",
     description: "按专业、AI 风险、学历偏好与面试轮次检索 306 个无薪资合规岗位画像。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, degree_preference: { type: "string" }, exclude_high_ai_risk: { type: "boolean" }, exclude_heavy_coding: { type: "boolean" }, exclude_hardware: { type: "boolean" }, interview_prep: { type: "boolean" } }, additionalProperties: false },
+    inputSchema: searchSchema({ degree_preference: textField, suzhou_ecosystem_fit: textField, exclude_high_ai_risk: flag, exclude_heavy_coding: flag, exclude_hardware: flag, interview_prep: flag }),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
   search_companies_hybrid: {
     title: "检索长三角实习企业",
     description: "按城市、行业与专业适配度检索 235+ 长三角公开校招/实习企业。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, city: { type: "string" }, industry_sector: { type: "string" } }, additionalProperties: false },
+    inputSchema: searchSchema({ city: textField, industry_sector: textField }),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
   search_competitions_hybrid: {
     title: "检索分级学科竞赛与 84 白名单",
     description: "按 T0–T3 分级、硬核赛道及 84 项白名单检索 175 项学科竞赛及时间窗。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, tier: { type: "string", enum: ["T0", "T1", "T2", "T3", ""] }, hard_tech_track: { type: "string" }, only_84_whitelist: { type: "boolean" } }, additionalProperties: false },
+    inputSchema: searchSchema({ tier: choice("T0", "T1", "T2", "T3"), hard_tech_track: textField, only_84_whitelist: flag }),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
   search_grad_programs: {
     title: "检索苏大研招专业目录",
     description: "按学院、学硕/专硕、是否统考 408 及数学级别检索苏大 29 院研招目录。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, college: { type: "string" }, uses_408: { type: "boolean" }, degree_type: { type: "string", enum: ["学术学位", "专业学位", ""] }, math_level: { type: "string" } }, additionalProperties: false },
+    inputSchema: searchSchema({ college: textField, uses_408: optionalFlag, degree_type: choice("学术学位", "专业学位"), math_level: textField }),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
   lookup_policy_clauses: {
     title: "查询校内学业与奖助政策条款",
     description: "检索保研推免、考研、考公选调、奖助学金、征兵入伍与创新创业公开政策条款。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 4 }, policy_tabs: { type: "array", items: { type: "string" } } }, additionalProperties: false },
+    inputSchema: searchSchema({ policy_tabs: textList(24) }, 4),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
   check_gpa_and_calendar: {
     title: "查询学业红线日历与学分绩点规则",
     description: "按年级、月份与紧急度查询苏大校历红线节点、毕业学分规则及分学科求职攻略。",
     requires_confirmation: false,
-    inputSchema: { type: "object", properties: { major_id: { type: "string" }, grade: { type: "integer", minimum: 1, maximum: 5 }, month: { type: "integer", minimum: 1, maximum: 12 }, urgency: { type: "string" }, include_playbook: { type: "boolean" }, topic: { type: "string" } }, additionalProperties: false },
+    inputSchema: toolSchema({ grade: optionalInteger(5), month: optionalInteger(12), urgency: choice("红线必办", "重点提前筹备", "常规关注"), include_playbook: flag, topic: textField }),
     readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
   },
 };
@@ -103,6 +118,8 @@ export interface ToolArgs {
   policy_tabs?: string[]; grade?: number; month?: number; urgency?: string; include_playbook?: boolean; topic?: string;
 }
 export type ToolCall = { name: ToolName; arguments: ToolArgs };
+// Internal alias for a guide selection. The public planner still has eight tools.
+export type RoutedToolCall = ToolCall | { name: "search_policy_hybrid"; arguments: ToolArgs };
 const fields: Record<ToolName, string[]> = {
   query_major_plan: ["major_query","target_transfer_major_id","current_semester"],
   search_labs_hybrid: ["college","campus","known_skills","excluded_keywords","open_to_cross_majors"],
@@ -127,6 +144,7 @@ export function validateCall(value: unknown, data: AdvisorCatalog): ToolCall | u
   for (const [key,v] of Object.entries(call.arguments)) {
     if (v === undefined) continue;
     if (key !== "major_id" && !(search && ["query","expanded_queries","top_k"].includes(key)) && !fields[name].includes(key)) return;
+    if (v === null && (limits.has(key) || key === "uses_408" || key === "open_to_cross_majors")) continue;
     if (key === "top_k") {
       if (!Number.isSafeInteger(v)) return;
       args[key] = Math.max(1,Math.min(toolKinds[name] === "policy" ? 4 : 5, v));
@@ -308,16 +326,18 @@ export function fallbackCalls(msg: string, m: SessionMemoryState, catalog: Advis
   return calls.slice(0,3);
 }
 
-export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: RagAssets, embedding?: number[]) {
-  const validated = validateCall(call, data);
+export async function executeTool(call: RoutedToolCall, data: AdvisorCatalog, assets: RagAssets, embedding?: number[], exactId?: string) {
+  const validated = validateCall(call.name === "search_policy_hybrid" && exactId
+    ? { ...call, name: "lookup_policy_clauses" } : call, data);
   if (!validated) throw new TypeError("无效的检索参数");
-  const start = performance.now(), kind = toolKinds[call.name], a = validated.arguments;
+  const start = performance.now(), kind = toolKinds[validated.name], a = validated.arguments;
   let query = a.query || a.topic || "";
   let named = false;
   const major = a.major_query ? statedMajor(a.major_query, data, true)
     : data.majors_catalog.majors.find(r => r.major_id === a.major_id);
   const fields: Partial<AgentTurnResponse> = {};
   const evidence: EvidenceItem[] = [];
+  let targetTransferMajorId: string | undefined;
   const items: unknown[] = [];
   const hop2 = { queries: [] as string[], added: 0, latency_ms: 0 };
   function emit(r: Row, type: string = kind, match_level: NonNullable<EvidenceItem["match_level"]> = "exact") {
@@ -336,12 +356,13 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
       return Array.isArray(v) ? v.length > 0 : !!v;
     });
     const out: Array<T["item"]> = [];
+    if (exactId) rows = rows.filter(row => row.id === exactId);
     const allRows = rows;
     const subjects = kind === "lab" && !named ? labSubjects(query) : [];
     const exact = new Map<string,Hit>();
     if (kind === "lab") {
       for (const row of rows) {
-        const hit: Hit | undefined = query.includes(row.title) ? ["lab_name",row.title] : named ? ["advisor_name",row.item.advisor_name!] : literalHit(row.fields ?? [],subjects);
+        const hit: Hit | undefined = exactId || query.includes(row.title) ? ["lab_name",row.title] : named ? ["advisor_name",row.item.advisor_name!] : literalHit(row.fields ?? [],subjects);
         if (hit) exact.set(row.id,hit);
       }
       if (named || subjects.length) rows = rows.filter(row=>exact.has(row.id));
@@ -367,6 +388,10 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
           matched_skills, match_mode: level } as T["item"]);
       } else out.push(row.item);
     };
+    if (exactId) {
+      if (rows.length) pushHit(rows[0], 1 / 61, 1);
+      return out;
+    }
     let matches: Array<{ row: T; score: number }>;
     if (!query.trim() && structured) {
       const ordered = [...rows].sort((x,y)=>(boosts?.get(y.id) || 0)-(boosts?.get(x.id) || 0) || byId(x,y));
@@ -402,10 +427,11 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
 
   if (kind === "major" && major) {
     const plan = await loadMajorPlan(major.major_id);
-    const courses = plan.courses.filter(c => !a.current_semester || c.recommended_semester === a.current_semester);
+    const courses = plan.courses.filter(c => exactId ? c.course_id === exactId : !a.current_semester || c.recommended_semester === a.current_semester);
     const target = a.target_transfer_major_id && data.majors_catalog.majors.some(m => m.major_id === a.target_transfer_major_id)
       ? await loadMajorPlan(a.target_transfer_major_id) : plan;
-    const item = { ...plan, stage_courses: courses, core_skills: plan.major_core_skills, transfer_rules: target.transfer_rules,
+    if (a.target_transfer_major_id && target.major_id === a.target_transfer_major_id) targetTransferMajorId = target.major_id;
+    const item = { ...plan, target_transfer_major_id: targetTransferMajorId, stage_courses: courses, core_skills: plan.major_core_skills, transfer_rules: target.transfer_rules,
       source_url:target.source_url, collected_at:target.collected_at, confidence_status:target.confidence_status };
     emit({ item, id: plan.major_id, title: plan.major_name, snippet: target !== plan && target.transfer_rules ?
       "转入"+target.major_name+"，"+target.transfer_rules.assessment_method : "培养方案参考 " + plan.total_credits_required +
@@ -415,9 +441,9 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
     const specified = new Set(labs.filter(r=>query.split(" ").includes(r.lab_id) || r.lab_name === query).map(r=>r.lab_id));
     const advisors = new Set(labs.map(r=>r.advisor_name).filter(n=>n.length>=2 && query.includes(n)));
     const colleges = new Set(labs.map(r=>r.college).filter(c=>query.includes(c)));
-    named = advisors.size > 0 || specified.size > 0;
+    named = !!exactId || advisors.size > 0 || specified.size > 0;
     const labRows = labs.filter(r =>
-      (!named || (specified.size ? specified.has(r.lab_id) : advisors.has(r.advisor_name)) && (!colleges.size || colleges.has(r.college))) &&
+      (exactId || !named || (specified.size ? specified.has(r.lab_id) : advisors.has(r.advisor_name)) && (!colleges.size || colleges.has(r.college))) &&
       (!a.college || r.college.includes(a.college)) && (!a.campus || r.campus === a.campus || r.secondary_campuses?.includes(a.campus))
       && (a.open_to_cross_majors == null || a.open_to_cross_majors === r.open_to_cross_majors)
       && (!major || r.open_to_cross_majors || r.related_majors.includes(major.major_name)))
@@ -499,5 +525,5 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
       emit({ item, title: item.title, id: "credit_rules", snippet: summary }, "policy");
     }
   }
-  return { fields, evidence, items, tool_name: call.name, latency_ms: Math.round(performance.now()-start), hop2 };
+  return { fields, evidence, items, targetTransferMajorId, tool_name: call.name, latency_ms: Math.round(performance.now()-start), hop2 };
 }

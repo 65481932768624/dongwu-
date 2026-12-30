@@ -107,6 +107,8 @@ export function ActionArtifactCards({
       </div>
       <div className="advisor-artifact-grid">
         {proposals.map((proposal) => {
+          const sameMajor = proposal.parameters?.major_id === profile.major &&
+            (!proposal.preview?.major_id || proposal.preview.major_id === profile.major);
           switch (proposal.kind) {
             case "weekly_plan":
               return (
@@ -130,8 +132,8 @@ export function ActionArtifactCards({
                 <CreditChecklistArtifactCard
                   key={proposal.proposal_id}
                   proposal={proposal}
-                  completedCourseIds={completedCourseIds}
-                  onToggleCompletedCourse={onToggleCompletedCourse}
+                  completedCourseIds={sameMajor ? completedCourseIds : undefined}
+                  onToggleCompletedCourse={sameMajor ? onToggleCompletedCourse : undefined}
                   onOpen={onOpen}
                 />
               );

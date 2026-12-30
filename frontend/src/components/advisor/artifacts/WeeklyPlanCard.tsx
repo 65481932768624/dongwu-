@@ -44,16 +44,28 @@ export function formatWeeklyPlanMarkdown(
   ].join("\n");
 }
 
-function readSavedWeeklyPlan(): SavedWeeklyActionPlan | null {
+type ExistingPlan =
+  | { kind: "valid"; existingRaw: string; title: string; savedAt: string }
+  | { kind: "corrupt"; existingRaw: string };
+
+function readSavedWeeklyPlan(): ExistingPlan | { kind: "empty" } | { kind: "unreadable" } {
+  let existingRaw: string | null;
   try {
-    const raw = window.localStorage.getItem(WEEKLY_PLAN_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<SavedWeeklyActionPlan>;
-    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.tasks)) return null;
-    return parsed as SavedWeeklyActionPlan;
+    existingRaw = window.localStorage.getItem(WEEKLY_PLAN_STORAGE_KEY);
   } catch {
-    return null;
+    return { kind: "unreadable" };
   }
+  if (existingRaw === null) return { kind: "empty" };
+  try {
+    const plan = JSON.parse(existingRaw);
+    if (Array.isArray(plan?.tasks) && typeof plan.title === "string" && plan.title.trim() &&
+        typeof plan.saved_at === "string" && Number.isFinite(Date.parse(plan.saved_at))) {
+      return { kind: "valid", existingRaw, title: plan.title, savedAt: plan.saved_at };
+    }
+  } catch {
+    // A malformed record still belongs to the user and requires confirmation.
+  }
+  return { kind: "corrupt", existingRaw };
 }
 
 function writeSavedWeeklyPlan(plan: SavedWeeklyActionPlan): void {
@@ -88,7 +100,7 @@ export function WeeklyPlanArtifactCard({
   const [customHoursInput, setCustomHoursInput] = useState(
     initialTotal !== null ? String(Math.round(initialTotal / 60)) : "6",
   );
-  const [confirmOverwrite, setConfirmOverwrite] = useState<SavedWeeklyActionPlan | null>(null);
+  const [confirmOverwrite, setConfirmOverwrite] = useState<(ExistingPlan & { changed: boolean }) | null>(null);
   const [saveState, setSaveState] = useState<{ kind: "idle" | "saved" | "error"; message: string }>({
     kind: "idle",
     message: "",
@@ -121,13 +133,21 @@ export function WeeklyPlanArtifactCard({
     setSaveState({ kind: "idle", message: "" });
   }
 
-  function commitSave(forceOverwrite: boolean) {
-    if (!forceOverwrite) {
-      const existing = readSavedWeeklyPlan();
-      if (existing) {
-        setConfirmOverwrite(existing);
-        return;
-      }
+  function commitSave(confirmedRaw?: string) {
+    const existing = readSavedWeeklyPlan();
+    setConfirmOverwrite(null);
+    if (existing.kind === "unreadable") {
+      setSaveState({ kind: "error", message: "浏览器本地存储读取失败，无法确认原计划，未写入。请重试或复制 Markdown。" });
+      return;
+    }
+    if (existing.kind !== "empty" && existing.existingRaw !== confirmedRaw) {
+      setConfirmOverwrite({ ...existing, changed: confirmedRaw !== undefined });
+      setSaveState({ kind: "idle", message: "" });
+      return;
+    }
+    if (existing.kind === "empty" && confirmedRaw !== undefined) {
+      setSaveState({ kind: "error", message: "原计划已被移除，未写入。请重新确认保存。" });
+      return;
     }
     try {
       writeSavedWeeklyPlan({
@@ -258,11 +278,14 @@ export function WeeklyPlanArtifactCard({
         <div className="artifact-confirm-box" role="alert">
           <p className="text-xs leading-5 text-ink">
             <AlertTriangle size={14} className="mr-1 inline text-ginkgo" aria-hidden="true" />
-            检测到个人行动清单中已有旧计划「{safeText(confirmOverwrite.title)}」（保存于{" "}
-            {confirmOverwrite.saved_at.slice(0, 16).replace("T", " ")}），确认覆盖为当前计划吗？
+            {confirmOverwrite.changed && <strong>原计划已变更，请重新确认。</strong>}
+            {confirmOverwrite.kind === "valid" ? (
+              <>检测到个人行动清单中已有旧计划「{safeText(confirmOverwrite.title)}」（保存于{" "}
+                {safeText(confirmOverwrite.savedAt.slice(0, 16).replace("T", " "))}），确认覆盖为当前计划吗？</>
+            ) : "已存计划格式异常或缺少信息，无法预览。确认覆盖为当前计划吗？"}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" className="studio-primary text-xs" onClick={() => commitSave(true)}>
+            <button type="button" className="studio-primary text-xs" onClick={() => commitSave(confirmOverwrite.existingRaw)}>
               确认覆盖保存
             </button>
             <button type="button" className="studio-button text-xs" onClick={() => setConfirmOverwrite(null)}>
@@ -273,7 +296,7 @@ export function WeeklyPlanArtifactCard({
       )}
 
       <div className="artifact-actions">
-        <button type="button" className="studio-primary" onClick={() => commitSave(false)}>
+        <button type="button" className="studio-primary" onClick={() => commitSave()}>
           <Check size={14} aria-hidden="true" /> 确认保存到个人行动清单
         </button>
         <CopyInlineButton
@@ -286,7 +309,7 @@ export function WeeklyPlanArtifactCard({
         <div className="artifact-status" data-tone={saveState.kind} role="status">
           <span>{saveState.message}</span>
           {saveState.kind === "error" && (
-            <button type="button" className="studio-button text-xs" onClick={() => commitSave(true)}>
+            <button type="button" className="studio-button text-xs" onClick={() => commitSave()}>
               <RotateCw size={12} aria-hidden="true" /> 重试保存
             </button>
           )}

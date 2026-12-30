@@ -246,7 +246,7 @@ export function renderPrerequisiteBottlenecksPanel(bottlenecks: PrerequisiteBott
         </div>
       </div>
       <p className="px-4 pt-3 text-xs text-ink-secondary">
-        基于已核验培养方案 DAG 计算某专业学生最容易触发连锁滞后的前置课程，供辅导员与学业导师开展前置学业预警。
+        按目录培养方案中的先修关系，统计每门前置课程影响的后续课程数量和依赖深度。部分方案来源待核实，以下数据不代表学生实际挂科或延误情况。
       </p>
       {bottlenecks.length > 0 ? (
         <div className="table-scroll max-h-96 mt-2" tabIndex={0}>
@@ -295,7 +295,7 @@ export function renderPrerequisiteBottlenecksPanel(bottlenecks: PrerequisiteBott
         </div>
       ) : (
         <div className="p-4">
-          <Empty>当前筛选学院暂无精确 DAG 先修卡点记录。</Empty>
+          <Empty>当前学院的目录培养方案中暂无可统计的先修依赖记录。</Empty>
         </div>
       )}
     </section>

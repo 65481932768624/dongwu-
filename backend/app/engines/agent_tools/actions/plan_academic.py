@@ -7,7 +7,7 @@ from typing import Any
 from ....core.agent_schemas import ActionProposal
 from ....core.catalog_schemas import AcademicEvaluateRequest
 from ....data.repository import DataSnapshot
-from ...academic_graph import evaluate_academic
+from ...academic_graph import evaluate_academic, plan_verification
 from ...text_matching import GRADE_LABELS
 
 CREDIT_INTENT_RE = re.compile(r"培养方案|学分|先修|选课|必修|专业课|补修|转专业|毕业要求|挂科|绩点|gpa", re.I)
@@ -143,13 +143,17 @@ def build_credit_checklist_proposal(
         if node.status == "locked_by_prereq"
     ][:12]
 
-    has_prereqs = any(bool(c.prerequisites) for c in plan.courses)
+    has_prereqs, plan_verified = plan_verification(plan)
     notice = (
         "年级与专业不足以证明已完成修读。请先勾选已修课程，系统将确定性核算已修学分、缺口学分与先修解锁课程。"
         if needs_course_input
         else f"已按你勾选的 {len(valid_done)} 门课程确定性核算：已修 {evaluation.completed_credits:g} / {evaluation.total_credits_required:g} 学分，尚缺 {remaining_credits:g} 学分。"
     )
-    if not plan.has_detailed_dag or not has_prereqs:
+    if plan.stale_warning:
+        notice += "（采集时间较早，请核对最新正式版本。）"
+    elif plan.has_detailed_dag and has_prereqs and plan.confidence_status == "待核实":
+        notice += "（含先修图谱，来源待核实，请核对本入学年份正式培养方案。）"
+    elif not plan.has_detailed_dag or not has_prereqs:
         notice += "（当前为目录参考培养方案，状态：待核对，请核对本入学年份正式培养方案。）"
 
     preview: dict[str, Any] = {
@@ -165,7 +169,9 @@ def build_credit_checklist_proposal(
         "completion_pct": evaluation.completion_pct,
         "has_detailed_dag": plan.has_detailed_dag,
         "has_prerequisites": has_prereqs,
-        "plan_verified": bool(plan.has_detailed_dag and has_prereqs and bool(plan.courses) and bool(plan.modules) and plan.confidence_status != "未检索到" and not plan.stale_warning),
+        "confidence_status": plan.confidence_status,
+        "stale_warning": plan.stale_warning,
+        "plan_verified": plan_verified,
         "module_gaps": [g_item.model_dump() for g_item in evaluation.module_gaps],
         "pending_check_courses": pending_courses,
         "unlocked_courses": unlocked_courses,

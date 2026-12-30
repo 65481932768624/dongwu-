@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from backend.app.core.catalog_schemas import MajorPlan
+from backend.app.data.provenance import normalized_college
+from backend.app.engines.counselor_insights import BOTTLENECK_LIMIT, rank_prerequisites
 from backend.app.schemas import YrdCompanyItem
 from backend.app.data.rag_store import RagStore
 from scripts.build_rag_index import validate_public_index
@@ -64,6 +67,21 @@ def export_interview_opening(data: dict) -> None:
     dump_compact(ROOT / "frontend/src/lib/interviewOpening.json", opening)
 
 
+def export_counselor_rankings(data: dict) -> None:
+    # Work exclusively from the same snapshot as the per-major plan chunks.
+    plans = {key: MajorPlan.model_validate(row) for key, row in data["major_plans"].items()}
+    colleges = {row["major_id"]: row["college"] for row in data["majors_catalog"]["majors"]}
+    ranked = rank_prerequisites(plans, colleges)
+    by_college = {normalized_college(name): [] for name in data["counselor"]["colleges"]}
+    for row in ranked:
+        bucket = by_college.setdefault(normalized_college(row["college"]), [])
+        if len(bucket) < BOTTLENECK_LIMIT:
+            bucket.append(row)
+    data["counselor"].update(prerequisite_bottlenecks=ranked[:BOTTLENECK_LIMIT],
+                             prerequisite_bottlenecks_by_college=by_college)
+    dump_compact(SNAPSHOT, data)
+
+
 def main() -> int:
     if not SNAPSHOT.exists():
         raise FileNotFoundError(f"Missing {SNAPSHOT}; run scripts/sync_static_data.py first.")
@@ -79,6 +97,7 @@ def main() -> int:
     store = RagStore(source)
     if not store.bm25 or not store.vectors:
         raise ValueError("Incomplete or inconsistent RAG index")
+    export_counselor_rankings(data)
     export_interview_opening(data)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 

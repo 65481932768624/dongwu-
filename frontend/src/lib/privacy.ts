@@ -227,10 +227,13 @@ export function redactActiveStudent(value: string) {
   return cleaned === normalized ? value : cleaned;
 }
 
-export function cleanPayload<T>(payload: T): T {
+export function cleanPayload<T>(payload: T, onRedaction?: () => void): T {
   return JSON.parse(JSON.stringify(payload, (key, value) => {
     if (key === "weekly_hours_num") return Number.isInteger(value) && value >= 1 && value <= 84 ? value : null;
-    return typeof value === "string" ? safeStudentText(redactActiveStudent(value), undefined, true) : value;
+    if (typeof value !== "string") return value;
+    const clean = safeStudentText(redactActiveStudent(value), undefined, true);
+    if (/\[已脱敏|\[相关内容已隐藏/.test(clean)) onRedaction?.();
+    return clean;
   }));
 }
 

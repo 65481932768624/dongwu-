@@ -246,7 +246,22 @@ def build_turn_context(req, clean, memory, relation, refs, data):
             break
     scoped = memory.model_dump(exclude={"last_shown_entities"})
     scoped.update(goals=memory.active_goals, interests=memory.active_interests)
-    major_guide = get_major_guide(memory.major_id, memory.grade, data) if req.guide_mode else None
+    major_guide = None
+    selected = None
+    if req.selected_candidate_id:
+        guide = get_major_guide(req.major_id or memory.major_id, req.grade or memory.grade, data)
+        selected = next((c for c in guide.controlled_candidates if c.candidate_id == req.selected_candidate_id), None)
+        if selected:
+            major_guide = guide
+            memory.major_id, memory.grade = guide.major_id, guide.grade
+            refs.clear()
+            requested = ["major" if selected.kind == "course" else selected.kind]
+            if selected.kind == "direction":
+                requested.extend(["lab", "competition"])
+            scoped.update(major_id=memory.major_id, grade=memory.grade)
+            history = []
+    if not major_guide and req.guide_mode:
+        major_guide = get_major_guide(memory.major_id, memory.grade, data)
     payload = dict(
         message=req.message,
         memory=scoped,
@@ -271,15 +286,36 @@ def build_turn_context(req, clean, memory, relation, refs, data):
             }
             for c in major_guide.controlled_candidates[:20]
         ]
-    return routed, requested, major_guide, payload
+    return routed, requested, major_guide, payload, selected
 
 
-def parse_and_reconcile_plan(raw, req, routed, requested, memory, relation, refs, data, registry, guardrail):
+def controlled_calls(candidate, major_id, data):
+    """Only the locally resolved candidate can pin retrieval to a catalog row."""
+    if candidate.kind == "course":
+        return [dict(name="query_major_plan", arguments=dict(major_id=major_id, current_semester=candidate.semester),
+                     exact_id=candidate.entity_id)]
+    if candidate.kind == "direction":
+        direction = next(d for d in data.directions.directions if d.direction_id == candidate.entity_id)
+
+        def search(name, keywords):
+            query = " ".join([direction.name, *keywords, *direction.recommended_skills[:4]])[:1200]
+            return dict(name=name, arguments=dict(query=query, top_k=3))
+        return [search("search_labs_hybrid", direction.related_lab_keywords),
+                search("search_competitions_hybrid", direction.related_comp_keywords)]
+    name = {"competition": "search_competitions_hybrid", "lab": "search_labs_hybrid",
+            "policy": "search_policy_hybrid"}[candidate.kind]
+    return [dict(name=name, arguments=dict(query=candidate.label, top_k=1), exact_id=candidate.entity_id)]
+
+
+def parse_and_reconcile_plan(raw, req, routed, requested, memory, relation, refs, data, registry, guardrail, selected=None):
     plan, dropped = None, 0
     raw_plan = raw.get("plan", raw) if isinstance(raw, dict) else {}
     proposed_candidates = raw_plan.get("recommended_candidates") if isinstance(raw_plan, dict) else None
     if not isinstance(proposed_candidates, list) and isinstance(raw, dict):
         proposed_candidates = raw.get("recommended_candidates") if isinstance(raw.get("recommended_candidates"), list) else None
+    if selected:
+        calls = controlled_calls(selected, memory.major_id, data)
+        return dict(action="call_tools", calls=calls), False, 0, proposed_candidates
     try:
         parsed = PlannerPlan.model_validate(raw_plan)
         if parsed.recommended_candidates:
@@ -472,7 +508,8 @@ def audit_and_finalize_turn(reply, cards, bundle, req, memory, data, critic, qua
         get_major_guide(memory.major_id, memory.grade, data) if (memory.major_id and proposed_candidates) else None
     )
     dyn_chips = resolve_dynamic_chips(
-        guide_for_chips, proposed_candidates, bundle.whitelist_delta.eids, memory.excluded_terms, guardrail=guardrail
+        guide_for_chips, proposed_candidates, bundle.whitelist_delta.eids, memory.excluded_terms,
+        evidence_entities={e.eid: e.entity_id for e in bundle.evidence},
     )[0] if guide_for_chips else []
     action_proposals = build_action_proposals(req, memory, bundle, data, requested_count=count)
     return reply, cards, audit, fell_back, budget_repaired, follow_up, dyn_chips, action_proposals

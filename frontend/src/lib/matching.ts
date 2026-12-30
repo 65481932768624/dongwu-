@@ -214,7 +214,7 @@ const SKILL_ALIASES: Record<string, string[]> = {
 function baseCollege(value = "") {
   return searchKey(value.replace(/[（(][^）)]*[）)]/g, ""));
 }
-function isGeneralCourse(module = "") {
+export function isGeneralCourse(module = "") {
   return /通识|新生研讨|general/i.test(module);
 }
 

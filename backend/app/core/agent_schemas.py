@@ -148,6 +148,8 @@ class ControlledCandidate(BaseModel):
 
 
 class MajorCurriculumSummary(BaseModel):
+    confidence_status: str = ""
+    stale_warning: bool = False
     total_credits_required: float = 0.0
     course_count: int = 0
     has_detailed_dag: bool = False
@@ -201,6 +203,7 @@ class AgentTurnRequest(BaseModel):
     model_name: Optional[str] = Field(default=None, max_length=120)
     completed_course_ids: list[str] = Field(default_factory=list, max_length=120)
     guide_mode: bool = False
+    selected_candidate_id: str | None = Field(None, max_length=256)
 
 
 class AgentLabItem(LabItem):

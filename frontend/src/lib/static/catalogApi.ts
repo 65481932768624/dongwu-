@@ -352,9 +352,11 @@ export const staticCatalogApi = {
       ? counselor.major_distribution.filter((row) => normalize(row.college ?? "") === selected)
       : counselor.major_distribution;
     const total_simulated_students = major_distribution.reduce((sum, row) => sum + row.count, 0);
-    const prerequisite_bottlenecks = selected
-      ? (counselor.prerequisite_bottlenecks ?? []).filter((row) => normalize(row.college ?? "") === selected)
-      : (counselor.prerequisite_bottlenecks ?? []);
+    // Each college was filtered and ranked by the backend before taking its top 12.
+    const { prerequisite_bottlenecks_by_college: byCollege, ...overview } = counselor;
+    const prerequisite_bottlenecks = (selected
+      ? byCollege?.[selected] ?? []
+      : overview.prerequisite_bottlenecks ?? []).slice(0, 12);
     let campus_research_gaps = counselor.campus_research_gaps ?? [];
     if (selected) {
       const labs = await loadLabs().catch(() => []);
@@ -421,7 +423,7 @@ export const staticCatalogApi = {
       campus_research_gaps = computed;
     }
     return {
-      ...counselor,
+      ...overview,
       colleges,
       selected_college: selectedCollege,
       stale_review_items: counselor.stale_review_items ?? [],

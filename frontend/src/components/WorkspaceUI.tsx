@@ -98,8 +98,8 @@ export function MajorSelect({ value, onChange, allLabel, exclude, label = "专�
   </select>;
 }
 
-export function MajorPicker({ value, onChange, allowAll = false, exclude, label = "专业" }: {
-  value: string; onChange: (id: string) => void; allowAll?: boolean; exclude?: string; label?: string;
+export function MajorPicker({ value, onChange, disabled = false, allowAll = false, exclude, label = "专业" }: {
+  value: string; onChange: (id: string) => void; disabled?: boolean; allowAll?: boolean; exclude?: string; label?: string;
 }) {
   const result = useRemote("majors-catalog", () => api.getMajorsCatalog());
   const [college, setCollege] = useState("");
@@ -113,7 +113,7 @@ export function MajorPicker({ value, onChange, allowAll = false, exclude, label 
     && (!discipline || row.discipline_category === discipline)
     && [row.major_name, row.major_code, row.college, row.major_id].some((field) => searchKey(field).includes(searchKey(query))))
     .sort((a, b) => Number(b.has_detailed_dag) - Number(a.has_detailed_dag));
-  return <div className="space-y-2">
+  return <fieldset disabled={disabled} className="space-y-2">
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       <input className="studio-input min-w-0" value={query} onChange={(event) => setQuery(event.target.value)}
         aria-label={label + "关键词"} placeholder="搜索专业名称或代码" />
@@ -132,7 +132,7 @@ export function MajorPicker({ value, onChange, allowAll = false, exclude, label 
       </option>)}
     </select>
     {!matches.length && <p className="text-xs text-ink-muted">没有符合当前筛选条件的专业。</p>}
-  </div>;
+  </fieldset>;
 }
 
 export function GoalChecks({ goals, competition, onChange }: {

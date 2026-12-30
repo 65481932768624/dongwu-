@@ -216,14 +216,24 @@ class ToolRegistry:
                 raise ValueError("Empty filter")
         return validated
 
-    def execute(self, name, args, embedding=None):
+    def execute(self, name, args, embedding=None, *, exact_id=None):
         start = perf_counter()
+        # Controlled policy searches share the published policy tool's validator and index.
+        tool_name = name
+        if name == "search_policy_hybrid" and exact_id:
+            name = "lookup_policy_clauses"
         a = self.arguments(name, args)
         kind = TOOLS[name][0]
-        result = EvidenceBundle(name)
+        result = EvidenceBundle(tool_name)
         rows = getattr(self, name)(a)
         key, title = FIELDS[kind]
         candidates = {r[key]: r for r in rows}
+        if exact_id and kind == "major":
+            for row in candidates.values():
+                row["stage_courses"] = [c for c in row["stage_courses"] if c["course_id"] == exact_id]
+            candidates = {i: r for i, r in candidates.items() if r["stage_courses"]}
+        elif exact_id:
+            candidates = {i: r for i, r in candidates.items() if i == exact_id}
         texts = {i: (r[title], self.search_texts[i] if kind == "lab" else describe(kind, r)) for i, r in candidates.items()}
         query = getattr(a, "query", getattr(a, "topic", ""))
         top_k = getattr(a, "top_k", 3)
@@ -237,13 +247,13 @@ class ToolRegistry:
         boosts = None
         advisors = None
         named = {r["advisor_name"] for r in self.labs if len(r["advisor_name"]) >= 2 and r["advisor_name"] in query} if kind == "lab" else set()
-        if kind == "lab":
+        if kind == "lab" and not exact_id:
             specified = {r["lab_id"] for r in self.labs if r["lab_id"] in query.split() or r["lab_name"] == query}
             if specified:
                 named = {r["advisor_name"] for r in self.labs if r["lab_id"] in specified}
                 candidates = {i:r for i,r in candidates.items() if i in specified}
                 texts = {i:texts[i] for i in candidates}
-        if named:
+        if named and not exact_id:
             colleges = {r["college"] for r in self.labs if r["college"] in query}
             candidates = {i: r for i, r in candidates.items() if r["advisor_name"] in named
                           and (not colleges or r["college"] in colleges)}
@@ -291,6 +301,14 @@ class ToolRegistry:
             elif not query.strip() and structured:
                 level = "filter_only"
             add_row(result, kind, row, match_level=level)
+
+        if exact_id:
+            for i in candidates:
+                if kind == "lab":
+                    exact[i] = ("lab_name", candidates[i]["lab_name"])
+                emit_hit(i, 1 / 61, 1)
+            result.latency_ms = round((perf_counter() - start) * 1000)
+            return result
 
         first = texts
         if kind == "lab":

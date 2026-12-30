@@ -6,10 +6,11 @@ import type {
   MajorPlan,
   ToolTraceStep,
 } from "@/types/api";
+import { staticWorkflowApi } from "./academicAndPlannerApi";
 import { cleanPayload } from "../privacy";
 import { buildInterviewStepCatalog, loadMajorPlan } from "./chunks";
 import { getMajorGuide, resolveDynamicChips } from "./dynamicGuide";
-import { executeTool, fallbackCalls, toolKinds, validateCall, type ToolCall, type ToolName } from "./hybridRag";
+import { executeTool, fallbackCalls, toolKinds, validateCall, type RoutedToolCall, type ToolCall, type ToolName } from "./hybridRag";
 import { loadRagChunks } from "./ragChunks";
 import {
   FOLLOWUP_SLOTS,
@@ -20,6 +21,7 @@ import {
   canAsk,
   clarifyReply,
   cleanRequest,
+  controlledCalls,
   createInitialTurnResponse,
   enforceBudgetedTaskPlan,
   isToolAllowed,
@@ -43,7 +45,8 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   signal?.throwIfAborted();
   const started = performance.now();
   // S0. Guardrail sanitization, topic/reference resolution & session memory merge.
-  const req = cleanRequest(input);
+  let passed = true;
+  const req = cleanRequest(input, () => { passed = false; });
   const salary = req.message.includes("[相关内容已隐藏]");
   if (salary) {
     req.message = req.message
@@ -55,7 +58,6 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   }
   const msg = req.message;
   const prefix = salary ? "我不能提供商业报酬信息。\n\n" : "";
-  const passed = !salary && JSON.stringify(input) === JSON.stringify(req) && !/\[已脱敏|\[相关内容已隐藏/.test(msg);
   const data = await buildInterviewStepCatalog();
   const { relation, routed, refs, history } = context(req);
   const m = mergeSessionMemory(req, data, relation);
@@ -91,7 +93,19 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   const verdict = await verifyClaim(msg, data);
   if (verdict) return { ...out, ...verdict, reply: prefix + verdict.reply };
 
-  const majorGuide = req.guide_mode ? await getMajorGuide(m.major_id, m.grade ?? req.grade ?? 1).catch(() => undefined) : undefined;
+  let majorGuide = req.selected_candidate_id
+    ? await getMajorGuide(req.major_id || m.major_id, req.grade ?? m.grade ?? 1)
+    : undefined;
+  const selected = majorGuide?.controlled_candidates.find(c => c.candidate_id === req.selected_candidate_id);
+  if (selected && majorGuide) {
+    m.major_id = majorGuide.major_id;
+    m.grade = majorGuide.grade;
+    refs.length = history.length = requestedKinds.length = 0;
+    requestedKinds.push(selected.kind === "course" ? "major" : selected.kind);
+    if (selected.kind === "direction") requestedKinds.push("lab", "competition");
+  } else {
+    majorGuide = req.guide_mode ? await getMajorGuide(m.major_id, m.grade ?? req.grade ?? 1).catch(() => undefined) : undefined;
+  }
   const payload: Record<string, unknown> = {
     message: msg,
     memory: { ...m, goals: m.active_goals, interests: m.active_interests, last_shown_entities: [] },
@@ -118,8 +132,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     const cloud = driver.mode === "cloud_proxy" || driver.mode === "direct_api";
     const remaining = 12000 - (performance.now() - started);
     if (cloud && remaining < 150) return {};
-    const clean = cleanPayload(body);
-    if (JSON.stringify(body) !== JSON.stringify(clean)) out.guardrail_passed = false;
+    const clean = cleanPayload(body, () => { out.guardrail_passed = false; });
     try {
       const timeoutMs = Math.ceil(Math.min(stage === "plan" ? 3000 : 6000, remaining));
       const result = cloud ? await driver.request(stage, clean, timeoutMs) : await driver.request(stage, clean);
@@ -147,7 +160,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
       : undefined;
   const modelCalls: ToolCall[] = [];
   const repaired = new Set<ToolCall>();
-  const calls = plan.action === "call_tools" && Array.isArray(plan.calls) && plan.calls.length <= 3 ? plan.calls : [];
+  const calls = !selected && plan.action === "call_tools" && Array.isArray(plan.calls) && plan.calls.length <= 3 ? plan.calls : [];
   for (const value of calls) {
     const call = validateCall(cleanPayload(value), data);
     if (!call || !isToolAllowed(call, m)) continue;
@@ -159,7 +172,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     }
     modelCalls.push(call);
   }
-  let fallbackPlan = fallbackCalls(positiveText(routed), m, data, relation).filter((c) => isToolAllowed(c, m));
+  let fallbackPlan = selected ? [] : fallbackCalls(positiveText(routed), m, data, relation).filter((c) => isToolAllowed(c, m));
   if (refs.length) {
     const ref = refs[0];
     const name = (Object.keys(toolKinds) as ToolName[]).find((k) => toolKinds[k] === ref.entity_type);
@@ -168,7 +181,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
       ? [{ name, arguments: ["major", "calendar"].includes(ref.entity_type) ? { major_id: m.major_id } : { query, top_k: 1 } }].filter((c) => isToolAllowed(c, m))
       : [];
   }
-  const explicit =
+  const explicit = !!selected ||
     (fallbackPlan.some((c) => c.name === "search_labs_hybrid") && !!m.active_query_terms?.length) ||
     (requestedKinds.length &&
       (relation === "correction" ||
@@ -176,18 +189,18 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
         req.history?.length ||
         req.session_memory?.active_topic ||
         /课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位|校区|3dgs|nerf|vla|pinn|单细胞/i.test(routed)));
-  if (refs.length) modelCalls.length = 0;
+  if (selected || refs.length) modelCalls.length = 0;
   else if (explicit && fallbackPlan.length && modelCalls.length) {
     reconcileStaticCalls(modelCalls, fallbackPlan, repaired, req, m, relation);
   }
 
-  const valid = modelCalls.length || ["clarify", "refuse", "direct_answer"].includes(String(plan.action));
-  if (driver && valid) {
+  const valid = !!selected || modelCalls.length || ["clarify", "refuse", "direct_answer"].includes(String(plan.action));
+  if (!selected && driver && valid) {
     out.backend_mode = driver.mode;
     out.model_used = driver.model;
   }
   const adjusted = repaired.size > 0 || modelCalls.length < calls.length;
-  step("planner", !valid ? "按意图和槽位选路" : adjusted ? "已修正参数或忽略无效调用" : "已校验工具参数", {
+  step("planner", selected ? "按已选目录条目检索" : !valid ? "按意图和槽位选路" : adjusted ? "已修正参数或忽略无效调用" : "已校验工具参数", {
     status: !valid ? "fallback" : adjusted ? "repaired" : "ok",
     latency_ms: Math.round(performance.now() - started),
   });
@@ -202,7 +215,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   const broad = /迷茫|没想好|不知道|怎么规划|没方向|都看看|纠结|怎么办|规划一下|^(你好|求建议|帮帮我|推荐一下|学业规划)[！。]?$/.test(msg);
   const specific = /课题组|岗位|企业|专业课|竞赛|奖学金|408|政策|日历|导师|实验室|时间|报名|校区|3dgs|3d高斯泼溅|高斯泼溅|nerf|vla|pinn|单细胞|研究方向/i.test(msg);
   if (
-    !req.force_skip_clarify &&
+    !selected && !req.force_skip_clarify &&
     m.clarify_rounds_used < 2 &&
     !modelCalls.length &&
     missing &&
@@ -232,11 +245,15 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
 
   // S2. Parallel hybrid RAG retrieval & round-robin evidence balancing.
   const assets = await loadRagChunks();
-  const embedding = Array.isArray(raw.query_embedding) && raw.query_embedding.length === 512 &&
+  const embedding = !selected && Array.isArray(raw.query_embedding) && raw.query_embedding.length === 512 &&
     raw.query_embedding.every(Number.isFinite) ? (raw.query_embedding as number[]) : undefined;
   signal?.throwIfAborted();
-  const active = modelCalls.length ? modelCalls : fallbackPlan;
-  const results = await Promise.all(active.map((c) => (validateCall(c, data) ? executeTool(c, data, assets, embedding) : undefined)));
+  const active: RoutedToolCall[] = selected ? controlledCalls(selected, m.major_id, data)
+    : modelCalls.length ? modelCalls : fallbackPlan;
+  const exactId = selected?.kind === "direction" ? undefined : selected?.entity_id;
+  const results = await Promise.all(active.map(call =>
+    selected || validateCall(call, data) ? executeTool(call, data, assets, embedding, exactId) : undefined,
+  ));
   signal?.throwIfAborted();
   const evidence: EvidenceItem[] = [];
   const calendarEvents: CalendarEvent[] = [];
@@ -247,6 +264,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
       step("tool_exec", "已跳过无效检索条件", { status: "skipped", tool_name: active[index].name });
       continue;
     }
+    const call = active[index];
     const fields = r.fields;
     let policyIndex = 0;
     for (let i = 0; i < r.evidence.length; i++) {
@@ -267,11 +285,12 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     }
     const firstCount = r.evidence.filter((e) => e.retrieval_hop !== 2).length;
     step("tool_exec", r.evidence.length ? "已查阅目录" : "没有匹配条目", {
-      status: repaired.has(active[index]) ? "repaired" : "ok",
+      status: call.name !== "search_policy_hybrid" && repaired.has(call) ? "repaired" : "ok",
       tool_name: r.tool_name,
       hit_count: firstCount,
       latency_ms: Math.max(0, r.latency_ms - r.hop2.latency_ms),
-      arguments_preview: { campus: active[index].arguments.campus, query: active[index].arguments.query },
+      arguments_preview: { campus: call.arguments.campus, query: call.arguments.query,
+        ...(exactId && { entity_id: exactId }) },
     });
     if (r.hop2.queries.length) {
       step("hop2_expand", r.hop2.added ? `精确命中不足，已按邻近概念补搜 ${r.hop2.added} 条` : "已尝试邻近概念扩展补搜", {
@@ -285,8 +304,10 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
       });
     }
   }
-  if (refs[0]?.entity_type === "direction") {
-    const row = data.directions.directions.find((d) => d.direction_id === refs[0].entity_id);
+  const directionId = selected?.kind === "direction" ? selected.entity_id
+    : refs[0]?.entity_type === "direction" ? refs[0].entity_id : undefined;
+  if (directionId) {
+    const row = data.directions.directions.find((d) => d.direction_id === directionId);
     if (row) {
       out.recommended_directions.push(row);
       evidence.push({
@@ -327,7 +348,8 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   // S5. Dynamic ID-only chips, catalog-verified Action-Proposals & optional refinement card.
   const guideForChips = majorGuide ?? (m.major_id && proposedCandidates ? await getMajorGuide(m.major_id, m.grade ?? req.grade ?? 1).catch(() => undefined) : undefined);
   out.dynamic_chips = guideForChips
-    ? resolveDynamicChips(guideForChips, proposedCandidates, new Set(evidence.map((e) => e.eid)), m.excluded_terms ?? []).chips
+    ? resolveDynamicChips(guideForChips, proposedCandidates, new Set(evidence.map((e) => e.eid)),
+        m.excluded_terms ?? [], 4, new Map(evidence.map((e) => [e.eid, e.entity_id]))).chips
     : [];
   let majorPlan: MajorPlan | undefined;
   const needsMajorPlan = Boolean(
@@ -340,8 +362,15 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   if (needsMajorPlan && data.majors_catalog.majors.some((r) => r.major_id === m.major_id)) {
     majorPlan = await loadMajorPlan(m.major_id).catch(() => undefined);
   }
+  const targetId = results.find(result => result?.targetTransferMajorId)?.targetTransferMajorId;
+  const transferDiff = majorPlan && targetId ? (await staticWorkflowApi.evaluateAcademic({
+    major_id: majorPlan.major_id,
+    current_semester: Math.min((m.grade || 1) * 2 - 1, majorPlan.duration_years * 2),
+    completed_course_ids: req.completed_course_ids ?? [],
+    target_transfer_major_id: targetId,
+  })).transfer_diff : null;
   out.action_proposals = buildStaticActionProposals({
-    req, memory: m, data, evidence, out, calendarEvents, majorPlan, requestedCount: count,
+    req, memory: m, data, evidence, out, calendarEvents, majorPlan, transferDiff, requestedCount: count,
   });
   out.top_three_actions = out.decision_tradeoffs.slice(0, 3).map((c) => c.upside);
   out.understood_signals = Array.from(new Set([...(m.active_interests || []), ...(m.active_query_terms || [])]));

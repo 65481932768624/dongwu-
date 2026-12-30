@@ -6,7 +6,7 @@ import type { AdvisorChatResponse, AdvisorInterviewResponse, SupplementResponseI
 import { advisorContext, advisorText, displayReply, downloadReport, printReport, profileLabel, profileMajor, reportMarkdown } from "@/lib/advisorPresentation";
 import { activeAgentMode, agentProxyUrl, localAgentUrl, loadSessionLlmConfig, saveSessionLlmConfig, type SessionLlmConfig } from "@/lib/llmClient";
 import { api } from "@/lib/api";
-import { usesServerAgent, type AgentStatus } from "@/lib/adapter/agentClient";
+import { AGENT_RUNTIME_EVENT, lastRuntimeMode, usesServerAgent, type AgentStatus } from "@/lib/adapter/agentClient";
 import { safeSourceUrl } from "@/lib/privacy";
 import { grades, officialModels, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "@/types/navigation";
@@ -210,7 +210,7 @@ type Engine = keyof typeof engines;
 const engineFor = (status: AgentStatus): Engine => status.backend_mode === "cloud_api" ? "cloud_proxy" : status.backend_mode;
 const honestStateMeta: Record<Engine, { label: string; tone: "cloud" | "local" | "offline" }> = {
   cloud_proxy: { label: "云端代理", tone: "cloud" },
-  direct_api: { label: "云端代理", tone: "cloud" },
+  direct_api: { label: "自定义 API", tone: "cloud" },
   local_gguf: { label: "本地 3B 已连接", tone: "local" },
   offline_hybrid: { label: "离线规则检索", tone: "offline" },
 };
@@ -218,6 +218,7 @@ const honestStateMeta: Record<Engine, { label: string; tone: "cloud" | "local" |
 export function LlmEngineBar() {
   const [config, setConfig] = useState<SessionLlmConfig>(() => loadSessionLlmConfig());
   const [active,setActive] = useState<Engine>("offline_hybrid");
+  const [runtime, setRuntime] = useState<AgentStatus["backend_mode"]>();
   const [managed,setManaged] = useState<AgentStatus>();
   const [discovering,setDiscovering] = useState(false);
   const [tip,setTip] = useState("");
@@ -225,6 +226,9 @@ export function LlmEngineBar() {
   useEffect(() => {
     const saved = loadSessionLlmConfig();
     setConfig(saved);
+    setRuntime(lastRuntimeMode());
+    const onRuntime = (event: Event) => setRuntime((event as CustomEvent<AgentStatus["backend_mode"]>).detail);
+    window.addEventListener(AGENT_RUNTIME_EVENT, onRuntime);
     const version = ++configVersion.current;
     void api.agentStatus().then(status => {
       if (version !== configVersion.current) return;
@@ -233,11 +237,15 @@ export function LlmEngineBar() {
           (mode === "local_gguf" || mode === "cloud_proxy")) setManaged(status);
       setActive(mode);
     }).catch(() => { if (version === configVersion.current) setActive(activeAgentMode(saved)); });
-    return () => { configVersion.current++; };
+    return () => { configVersion.current++; window.removeEventListener(AGENT_RUNTIME_EVENT, onRuntime); };
   }, []);
   const selected = config.serverManaged ? active : config.agentMode ?? active;
   const managedMode = managed && engineFor(managed);
-  const honest = honestStateMeta[active];
+  const actual = runtime === "cloud_api" ? "cloud_proxy" : runtime ?? active;
+  const pendingLocal = !runtime && active === "local_gguf" && managedMode !== "local_gguf";
+  const honest = pendingLocal
+    ? { label: "本地 3B（已配置待连接）", tone: "local" }
+    : honestStateMeta[actual];
   function choose(mode: Engine) {
     const next = { enabled:mode !== "offline_hybrid", agentMode:mode, model:mode === "local_gguf" ? "soopath-3b" : "deepseek-chat",
       baseUrl:mode === "local_gguf" ? localAgentUrl : mode === "cloud_proxy" ? agentProxyUrl : "", apiKey:"" };
@@ -273,13 +281,15 @@ export function LlmEngineBar() {
     configVersion.current++;
     const stored = saveSessionLlmConfig(next);
     setActive(mode);
+    setRuntime(undefined);
     setTip(!stored ? "当前会话仅内存生效（浏览器禁用了 sessionStorage）" : mode === "offline_hybrid" ? "已清除本页密钥，后续对话使用本地检索。" : "已保存，下轮生效。连接失败时自动使用离线资料。");
   }
   return <details className="advisor-engine-bar studio-panel">
     <summary>
       <span className="engine-summary-left">
-        <span className="engine-active"><Cpu size={15} /> {active === "cloud_proxy" && managedMode === active ?
+        <span className="engine-active"><Cpu size={15} /> 已配置 · {active === "cloud_proxy" && managedMode === active ?
           "云端大模型（服务托管）" : engines[active]}</span>
+        {runtime && <span>上轮实际使用</span>}
         <span className="engine-honest-pill" data-state={honest.tone}>{honest.label}</span>
       </span>
       <span>切换对话引擎</span>
@@ -293,14 +303,8 @@ export function LlmEngineBar() {
         selected === "local_gguf" ? "请先启动本机 Ollama 或 llama-server，填入已安装的模型名。" :
         "启用后会将脱敏问题、近期对话和检索依据发往所选服务。配置仅保存在当前标签页的会话存储中。"}</p>
       <div className="engine-honest-disclosure">
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="font-semibold text-ink">三态算力标识：</span>
-          <span className="engine-honest-pill" data-state="cloud" data-current={honest.tone === "cloud"}>云端代理</span>
-          <span className="engine-honest-pill" data-state="local" data-current={honest.tone === "local"}>本地 3B 已连接</span>
-          <span className="engine-honest-pill" data-state="offline" data-current={honest.tone === "offline"}>离线规则检索</span>
-        </div>
         <span className="block text-xs leading-5 text-ink-muted">
-          透明说明：GitHub Pages 静态公开页本身不在浏览器端执行本地 3B 权重推理；如需启用「本地 3B 已连接」，请先在本机启动推理服务并连接环回地址，断网或未连接时自动保持「离线规则检索」。
+          透明说明：GitHub Pages 静态公开页本身不在浏览器端执行本地 3B 权重推理；请先在本机启动推理服务并连接环回地址。连接失败时自动使用离线规则检索。
         </span>
       </div>
       {selected !== "offline_hybrid" && selected !== managedMode && <>

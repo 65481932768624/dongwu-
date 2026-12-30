@@ -1,7 +1,6 @@
 """ID-Only deterministic dynamic major guide engine (zero fabrication, 143 majors × all grades)."""
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from ...core.agent_schemas import (
@@ -13,6 +12,7 @@ from ...core.agent_schemas import (
 from ...core.guardrail import Guardrail
 from ...data.provenance import normalized_college
 from ...data.repository import DataSnapshot
+from ..academic_graph import plan_verification
 from ..text_matching import GRADE_LABELS, is_general_course
 from .interview_options import major_ranked_directions
 from .policy_index import policy_index
@@ -32,8 +32,6 @@ STARTER_KIND_ORDER: dict[int, tuple[str, ...]] = {
     4: ("course", "policy", "direction", "lab"),
     5: ("course", "policy", "direction", "lab"),
 }
-
-UNSAFE_REASON = re.compile(r"https?://|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)\d+(?:\.\d+)?\s*(?:学分|万元|元|%|％|绩点|分)")
 
 
 def _clamp_grade(grade: int | None) -> int:
@@ -159,19 +157,13 @@ def get_major_guide(major_id: str, grade: int | None, data: DataSnapshot) -> Maj
             controlled_candidates=fallback_candidates,
         )
 
-    has_prereqs = any(bool(c.prerequisites) for c in plan.courses)
-    plan_verified = bool(
-        plan.has_detailed_dag
-        and has_prereqs
-        and bool(plan.courses)
-        and bool(plan.modules)
-        and plan.confidence_status != "未检索到"
-        and not plan.stale_warning
-    )
+    has_prereqs, plan_verified = plan_verification(plan)
     if plan_verified:
         missing_notice = ""
     elif plan.stale_warning:
         missing_notice = "当前培养方案采集时间较早（状态：待核对），请前往培养方案目录核对本入学年份执行版本与教务处最新通知。"
+    elif plan.has_detailed_dag and has_prereqs and plan.confidence_status == "待核实":
+        missing_notice = "含先修图谱，来源待核实（状态：待核对）。请在培养方案目录核对本入学年份教务处正式版本。"
     elif not plan.has_detailed_dag and not has_prereqs:
         missing_notice = "当前专业暂缺精细化培养方案与先修依赖链路（状态：待核对），参考课程与学分请前往培养方案目录核对本入学年份执行版本。"
     elif not plan.has_detailed_dag:
@@ -186,6 +178,8 @@ def get_major_guide(major_id: str, grade: int | None, data: DataSnapshot) -> Maj
         course_count=len(plan.courses),
         has_detailed_dag=plan.has_detailed_dag,
         has_prerequisites=has_prereqs,
+        confidence_status=plan.confidence_status,
+        stale_warning=plan.stale_warning,
         current_semester=current_semester,
         stage_core_courses=[
             {
@@ -407,11 +401,12 @@ def resolve_dynamic_chips(
     *,
     guardrail: Guardrail | None = None,
     max_chips: int = 4,
+    evidence_entities: dict[str, str] | None = None,
 ) -> tuple[list[DynamicGuideChip], int]:
     """ID-Only chip resolver: drop any fabricated candidate_id, hydrate all catalog facts locally, backfill deterministically."""
     pool = {c.candidate_id: c for c in guide.controlled_candidates}
     excluded_low = [t.strip().lower() for t in excluded_terms if isinstance(t, str) and t.strip()]
-    guard = guardrail or Guardrail()
+    entities = evidence_entities or {}
 
     def is_excluded(c: ControlledCandidate) -> bool:
         hay = (c.label + " " + c.subtitle + " " + c.prompt_text).lower()
@@ -438,14 +433,9 @@ def resolve_dynamic_chips(
         raw_eids = item.get("evidence_ids")
         eids = [
             e for e in (raw_eids if isinstance(raw_eids, list) else ())
-            if isinstance(e, str) and e in valid_eids
+            if isinstance(e, str) and e in valid_eids and entities.get(e) == cand.entity_id
         ][:6]
-        raw_reason = item.get("reason")
         reason = f"{cand.scope_label} · {cand.subtitle[:60]}"
-        if isinstance(raw_reason, str) and raw_reason.strip():
-            clean_reason, ok = guard.filter_text(raw_reason.strip()[:100], audit=False)
-            if ok and clean_reason and not UNSAFE_REASON.search(clean_reason):
-                reason = clean_reason
         chips.append(DynamicGuideChip(
             chip_id=f"dyn_{guide.major_id or 'gen'}_{len(chips) + 1}",
             label=cand.label[:48],

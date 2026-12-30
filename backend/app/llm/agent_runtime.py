@@ -104,7 +104,7 @@ class AgentRuntime:
         if verdict:
             return finish(*verdict)
 
-        routed, requested, major_guide, payload = build_turn_context(req, clean, memory, relation, refs, data)
+        routed, requested, major_guide, payload, selected = build_turn_context(req, clean, memory, relation, refs, data)
 
         def outbound(body):
             nonlocal passed
@@ -126,13 +126,13 @@ class AgentRuntime:
         )
         raw = parse_json(raw)
         plan, used_fallback, dropped, proposed_candidates = parse_and_reconcile_plan(
-            raw, req, routed, requested, memory, relation, refs, data, registry, self.guardrail
+            raw, req, routed, requested, memory, relation, refs, data, registry, self.guardrail, selected
         )
-        if not used_fallback:
+        if not selected and not used_fallback:
             mode, model = self.client.mode, self.client.settings.agent_model
         step(
             "planner",
-            ("按意图和槽位选路" if used_fallback else "已校验工具参数")
+            ("按已选目录条目检索" if selected else "按意图和槽位选路" if used_fallback else "已校验工具参数")
             + (f" ({reason})" if reason else "")
             + (f"，忽略 {dropped} 项无效或排除的调用" if dropped else ""),
             status="fallback" if used_fallback else "repaired" if dropped or any(
@@ -156,19 +156,25 @@ class AgentRuntime:
             )
 
         # S2. Parallel independent searches, stable evidence order after joining.
-        vector = raw.get("query_embedding", vector)
+        vector = None if selected else raw.get("query_embedding", vector)
         vector = vector if valid_vector(vector) else None
 
         async def execute(call):
             try:
+                if "exact_id" in call:
+                    return await asyncio.to_thread(registry.execute, call["name"], call["arguments"],
+                                                   exact_id=call["exact_id"])
                 return await asyncio.to_thread(registry.execute, call["name"], call["arguments"], vector)
             except ValueError:
                 return None
 
         results = await asyncio.gather(*(execute(c) for c in plan["calls"]))
         bundle = balanced(results)
-        if refs and refs[0]["entity_type"] == "direction":
-            row = next((d for d in data.directions.directions if d.direction_id == refs[0]["entity_id"]), None)
+        direction_id = selected.entity_id if selected and selected.kind == "direction" else (
+            refs[0]["entity_id"] if refs and refs[0]["entity_type"] == "direction" else None
+        )
+        if direction_id:
+            row = next((d for d in data.directions.directions if d.direction_id == direction_id), None)
             if row:
                 add_row(bundle, "direction", row.model_dump())
         memory.last_shown_entities = [
@@ -185,8 +191,8 @@ class AgentRuntime:
                 status="repaired" if call.get("repaired") else "ok",
                 hit_count=first_count, latency_ms=max(0, result.latency_ms - result.hop2_latency_ms),
                 arguments_preview={
-                    k: v for k, v in call["arguments"].items()
-                    if k in ("query", "top_k", "month", "uses_408", "tier", "campus", "city") and v
+                    k: v for k, v in {**call["arguments"], "entity_id": call.get("exact_id")}.items()
+                    if k in ("query", "top_k", "month", "uses_408", "tier", "campus", "city", "entity_id") and v
                 },
             )
             if result.hop2_queries:

@@ -116,6 +116,21 @@ export async function agentStatus(server?: Probe): Promise<AgentStatus> {
   return { backend_mode: mode, model_used: mode === "offline_hybrid" ? mode : c.model, ...staticDescriptors };
 }
 
+export const AGENT_RUNTIME_EVENT = "soopath-agent-runtime";
+let lastTurn: { config: AbortSignal; mode: AgentBackendMode } | undefined;
+
+export function lastRuntimeMode() {
+  return lastTurn?.config === configSignal() ? lastTurn.mode : undefined;
+}
+
+function reportRuntime(result: AgentTurnResponse) {
+  if (typeof window !== "undefined" && result.backend_mode) {
+    lastTurn = { config: configSignal(), mode: result.backend_mode };
+    window.dispatchEvent?.(new CustomEvent(AGENT_RUNTIME_EVENT, { detail: result.backend_mode }));
+  }
+  return result;
+}
+
 export async function agentClient(input: AgentTurnRequest,
   server?: (req: AgentTurnRequest, signal: AbortSignal) => Promise<AgentTurnResponse>, signal?: AbortSignal, probe?: Probe) {
   const c = loadSessionLlmConfig();
@@ -126,12 +141,14 @@ export async function agentClient(input: AgentTurnRequest,
     try {
       const result = await server(cleanPayload(input), await serverTurnSignal(abort, probe));
       abort.throwIfAborted();
-      if (result.updated_memory && result.grounding_audit) return result;
+      if (result.updated_memory && result.grounding_audit) return reportRuntime(result);
     } catch {
       abort.throwIfAborted();
     }
   }
   const { agentTurn } = await import("../static/staticAgentRuntime");
   abort.throwIfAborted();
-  return agentTurn(input, managed || c.serverManaged ? undefined : driverFor(c, abort), abort);
+  const result = await agentTurn(input, managed || c.serverManaged ? undefined : driverFor(c, abort), abort);
+  abort.throwIfAborted();
+  return reportRuntime(result);
 }

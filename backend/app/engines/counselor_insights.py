@@ -5,11 +5,13 @@ from collections import defaultdict
 from functools import lru_cache
 from typing import Any
 
+from ..core.catalog_schemas import MajorPlan
 from ..data.provenance import normalized_college
 from ..data.repository import DataSnapshot
 from .agent_tools.registry import lab_search_text
 from .rag.hybrid_index import skill_matches
 
+BOTTLENECK_LIMIT = 12
 CAMPUSES = ("未来校区", "天赐庄校区", "独墅湖校区", "阳澄湖校区")
 
 FRONTIER_RESEARCH_TRACKS: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...] = (
@@ -28,13 +30,20 @@ def compute_prerequisite_bottlenecks(
     selected_college_norm: str = "",
     *,
     simulated_per_major: int = 4,
-    limit: int = 12,
+    limit: int = BOTTLENECK_LIMIT,
 ) -> list[dict[str, Any]]:
     """Aggregate prerequisite courses with the deepest downstream dependency chain and highest blocked core courses."""
     catalog_colleges = {row.major_id: row.college for row in data.majors_catalog.majors}
-    rows: list[dict[str, Any]] = []
+    return rank_prerequisites(data.majors, catalog_colleges, selected_college_norm, simulated_per_major)[:limit]
 
-    for major in data.majors.values():
+
+def rank_prerequisites(
+    plans: dict[str, MajorPlan], catalog_colleges: dict[str, str],
+    selected_college_norm: str = "", simulated_per_major: int = 4,
+) -> list[dict[str, Any]]:
+    """Rank all qualifying courses before applying any dashboard display limit."""
+    rows: list[dict[str, Any]] = []
+    for major in plans.values():
         major_college = catalog_colleges.get(major.major_id, major.college)
         if selected_college_norm and normalized_college(major_college) != selected_college_norm:
             continue
@@ -97,7 +106,7 @@ def compute_prerequisite_bottlenecks(
         r["major_id"],
         r["course_id"],
     ))
-    return rows[:limit]
+    return rows
 
 
 def compute_campus_research_gaps(

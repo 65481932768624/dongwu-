@@ -15,6 +15,14 @@ from ..schemas import (
 COURSE_STAGE = re.compile(r"(?:上|下|[a-z0-9]+|[一二三四五六七八九])$")
 
 
+def plan_verification(plan: MajorPlan) -> tuple[bool, bool]:
+    """Return prerequisite presence and whether a detailed plan has current, verified provenance."""
+    has_prereqs = any(c.prerequisites for c in plan.courses)
+    verified = bool(plan.has_detailed_dag and has_prereqs and plan.modules
+                    and plan.confidence_status == "已核实" and not plan.stale_warning)
+    return has_prereqs, verified
+
+
 def build_course_graph(plan: MajorPlan) -> nx.DiGraph:
     graph = nx.DiGraph()
     graph.add_nodes_from(course.course_id for course in plan.courses)

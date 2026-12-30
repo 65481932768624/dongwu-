@@ -104,7 +104,7 @@ def counselor_overview(request: Request, data: Data, college: str = ""):
         workload_alert_stats={f"{level}_pct": pct(workload[level], students) for level in ("healthy", "watch", "overload")},
         data_freshness_summary=data.freshness, guardrail_audit_summary=request.app.state.guardrail.summary(),
         selected_college=selected_college, colleges=colleges, stale_review_items=data.stale_review_items,
-        prerequisite_bottlenecks=compute_prerequisite_bottlenecks(data, selected),
+        prerequisite_bottlenecks=compute_prerequisite_bottlenecks(data, selected, simulated_per_major=len(profiles)),
         campus_research_gaps=compute_campus_research_gaps(data, selected, selected_college),
         governance_spec=build_governance_spec(),
     )

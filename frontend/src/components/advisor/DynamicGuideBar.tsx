@@ -32,7 +32,7 @@ export function DynamicGuideBar({
   guideMode: boolean;
   onGuideModeChange: (next: boolean) => void;
   onProfile?: (next: Profile) => void;
-  onAsk: (prompt: string) => void;
+  onAsk: (prompt: string, candidateId?: string) => void;
   onOpen?: (target: ResourceTarget) => void;
   initialGuide?: MajorGuideResponse;
 }) {
@@ -48,7 +48,7 @@ export function DynamicGuideBar({
   const visibleGrades = grades.slice(0, maxYears);
 
   function handleMajorChange(nextMajorId: string) {
-    if (!onProfile) return;
+    if (busy || !onProfile) return;
     const picked = catalog.data?.majors.find((row) => row.major_id === nextMajorId);
     const nextMax = undergraduateYears(picked?.duration_years);
     onProfile({
@@ -59,7 +59,7 @@ export function DynamicGuideBar({
   }
 
   function handleGradeChange(nextGrade: number) {
-    if (!onProfile) return;
+    if (busy || !onProfile) return;
     onProfile({ ...profile, grade: nextGrade });
   }
 
@@ -111,7 +111,7 @@ export function DynamicGuideBar({
         </div>
 
         <div className="advisor-locator-major">
-          <MajorPicker value={profile.major} onChange={handleMajorChange} label="当前本科专业" />
+          <MajorPicker disabled={busy} value={profile.major} onChange={handleMajorChange} label="当前本科专业" />
         </div>
       </div>
 
@@ -146,7 +146,11 @@ export function DynamicGuideBar({
               {guide.plan_verified ? (
                 <span className="studio-tag studio-tag-pine">培养方案已核验</span>
               ) : (
-                <span className="studio-tag studio-tag-ginkgo">待核对</span>
+                <span className="studio-tag studio-tag-ginkgo">
+                  {guide.curriculum_summary.has_detailed_dag && guide.curriculum_summary.has_prerequisites &&
+                    guide.curriculum_summary.confidence_status === "待核实" && !guide.curriculum_summary.stale_warning
+                    ? "含先修图谱 · 来源待核实" : "待核对"}
+                </span>
               )}
               {guide.collected_at && (
                 <span className="text-xs text-ink-muted tabular-nums">采集日 {guide.collected_at}</span>
@@ -204,7 +208,7 @@ export function DynamicGuideBar({
                     type="button"
                     className="advisor-starter-chip"
                     disabled={busy}
-                    onClick={() => onAsk(chip.prompt_text)}
+                    onClick={() => onAsk(chip.prompt_text, chip.candidate_id)}
                   >
                     <span className="advisor-chip-top">
                       <span className="studio-tag studio-tag-lake">{kindLabels[chip.kind]}</span>
@@ -243,7 +247,7 @@ export function DynamicGuideBar({
                           className="advisor-candidate-btn"
                           data-scope="official"
                           disabled={busy}
-                          onClick={() => onAsk(cand.prompt_text)}
+                          onClick={() => onAsk(cand.prompt_text, cand.candidate_id)}
                         >
                           <span className="advisor-candidate-title">{safeText(cand.label)}</span>
                           <span className="advisor-candidate-sub">
@@ -273,7 +277,7 @@ export function DynamicGuideBar({
                           className="advisor-candidate-btn"
                           data-scope="research"
                           disabled={busy}
-                          onClick={() => onAsk(cand.prompt_text)}
+                          onClick={() => onAsk(cand.prompt_text, cand.candidate_id)}
                         >
                           <span className="advisor-candidate-title">{safeText(cand.label)}</span>
                           <span className="advisor-candidate-sub">
@@ -308,7 +312,7 @@ export function DynamicChipsPanel({
   chips: DynamicGuideChip[];
   clarifyRounds?: number;
   disabled?: boolean;
-  onAsk: (prompt: string) => void;
+  onAsk: (prompt: string, candidateId?: string) => void;
   onSkip: () => void;
   onFocusComposer?: () => void;
 }) {
@@ -330,7 +334,7 @@ export function DynamicChipsPanel({
             type="button"
             className="advisor-dynamic-chip-btn"
             disabled={disabled}
-            onClick={() => onAsk(chip.prompt_text)}
+            onClick={() => onAsk(chip.prompt_text, chip.candidate_id)}
           >
             <span className="advisor-chip-top">
               <span className="studio-tag studio-tag-neutral">{kindLabels[chip.kind]}</span>

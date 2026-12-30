@@ -10,8 +10,8 @@ import type {
   MajorPlan,
 } from "@/types/api";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
-import { searchKey } from "../matching";
-import { safeStudentText } from "../privacy";
+import { planVerification } from "../academicCredits";
+import { isGeneralCourse, searchKey } from "../matching";
 import {
   loadAdvisorChunk,
   loadBootstrap,
@@ -39,18 +39,12 @@ const STARTER_KIND_ORDER: Record<number, GuideChipKind[]> = {
   5: ["course", "policy", "direction", "lab"],
 };
 
-const UNSAFE_REASON = /https?:\/\/|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)\d+(?:\.\d+)?\s*(?:学分|万元|元|%|％|绩点|分)/;
-
 function clampGrade(grade?: number | null): number {
   return typeof grade === "number" && Number.isInteger(grade) && grade >= 1 && grade <= 5 ? grade : 1;
 }
 
 function normCollege(value: string): string {
   return searchKey(value).replace(/\s+|\([^)]*\)|（[^）]*）/g, "");
-}
-
-function isGeneralCourse(moduleName: string): boolean {
-  return /通识|思政|体育|外语|英语|军训|劳育|新生研讨/.test(moduleName || "");
 }
 
 function stageCourses(plan: MajorPlan, grade: number): CourseItem[] {
@@ -192,31 +186,27 @@ export function buildMajorGuideFromCatalog(
     };
   }
 
-  const hasPrereqs = plan.courses.some((c) => c.prerequisites.length > 0);
-  const planVerified = Boolean(
-    plan.has_detailed_dag &&
-      hasPrereqs &&
-      plan.courses.length > 0 &&
-      plan.modules.length > 0 &&
-      plan.confidence_status !== "未检索到" &&
-      !plan.stale_warning,
-  );
+  const { hasPrereqs, planVerified } = planVerification(plan);
   const missingNotice = planVerified
     ? ""
     : plan.stale_warning
       ? "当前培养方案采集时间较早（状态：待核对），请前往培养方案目录核对本入学年份执行版本与教务处最新通知。"
-      : !plan.has_detailed_dag && !hasPrereqs
-        ? "当前专业暂缺精细化培养方案与先修依赖链路（状态：待核对），参考课程与学分请前往培养方案目录核对本入学年份执行版本。"
-        : !plan.has_detailed_dag
-          ? "当前专业为目录参考版培养方案（状态：待核对），具体模块学分与先修要求请前往培养方案目录核对本入学年份执行版本。"
-          : "当前培养方案部分信息待核实（状态：待核对），请前往培养方案目录核对教务处正式版本。";
+      : plan.has_detailed_dag && hasPrereqs && plan.confidence_status === "待核实"
+        ? "含先修图谱，来源待核实（状态：待核对）。请在培养方案目录核对本入学年份教务处正式版本。"
+        : !plan.has_detailed_dag && !hasPrereqs
+          ? "当前专业暂缺精细化培养方案与先修依赖链路（状态：待核对），参考课程与学分请前往培养方案目录核对本入学年份执行版本。"
+          : !plan.has_detailed_dag
+            ? "当前专业为目录参考版培养方案（状态：待核对），具体模块学分与先修要求请前往培养方案目录核对本入学年份执行版本。"
+            : "当前培养方案部分信息待核实（状态：待核对），请前往培养方案目录核对教务处正式版本。";
 
   const courses = stageCourses(plan, g);
   const currentSemester = Math.min(Math.max(1, g * 2 - 1), Math.max(1, (plan.duration_years || 4) * 2));
-  const rawTracks = [...(catalogRow.curriculum_highlights ?? []), ...(plan.curriculum_highlights ?? [])]
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const officialTracks = Array.from(new Set(rawTracks)).slice(0, 4);
+  const rawTracks = catalogRow.curriculum_highlights?.length ? catalogRow.curriculum_highlights : plan.curriculum_highlights;
+  const officialTracks: string[] = [];
+  for (const item of rawTracks ?? []) {
+    const clean = item.trim();
+    if (clean && !officialTracks.includes(clean)) officialTracks.push(Array.from(clean).slice(0, 60).join(""));
+  }
   if (!officialTracks.length) {
     for (const mod of plan.modules) {
       if (mod.module_name && mod.module_name.includes("专业") && !officialTracks.includes(mod.module_name)) {
@@ -438,6 +428,8 @@ export function buildMajorGuideFromCatalog(
       course_count: plan.courses.length,
       has_detailed_dag: plan.has_detailed_dag,
       has_prerequisites: hasPrereqs,
+      confidence_status: plan.confidence_status,
+      stale_warning: plan.stale_warning,
       current_semester: currentSemester,
       stage_core_courses: courses.slice(0, 5).map((c) => ({
         course_id: c.course_id,
@@ -448,7 +440,7 @@ export function buildMajorGuideFromCatalog(
         prerequisites: [...c.prerequisites],
       })),
       major_core_skills: (plan.major_core_skills?.length ? plan.major_core_skills : catalogRow.major_core_skills ?? []).slice(0, 8),
-      official_tracks: officialTracks,
+      official_tracks: officialTracks.slice(0, 4),
     },
     starter_chips: starterChips,
     controlled_candidates: candidates,
@@ -485,6 +477,7 @@ export function resolveDynamicChips(
   validEids: Set<string> = new Set(),
   excludedTerms: string[] = [],
   maxChips = 4,
+  evidenceEntities?: ReadonlyMap<string, string>,
 ): { chips: DynamicGuideChip[]; droppedInvalid: number } {
   const pool = new Map(guide.controlled_candidates.map((c) => [c.candidate_id, c]));
   const excludedLow = excludedTerms.map((t) => t.trim().toLowerCase()).filter(Boolean);
@@ -511,14 +504,9 @@ export function resolveDynamicChips(
     if (seen.has(cid) || isExcluded(cand)) continue;
     seen.add(cid);
     const eids = Array.isArray(item.evidence_ids)
-      ? item.evidence_ids.filter((id): id is string => typeof id === "string" && validEids.has(id)).slice(0, 6)
+      ? item.evidence_ids.filter((id): id is string => typeof id === "string" && validEids.has(id) && evidenceEntities?.get(id) === cand.entity_id).slice(0, 6)
       : [];
-    let reason = `${cand.scope_label} · ${cand.subtitle.slice(0, 60)}`;
-    if (typeof item.reason === "string" && item.reason.trim()) {
-      const trimmed = item.reason.trim().slice(0, 100);
-      const clean = safeStudentText(trimmed);
-      if (clean === trimmed && !UNSAFE_REASON.test(clean)) reason = clean;
-    }
+    const reason = `${cand.scope_label} · ${cand.subtitle.slice(0, 60)}`;
     chips.push({
       chip_id: `dyn_${guide.major_id || "gen"}_${chips.length + 1}`,
       label: cand.label.slice(0, 48),

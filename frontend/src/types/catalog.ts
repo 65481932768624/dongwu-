@@ -788,6 +788,7 @@ export interface CounselorOverviewResponse {
   colleges?: string[];
   stale_review_items?: ReviewItem[];
   prerequisite_bottlenecks?: PrerequisiteBottleneckItem[];
+  prerequisite_bottlenecks_by_college?: Record<string, PrerequisiteBottleneckItem[]>;
   campus_research_gaps?: CampusResearchGapItem[];
   governance_spec?: CounselorGovernanceSpec;
   role_scope: "counselor_anonymized";

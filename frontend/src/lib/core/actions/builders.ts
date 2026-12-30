@@ -7,8 +7,9 @@ import type {
   MajorPlan,
   PolicyCard,
   SessionMemoryState,
+  TransferDiffResult,
 } from "@/types/api";
-import { moduleCredits, orderCourses } from "../../academicCredits";
+import { moduleCredits, orderCourses, planVerification } from "../../academicCredits";
 import { safeStudentText } from "../../privacy";
 import { campusCalendarIcs, shanghaiDate } from "../calendarIcs";
 import type { EvidenceItem } from "../groundingCritic";
@@ -154,6 +155,7 @@ export function buildCreditChecklistProposal(
   completedCourseIds: string[],
   catalogVersion: string,
   evidenceIds: string[] = [],
+  transferDiff?: TransferDiffResult | null,
 ): ActionProposal {
   const g = Number.isInteger(grade) && grade >= 1 && grade <= 5 ? grade : 1;
   const currentSemester = Math.min(Math.max(1, g * 2 - 1), Math.max(1, (plan.duration_years || 4) * 2));
@@ -175,7 +177,7 @@ export function buildCreditChecklistProposal(
   const remainingCredits = Math.round(Math.max(0, totalReq - completedCredits) * 100) / 100;
   const completionPct = totalReq > 0 ? Math.min(100, Math.round((completedCredits / totalReq) * 1000) / 10) : 0;
   const moduleGaps = moduleCredits(plan, completedCourses);
-  const hasPrereqs = plan.courses.some((c) => c.prerequisites.length > 0);
+  const { hasPrereqs, planVerified } = planVerification(plan);
 
   const pendingCourses = nodes
     .filter((n) => n.recommended_semester <= currentSemester + 1 || n.is_core)
@@ -215,7 +217,11 @@ export function buildCreditChecklistProposal(
   let notice = needsCourseInput
     ? "年级与专业不足以证明已完成修读。请先勾选已修课程，系统将确定性核算已修学分、缺口学分与先修解锁课程。"
     : `已按你勾选的 ${validDone.length} 门课程确定性核算：已修 ${completedCredits} / ${totalReq} 学分，尚缺 ${remainingCredits} 学分。`;
-  if (!plan.has_detailed_dag || !hasPrereqs) {
+  if (plan.stale_warning) {
+    notice += "（采集时间较早，请核对最新正式版本。）";
+  } else if (plan.has_detailed_dag && hasPrereqs && plan.confidence_status === "待核实") {
+    notice += "（含先修图谱，来源待核实，请核对本入学年份正式培养方案。）";
+  } else if (!plan.has_detailed_dag || !hasPrereqs) {
     notice += "（当前为目录参考培养方案，状态：待核对，请核对本入学年份正式培养方案。）";
   }
 
@@ -224,14 +230,14 @@ export function buildCreditChecklistProposal(
     kind: "credit_checklist",
     title: `培养方案学分与先修缺口核对表 · ${plan.major_name}`,
     summary: notice.slice(0, 280),
-    entity_ids: [plan.major_id],
+    entity_ids: transferDiff ? [plan.major_id, transferDiff.target_major_id] : [plan.major_id],
     evidence_ids: evidenceIds.slice(0, 6),
     catalog_version: catalogVersion,
     parameters: {
       major_id: plan.major_id,
       current_semester: currentSemester,
       completed_course_ids: validDone,
-      target_transfer_major_id: null,
+      target_transfer_major_id: transferDiff?.target_major_id ?? null,
     },
     preview: {
       major_id: plan.major_id,
@@ -246,14 +252,10 @@ export function buildCreditChecklistProposal(
       completion_pct: completionPct,
       has_detailed_dag: plan.has_detailed_dag,
       has_prerequisites: hasPrereqs,
-      plan_verified: Boolean(
-        plan.has_detailed_dag &&
-          hasPrereqs &&
-          plan.courses.length > 0 &&
-          plan.modules.length > 0 &&
-          plan.confidence_status !== "未检索到" &&
-          !plan.stale_warning,
-      ),
+      confidence_status: plan.confidence_status,
+      stale_warning: plan.stale_warning,
+      plan_verified: planVerified,
+      ...(transferDiff && { transfer_diff: transferDiff }),
       module_gaps: moduleGaps,
       pending_check_courses: pendingCourses,
       unlocked_courses: unlockedCourses,
@@ -394,6 +396,8 @@ export function buildTurnActionProposals(params: {
   calendarEvents: CalendarEvent[];
   policyCards: PolicyCard[];
   majorPlan?: MajorPlan;
+  catalogMajorName?: string;
+  transferDiff?: TransferDiffResult | null;
   catalogSets: ShortcutCatalogSets;
   catalogVersion: string;
   requestedCount?: number;
@@ -417,7 +421,7 @@ export function buildTurnActionProposals(params: {
   const completedIds = req.completed_course_ids ?? [];
   const courseNameMap = new Map((majorPlan?.courses ?? []).map((c) => [c.course_id, c.name]));
   const completedNames = completedIds.map((cid) => courseNameMap.get(cid)).filter((v): v is string => Boolean(v));
-  const majorName = majorPlan?.major_name || "本科";
+  const majorName = majorPlan?.major_name || params.catalogMajorName || "本科";
   const grade = memory.grade ?? req.grade ?? 1;
 
   // 1. Labs -> Compare Add + Outreach Email
@@ -482,7 +486,7 @@ export function buildTurnActionProposals(params: {
   const wantsCredits = Boolean(hasMajorEv || completedIds.length || CREDIT_INTENT_RE.test(req.message) || (req.guide_mode && majorPlan));
   if (majorPlan && wantsCredits) {
     const creditEids = evidence.filter((e) => ["major", "policy", "calendar"].includes(e.entity_type)).map((e) => e.eid);
-    proposals.push(buildCreditChecklistProposal(majorPlan, grade, completedIds, catalogVersion, creditEids));
+    proposals.push(buildCreditChecklistProposal(majorPlan, grade, completedIds, catalogVersion, creditEids, params.transferDiff));
   }
 
   // 3. Weekly Plan

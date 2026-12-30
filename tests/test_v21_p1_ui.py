@@ -104,7 +104,7 @@ workspace.useRemote = key => ({
   data: key === "majors-catalog" ? snapshot.majors_catalog : undefined,
 });
 
-// 1. Verified major (cs_2025, 4-year)
+// 1. Detailed graph, pending source (cs_2025, 4-year)
 const csGuide = await getMajorGuide("cs_2025", 1);
 let profile = { major: "cs_2025", grade: 1, goals: [], competition: false };
 let guideMode = false;
@@ -118,14 +118,16 @@ const props = {
   initialGuide: csGuide,
   onGuideModeChange: next => { guideMode = next; props.guideMode = next; },
   onProfile: next => { profile = next; props.profile = next; },
-  onAsk: text => asked.push(text),
+  onAsk: (text,id) => asked.push([text,id]),
   onOpen: target => opened.push(target),
 };
 const draw = renderer(DynamicGuideBar, props);
 const tree = draw();
 const text = textOf(tree);
 assert.match(text, /1 秒学籍定位/);
-assert.match(text, /培养方案已核验/);
+assert.match(text, /含先修图谱 · 来源待核实/);
+assert.doesNotMatch(text, /培养方案已核验/);
+assert.match(textOf(renderer(DynamicGuideBar, { ...props, initialGuide:{ ...csGuide, plan_verified:true } })()), /培养方案已核验/);
 assert.match(text, /本专业起手问题/);
 assert.match(text, /学校正式专业方向与培养方案课程/);
 assert.match(text, /研究兴趣与校内课题组/);
@@ -147,7 +149,7 @@ assert.equal(find(draw(), n => n.props.className === "advisor-guide-toggle").pro
 // Clicking a starter chip sends prompt_text
 const starterBtn = find(draw(), n => n.type === "button" && n.props.className === "advisor-starter-chip");
 starterBtn.props.onClick();
-assert.equal(asked[0], csGuide.starter_chips[0].prompt_text);
+assert.deepEqual(asked[0], [csGuide.starter_chips[0].prompt_text, csGuide.starter_chips[0].candidate_id]);
 
 // 2. Unverified 5-year major (clinical_med_2025 or any unverified major)
 const unverifiedRow = snapshot.majors_catalog.majors.find(m => !m.has_detailed_dag);
@@ -395,6 +397,7 @@ const creditNode = find(creditParent(), n => n.type?.name === "CreditChecklistAr
 const creditRender = renderer(creditNode.type, creditNode.props);
 let ccTree = creditRender();
 assert.match(textOf(ccTree), /仅凭年级与专业无法确认修读完成/);
+assert.match(textOf(ccTree), /含先修图谱 · 来源待核实/);
 const checkboxes = allNodes(ccTree, n => n.type === "input" && n.props.type === "checkbox");
 assert.ok(checkboxes.length >= 2);
 checkboxes[0].props.onChange();
@@ -676,6 +679,291 @@ assert.match(textOf(cTree), /已开启辅导员治理演示视角/);
 assert.ok(find(cTree, n => n.type === "button" && textOf(n).includes("导出脱敏治理简报")));
 """
         )
+
+    def test_ui_constraint_removal_history_auto_refresh_and_failed_retry(self):
+        self.run_ui(r"""
+const { api } = require("./src/lib/api");
+const workspace = require("./src/lib/workspace");
+const { agentTurn } = require("./src/lib/static/staticAgentRuntime");
+const rag = require("./src/lib/static/hybridRag");
+const { ConversationalHubView } = require("./src/components/ConversationalHubView");
+const { ActiveConstraintsBar, removeConstraintFromMemory } = require("./src/components/advisor/ActiveConstraintsBar");
+const { Failure } = require("./src/components/WorkspaceUI");
+workspace.useRemote = () => ({});
+const executed = [], inputs = [];
+const execute = rag.executeTool;
+rag.executeTool = async (call,...rest) => { executed.push(call); return execute(call,...rest); };
+let pending, fail = false;
+api.agentTurn = input => {
+  inputs.push(input);
+  pending = fail ? Promise.reject(Error("transient")) : agentTurn(input);
+  return pending;
+};
+function hub() {
+  const draw = renderer(ConversationalHubView, {
+    profile: { major:"cs_2025", grade:2, goals:["research_lab"], competition:false },
+    active:true, agentEnabled:true, defaultMode:"chat", onOpen(){}, onProfile(){},
+  });
+  const bar = () => find(draw(), n => n.type === ActiveConstraintsBar).props;
+  async function submit(value) {
+    find(draw(), n => n.props.id === "advisor-message").props.onChange({target:{value}});
+    find(draw(), n => n.props.className === "advisor-composer").props.onSubmit({preventDefault(){}});
+    await pending; await tick();
+  }
+  return {draw, bar, submit};
+}
+function labArgs() {
+  const calls = executed.splice(0);
+  const lab = calls.find(c => c.name === "search_labs_hybrid");
+  assert.ok(lab, JSON.stringify(calls));
+  return lab.arguments;
+}
+{
+  const {bar, submit} = hub();
+  await submit("请推荐3DGS课题组");
+  assert.match(labArgs().query, /3DGS/i);
+  bar().onRemove({kind:"query_term", value:"3DGS"});
+  await submit("每周5小时");
+  assert.deepEqual(inputs.at(-1).history, []);
+  assert.doesNotMatch(JSON.stringify(labArgs()), /3DGS/i);
+}
+{
+  const {draw, bar, submit} = hub();
+  await submit("想学3DGS和NeRF，推荐课题组");
+  labArgs();
+  fail = true;
+  bar().onRemove({kind:"query_term",value:"3DGS"});
+  await pending.catch(()=>{}); await tick();
+  assert.deepEqual(bar().memory.active_query_terms, ["NeRF"]);
+  assert.doesNotMatch(JSON.stringify(inputs.at(-1)), /3DGS/i);
+  fail = false;
+  find(draw(), n => n.type === Failure && n.props.retry).props.retry();
+  await pending; await tick();
+  assert.deepEqual(inputs.at(-1).history, []);
+  assert.doesNotMatch(JSON.stringify(inputs.at(-1)), /3DGS/i);
+  assert.equal(labArgs().query, "NeRF");
+  await submit("每周5小时");
+  const args = labArgs();
+  assert.match(args.query, /NeRF/);
+  assert.doesNotMatch(JSON.stringify(args), /3DGS/i);
+}
+{
+  const {bar, submit} = hub();
+  await submit("推荐课题组，只看未来校区");
+  assert.equal(labArgs().campus, "未来校区");
+  bar().onRemove({kind:"campus", value:"未来校区"});
+  await pending; await tick();
+  assert.match(inputs.at(-1).message, /不限校区/);
+  assert.doesNotMatch(JSON.stringify(inputs.at(-1)), /未来校区/);
+  assert.equal(labArgs().campus, "");
+  await submit("每周5小时");
+  assert.doesNotMatch(JSON.stringify(labArgs()), /未来校区/);
+}
+{
+  const {bar, submit} = hub();
+  await submit("推荐NeRF课题组，不要机器人方向，每周6小时");
+  labArgs();
+  assert.ok(bar().memory.excluded_preferences.some(x => x.includes("机器人")));
+  bar().onRemove({kind:"excluded_term",value:"机器人"});
+  assert.doesNotMatch(JSON.stringify(bar().memory.excluded_preferences), /机器人/);
+  await submit("每周5小时");
+  assert.doesNotMatch(JSON.stringify(labArgs()), /机器人/);
+  const reopened = removeConstraintFromMemory({...bar().memory, asked_slots:["weekly_hours","goals"],
+    skipped_slots:["weekly_hours"]}, "weekly_hours");
+  assert.deepEqual(reopened.asked_slots, ["goals"]);
+  assert.deepEqual(reopened.skipped_slots, []);
+  bar().onRemove({kind:"weekly_hours"});
+  await submit("先稳住课内");
+  assert.doesNotMatch(JSON.stringify(labArgs()), /小时/);
+  assert.equal(bar().memory.weekly_hours_num, null);
+  bar().onClearAll();
+  await submit("每周5小时");
+  assert.doesNotMatch(JSON.stringify(labArgs()), /NeRF|机器人/);
+}
+""")
+
+    def test_ui_major_session_and_candidate_identity(self):
+        self.run_ui(r"""
+const { api } = require("./src/lib/api");
+const { getMajorGuide } = require("./src/lib/static/dynamicGuide");
+const { agentTurn } = require("./src/lib/static/staticAgentRuntime");
+const { ConversationalHubView } = require("./src/components/ConversationalHubView");
+const { DynamicGuideBar, DynamicChipsPanel } = require("./src/components/advisor/DynamicGuideBar");
+const { ActionArtifactCards } = require("./src/components/advisor/ActionArtifactCards");
+const { MajorPicker } = require("./src/components/WorkspaceUI");
+require("./src/lib/workspace").useRemote = () => ({data:snapshot.majors_catalog});
+const props = {
+  profile:{major:"cs_2025",grade:2,goals:[],interviewContext:"old",direction:"旧方向"},
+  active:true,defaultMode:"chat",agentEnabled:true,completedCourseIds:["CS101"],
+  onProfile(next){props.profile = next;}, onOpen(){}, onToggleCompletedCourse(){},
+};
+let pending, request;
+api.agentTurn = input => { request = input; return pending = agentTurn(input); };
+const draw = renderer(ConversationalHubView, props);
+const guideProps = () => find(draw(), n => n.type === DynamicGuideBar).props;
+const artifacts = () => find(draw(), n => n.type === ActionArtifactCards);
+const guide = await getMajorGuide("cs_2025", 2);
+const starter = guide.starter_chips.find(s => s.kind === "competition");
+guideProps().onGuideModeChange(true);
+guideProps().onAsk(starter.prompt_text, starter.candidate_id);
+await pending; await tick();
+assert.equal(request.selected_candidate_id, starter.candidate_id);
+const panel = find(draw(), n => n.type === DynamicChipsPanel);
+const chip = panel.props.chips[0];
+find(renderer(panel.type,panel.props)(), n => n.props.className === "advisor-dynamic-chip-btn").props.onClick();
+await pending; await tick();
+assert.equal(request.selected_candidate_id, chip.candidate_id);
+const original = artifacts();
+assert.equal(original.props.proposals.find(p => p.kind === "credit_checklist").parameters.major_id, "cs_2025");
+guideProps().onProfile({...props.profile,major:"law_2025"});
+props.completedCourseIds = ["LAW101"];
+assert.equal(props.profile.interviewContext, undefined);
+assert.equal(props.profile.direction, undefined);
+assert.ok(!artifacts());
+const stale = renderer(ActionArtifactCards, {...original.props,profile:props.profile,completedCourseIds:props.completedCourseIds})();
+const card = find(stale, n => n.type?.name === "CreditChecklistArtifactCard");
+assert.equal(card.props.completedCourseIds, undefined);
+assert.equal(card.props.onToggleCompletedCourse, undefined);
+let resolve, signal;
+api.agentTurn = (input,s) => { request = input; signal = s; return new Promise(r => {resolve = r}); };
+guideProps().onAsk("看看培养方案");
+assert.equal(request.major_id, "law_2025");
+assert.deepEqual(request.history, []);
+assert.deepEqual(request.completed_course_ids, ["LAW101"]);
+const disabled = renderer(DynamicGuideBar, {...guideProps(), initialGuide:await getMajorGuide("law_2025",2)})();
+assert.equal(find(disabled,n=>n.type===MajorPicker).props.disabled, true);
+props.profile = {...props.profile,major:"cs_2025"};
+props.completedCourseIds = ["CS102"];
+draw();
+assert.equal(signal.aborted, true);
+resolve(await agentTurn(request));
+await tick();
+assert.ok(!artifacts());
+assert.equal(guideProps().busy, false);
+""")
+
+    def test_ui_credit_checklist_ignores_stale_and_external_calculations(self):
+        self.run_ui(r"""
+const { api } = require("./src/lib/api");
+const { CreditChecklistArtifactCard } = require("./src/components/advisor/artifacts/CreditChecklistCard");
+const { buildCreditChecklistProposal } = require("./src/lib/core/actions/builders");
+const proposal = buildCreditChecklistProposal(snapshot.major_plans.cs_2025, 2, [], "6.0");
+proposal.parameters.target_transfer_major_id = "law_2025";
+const props = {proposal, completedCourseIds:[]};
+const draw = renderer(CreditChecklistArtifactCard,props);
+const requests = [];
+api.evaluateAcademic = input => new Promise(resolve => requests.push({input,resolve}));
+const toggle = i => allNodes(draw(),n=>n.props.type === "checkbox")[i].props.onChange();
+const calculate = () => find(draw(),n=>n.type==="button" && textOf(n).includes("确认勾选")).props.onClick();
+const finish = async (i,credits) => {
+  requests[i].resolve({completed_credits:credits,total_credits_required:160,completion_pct:1,
+    unlocked_next_courses:[],course_nodes:[]});
+  await tick();
+};
+toggle(0); draw(); calculate();
+assert.equal(requests[0].input.target_transfer_major_id,"law_2025");
+toggle(1); draw(); calculate();
+assert.equal(requests[1].input.completed_course_ids.length,2);
+await finish(1,7);
+assert.match(textOf(draw()), /已修 7 学分/);
+await finish(0,4);
+assert.match(textOf(draw()), /已修 7 学分/);
+props.completedCourseIds = ["CS101"];
+draw(); draw();
+assert.doesNotMatch(textOf(draw()), /已修 7 学分/);
+calculate();
+props.completedCourseIds = [];
+draw(); draw();
+await finish(2,4);
+assert.match(textOf(draw()), /已选 0 门/);
+assert.doesNotMatch(textOf(draw()), /已修 4 学分/);
+toggle(0); draw(); calculate();
+toggle(0); draw();
+await finish(3,4);
+assert.doesNotMatch(textOf(draw()), /已修 4 学分/);
+""")
+
+    def test_ui_weekly_plan_rechecks_exact_overwrite_snapshot(self):
+        self.run_ui(r"""
+const {WeeklyPlanArtifactCard, WEEKLY_PLAN_STORAGE_KEY:key} = require("./src/components/advisor/artifacts/WeeklyPlanCard");
+const props = {majorId:"cs_2025",proposal:{proposal_id:"weekly",title:"当前计划",summary:"本周任务",preview:{tasks:[],total_minutes:60}}};
+const draw = renderer(WeeklyPlanArtifactCard,props);
+const click = label => find(draw(), n=>n.type==="button" && textOf(n).includes(label)).props.onClick();
+const get = window.localStorage.getItem, set = window.localStorage.setItem;
+const save = () => click("确认保存到个人行动清单");
+const external = id => records.set(key,JSON.stringify({tasks:[],title:"另一份计划",saved_at:"2026-12-01T10:00:00Z",id}));
+window.localStorage.setItem = () => {throw Error("quota");};
+save();
+assert.match(textOf(draw()), /写入失败/);
+window.localStorage.setItem = set;
+external(1);
+click("重试保存");
+assert.match(textOf(draw()), /确认覆盖保存/);
+assert.equal(JSON.parse(records.get(key)).id,1);
+external(2);
+click("确认覆盖保存");
+assert.equal(JSON.parse(records.get(key)).id,2);
+assert.match(textOf(draw()), /原计划已变更/);
+click("确认覆盖保存");
+assert.equal(JSON.parse(records.get(key)).title,"当前计划");
+for (const raw of ['{"tasks":[]}', "invalid", ""]) {
+  records.set(key, raw);
+  save();
+  assert.match(textOf(draw()), /格式异常/);
+  assert.equal(records.get(key),raw);
+  click("取消保留原计划");
+}
+external(3);
+window.localStorage.getItem = () => { throw Error("unreadable"); };
+save();
+assert.match(textOf(draw()), /读取失败/);
+assert.equal(JSON.parse(records.get(key)).id,3);
+window.localStorage.getItem = get;
+click("重试保存");
+assert.match(textOf(draw()), /确认覆盖保存/);
+assert.equal(JSON.parse(records.get(key)).id,3);
+""")
+
+    def test_ui_engine_configuration_inference_and_fallback(self):
+        self.run_ui(r"""
+process.env.NEXT_PUBLIC_STATIC_DEMO = "1";
+const cfg = require("./src/lib/llmClient");
+const {agentClient, AGENT_RUNTIME_EVENT} = require("./src/lib/adapter/agentClient");
+const { LlmEngineBar } = require("./src/components/AdvisorInsights");
+const events = [];
+window.addEventListener(AGENT_RUNTIME_EVENT, e => events.push(e.detail));
+const pill = render => textOf(find(render(), n => n.props.className === "engine-honest-pill"));
+const draw = renderer(LlmEngineBar);
+draw(); await tick();
+const choose = label => find(draw(), n=>n.type==="button" && textOf(n)===label).props.onClick();
+choose("本地自训东吴 3B");
+choose("启用并保存本页配置");
+assert.equal(pill(draw),"本地 3B（已配置待连接）");
+assert.doesNotMatch(textOf(draw()), /本地 3B 已连接/);
+const req = {message:"推荐3DGS课题组",major_id:"cs_2025",grade:2};
+const files = global.fetch;
+let unavailable = true;
+global.fetch = async (url,init) => {
+  if (!url.includes("/chat/completions")) return files(url,init);
+  if (unavailable) throw new TypeError("Failed to fetch");
+  const payload = JSON.parse(JSON.parse(init.body).messages[1].content);
+  const value = payload.evidence ? {reply:"请参考 [E1]。"} :
+    {action:"call_tools",calls:[{name:"search_labs_hybrid",arguments:{query:"3DGS"}}]};
+  return Response.json({choices:[{message:{content:JSON.stringify(value)}}]});
+};
+assert.equal((await agentClient(req)).backend_mode,"offline_hybrid");
+assert.equal(pill(draw),"离线规则检索");
+unavailable = false;
+assert.equal((await agentClient(req)).backend_mode,"local_gguf");
+assert.equal(pill(draw),"本地 3B 已连接");
+cfg.saveSessionLlmConfig({enabled:true,agentMode:"direct_api",baseUrl:"https://model.test/v1",model:"mock",apiKey:"stub"});
+const direct = renderer(LlmEngineBar);
+direct(); await tick();
+assert.equal(pill(direct),"自定义 API");
+assert.equal((await agentClient(req)).backend_mode,"direct_api");
+assert.equal(pill(direct),"自定义 API");
+assert.deepEqual(events,["offline_hybrid","local_gguf","direct_api"]);
+""")
 
     def test_conversational_hub_end_to_end_workbench(self):
         self.run_ui(

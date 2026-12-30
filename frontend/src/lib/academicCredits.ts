@@ -3,6 +3,13 @@ import type { ManualCredits } from "./core/profileConstants";
 
 export const roundCredits = (value: number) => Math.round(value * 100) / 100;
 
+export function planVerification(plan: MajorPlan) {
+  const hasPrereqs = plan.courses.some(course => course.prerequisites.length > 0);
+  const planVerified = plan.has_detailed_dag && hasPrereqs && plan.modules.length > 0 &&
+    plan.confidence_status === "已核实" && !plan.stale_warning;
+  return { hasPrereqs, planVerified };
+}
+
 export function safeCredit(value: unknown, max: number) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(max, value)) : 0;
 }

@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -19,6 +20,7 @@ import unittest
 from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
+from jsonschema import Draft202012Validator
 
 from backend.app.config import Settings
 from backend.app.core.agent_schemas import AgentTurnRequest
@@ -32,6 +34,7 @@ from backend.app.engines.agent_tools.action_builder import (
     validate_compare_add,
     validate_tool_shortcut,
 )
+from backend.app.engines.agent_tools.fallback_router import categories
 from backend.app.engines.agent_tools.registry import (
     ACTION_PLUGIN_ANNOTATIONS,
     TOOLS,
@@ -123,38 +126,18 @@ global.fetch = async url => new Response(fs.readFileSync("public" + url.split("?
         comp_ids = {c.comp_id for c in self.data.competitions}
         policy_ids = {f"policy_{i}" for i in range(len(policy_index(self.data.policies)))}
 
-        verified_count = 0
-        unverified_count = 0
-        py_sample_signatures: dict[str, dict] = {}
-
+        signatures = {}
         for row in majors:
             plan = self.data.majors[row.major_id]
             course_ids = {c.course_id for c in plan.courses}
-            has_prereqs = any(bool(c.prerequisites) for c in plan.courses)
-            expected_verified = bool(
-                plan.has_detailed_dag
-                and has_prereqs
-                and bool(plan.courses)
-                and bool(plan.modules)
-                and plan.confidence_status != "未检索到"
-                and not plan.stale_warning
-            )
-            if expected_verified:
-                verified_count += 1
-            else:
-                unverified_count += 1
-
             for grade in range(1, 6):
                 guide = get_major_guide(row.major_id, grade, self.data)
                 self.assertEqual(guide.major_id, row.major_id)
                 self.assertEqual(guide.grade, grade)
-                self.assertEqual(guide.plan_verified, expected_verified, (row.major_id, grade))
-                if not expected_verified:
-                    self.assertIn("待核对", guide.missing_plan_notice, row.major_id)
-                    self.assertIn("目录", guide.missing_plan_notice, row.major_id)
-                else:
-                    self.assertEqual(guide.missing_plan_notice, "", row.major_id)
-
+                # No current catalog plan has both verified provenance and a complete DAG.
+                self.assertFalse(guide.plan_verified, (row.major_id, grade))
+                self.assertIn("待核对", guide.missing_plan_notice)
+                self.assertIn("目录", guide.missing_plan_notice)
                 self.assertTrue(3 <= len(guide.starter_chips) <= 4, (row.major_id, grade))
                 self.assertGreaterEqual(len(guide.controlled_candidates), 4, (row.major_id, grade))
                 scopes = {c.scope for c in guide.controlled_candidates}
@@ -179,20 +162,19 @@ global.fetch = async url => new Response(fs.readFileSync("public" + url.split("?
                     self.assertIn(chip.candidate_id, cand_ids, (row.major_id, chip.candidate_id))
                     self.assertTrue(chip.prompt_text.strip())
 
-                if grade in (1, 3) and row.major_id in ("cs_2025", "clinical_med_2025", "physics_norm_2025", "law_2025"):
-                    py_sample_signatures[f"{row.major_id}_g{grade}"] = {
-                        "plan_verified": guide.plan_verified,
-                        "candidate_ids": [c.candidate_id for c in guide.controlled_candidates],
-                        "starter_entity_ids": [s.entity_id for s in guide.starter_chips],
-                    }
-
-        self.assertEqual(verified_count, 28)
-        self.assertEqual(unverified_count, 115)
+                signatures[f"{row.major_id}_g{grade}"] = {
+                    "plan_verified": guide.plan_verified,
+                    "candidate_ids": [c.candidate_id for c in guide.controlled_candidates],
+                    "starter_entity_ids": [s.entity_id for s in guide.starter_chips],
+                    "stage_courses": [c["course_id"] for c in guide.curriculum_summary.stage_core_courses],
+                    "official_tracks": guide.curriculum_summary.official_tracks,
+                }
+        self.assertEqual(len(signatures), 715)
 
         # Endpoint check + unknown major negative case
         ok_res = self.client.get("/api/v1/advisor/major-guide", params={"major_id": "cs_2025", "grade": 1})
         self.assertEqual(ok_res.status_code, 200)
-        self.assertTrue(ok_res.json()["plan_verified"])
+        self.assertFalse(ok_res.json()["plan_verified"])
         bad_res = self.client.get("/api/v1/advisor/major-guide", params={"major_id": "nonexistent_major_999", "grade": 2})
         self.assertEqual(bad_res.status_code, 200)
         self.assertFalse(bad_res.json()["plan_verified"])
@@ -207,19 +189,14 @@ const labIds = new Set(snapshot.labs.map(l => l.lab_id));
 const compIds = new Set(snapshot.competitions.map(c => c.comp_id));
 const policyIds = new Set(snapshot.advisor.policies.map((_, i) => "policy_" + i));
 assert.equal(snapshot.majors_catalog.majors.length, 143);
-let verified = 0, unverified = 0;
+let compared = 0;
 for (const row of snapshot.majors_catalog.majors) {
   const plan = snapshot.major_plans[row.major_id];
   const courseIds = new Set(plan.courses.map(c => c.course_id));
-  const hasPrereqs = plan.courses.some(c => c.prerequisites.length > 0);
-  const expectedVerified = Boolean(plan.has_detailed_dag && hasPrereqs && plan.courses.length > 0 && plan.modules.length > 0 && plan.confidence_status !== "未检索到" && !plan.stale_warning);
-  if (expectedVerified) verified++; else unverified++;
   for (let grade = 1; grade <= 5; grade++) {
     const guide = buildMajorGuideFromCatalog(row.major_id, grade, snapshot, plan);
     assert.equal(guide.major_id, row.major_id);
-    assert.equal(guide.plan_verified, expectedVerified, row.major_id);
-    if (!expectedVerified) assert.match(guide.missing_plan_notice, /待核对/, row.major_id);
-    else assert.equal(guide.missing_plan_notice, "", row.major_id);
+    assert.match(guide.missing_plan_notice, /待核对/, row.major_id);
     assert.ok(guide.starter_chips.length >= 3 && guide.starter_chips.length <= 4, row.major_id);
     const candIds = new Set(guide.controlled_candidates.map(c => c.candidate_id));
     for (const c of guide.controlled_candidates) {
@@ -231,24 +208,68 @@ for (const row of snapshot.majors_catalog.majors) {
     }
     for (const chip of guide.starter_chips) assert.ok(candIds.has(chip.candidate_id));
     const sigKey = row.major_id + "_g" + grade;
-    if (fixture.signatures[sigKey]) {
-      assert.equal(guide.plan_verified, fixture.signatures[sigKey].plan_verified, sigKey);
-      assert.deepEqual(guide.controlled_candidates.map(c => c.candidate_id), fixture.signatures[sigKey].candidate_ids, sigKey);
-      assert.deepEqual(guide.starter_chips.map(s => s.entity_id), fixture.signatures[sigKey].starter_entity_ids, sigKey);
-    }
+    assert.deepEqual({
+      plan_verified: guide.plan_verified,
+      candidate_ids: guide.controlled_candidates.map(c => c.candidate_id),
+      starter_entity_ids: guide.starter_chips.map(s => s.entity_id),
+      stage_courses: guide.curriculum_summary.stage_core_courses.map(c => c.course_id),
+      official_tracks: guide.curriculum_summary.official_tracks,
+    }, fixture.signatures[sigKey], sigKey);
+    compared++;
   }
 }
-assert.equal(verified, 28);
-assert.equal(unverified, 115);
+assert.equal(compared, 715);
 const asyncGuide = await getMajorGuide("cs_2025", 1);
 assert.equal(asyncGuide.major_id, "cs_2025");
-assert.equal(asyncGuide.plan_verified, true);
+assert.equal(asyncGuide.plan_verified, false);
 const badGuide = await getMajorGuide("nonexistent_major_999", 2);
 assert.equal(badGuide.plan_verified, false);
 assert.match(badGuide.missing_plan_notice, /待核对/);
 """,
-            dict(signatures=py_sample_signatures),
+            dict(signatures=signatures),
         )
+
+    def test_plan_provenance_and_structure_are_independent(self):
+        mid = "cs_2025"
+        base = self.data.majors[mid]
+        self.assertEqual(base.confidence_status, "待核实")
+        cases = [
+            ({}, False),
+            ({"confidence_status": "已核实"}, True),
+            ({"confidence_status": "已核实", "has_detailed_dag": False}, False),
+            ({"confidence_status": "已核实", "stale_warning": True}, False),
+            (None, False),
+        ]
+        for patch_values, verified in cases:
+            plans = {} if patch_values is None else {mid: base.model_copy(update=patch_values)}
+            data = replace(self.data, majors=plans)
+            guide = get_major_guide(mid, 2, data)
+            self.assertIs(guide.plan_verified, verified)
+            card = build_credit_checklist_proposal(mid, 2, [], data, "6.0")
+            if not plans:
+                self.assertIsNone(card)
+                continue
+            self.assertIs(card.preview["plan_verified"], verified)
+            if not patch_values:
+                self.assertTrue(guide.curriculum_summary.has_prerequisites)
+                self.assertIn("来源待核实", guide.missing_plan_notice)
+                self.assertIn("来源待核实", card.preview["notice"])
+        self.run_node(r"""
+const { buildMajorGuideFromCatalog } = require("./src/lib/static/dynamicGuide");
+const { buildCreditChecklistProposal } = require("./src/lib/core/actions/builders");
+for (const [patch, verified] of fixture) {
+  const plan = patch && { ...snapshot.major_plans.cs_2025, ...patch };
+  const guide = buildMajorGuideFromCatalog("cs_2025", 2, snapshot, plan);
+  assert.equal(guide.plan_verified, verified);
+  if (!plan) continue;
+  const card = buildCreditChecklistProposal(plan, 2, [], "6.0");
+  assert.equal(card.preview.plan_verified, verified);
+  if (!Object.keys(patch).length) {
+    assert.match(guide.missing_plan_notice, /来源待核实/);
+    assert.match(card.preview.notice, /来源待核实/);
+  }
+}
+""", cases)
 
     # 2. ID-only filtering of model fabricated candidate_ids + 0 Critic false positive + 2-round skip
     def test_id_only_dynamic_chips_drops_fabricated_ids_and_zero_critic_false_positive(self):
@@ -259,19 +280,22 @@ assert.match(badGuide.missing_plan_notice, /待核对/);
             {"candidate_id": "cand_evil_lab_000", "reason": "虚构导师", "evidence_ids": ["E99"]},
             {
                 "candidate_id": valid_cand.candidate_id,
-                "reason": "必须修满999学分并联系fake@evil.com",  # unsafe reason must be replaced deterministically
-                "evidence_ids": ["E1", "E99"],
+                "reason": "院方承诺免试保研，报名截止日期为明天，导师已获院士头衔",
+                "evidence_ids": ["E1", "E2", "E99"],
             },
         ]
-        chips, dropped = resolve_dynamic_chips(guide, proposed, frozenset({"E1"}), max_chips=4)
+        chips, dropped = resolve_dynamic_chips(guide, proposed, {"E1", "E2"}, evidence_entities={
+            "E1": valid_cand.entity_id, "E2": GAOHONG_ID,
+        })
         self.assertEqual(dropped, 2)
         self.assertEqual(len(chips), 4)
         self.assertEqual(chips[0].candidate_id, valid_cand.candidate_id)
         self.assertEqual(chips[0].label, valid_cand.label[:48])
         self.assertEqual(chips[0].entity_id, valid_cand.entity_id)
         self.assertEqual(chips[0].evidence_ids, ["E1"])  # E99 stripped
-        self.assertNotIn("999学分", chips[0].reason)
-        self.assertNotIn("fake@evil.com", chips[0].reason)
+        expected_reason = f"{valid_cand.scope_label} · {valid_cand.subtitle[:60]}"
+        self.assertEqual(chips[0].reason, expected_reason)
+        self.assertFalse(resolve_dynamic_chips(guide, proposed, {"E1"})[0][0].evidence_ids)
         pool_ids = {c.candidate_id for c in guide.controlled_candidates}
         self.assertTrue(all(ch.candidate_id in pool_ids for ch in chips))
 
@@ -309,6 +333,8 @@ assert.match(badGuide.missing_plan_notice, /待核对/);
         self.assertEqual(res.grounding_audit.status, "passed")
         self.assertGreaterEqual(len(res.dynamic_chips), 3)
         self.assertEqual(res.dynamic_chips[0].candidate_id, valid_cand.candidate_id)
+        self.assertEqual(res.dynamic_chips[0].reason, expected_reason)
+        self.assertEqual(res.dynamic_chips[0].evidence_ids, [])
         self.assertNotIn("cand_fake_course_999", [c.candidate_id for c in res.dynamic_chips])
         self.assertEqual(res.follow_up_cards, [])  # force_skip_clarify respected
 
@@ -318,12 +344,13 @@ assert.match(badGuide.missing_plan_notice, /待核对/);
 const { agentTurn } = require("./src/lib/static/staticAgentRuntime");
 const { getMajorGuide, resolveDynamicChips } = require("./src/lib/static/dynamicGuide");
 const guide = await getMajorGuide("cs_2025", 1);
-const { chips, droppedInvalid } = resolveDynamicChips(guide, fixture.proposed, new Set(["E1"]), [], 4);
+const { chips, droppedInvalid } = resolveDynamicChips(guide, fixture.proposed, new Set(["E1", "E2"]), [], 4,
+  new Map([["E1", fixture.entityId], ["E2", "unrelated"]]));
 assert.equal(droppedInvalid, 2);
 assert.equal(chips.length, 4);
 assert.equal(chips[0].candidate_id, fixture.validCid);
 assert.deepEqual(chips[0].evidence_ids, ["E1"]);
-assert.ok(!chips[0].reason.includes("999学分"));
+assert.equal(chips[0].reason, fixture.reason);
 
 const driver = {
   mode: "cloud_proxy",
@@ -344,11 +371,126 @@ const res = await agentTurn({
 assert.equal(res.grounding_audit.status, "passed");
 assert.ok(res.dynamic_chips.length >= 3);
 assert.equal(res.dynamic_chips[0].candidate_id, fixture.validCid);
+assert.equal(res.dynamic_chips[0].reason, fixture.reason);
+assert.deepEqual(res.dynamic_chips[0].evidence_ids, []);
 assert.ok(!res.dynamic_chips.some(c => c.candidate_id === "cand_fake_course_999"));
 assert.equal(res.follow_up_cards.length, 0);
 """,
-            dict(proposed=proposed, validCid=valid_cand.candidate_id, fakePlan=fake_plan, fakeSynth=fake_synth),
+            dict(proposed=proposed, reason=expected_reason, entityId=valid_cand.entity_id, validCid=valid_cand.candidate_id, fakePlan=fake_plan, fakeSynth=fake_synth),
         )
+
+    def test_controlled_starters_bind_exact_catalog_entities(self):
+        cases = []
+        tools = {"course": "query_major_plan", "lab": "search_labs_hybrid", "competition": "search_competitions_hybrid",
+                 "policy": "search_policy_hybrid", "direction": "search_labs_hybrid"}
+        keywords = "大赛 备赛 挑战杯 数学建模 电赛 智能车 蓝桥杯 码蹄杯 百度之星 西门子杯 机器人大赛".split()
+        for word in keywords:
+            self.assertIn("competition", categories(word))
+        for major in self.data.majors_catalog.majors:
+            mid = major.major_id
+            guide = get_major_guide(mid, 2, self.data)
+            for kind, tool in tools.items():
+                if mid != "cs_2025" and kind != "competition":
+                    continue
+                chip = next((c for c in guide.starter_chips if c.kind == kind), None)
+                if kind == "competition":
+                    self.assertIsNotNone(chip)
+                    if mid == "cs_2025":
+                        self.assertEqual(chip.entity_id, "comp_baidu_star")
+                chip = chip or next(c for c in guide.controlled_candidates if c.kind == kind)
+                req = dict(major_id=mid, grade=2, message=chip.prompt_text, selected_candidate_id=chip.candidate_id,
+                           guide_mode=mid == "clinical_med_2025")
+                result = asyncio.run(self.runtime.turn(AgentTurnRequest(**req), self.data))
+                trace = [s.tool_name for s in result.tool_trace if s.stage == "tool_exec"]
+                self.assertIn(tool, trace)
+                self.assertNotIn("search_outlets_hybrid", trace)
+                ids = [e["entity_id"] for e in result.updated_memory.last_shown_entities]
+                self.assertIn(mid if kind == "course" else chip.entity_id, ids)
+                if kind == "direction":
+                    self.assertIn("search_competitions_hybrid", trace)
+                    self.assertTrue(result.recommended_labs and result.recommended_competitions)
+                if kind == "competition":
+                    self.assertEqual([c.comp_id for c in result.recommended_competitions], [chip.entity_id])
+                    self.assertTrue(any(p.kind == "competition_ics" and chip.entity_id in p.entity_ids
+                                        for p in result.action_proposals))
+                cases.append([req, kind, tool, chip.entity_id])
+        self.assertEqual(sum(kind == "competition" for _, kind, _, _ in cases), 143)
+        self.assertIn("clinical_med_2025", {req["major_id"] for req, *_ in cases})
+        invalid = dict(major_id="cs_2025", grade=2, message="推荐3DGS课题组", selected_candidate_id="cand_comp_fake")
+        bad = asyncio.run(self.runtime.turn(AgentTurnRequest(**invalid), self.data))
+        self.assertFalse(bad.recommended_competitions)
+        self.run_node(r"""
+const { agentTurn } = require("./src/lib/static/staticAgentRuntime");
+const { categories } = require("./src/lib/static/turnContext");
+for (const word of fixture.keywords) assert.ok(categories(word).includes("competition"), word);
+for (const [req, kind, tool, id] of fixture.cases) {
+  const out = await agentTurn(req, { mode: "direct_api", model: "mock",
+    request: async () => ({ action: "call_tools", calls: [{name:"search_outlets_hybrid",arguments:{query:"金融"}}] }) });
+  const trace = out.tool_trace.filter(s => s.stage === "tool_exec").map(s => s.tool_name);
+  assert.ok(trace.includes(tool) && !trace.includes("search_outlets_hybrid"), kind);
+  assert.ok(out.updated_memory.last_shown_entities.some(e => e.entity_id === (kind === "course" ? req.major_id : id)), id);
+  if (kind === "competition") {
+    assert.deepEqual(out.recommended_competitions.map(c => c.comp_id), [id]);
+    assert.ok(out.action_proposals.some(p => p.kind === "competition_ics" && p.entity_ids.includes(id)));
+  }
+  if (kind === "direction") {
+    assert.ok(trace.includes("search_competitions_hybrid"));
+    assert.ok(out.recommended_labs.length && out.recommended_competitions.length);
+  }
+}
+assert.equal((await agentTurn(fixture.invalid)).recommended_competitions.length, 0);
+""", dict(cases=cases, invalid=invalid, keywords=keywords))
+
+    def test_schema_conformance_major_and_transfer_chat_parity(self):
+        requests = [dict(major_id="cs_2025", grade=2, message=message, guide_mode=guide)
+                    for guide in (False, True) for message in (
+                        "我想学3DGS课题组", "每周6小时，给我3个任务，3DGS课题组", "想转专业到法学，看看培养方案学分差距",
+                        "推荐竞赛和比赛", "想转专业到法学，看看培养方案学分差距",
+                    )]
+        for request in requests[4::5]:
+            request["completed_course_ids"] = [self.data.majors["cs_2025"].courses[0].course_id]
+        backend = [asyncio.run(self.runtime.turn(AgentTurnRequest(**req), self.data)).model_dump() for req in requests]
+        static = json.loads(self.run_node(r"""
+const { agentTurn } = require("./src/lib/static/staticAgentRuntime");
+const results = [];
+for (const req of fixture) results.push((await agentTurn(req)).action_proposals);
+console.log(JSON.stringify(results));
+""", requests))
+        validators = {d["kind"]: Draft202012Validator(d["inputSchema"]) for d in action_plugin_descriptors()}
+        for batch in [[r["action_proposals"] for r in backend], static]:
+            self.assertEqual({p["kind"] for proposals in batch for p in proposals}, set(validators))
+            for proposals in batch:
+                for proposal in proposals:
+                    validators[proposal["kind"]].validate(proposal["parameters"])
+        for i, (result, proposals) in enumerate(zip(backend, static, strict=True)):
+            py = {p["kind"]: p for p in result["action_proposals"]}
+            ts = {p["kind"]: p for p in proposals}
+            if i % 5 in (0, 1):
+                self.assertEqual(py["outreach_email"]["parameters"]["student_major"], "计算机科学与技术")
+                self.assertEqual(py["outreach_email"]["parameters"], ts["outreach_email"]["parameters"])
+            if i % 5 == 1:
+                self.assertEqual(py["weekly_plan"]["title"], ts["weekly_plan"]["title"])
+                self.assertEqual(py["weekly_plan"]["parameters"], ts["weekly_plan"]["parameters"])
+            if i % 5 in (2, 4):
+                credit = py["credit_checklist"]
+                self.assertEqual(credit["parameters"]["target_transfer_major_id"], "law_2025")
+                self.assertEqual(credit["parameters"], ts["credit_checklist"]["parameters"])
+                self.assertEqual(credit["preview"]["transfer_diff"], ts["credit_checklist"]["preview"]["transfer_diff"])
+
+    def test_guardrail_tracks_redaction_independently_of_normalization(self):
+        self.run_node(r"""
+const { agentTurn } = require("./src/lib/static/staticAgentRuntime");
+for (const message of ["我想学3DGS课题组", "每周5小时", "看看培养方案", "推荐竞赛", "怎么规划"]) {
+  const r = await agentTurn({major_id:"cs_2025", grade:2, message});
+  assert.equal(r.guardrail_passed, true, message);
+  assert.equal(r.tool_trace[0].status, "ok");
+}
+for (const patch of [{profile_context:"手机号13812345678"}, {message:"查询岗位月薪"}]) {
+  const r = await agentTurn({major_id:"cs_2025", grade:2, message:"看看培养方案", ...patch});
+  assert.equal(r.guardrail_passed, false);
+  assert.equal(r.tool_trace[0].status, "repaired");
+}
+""")
 
     # 3. Weekly Plan integer-minute conservation & rebalance (Python + TS)
     def test_weekly_plan_integer_minutes_and_rebalance_both_runtimes(self):
@@ -667,6 +809,11 @@ for (const [v, id] of [["external","https://evil.example"],["labs","lab_fake_999
         self.assertTrue(spec["real_deployment_requirements"]["prohibited_uploads"])
 
         filtered = self.client.get("/api/v1/counselor/overview", params={"college": "未来科学与工程学院"}).json()
+        self.assertEqual(len(full["colleges"]), 29)
+        by_college = {}
+        for college in full["colleges"]:
+            result = self.client.get("/api/v1/counselor/overview", params={"college": college}).json()
+            by_college[college] = [result["prerequisite_bottlenecks"], result["campus_research_gaps"]]
         self.assertTrue(filtered["campus_research_gaps"])
         self.assertTrue(all(r["college_scope"] == filtered["selected_college"] for r in filtered["campus_research_gaps"]))
 
@@ -680,8 +827,15 @@ assert.deepEqual(full.governance_spec, fixture.spec);
 const filtered = await staticCatalogApi.getCounselorOverview("未来科学与工程学院");
 assert.equal(filtered.selected_college, fixture.filteredCollege);
 assert.deepEqual(filtered.campus_research_gaps, fixture.filteredGaps);
+assert.deepEqual(snapshot.counselor.prerequisite_bottlenecks_by_college,
+  JSON.parse(fs.readFileSync("public/data-chunks/counselor.json")).prerequisite_bottlenecks_by_college);
+for (const [college, expected] of Object.entries(fixture.byCollege)) {
+  const actual = await staticCatalogApi.getCounselorOverview(college);
+  assert.deepEqual([actual.prerequisite_bottlenecks, actual.campus_research_gaps], expected, college);
+}
 """,
             dict(
+                byCollege=by_college,
                 fullBottlenecks=full["prerequisite_bottlenecks"],
                 fullGaps=full["campus_research_gaps"],
                 spec=spec,
@@ -718,6 +872,8 @@ const { agentStatus } = require("./src/lib/adapter/agentClient");
 const s1 = await staticDemoApi.agentStatus();
 const s2 = await agentStatus();
 for (const s of [s1, s2]) {
+  assert.deepEqual(s.tool_descriptors.map(d => d.inputSchema), fixture.toolSchemas);
+  assert.deepEqual(s.action_descriptors.map(d => d.inputSchema), fixture.actionSchemas);
   assert.equal(s.tool_descriptors.length, fixture.toolCount);
   assert.equal(s.action_descriptors.length, fixture.actionCount);
   assert.deepEqual(s.tool_descriptors.map(d => d.name), fixture.toolNames);
@@ -733,6 +889,8 @@ for (const s of [s1, s2]) {
 }
 """,
             dict(
+                toolSchemas=[d["inputSchema"] for d in tool_descriptors()],
+                actionSchemas=[d["inputSchema"] for d in action_plugin_descriptors()],
                 toolCount=len(tool_descriptors()),
                 actionCount=len(action_plugin_descriptors()),
                 toolNames=[d["name"] for d in tool_descriptors()],
