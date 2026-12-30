@@ -14,18 +14,86 @@ export const toolKinds = {
 } as const;
 export type ToolName = keyof typeof toolKinds;
 export const TOOL_ANNOTATIONS: Record<ToolName, {
-  title: string; description: string;
+  title: string; description: string; requires_confirmation: boolean; inputSchema: Record<string, unknown>;
   readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean;
 }> = {
-  query_major_plan: { title: "查询培养方案与转专业课程折抵", description: "查询苏大 143 个本科专业培养方案、分学期课程、毕业学分与转专业课程对照。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  search_labs_hybrid: { title: "检索苏大科研课题组", description: "按研究方向、导师姓名、学院、校区及已有技能软匹配检索苏大 1,105 个公开课题组，支持两跳邻近扩展。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  search_outlets_hybrid: { title: "检索就业岗位与能力画像", description: "按专业、AI 风险、学历偏好与面试轮次检索 306 个无薪资合规岗位画像。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  search_companies_hybrid: { title: "检索长三角实习企业", description: "按城市、行业与专业适配度检索 235+ 长三角公开校招/实习企业。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  search_competitions_hybrid: { title: "检索分级学科竞赛与 84 白名单", description: "按 T0–T3 分级、硬核赛道及 84 项白名单检索 175 项学科竞赛及时间窗。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  search_grad_programs: { title: "检索苏大研招专业目录", description: "按学院、学硕/专硕、是否统考 408 及数学级别检索苏大 29 院研招目录。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  lookup_policy_clauses: { title: "查询校内学业与奖助政策条款", description: "检索保研推免、考研、考公选调、奖助学金、征兵入伍与创新创业公开政策条款。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-  check_gpa_and_calendar: { title: "查询学业红线日历与学分绩点规则", description: "按年级、月份与紧急度查询苏大校历红线节点、毕业学分规则及分学科求职攻略。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  query_major_plan: {
+    title: "查询培养方案与转专业课程折抵",
+    description: "查询苏大 143 个本科专业培养方案、分学期课程、毕业学分与转专业课程对照。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { major_id: { type: "string" }, major_query: { type: "string" }, target_transfer_major_id: { type: "string" }, current_semester: { type: "integer", minimum: 1, maximum: 10 } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+  search_labs_hybrid: {
+    title: "检索苏大科研课题组",
+    description: "按研究方向、导师姓名、学院、校区及已有技能软匹配检索苏大 1,105 个公开课题组，支持两跳邻近扩展。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { query: { type: "string" }, expanded_queries: { type: "array", items: { type: "string" }, maxItems: 3 }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, college: { type: "string" }, campus: { type: "string" }, known_skills: { type: "array", items: { type: "string" } }, excluded_keywords: { type: "array", items: { type: "string" } }, open_to_cross_majors: { type: "boolean" } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+  search_outlets_hybrid: {
+    title: "检索就业岗位与能力画像",
+    description: "按专业、AI 风险、学历偏好与面试轮次检索 306 个无薪资合规岗位画像。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, degree_preference: { type: "string" }, exclude_high_ai_risk: { type: "boolean" }, exclude_heavy_coding: { type: "boolean" }, exclude_hardware: { type: "boolean" }, interview_prep: { type: "boolean" } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+  search_companies_hybrid: {
+    title: "检索长三角实习企业",
+    description: "按城市、行业与专业适配度检索 235+ 长三角公开校招/实习企业。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, city: { type: "string" }, industry_sector: { type: "string" } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+  search_competitions_hybrid: {
+    title: "检索分级学科竞赛与 84 白名单",
+    description: "按 T0–T3 分级、硬核赛道及 84 项白名单检索 175 项学科竞赛及时间窗。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, tier: { type: "string", enum: ["T0", "T1", "T2", "T3", ""] }, hard_tech_track: { type: "string" }, only_84_whitelist: { type: "boolean" } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+  search_grad_programs: {
+    title: "检索苏大研招专业目录",
+    description: "按学院、学硕/专硕、是否统考 408 及数学级别检索苏大 29 院研招目录。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 5 }, major_id: { type: "string" }, college: { type: "string" }, uses_408: { type: "boolean" }, degree_type: { type: "string", enum: ["学术学位", "专业学位", ""] }, math_level: { type: "string" } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+  lookup_policy_clauses: {
+    title: "查询校内学业与奖助政策条款",
+    description: "检索保研推免、考研、考公选调、奖助学金、征兵入伍与创新创业公开政策条款。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { query: { type: "string" }, top_k: { type: "integer", minimum: 1, maximum: 4 }, policy_tabs: { type: "array", items: { type: "string" } } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
+  check_gpa_and_calendar: {
+    title: "查询学业红线日历与学分绩点规则",
+    description: "按年级、月份与紧急度查询苏大校历红线节点、毕业学分规则及分学科求职攻略。",
+    requires_confirmation: false,
+    inputSchema: { type: "object", properties: { major_id: { type: "string" }, grade: { type: "integer", minimum: 1, maximum: 5 }, month: { type: "integer", minimum: 1, maximum: 12 }, urgency: { type: "string" }, include_playbook: { type: "boolean" }, topic: { type: "string" } }, additionalProperties: false },
+    readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false,
+  },
 };
+
+export function toolDescriptors() {
+  return (Object.keys(toolKinds) as ToolName[]).map((name) => {
+    const meta = TOOL_ANNOTATIONS[name];
+    return {
+      name,
+      entity_type: toolKinds[name],
+      title: meta.title,
+      description: meta.description,
+      requires_confirmation: meta.requires_confirmation,
+      inputSchema: meta.inputSchema,
+      annotations: {
+        readOnlyHint: meta.readOnlyHint,
+        destructiveHint: meta.destructiveHint,
+        idempotentHint: meta.idempotentHint,
+        openWorldHint: meta.openWorldHint,
+      },
+    };
+  });
+}
 export interface ToolArgs {
   query?: string; expanded_queries?: string[]; top_k?: number; major_id?: string; major_query?: string; target_transfer_major_id?: string; current_semester?: number;
   college?: string; campus?: string; known_skills?: string[]; excluded_keywords?: string[]; open_to_cross_majors?: boolean;

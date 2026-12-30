@@ -10,6 +10,7 @@ import type {
   EmailDraftResponse,
   GoalType,
   LabItem, LabFilters, IntentTaxonomy,
+  MajorGuideResponse,
   MajorPlan,
   MajorSummary,
   OutletItem,
@@ -119,6 +120,10 @@ export const api = {
     if (USE_STATIC) return agentStatus();
     return probeServer ? serverStatus(probeAgent) : agentStatus(probeAgent);
   },
+  getMajorGuide: (majorId: string, grade = 1) =>
+    USE_STATIC
+      ? staticDemoApi.getMajorGuide(majorId, grade)
+      : request<MajorGuideResponse>(catalogQuery("/advisor/major-guide", { major_id: majorId, grade: String(grade) })),
   prefetchIdle: (majorId: string) => {
     if (USE_STATIC) staticDemoApi.prefetchIdle(majorId);
   },

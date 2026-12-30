@@ -1,5 +1,7 @@
 import type { AgentBackendMode, AgentTurnRequest, AgentTurnResponse } from "@/types/api";
 import { activeAgentMode, configSignal, explicitOffline, agentProxyUrl, loadSessionLlmConfig, localAgentUrl, type SessionLlmConfig } from "../llmClient";
+import { ACTION_PLUGIN_DESCRIPTORS, type ActionPluginDescriptor } from "../core/actionProposals";
+import { toolDescriptors, toolKinds } from "../static/hybridRag";
 import type { AgentDriver } from "../static/staticAgentRuntime";
 import { cleanPayload } from "../privacy";
 
@@ -8,6 +10,8 @@ export interface ToolDescriptor {
   entity_type: string;
   title: string;
   description: string;
+  requires_confirmation?: boolean;
+  inputSchema?: Record<string, unknown>;
   annotations: {
     readOnlyHint: boolean;
     destructiveHint: boolean;
@@ -26,6 +30,7 @@ export interface AgentStatus {
   document_count?: number;
   tools?: string[];
   tool_descriptors?: ToolDescriptor[];
+  action_descriptors?: ActionPluginDescriptor[];
 }
 
 function driverFor(config: SessionLlmConfig, signal: AbortSignal): AgentDriver | undefined {
@@ -95,9 +100,20 @@ export async function serverTurnSignal(abort: AbortSignal, probe?: Probe) {
 
 export async function agentStatus(server?: Probe): Promise<AgentStatus> {
   const c = loadSessionLlmConfig();
-  if (server && usesServerAgent(c)) return serverStatus(server).catch(() => ({ backend_mode:"offline_hybrid",model_used:"offline_hybrid" }));
+  const staticDescriptors = {
+    tools: Object.keys(toolKinds),
+    tool_descriptors: toolDescriptors(),
+    action_descriptors: ACTION_PLUGIN_DESCRIPTORS,
+  };
+  if (server && usesServerAgent(c)) {
+    return serverStatus(server).catch(() => ({
+      backend_mode: "offline_hybrid" as const,
+      model_used: "offline_hybrid",
+      ...staticDescriptors,
+    }));
+  }
   const mode = activeAgentMode(c);
-  return { backend_mode:mode, model_used:mode === "offline_hybrid" ? mode : c.model };
+  return { backend_mode: mode, model_used: mode === "offline_hybrid" ? mode : c.model, ...staticDescriptors };
 }
 
 export async function agentClient(input: AgentTurnRequest,

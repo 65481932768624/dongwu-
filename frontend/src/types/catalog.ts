@@ -736,10 +736,60 @@ export interface AdvisorInterviewResponse extends AdvisorChatResponse {
   diagnosis_summary: string;
 }
 
+export interface PrerequisiteBottleneckItem {
+  major_id: string;
+  major_name: string;
+  college: string;
+  course_id: string;
+  course_name: string;
+  recommended_semester: number;
+  credits: number;
+  direct_blocked_count: number;
+  transitive_blocked_count: number;
+  core_blocked_count: number;
+  max_chain_depth: number;
+  blocked_course_names: string[];
+  simulated_sample_size: number;
+  collected_at: string;
+  is_simulated: boolean;
+  note?: string;
+}
+
+export interface CampusResearchGapItem {
+  campus: string;
+  direction: string;
+  direct_hit_count: number;
+  adjacent_hit_count: number;
+  university_direct_hit_count: number;
+  has_direct_gap: boolean;
+  gap_status: string;
+  collected_at: string;
+  is_simulated: boolean;
+  college_scope?: string;
+}
+
+export interface CounselorGovernanceSpec {
+  data_mode: string;
+  is_simulated: boolean;
+  public_pages_notice: string;
+  real_deployment_requirements: {
+    authentication: string;
+    role_and_college_isolation: string;
+    k_anonymity_threshold: number;
+    small_sample_suppression: string;
+    prohibited_uploads: string[];
+    consent_and_opt_in: string;
+    export_audit: string;
+  };
+}
+
 export interface CounselorOverviewResponse {
   selected_college?: string;
   colleges?: string[];
   stale_review_items?: ReviewItem[];
+  prerequisite_bottlenecks?: PrerequisiteBottleneckItem[];
+  campus_research_gaps?: CampusResearchGapItem[];
+  governance_spec?: CounselorGovernanceSpec;
   role_scope: "counselor_anonymized";
   generated_at: string;
   anonymization_note: string;

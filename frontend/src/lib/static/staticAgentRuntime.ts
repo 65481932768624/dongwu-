@@ -1,11 +1,13 @@
-import type { AgentBackendMode, AgentTurnRequest, AgentTurnResponse, DecisionTradeoff, FollowUpCard,
-  GoalType, SessionMemoryState, ToolTraceStep } from "@/types/api";
+import type { AgentBackendMode, AgentTurnRequest, AgentTurnResponse, CalendarEvent, DecisionTradeoff, FollowUpCard,
+  GoalType, MajorPlan, SessionMemoryState, ToolTraceStep } from "@/types/api";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
+import { buildTurnActionProposals } from "../core/actionProposals";
 import { groundingCritic, type EvidenceItem } from "../core/groundingCritic";
 import { approvedBridges } from "../core/conceptSynonyms";
 import { cleanPayload } from "../privacy";
 import { statedGrade, statedMajor, weeklyBudget } from "../staticIntent";
-import { buildInterviewStepCatalog } from "./chunks";
+import { buildInterviewStepCatalog, loadMajorPlan } from "./chunks";
+import { getMajorGuide, resolveDynamicChips } from "./dynamicGuide";
 import { categories, context, countFor, exactHours, extractQueryTerms, extractCampus, dropTopic, interests, negative, positiveText, slotOnly, topics, verifyClaim } from "./turnContext";
 import { executeTool, fallbackCalls, toolKinds, validateCall, type ToolCall, type ToolName } from "./hybridRag";
 import { loadRagChunks } from "./ragChunks";
@@ -56,6 +58,13 @@ export function cleanRequest(req: AgentTurnRequest): AgentTurnRequest {
     m.known_skills = boundedTerms(m.known_skills,24);
     m.active_topic = m.active_topic?.slice(0,240);
   }
+  if (Array.isArray(input.completed_course_ids)) {
+    input.completed_course_ids = input.completed_course_ids
+      .filter((cid): cid is string => typeof cid === "string" && /^[A-Za-z0-9_.-]{1,48}$/.test(cid.trim()))
+      .map((cid) => cid.trim())
+      .slice(0, 120);
+  }
+  input.guide_mode = Boolean(input.guide_mode);
   return input;
 }
 
@@ -219,6 +228,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     action_taken:"call_tools", reply:"", updated_memory:m, tool_trace:steps, guardrail_passed:passed,
     model_used:"offline_hybrid", backend_mode:"offline_hybrid", follow_up_cards:[], decision_tradeoffs:[],
     grounding_audit:{ status:"passed", critic_latency_ms:0, extra_llm_calls:0, checked_evidence_count:0, issues:[], guardrail_passed:passed },
+    dynamic_chips:[], action_proposals:[],
     recommended_labs:[], recommended_outlets:[], recommended_competitions:[], recommended_directions:[], matched_companies:[],
     matched_graduate_programs:[], matched_playbook:null, module_links:[], action_roadmap:[], policy_cards:[], top_three_actions:[],
     follow_up_questions:[], understood_signals:[], excluded_notes:[], cited_sources:[],
@@ -229,9 +239,16 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
 
   const verdict = await verifyClaim(msg,data);
   if (verdict) return {...out, ...verdict, reply:prefix+verdict.reply};
-  const payload = { message:msg, memory:{...m, goals:m.active_goals, interests:m.active_interests, last_shown_entities:[]},
+  const majorGuide = req.guide_mode ? await getMajorGuide(m.major_id, m.grade ?? req.grade ?? 1).catch(() => undefined) : undefined;
+  const payload: Record<string, unknown> = { message:msg, memory:{...m, goals:m.active_goals, interests:m.active_interests, last_shown_entities:[]},
     history, profile_context:req.profile_context?.slice(0,600), turn_relation:relation, requested_categories:requestedKinds,
-    weekly_hours_num:m.weekly_hours_num, requested_task_count:countFor(msg,/任务|行动|小目标|件事儿?|事情|步/), referenced_entities:refs };
+    weekly_hours_num:m.weekly_hours_num, requested_task_count:countFor(msg,/任务|行动|小目标|件事儿?|事情|步/), referenced_entities:refs,
+    completed_course_ids: req.completed_course_ids ?? [], guide_mode: Boolean(req.guide_mode) };
+  if (majorGuide) {
+    payload.controlled_candidates = majorGuide.controlled_candidates.slice(0, 20).map((c) => ({
+      candidate_id: c.candidate_id, kind: c.kind, scope: c.scope, label: c.label, entity_id: c.entity_id,
+    }));
+  }
   let unavailable = false;
 
   async function request(stage: "plan" | "synthesize", body: object): Promise<Record<string,unknown>> {
@@ -260,6 +277,11 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   }
   const raw = await request("plan", payload);
   const plan = (raw.plan || raw) as Record<string, unknown>;
+  const proposedCandidates = Array.isArray(plan.recommended_candidates)
+    ? (plan.recommended_candidates as Array<{ candidate_id?: unknown; reason?: unknown; evidence_ids?: unknown }>)
+    : Array.isArray(raw.recommended_candidates)
+      ? (raw.recommended_candidates as Array<{ candidate_id?: unknown; reason?: unknown; evidence_ids?: unknown }>)
+      : undefined;
   function allowed(call: ToolCall) {
     const goal = toolGoals[call.name];
     return !goal || !m.excluded_preferences.some(pref => pref === "no_"+goal || goals[goal].test(pref));
@@ -365,7 +387,36 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     m.clarify_rounds_used++;
     m.asked_slots!.push(missing);
     const c = card(missing);
-    return { ...out, action_taken:"clarify", reply:prefix+clarifyReply(msg), follow_up_cards:[c] };
+    const guideForChips = majorGuide ?? (m.major_id && proposedCandidates ? await getMajorGuide(m.major_id, m.grade ?? req.grade ?? 1).catch(() => undefined) : undefined);
+    const dynChips = guideForChips && (req.guide_mode || proposedCandidates)
+      ? resolveDynamicChips(guideForChips, proposedCandidates, new Set(), m.excluded_terms ?? []).chips
+      : [];
+    const majorPlan = (req.guide_mode || req.completed_course_ids?.length) && m.major_id
+      ? await loadMajorPlan(m.major_id).catch(() => undefined)
+      : undefined;
+    const clarifyProposals = (req.guide_mode || req.completed_course_ids?.length)
+      ? buildTurnActionProposals({
+          req,
+          memory: m,
+          evidence: [],
+          labs: [],
+          competitions: [],
+          calendarEvents: [],
+          policyCards: [],
+          majorPlan,
+          catalogSets: {
+            majors: new Set(data.majors_catalog.majors.map((r) => r.major_id)),
+            labs: new Set(),
+            competitions: new Set(),
+            directions: new Set(data.directions.directions.map((d) => d.direction_id)),
+            outlets: new Set(),
+            companies: new Set(),
+            playbooks: new Set(),
+          },
+          catalogVersion: data.majors_catalog.version || "6.0",
+        })
+      : [];
+    return { ...out, action_taken:"clarify", reply:prefix+clarifyReply(msg), follow_up_cards:[c], dynamic_chips: dynChips, action_proposals: clarifyProposals };
   }
   const assets = await loadRagChunks();
   const embedding = Array.isArray(raw.query_embedding) && raw.query_embedding.length === 512 &&
@@ -375,6 +426,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   const results = await Promise.all(active.map(c => validateCall(c,data) ? executeTool(c,data,assets,embedding) : undefined));
   signal?.throwIfAborted();
   const evidence: EvidenceItem[] = [];
+  const calendarEvents: CalendarEvent[] = [];
   const seen = new Set<string>();
   for (let index = 0; index < results.length; index++) {
     const r = results[index];
@@ -391,6 +443,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
       if (seen.has(key) || (e.entity_type === "playbook" && out.matched_playbook)) continue;
       seen.add(key);
       evidence.push({ ...e, eid:"E"+(evidence.length+1) });
+      if (e.entity_type === "calendar" && r.items[i]) calendarEvents.push(r.items[i] as CalendarEvent);
       if (fields.recommended_labs?.[i]) out.recommended_labs.push(fields.recommended_labs[i]);
       if (fields.recommended_outlets?.[i]) out.recommended_outlets.push(fields.recommended_outlets[i]);
       if (fields.recommended_competitions?.[i]) out.recommended_competitions.push(fields.recommended_competitions[i]);
@@ -492,7 +545,8 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     evidence_ids:c.evidence_ids.filter(id => evidence.some(e => e.eid === id)),
   }));
   step("critic","已反查本轮证据",{ latency_ms:Math.round(audit.critic_latency_ms),status:fallback?"fallback":audit.issues.length?"repaired":"ok" });
-  const count = payload.requested_task_count, hours = m.weekly_hours_num;
+  const count = typeof payload.requested_task_count === "number" ? payload.requested_task_count : undefined;
+  const hours = m.weekly_hours_num;
   if (count && evidence.length) {
     const lines = out.reply.split(/(?:^|\n)\s*(?:任务)?[一二三四五1-5][.:、：)）]/).slice(1);
     const minutes = lines.reduce((sum, line) => {
@@ -513,6 +567,43 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     }
     out.decision_tradeoffs = [];
   }
+  const guideForChips = majorGuide ?? (m.major_id && proposedCandidates ? await getMajorGuide(m.major_id, m.grade ?? req.grade ?? 1).catch(() => undefined) : undefined);
+  out.dynamic_chips = guideForChips
+    ? resolveDynamicChips(guideForChips, proposedCandidates, new Set(evidence.map((e) => e.eid)), m.excluded_terms ?? []).chips
+    : [];
+  let majorPlan: MajorPlan | undefined;
+  const needsMajorPlan = Boolean(
+    m.major_id &&
+      (evidence.some((e) => e.entity_type === "major") ||
+        req.completed_course_ids?.length ||
+        req.guide_mode ||
+        /培养方案|学分|先修|选课|必修|专业课|补修|转专业|毕业要求|挂科|绩点|gpa/i.test(req.message)),
+  );
+  if (needsMajorPlan && data.majors_catalog.majors.some((r) => r.major_id === m.major_id)) {
+    majorPlan = await loadMajorPlan(m.major_id).catch(() => undefined);
+  }
+  out.action_proposals = buildTurnActionProposals({
+    req,
+    memory: m,
+    evidence,
+    labs: out.recommended_labs,
+    competitions: out.recommended_competitions,
+    calendarEvents,
+    policyCards: out.policy_cards,
+    majorPlan,
+    catalogSets: {
+      majors: new Set(data.majors_catalog.majors.map((r) => r.major_id)),
+      labs: new Set(out.recommended_labs.map((l) => l.lab_id)),
+      competitions: new Set(out.recommended_competitions.map((c) => c.comp_id)),
+      directions: new Set(data.directions.directions.map((d) => d.direction_id)),
+      outlets: new Set(out.recommended_outlets.map((o) => o.outlet_id)),
+      companies: new Set(out.matched_companies.map((c) => c.company_id)),
+      playbooks: new Set(out.matched_playbook ? [out.matched_playbook.playbook_id] : []),
+      calendarEvents: new Set(calendarEvents.map((ev) => ev.event_id)),
+    },
+    catalogVersion: data.majors_catalog.version || "6.0",
+    requestedCount: count,
+  });
   out.top_three_actions = out.decision_tradeoffs.slice(0,3).map(c => c.upside);
   out.understood_signals = Array.from(new Set([...(m.active_interests || []), ...(m.active_query_terms || [])]));
   out.excluded_notes = m.excluded_preferences;

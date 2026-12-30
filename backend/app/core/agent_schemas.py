@@ -10,6 +10,12 @@ from .catalog_schemas import (
 AgentBackendMode = Literal["cloud_proxy", "cloud_api", "local_gguf", "direct_api", "offline_hybrid"]
 AgentActionType = Literal["clarify", "call_tools", "direct_answer", "refuse"]
 CriticStatus = Literal["passed", "patched_locally", "repaired_by_llm", "fallback_evidence"]
+GuideChipKind = Literal["direction", "lab", "competition", "course", "policy"]
+CandidateScope = Literal["official_major_track", "research_interest"]
+ActionProposalKind = Literal[
+    "weekly_plan", "outreach_email", "credit_checklist",
+    "competition_ics", "compare_add", "tool_shortcut",
+]
 
 
 class SessionMemoryState(BaseModel):
@@ -111,6 +117,76 @@ class GroundingAudit(BaseModel):
     guardrail_passed: bool = True
 
 
+class DynamicGuideChip(BaseModel):
+    chip_id: str = Field(max_length=64)
+    label: str = Field(max_length=96)
+    prompt_text: str = Field(max_length=240)
+    kind: GuideChipKind
+    reason: str = Field(default="", max_length=180)
+    candidate_id: str = Field(default="", max_length=64)
+    entity_id: str = Field(default="", max_length=96)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=6)
+    source_url: str = Field(default="", max_length=512)
+    collected_at: str = Field(default="", max_length=32)
+
+
+class ControlledCandidate(BaseModel):
+    candidate_id: str = Field(max_length=64)
+    kind: GuideChipKind
+    scope: CandidateScope = "research_interest"
+    scope_label: str = Field(default="研究兴趣/技能方向", max_length=48)
+    label: str = Field(max_length=96)
+    subtitle: str = Field(default="", max_length=200)
+    entity_id: str = Field(max_length=96)
+    prompt_text: str = Field(default="", max_length=240)
+    source_url: str = Field(default="", max_length=512)
+    collected_at: str = Field(default="", max_length=32)
+    semester: Optional[int] = None
+    credits: Optional[float] = None
+    campus: str = Field(default="", max_length=40)
+    advisor_name: str = Field(default="", max_length=48)
+
+
+class MajorCurriculumSummary(BaseModel):
+    total_credits_required: float = 0.0
+    course_count: int = 0
+    has_detailed_dag: bool = False
+    has_prerequisites: bool = False
+    current_semester: int = 1
+    stage_core_courses: list[dict[str, Any]] = Field(default_factory=list)
+    major_core_skills: list[str] = Field(default_factory=list)
+    official_tracks: list[str] = Field(default_factory=list)
+
+
+class MajorGuideResponse(BaseModel):
+    major_id: str
+    major_name: str
+    college: str
+    grade: int = Field(default=1, ge=1, le=5)
+    duration_years: int = 4
+    catalog_version: str = ""
+    collected_at: str = ""
+    source_url: str = ""
+    plan_verified: bool = True
+    missing_plan_notice: str = ""
+    curriculum_summary: MajorCurriculumSummary = Field(default_factory=MajorCurriculumSummary)
+    starter_chips: list[DynamicGuideChip] = Field(default_factory=list, max_length=4)
+    controlled_candidates: list[ControlledCandidate] = Field(default_factory=list)
+
+
+class ActionProposal(BaseModel):
+    proposal_id: str = Field(max_length=64)
+    kind: ActionProposalKind
+    title: str = Field(max_length=120)
+    summary: str = Field(max_length=280)
+    entity_ids: list[str] = Field(default_factory=list, max_length=16)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=8)
+    catalog_version: str = Field(default="6.0", max_length=32)
+    parameters: dict[str, Any] = Field(default_factory=dict)
+    preview: dict[str, Any] = Field(default_factory=dict)
+    requires_confirmation: bool = True
+
+
 class AgentTurnRequest(BaseModel):
     major_id: str = ""
     grade: int = Field(default=1, ge=1, le=5)
@@ -123,6 +199,8 @@ class AgentTurnRequest(BaseModel):
     target_slot: Literal["goals", "weekly_hours", "academic_pace"] | None = None
     force_skip_clarify: bool = False
     model_name: Optional[str] = Field(default=None, max_length=120)
+    completed_course_ids: list[str] = Field(default_factory=list, max_length=120)
+    guide_mode: bool = False
 
 
 class AgentLabItem(LabItem):
@@ -142,6 +220,8 @@ class AgentTurnResponse(BaseModel):
     follow_up_cards: list[FollowUpCard] = Field(default_factory=list, max_length=2)
     decision_tradeoffs: list[DecisionTradeoff] = Field(default_factory=list, max_length=4)
     grounding_audit: GroundingAudit = Field(default_factory=GroundingAudit)
+    dynamic_chips: list[DynamicGuideChip] = Field(default_factory=list, max_length=6)
+    action_proposals: list[ActionProposal] = Field(default_factory=list, max_length=6)
     # 与现有卡片组件 100% 复用的结构化证据集合
     top_three_actions: list[str] = Field(default_factory=list)
     follow_up_questions: list[str] = Field(default_factory=list)

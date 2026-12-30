@@ -12,13 +12,17 @@ from ..core.agent_schemas import AgentTurnRequest, AgentTurnResponse, GroundingA
 from ..core.catalog_schemas import CitedSource
 from ..core.guardrail import SALARY_REDACTION
 from ..data.rag_store import BGE, DIM
+from ..engines.advisor.dynamic_guide import get_major_guide, resolve_dynamic_chips
 from ..engines.advisor.interview_engine import policy_appendix
+from ..engines.agent_tools.action_builder import build_action_proposals
 from ..engines.agent_tools.fallback_router import (
     ADVICE, OPTIONS, TOPICS, can_ask, tool_allowed, card, categories, clarify_reply, count_for, exact_hours,
     fallback_tool_plan, merge_memory, positive_text, references, route_message, summarize, turn_relation,
 )
 from ..engines.agent_tools.grounding_critic import CatalogEntityIndex, GroundingCritic, repair_synthesis
-from ..engines.agent_tools.registry import EvidenceBundle, TOOLS, ToolRegistry, add_row, tool_descriptors
+from ..engines.agent_tools.registry import (
+    EvidenceBundle, TOOLS, ToolRegistry, action_plugin_descriptors, add_row, tool_descriptors,
+)
 from ..engines.rag.hybrid_index import HybridIndex, approved_bridges
 from .agent_prompts import PlannerPlan, Synthesis
 from .model_client import ModelClient, parse_json
@@ -142,7 +146,8 @@ class AgentRuntime:
                 "vector_mode": self.index.store.vector_mode, "document_count": len(self.index.store.docs),
                 "turn_timeout_ms": round(self.client.turn_timeout_s*1000), "synth_model": self.client.synth_model,
                 "lora_split_enabled": self.client.lora_split_enabled, "tools": list(TOOLS),
-                "tool_descriptors": tool_descriptors()}
+                "tool_descriptors": tool_descriptors(),
+                "action_descriptors": action_plugin_descriptors()}
 
     def tools_for(self, data):
         with self.lock:
@@ -223,6 +228,11 @@ class AgentRuntime:
             if all(isinstance(e.get(k), str) for k in ("eid", "entity_id", "entity_type", "title"))]
         for key, limit in (("weekly_hours", 40), ("academic_pace", 60)):
             clean["session_memory"][key] = clean["session_memory"][key][:limit]
+        clean["completed_course_ids"] = [
+            cid.strip() for cid in (clean.get("completed_course_ids") or ())
+            if isinstance(cid, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,48}", cid.strip())
+        ][:120]
+        clean["guide_mode"] = bool(clean.get("guide_mode", False))
         req = AgentTurnRequest.model_validate(clean)
         salary = SALARY_REDACTION in req.message
         if salary:
@@ -261,11 +271,24 @@ class AgentRuntime:
                 break
         scoped = memory.model_dump(exclude={"last_shown_entities"})
         scoped.update(goals=memory.active_goals, interests=memory.active_interests)
+        major_guide = get_major_guide(memory.major_id, memory.grade, data) if req.guide_mode else None
         payload = dict(message=req.message, memory=scoped,
                        history=history,
                        profile_context=req.profile_context[:600], turn_relation=relation,
                        requested_categories=requested, weekly_hours_num=memory.weekly_hours_num,
-                       requested_task_count=count_for(req.message, "任务|行动|小目标|件事儿?|事情|步"), referenced_entities=refs)
+                       requested_task_count=count_for(req.message, "任务|行动|小目标|件事儿?|事情|步"), referenced_entities=refs,
+                       completed_course_ids=req.completed_course_ids, guide_mode=req.guide_mode)
+        if major_guide:
+            payload["controlled_candidates"] = [
+                {
+                    "candidate_id": c.candidate_id,
+                    "kind": c.kind,
+                    "scope": c.scope,
+                    "label": c.label,
+                    "entity_id": c.entity_id,
+                }
+                for c in major_guide.controlled_candidates[:20]
+            ]
 
         def outbound(body):
             nonlocal passed
@@ -284,8 +307,14 @@ class AgentRuntime:
             self.client.embedding(req.message) if use_embed else asyncio.sleep(0, result=None))
         raw = parse_json(raw)
         plan, dropped = None, 0
+        raw_plan = raw.get("plan", raw) if isinstance(raw, dict) else {}
+        proposed_candidates = raw_plan.get("recommended_candidates") if isinstance(raw_plan, dict) else None
+        if not isinstance(proposed_candidates, list) and isinstance(raw, dict):
+            proposed_candidates = raw.get("recommended_candidates") if isinstance(raw.get("recommended_candidates"), list) else None
         try:
-            parsed = PlannerPlan.model_validate(raw.get("plan", raw))
+            parsed = PlannerPlan.model_validate(raw_plan)
+            if parsed.recommended_candidates:
+                proposed_candidates = [c.model_dump() for c in parsed.recommended_candidates]
             calls = []
             for call in parsed.calls:
                 if call.name not in TOOLS or not tool_allowed(call.name, memory):
@@ -397,7 +426,13 @@ class AgentRuntime:
         if plan["action"] == "clarify":
             memory.asked_slots.append(plan["cards"][0].target_slot)
             memory.clarify_rounds_used += 1
-            return finish("clarify", clarify_reply(req.message), follow_up_cards=plan["cards"])
+            guide_for_chips = major_guide or (get_major_guide(memory.major_id, memory.grade, data) if memory.major_id else None)
+            dyn_chips = resolve_dynamic_chips(
+                guide_for_chips, proposed_candidates, frozenset(), memory.excluded_terms, guardrail=self.guardrail
+            )[0] if guide_for_chips and (req.guide_mode or proposed_candidates) else []
+            clarify_proposals = build_action_proposals(req, memory, EvidenceBundle(), data) if (req.guide_mode or req.completed_course_ids) else []
+            return finish("clarify", clarify_reply(req.message), follow_up_cards=plan["cards"],
+                          dynamic_chips=dyn_chips, action_proposals=clarify_proposals)
 
         # S2. Parallel independent searches, stable evidence order after joining.
         vector = raw.get("query_embedding", vector)
@@ -511,8 +546,15 @@ class AgentRuntime:
         if labs and not any(e.match_level == "exact" for e in labs) and "无直接命中" not in reply:
             label = "以下为邻近方向。" if any(e.match_level == "adjacent" for e in labs) else "仅满足筛选条件。"
             reply = "无直接命中。" + label + "\n\n" + reply
+        guide_for_chips = major_guide or (get_major_guide(memory.major_id, memory.grade, data) if (memory.major_id and proposed_candidates) else None)
+        dyn_chips = resolve_dynamic_chips(
+            guide_for_chips, proposed_candidates, bundle.whitelist_delta.eids, memory.excluded_terms, guardrail=self.guardrail
+        )[0] if guide_for_chips else []
+        action_proposals = build_action_proposals(req, memory, bundle, data, requested_count=count)
         return finish("call_tools", reply, decision_tradeoffs=cards, grounding_audit=audit,
                       follow_up_cards=follow_up,
+                      dynamic_chips=dyn_chips,
+                      action_proposals=action_proposals,
                       top_three_actions=[c.upside for c in cards[:3]],
                       understood_signals=list(dict.fromkeys([*memory.active_interests, *memory.active_query_terms])),
                       excluded_notes=memory.excluded_preferences, **response_fields(bundle))

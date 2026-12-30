@@ -8,6 +8,11 @@ from fastapi import APIRouter, HTTPException, Request, status
 from ..config import OFFICIAL_MODELS
 from ..core.credits import completion_pct
 from ..data.provenance import normalized_college
+from ..engines.counselor_insights import (
+    build_governance_spec,
+    compute_campus_research_gaps,
+    compute_prerequisite_bottlenecks,
+)
 from ..engines.planner import generate_plan
 from ..engines.text_matching import GOAL_LABELS
 from ..schemas import (
@@ -99,4 +104,7 @@ def counselor_overview(request: Request, data: Data, college: str = ""):
         workload_alert_stats={f"{level}_pct": pct(workload[level], students) for level in ("healthy", "watch", "overload")},
         data_freshness_summary=data.freshness, guardrail_audit_summary=request.app.state.guardrail.summary(),
         selected_college=selected_college, colleges=colleges, stale_review_items=data.stale_review_items,
+        prerequisite_bottlenecks=compute_prerequisite_bottlenecks(data, selected),
+        campus_research_gaps=compute_campus_research_gaps(data, selected, selected_college),
+        governance_spec=build_governance_spec(),
     )

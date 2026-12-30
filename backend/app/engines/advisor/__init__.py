@@ -24,6 +24,7 @@ from .chat_engine import (  # noqa: F401
     suitable_outlet,
     viable_directions,
 )
+from .dynamic_guide import get_major_guide, resolve_dynamic_chips  # noqa: F401
 from .interview_engine import conduct_interview, merge_notes, update_profile  # noqa: F401
 from .interview_options import (  # noqa: F401
     ACADEMIC_PACES,

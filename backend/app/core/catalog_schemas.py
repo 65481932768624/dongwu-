@@ -840,3 +840,6 @@ class CounselorOverviewResponse(BaseModel):
     selected_college: str = ""
     colleges: list[str] = Field(default_factory=list)
     stale_review_items: list[dict[str, Any]] = Field(default_factory=list)
+    prerequisite_bottlenecks: list[dict[str, Any]] = Field(default_factory=list)
+    campus_research_gaps: list[dict[str, Any]] = Field(default_factory=list)
+    governance_spec: dict[str, Any] = Field(default_factory=dict)

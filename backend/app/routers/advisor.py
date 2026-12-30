@@ -1,9 +1,9 @@
 """Conversational AI advisor and 6-step guided interview endpoints."""
 import asyncio
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Query, Request
 
-from ..engines.advisor import conduct_interview
+from ..engines.advisor import conduct_interview, get_major_guide
 from ..schemas import (
     AgentTurnRequest,
     AgentTurnResponse,
@@ -11,6 +11,7 @@ from ..schemas import (
     AdvisorChatResponse,
     AdvisorInterviewRequest,
     AdvisorInterviewResponse,
+    MajorGuideResponse,
 )
 from .deps import Data
 
@@ -39,3 +40,12 @@ async def advisor_agent_turn(payload: AgentTurnRequest, request: Request, data: 
 @router.get("/advisor/agent-status")
 def advisor_agent_status(request: Request):
     return request.app.state.agent_runtime.status()
+
+
+@router.get("/advisor/major-guide", response_model=MajorGuideResponse)
+def advisor_major_guide(
+    data: Data,
+    major_id: str = Query(default=""),
+    grade: int = Query(default=1, ge=1, le=5),
+):
+    return get_major_guide(major_id, grade, data)

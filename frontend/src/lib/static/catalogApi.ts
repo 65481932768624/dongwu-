@@ -344,18 +344,103 @@ export const staticCatalogApi = {
 
   async getCounselorOverview(college = "") {
     const [counselor, experiences] = await Promise.all([loadCounselor(), loadExperiences()]);
-    const normalize = (value: string) => searchKey(value).replace(/\s+|\([^)]*\)/g, "");
+    const normalize = (value: string) => searchKey(value).replace(/\s+|\([^)]*\)|（[^）]*）/g, "");
     const colleges = counselor.colleges ?? experiences.college_directory_and_campuses.map((row) => row.college);
     const selected = normalize(college);
+    const selectedCollege = colleges.find((name) => normalize(name) === selected) ?? "";
     const major_distribution = selected
       ? counselor.major_distribution.filter((row) => normalize(row.college ?? "") === selected)
       : counselor.major_distribution;
     const total_simulated_students = major_distribution.reduce((sum, row) => sum + row.count, 0);
+    const prerequisite_bottlenecks = selected
+      ? (counselor.prerequisite_bottlenecks ?? []).filter((row) => normalize(row.college ?? "") === selected)
+      : (counselor.prerequisite_bottlenecks ?? []);
+    let campus_research_gaps = counselor.campus_research_gaps ?? [];
+    if (selected) {
+      const labs = await loadLabs().catch(() => []);
+      const { skillMatches: wordMatch } = await import("../core/conceptSynonyms");
+      const campuses = ["未来校区", "天赐庄校区", "独墅湖校区", "阳澄湖校区"];
+      const tracks: Array<[string, string[], string[]]> = [
+        ["3DGS", ["3dgs", "3d高斯泼溅", "高斯泼溅", "gaussian splatting"], ["三维重建", "实时渲染", "计算机视觉", "图形学"]],
+        ["NeRF", ["nerf", "神经辐射场"], ["3dgs", "3d高斯泼溅", "三维重建", "实时渲染", "计算机视觉"]],
+        ["VLA", ["vla", "视觉语言动作"], ["具身智能", "机器人", "多模态"]],
+        ["具身智能", ["具身智能", "embodied"], ["机器人", "多模态", "机器视觉", "自动化"]],
+        ["单细胞", ["单细胞", "单细胞测序", "single-cell"], ["生物信息", "转录组", "多组学", "细胞"]],
+        ["量化", ["量化", "量化金融", "量化交易"], ["金融工程", "金融科技", "随机过程", "风险管理"]],
+        ["计算法学", ["计算法学", "数字法学", "人工智能法"], ["法学", "知识产权", "数据合规", "法律"]],
+      ];
+      const textOf = (lab: (typeof labs)[number]) =>
+        [
+          lab.lab_name, lab.college, lab.campus || "", lab.advisor_name,
+          ...lab.research_directions,
+          ...(lab.required_skills?.core_tech ?? []),
+          ...(lab.required_skills?.programming_and_tools ?? []),
+          ...(lab.required_skills?.nice_to_have ?? []),
+          ...(lab.achievements ?? []).slice(0, 2).map((a) => a.slice(0, 80)),
+        ].join(" ").toLowerCase();
+      const allTexts = new Map(labs.map((l) => [l.lab_id, textOf(l)]));
+      const scoped = labs.filter((l) => normalize(l.college) === selected);
+      const latestDate = labs.reduce((max, l) => (l.collected_at && l.collected_at > max ? l.collected_at : max), "2026-12-26");
+      const computed = [];
+      for (const [direction, exactTerms, adjTerms] of tracks) {
+        const univDirect = labs.filter((l) => exactTerms.some((t) => wordMatch(t, allTexts.get(l.lab_id) || ""))).length;
+        for (const campus of campuses) {
+          const here = scoped.filter((l) => l.campus === campus || (l.secondary_campuses ?? []).includes(campus));
+          if (!here.length) continue;
+          const directIds = new Set(here.filter((l) => exactTerms.some((t) => wordMatch(t, allTexts.get(l.lab_id) || ""))).map((l) => l.lab_id));
+          const adjIds = new Set(
+            here.filter((l) => !directIds.has(l.lab_id) && adjTerms.some((t) => wordMatch(t, allTexts.get(l.lab_id) || ""))).map((l) => l.lab_id),
+          );
+          const hasGap = directIds.size === 0;
+          computed.push({
+            campus,
+            direction,
+            direct_hit_count: directIds.size,
+            adjacent_hit_count: adjIds.size,
+            university_direct_hit_count: univDirect,
+            has_direct_gap: hasGap,
+            gap_status: !hasGap
+              ? "校内已有直接命中"
+              : adjIds.size
+                ? "缺本区直接命中（有邻近过渡组）"
+                : "缺本区直接命中（建议跨校区/跨院协同）",
+            collected_at: latestDate,
+            is_simulated: true,
+            college_scope: selectedCollege || "全校公开目录",
+          });
+        }
+      }
+      computed.sort(
+        (a, b) =>
+          Number(!a.has_direct_gap) - Number(!b.has_direct_gap) ||
+          a.direct_hit_count - b.direct_hit_count ||
+          b.adjacent_hit_count - a.adjacent_hit_count ||
+          (a.campus < b.campus ? -1 : a.campus > b.campus ? 1 : 0) ||
+          (a.direction < b.direction ? -1 : a.direction > b.direction ? 1 : 0),
+      );
+      campus_research_gaps = computed;
+    }
     return {
       ...counselor,
       colleges,
-      selected_college: colleges.find((name) => normalize(name) === selected) ?? "",
+      selected_college: selectedCollege,
       stale_review_items: counselor.stale_review_items ?? [],
+      prerequisite_bottlenecks,
+      campus_research_gaps,
+      governance_spec: counselor.governance_spec ?? {
+        data_mode: "public_simulated_aggregate",
+        is_simulated: true,
+        public_pages_notice: "当前公开/Pages 演示版仅展示脱敏模拟聚合数据与校内公开目录统计，不含任何真实学生个人身份信息、聊天原文或成绩明细。",
+        real_deployment_requirements: {
+          authentication: "对接苏州大学「数智学工」前须启用服务端统一身份认证（CAS / OIDC）与短期签名会话。",
+          role_and_college_isolation: "服务端按辅导员角色及所属学院/年级执行 RBAC 行级权限隔离。",
+          k_anonymity_threshold: 5,
+          small_sample_suppression: "任意统计分组样本量 k < 5 时自动抑制。",
+          prohibited_uploads: ["学生对话原文", "单科成绩明细与挂科名单", "学号/姓名/手机号/私人邮箱"],
+          consent_and_opt_in: "真实学情汇总仅在学生知情同意后按脱敏指标聚合入库。",
+          export_audit: "所有看板查询与报表导出须写入不可篡改服务端审计日志。",
+        },
+      },
       major_distribution,
       total_simulated_students,
       top_student_concerns: total_simulated_students ? counselor.top_student_concerns : [],

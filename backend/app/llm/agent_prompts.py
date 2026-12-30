@@ -9,10 +9,17 @@ class ToolCall(BaseModel):
     arguments: dict = Field(default_factory=dict)
 
 
+class CandidateProposal(BaseModel):
+    candidate_id: str = Field(max_length=64)
+    reason: str = Field(default="", max_length=120)
+    evidence_ids: list[str] = Field(default_factory=list, max_length=6)
+
+
 class PlannerPlan(BaseModel):
     action: Literal["clarify", "call_tools", "refuse", "direct_answer"]
     calls: list[ToolCall] = Field(default_factory=list, max_length=3)
     target_slot: Literal["goals", "weekly_hours", "academic_pace"] = "goals"
+    recommended_candidates: list[CandidateProposal] = Field(default_factory=list, max_length=6)
 
 
 class Synthesis(BaseModel):
@@ -46,7 +53,8 @@ PLANNER = (
     "若涉及前沿细分词、英文缩写或跨学科术语（如 3DGS、NeRF、VLA、PINN、单细胞、计算法学等），"
     "同时在 expanded_queries 中给出 1–3 个高一层级的中英文学术邻近检索词（High-Level 过渡补搜，如 3DGS -> [\"3D高斯泼溅 实时渲染\", \"三维重建 计算机视觉\"]）。\n"
     '格式 {"action":"call_tools","calls":[{"name":"工具名","arguments":{}}]}。\n'
-    "仅在目标明显模糊时输出 clarify 并指定 target_slot (goals/weekly_hours/academic_pace)，不得追问已回答或已跳过项；拒绝隐私与商业报酬请求。工具及参数如下：\n"
+    "仅在目标明显模糊时输出 clarify 并指定 target_slot (goals/weekly_hours/academic_pace)，不得追问已回答或已跳过项；拒绝隐私与商业报酬请求。"
+    "当 guide_mode=true 且提供 controlled_candidates 时，可在 recommended_candidates 中返回最多 4 个受控 candidate_id 排序与简短理由，严禁编造不在 controlled_candidates 中的 ID 或课程/导师名称。工具及参数如下：\n"
     + "\n".join(f"{k}({', '.join(t.model_fields)})" for k, (_, t) in TOOLS.items())
 )
 

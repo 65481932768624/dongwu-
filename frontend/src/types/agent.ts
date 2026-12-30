@@ -6,6 +6,102 @@ import type {
 export type AgentBackendMode = "cloud_proxy" | "cloud_api" | "local_gguf" | "direct_api" | "offline_hybrid";
 export type AgentActionType = "clarify" | "call_tools" | "direct_answer" | "refuse";
 export type CriticStatus = "passed" | "patched_locally" | "repaired_by_llm" | "fallback_evidence";
+export type GuideChipKind = "direction" | "lab" | "competition" | "course" | "policy";
+export type CandidateScope = "official_major_track" | "research_interest";
+export type ActionProposalKind =
+  | "weekly_plan"
+  | "outreach_email"
+  | "credit_checklist"
+  | "competition_ics"
+  | "compare_add"
+  | "tool_shortcut";
+
+export interface DynamicGuideChip {
+  chip_id: string;
+  label: string;
+  prompt_text: string;
+  kind: GuideChipKind;
+  reason?: string;
+  candidate_id?: string;
+  entity_id?: string;
+  evidence_ids?: string[];
+  source_url?: string;
+  collected_at?: string;
+}
+
+export interface ControlledCandidate {
+  candidate_id: string;
+  kind: GuideChipKind;
+  scope: CandidateScope;
+  scope_label: string;
+  label: string;
+  subtitle: string;
+  entity_id: string;
+  prompt_text: string;
+  source_url: string;
+  collected_at: string;
+  semester?: number | null;
+  credits?: number | null;
+  campus?: string;
+  advisor_name?: string;
+}
+
+export interface MajorCurriculumSummary {
+  total_credits_required: number;
+  course_count: number;
+  has_detailed_dag: boolean;
+  has_prerequisites: boolean;
+  current_semester: number;
+  stage_core_courses: Array<{
+    course_id: string;
+    name: string;
+    credits: number;
+    recommended_semester: number;
+    module: string;
+    prerequisites: string[];
+  }>;
+  major_core_skills: string[];
+  official_tracks: string[];
+}
+
+export interface MajorGuideResponse {
+  major_id: string;
+  major_name: string;
+  college: string;
+  grade: number;
+  duration_years: number;
+  catalog_version: string;
+  collected_at: string;
+  source_url: string;
+  plan_verified: boolean;
+  missing_plan_notice: string;
+  curriculum_summary: MajorCurriculumSummary;
+  starter_chips: DynamicGuideChip[];
+  controlled_candidates: ControlledCandidate[];
+}
+
+export interface WeeklyPlanTaskAllocation {
+  task_id: string;
+  title: string;
+  category: string;
+  minutes: number | null;
+  deliverable: string;
+  evidence_id: string;
+  locked?: boolean;
+}
+
+export interface ActionProposal {
+  proposal_id: string;
+  kind: ActionProposalKind;
+  title: string;
+  summary: string;
+  entity_ids: string[];
+  evidence_ids: string[];
+  catalog_version: string;
+  parameters: Record<string, unknown>;
+  preview: Record<string, unknown>;
+  requires_confirmation: boolean;
+}
 
 export interface SessionMemoryState {
   major_id: string;
@@ -97,6 +193,8 @@ export interface AgentTurnRequest {
   target_slot?: "goals" | "weekly_hours" | "academic_pace";
   force_skip_clarify?: boolean;
   model_name?: string;
+  completed_course_ids?: string[];
+  guide_mode?: boolean;
 }
 
 export interface AgentTurnResponse {
@@ -110,6 +208,8 @@ export interface AgentTurnResponse {
   follow_up_cards: FollowUpCard[];
   decision_tradeoffs: DecisionTradeoff[];
   grounding_audit: GroundingAudit;
+  dynamic_chips?: DynamicGuideChip[];
+  action_proposals?: ActionProposal[];
   top_three_actions: string[];
   follow_up_questions: string[];
   understood_signals: string[];
