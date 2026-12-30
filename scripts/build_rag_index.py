@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 from backend.app.core.guardrail import Guardrail
 from backend.app.catalog_privacy import catalog_privacy_issues
 from backend.app.data_loader import DataLoader as IndexSource
-from backend.app.data.rag_store import BGE, DIM, HEADER, MAGIC, PROJECTION
+from backend.app.data.rag_store import BUILD_RULES, content_hash, doc_identity, manifest_id, BGE, DIM, HEADER, MAGIC, PROJECTION
 from backend.app.engines.advisor import policy_index
 from backend.app.engines.rag.hybrid_index import FOCUS, STOP, local_encoder, project, terms
 
@@ -48,22 +48,84 @@ def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
 
 
+def contextual_text(kind, r, title):
+    """Build a Contextual Header + full-field searchable text without 110-char truncation."""
+    if kind == "lab":
+        skills = r.get("required_skills") or {}
+        skill_parts = [
+            *skills.get("core_tech", []),
+            *skills.get("programming_and_tools", []),
+            *skills.get("nice_to_have", []),
+        ]
+        achievements = [a[:80] for a in (r.get("achievements") or [])[:2] if isinstance(a, str)]
+        header = " ".join(p for p in (r.get("college", ""), r.get("campus", ""), r.get("advisor_name", "")) if p)
+        parts = [header, *r.get("research_directions", []), *skill_parts, *achievements]
+        return " ".join(p for p in parts if p)
+    if kind == "outlet":
+        parts = [
+            r.get("category", ""), r.get("industry_sector", ""), r.get("degree_preference", ""),
+            *r.get("must_have_skills", []), *r.get("bonus_skills", [])[:4],
+        ]
+        return " ".join(p for p in parts if p)
+    if kind == "company":
+        parts = [
+            r.get("short_name", ""), r.get("city", ""), r.get("industry_sector", ""),
+            *r.get("typical_intern_roles", []),
+        ]
+        return " ".join(p for p in parts if p)
+    if kind == "grad":
+        parts = [
+            r.get("college", ""), r.get("degree_type", ""), r.get("math_level", ""),
+            *r.get("preliminary_subjects", []), *r.get("research_directions", [])[:4],
+        ]
+        return " ".join(p for p in parts if p)
+    if kind == "competition":
+        parts = [
+            r.get("tier", ""), r.get("hard_tech_track", ""),
+            *r.get("aliases", []), *r.get("required_skills", []),
+        ]
+        return " ".join(p for p in parts if p)
+    if kind == "major":
+        parts = [
+            r.get("college", ""), *r.get("major_core_skills", []),
+            *r.get("recommended_career_keywords", [])[:6],
+        ]
+        return " ".join(p for p in parts if p)
+    if kind == "policy":
+        parts = [*r.get("aliases", []), str(r.get("summary", ""))[:260]]
+        return " ".join(p for p in parts if p)
+    if kind == "calendar":
+        parts = [
+            r.get("category", ""), r.get("period_label", ""), r.get("urgency", ""),
+            str(r.get("action_summary", ""))[:120],
+        ]
+        return " ".join(p for p in parts if p)
+    if kind == "direction":
+        parts = [
+            r.get("domain_group", ""), r.get("tagline", ""),
+            *r.get("recommended_skills", []), *r.get("languages_and_tools", [])[:6],
+        ]
+        return " ".join(p for p in parts if p)
+    parts = [r.get("subtitle", ""), *r.get("covered_major_examples", [])[:8]]
+    return " ".join(p for p in parts if p)
+
+
 def documents(data):
     privacy = Guardrail()
     groups = (
-        ("lab", data.labs, "lab_id", "lab_name", "advisor_name research_directions"),
-        ("outlet", data.outlets, "outlet_id", "title", "category must_have_skills"),
-        ("company", data.yrd_companies, "company_id", "company_name", "short_name city industry_sector typical_intern_roles"),
-        ("grad", data.policies.graduate_programs["programs"], "program_id", "program_name", "college math_level preliminary_subjects"),
-        ("competition", data.competitions, "comp_id", "name", "aliases hard_tech_track required_skills"),
-        ("major", data.majors.values(), "major_id", "major_name", "college major_core_skills"),
-        ("policy", policy_index(data.policies), "", "title", "aliases summary"),
-        ("calendar", data.policies.campus_calendar["events"], "event_id", "title", "category period_label"),
-        ("direction", data.directions.directions, "direction_id", "name", "recommended_skills tagline"),
-        ("playbook", data.career_playbooks["playbooks"], "playbook_id", "title", "subtitle covered_major_examples"),
+        ("lab", data.labs, "lab_id", "lab_name"),
+        ("outlet", data.outlets, "outlet_id", "title"),
+        ("company", data.yrd_companies, "company_id", "company_name"),
+        ("grad", data.policies.graduate_programs["programs"], "program_id", "program_name"),
+        ("competition", data.competitions, "comp_id", "name"),
+        ("major", data.majors.values(), "major_id", "major_name"),
+        ("policy", policy_index(data.policies), "", "title"),
+        ("calendar", data.policies.campus_calendar["events"], "event_id", "title"),
+        ("direction", data.directions.directions, "direction_id", "name"),
+        ("playbook", data.career_playbooks["playbooks"], "playbook_id", "title"),
     )
     major_ids = {r.major_name: i for i, r in enumerate(data.majors_catalog.majors)}
-    for kind, rows, id_key, name, fields in groups:
+    for kind, rows, id_key, name in groups:
         for n, item in enumerate(rows):
             r = item if isinstance(item, dict) else item.model_dump()
             title = r[name]
@@ -71,10 +133,7 @@ def documents(data):
             # Preserve the statutory context when detached table cells become standalone titles.
             if aid and "元/年" in title and not privacy.filter_text(title, free_text=False, preserve_scholarship=True)[1]:
                 title = ("助学贷款 · " if "贴息" in title else "奖助学金 · ") + title
-            detail = " ".join(" ".join(v) if isinstance(v, list) else str(v)
-                              for v in (r.get(k, "") for k in fields.split()))[:110]
-            if kind == "lab":
-                detail += " " + " ".join(r["required_skills"]["core_tech"][:4])
+            detail = contextual_text(kind, r, title)
             if not privacy.filter_text(detail, free_text=False, preserve_scholarship=kind == "policy",
                                        statutory_cell=aid, audit=False)[1]:
                 raise ValueError(f"Unsafe RAG detail ({kind}, row {n})")
@@ -91,25 +150,56 @@ def documents(data):
             tags = [major_ids[m] for m in r.get("related_majors", r.get("suited_majors", [])) if m in major_ids]
             if tags:
                 doc["major_tags"] = tags
-            yield doc, f"{title} {detail}".lower()
+            groups = []
+            if kind == "lab":
+                skills = r["required_skills"]
+                groups = [r["research_directions"], skills.get("core_tech", []),
+                          skills.get("programming_and_tools", []), r.get("achievements", [])[:2]]
+            yield doc, f"{title} {detail}".lower(), [" ".join(g).lower() for g in groups]
 
 
-def inverted(texts, docs, index_id):
+MAX_LAB_TOKENS = 46
+MAX_DOC_TOKENS = 30
+
+
+def inverted(texts, docs, fields):
     try:
         import jieba
         jieba.setLogLevel(logging.ERROR)
         segment = lambda text: jieba.cut(text, HMM=False)
     except (ImportError, OSError):
         segment = terms
-    corpus, counts = [], Counter()
-    for text, doc in zip(texts, docs):
-        words = [w for w in segment(text) if 2 <= len(w) <= 18 and w.isalnum() and w not in STOP]
-        tokens = list(dict.fromkeys([*words[:12], *list(terms(doc["title"]))[:9],
-                                     *(w for w in FOCUS if w in text)]))
-        corpus.append(tokens)
-        counts.update(tokens)
-    corpus = [[w for w in row if counts[w] <= len(docs)*.35 and
-               (counts[w] > 1 or w.isascii() or w in d["title"])] for row, d in zip(corpus, docs)]
+
+    def words(text):
+        return [w for w in segment(text) if 2 <= len(w) <= 18 and w.isalnum() and w not in STOP]
+
+    # Count document frequency before any cap. Never charge the quota for discarded terms.
+    rows, counts = [], Counter()
+    for text, doc, groups in zip(texts, docs, fields):
+        advisor = (doc.get("advisor_name") or "").strip().lower()
+        anchors = ([advisor] if len(advisor) >= 2 else []) + [w for w in FOCUS if w in text]
+        tech = [w for w in terms(text) if w.isascii() and len(w) <= 24]
+        buckets = [anchors, tech, words(doc["title"].lower()), *map(words, groups), words(text)]
+        counts.update(set(w for group in buckets for w in group))
+        rows.append(buckets)
+
+    corpus = []
+    for buckets in rows:
+        lab = len(buckets) > 4
+        quotas = [6, 10, 5, 12, 6, 5, 2] if lab else [4, 8, 8]
+        limit = MAX_LAB_TOKENS if lab else MAX_DOC_TOKENS
+        selected = {}
+        for group, quota in zip(buckets, [*quotas, limit]):
+            for term in group:
+                if not quota or len(selected) == limit:
+                    break
+                if term in selected or counts[term] > len(docs) * .35:
+                    continue
+                if counts[term] < 2 and not (term.isascii() or term in buckets[0] or term in buckets[2]):
+                    continue
+                selected[term] = None
+                quota -= 1
+        corpus.append(list(selected))
     try:
         import bm25s
         bm = bm25s.BM25(method="lucene", k1=1.5, b=.75)
@@ -122,10 +212,10 @@ def inverted(texts, docs, index_id):
             for word in row:
                 postings[word].append(i)
     # One IDF per document frequency, shared across the entire vocabulary.
-    return compact(dict(index_id=index_id, doc_len=[max(1, len(row)) for row in corpus],
+    return dict(doc_len=[max(1, len(row)) for row in corpus],
                         idf=[round(math.log((len(docs)+1)/(df+.5)), 5)
                              for df in range(1+max(map(len, postings.values())))],
-                        postings=dict(sorted(postings.items()))))
+                        postings=dict(sorted(postings.items(), key=lambda pair: (int(pair[0]) if re.fullmatch(r"[1-9][0-9]{0,8}", pair[0]) else 10**9, pair[0]))))
 
 
 def vectors(texts, model_dir):
@@ -157,9 +247,8 @@ def main():
     digest = hashlib.sha256()
     for p in inputs:
         digest.update(p.read_bytes())
-    index_id = digest.hexdigest()[:16]
     data = IndexSource(DATA).reload(strict=True)
-    docs, texts = zip(*documents(data))
+    docs, texts, fields = zip(*documents(data))
     for i, d in enumerate(docs):
         d["doc_id"] = i
     counts = Counter(d["doc_type"] for d in docs)
@@ -170,10 +259,17 @@ def main():
     if issues:
         raise ValueError("Private data in RAG corpus")
     mode, blob = vectors(texts, options.model_dir)
-    sparse = inverted(texts, docs, index_id)
-    metadata = dict(index_id=index_id, vector_mode=mode, dim=DIM, count=len(docs), counts=counts,
-                    docs=docs, concept_synonyms=synonyms, focus=FOCUS,
-                    vector_sha256=hashlib.sha256(index_id.encode() + blob).hexdigest())
+    payload = inverted(texts, docs, fields)
+    metadata = dict(rules=BUILD_RULES, source_sha256=digest.hexdigest(), identity_sha256=content_hash(doc_identity(docs)),
+                    meta_sha256=content_hash([docs,FOCUS,synonyms,mode]),
+                    sparse_sha256=content_hash(payload), vector_sha256=hashlib.sha256(blob).hexdigest(),
+                    vector_mode=mode, dim=DIM, count=len(docs), counts=counts,
+                    docs=docs, concept_synonyms=synonyms, focus=FOCUS)
+    metadata["vector_digest"] = metadata["vector_sha256"]
+    metadata["index_id"] = manifest_id(metadata)
+    sparse = compact(dict(index_id=metadata["index_id"], **payload))
+    if len(gzip.compress(sparse)) >= 200_000:
+        raise ValueError(f"BM25 gzip over budget: {len(gzip.compress(sparse))}")
     validate_public_index(metadata, json.loads(sparse))
     meta = compact(metadata)
     OUT.mkdir(exist_ok=True)

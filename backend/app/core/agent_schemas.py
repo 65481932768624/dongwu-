@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import Annotated, Any, Literal, Optional
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints, field_validator
 from .catalog_schemas import (
     ActionRoadmapItem, CareerPlaybookItem, ChatMessage, CitedSource,
     CompetitionItem, DirectionItem, GoalType, GraduateProgramItem,
@@ -25,6 +25,31 @@ class SessionMemoryState(BaseModel):
     active_topic: str = ""
     active_goals: list[str] = Field(default_factory=list)
     active_interests: list[str] = Field(default_factory=list)
+    active_query_terms: list[str] = Field(default_factory=list, max_length=12)
+    active_campus: str = ""
+    excluded_terms: list[str] = Field(default_factory=list, max_length=12)
+    open_to_cross_majors: bool | None = None
+    top_k: int | None = Field(default=None, ge=1, le=5)
+
+    @field_validator("active_query_terms", "excluded_terms", "active_interests", "known_skills", mode="before")
+    @classmethod
+    def bounded_terms(cls, value, info):
+        import re
+        from unicodedata import normalize
+        limit = {"known_skills": 24, "active_interests": 16}.get(info.field_name, 12)
+        clean = {}
+        for raw in value if isinstance(value, list) else ():
+            if isinstance(raw, str):
+                term = " ".join(normalize("NFKC", raw).split())
+                if re.fullmatch(r"[\u3400-\u9fffA-Za-z0-9 .+#/_-]{1,48}", term):
+                    clean.setdefault(term.lower(), term)
+        return list(clean.values())[-limit:]
+
+    @field_validator("active_campus")
+    @classmethod
+    def campus_name(cls, value):
+        return value.strip() if value.strip() in ("未来校区", "天赐庄校区", "独墅湖校区", "阳澄湖校区") else ""
+
     last_shown_entities: list[dict] = Field(default_factory=list, max_length=8)
     weekly_hours_num: int | None = Field(default=None, strict=True, ge=1, le=84)
     asked_slots: list[str] = Field(default_factory=list, max_length=3)
@@ -58,7 +83,7 @@ class DecisionTradeoff(BaseModel):
 
 class ToolTraceStep(BaseModel):
     step_index: int = Field(ge=1)
-    stage: Literal["guardrail_in", "planner", "tool_exec", "hybrid_rerank", "synthesizer", "critic"]
+    stage: Literal["guardrail_in", "planner", "tool_exec", "hop2_expand", "hybrid_rerank", "synthesizer", "critic"]
     tool_name: str = Field(default="", max_length=64)
     summary: str = Field(max_length=240)
     arguments_preview: dict[str, Any] = Field(default_factory=dict)
@@ -100,6 +125,12 @@ class AgentTurnRequest(BaseModel):
     model_name: Optional[str] = Field(default=None, max_length=120)
 
 
+class AgentLabItem(LabItem):
+    retrieval_hop: Literal[1, 2] = 1
+    matched_field: str = ""
+    matched_excerpt: str = ""
+
+
 class AgentTurnResponse(BaseModel):
     action_taken: AgentActionType
     reply: str
@@ -119,7 +150,7 @@ class AgentTurnResponse(BaseModel):
     cited_sources: list[CitedSource] = Field(default_factory=list)
     recommended_directions: list[DirectionItem] = Field(default_factory=list)
     recommended_outlets: list[OutletItem] = Field(default_factory=list)
-    recommended_labs: list[LabItem] = Field(default_factory=list)
+    recommended_labs: list[AgentLabItem] = Field(default_factory=list)
     recommended_competitions: list[CompetitionItem] = Field(default_factory=list)
     matched_companies: list[YrdCompanyItem] = Field(default_factory=list)
     matched_graduate_programs: list[GraduateProgramItem] = Field(default_factory=list)

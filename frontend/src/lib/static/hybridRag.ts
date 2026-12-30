@@ -1,8 +1,7 @@
-import { categories, countFor, focus, topics } from "./turnContext";
-import MiniSearch from "minisearch";
+import { positiveText, categories, countFor, extractCampus, extractQueryTerms, focus, interests, topics } from "./turnContext";
 import type { AgentTurnResponse, PolicyCard, SessionMemoryState } from "@/types/api";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
-import { expandQuery, grams, project, tokenize } from "../core/conceptSynonyms";
+import { labSubjects, literalHit, approvedBridges, DEFAULT_FOCUS, expandQuery, grams, project, skillMatches } from "../core/conceptSynonyms";
 import type { EvidenceItem } from "../core/groundingCritic";
 import { statedMajor, understandQuery } from "../staticIntent";
 import { loadCompanies, loadCompetitions, loadGraduatePrograms, loadLabs, loadMajorPlan, loadOutlets, loadPlaybooks, loadPolicies } from "./chunks";
@@ -14,8 +13,21 @@ export const toolKinds = {
   lookup_policy_clauses: "policy", check_gpa_and_calendar: "calendar",
 } as const;
 export type ToolName = keyof typeof toolKinds;
+export const TOOL_ANNOTATIONS: Record<ToolName, {
+  title: string; description: string;
+  readOnlyHint: boolean; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean;
+}> = {
+  query_major_plan: { title: "查询培养方案与转专业课程折抵", description: "查询苏大 143 个本科专业培养方案、分学期课程、毕业学分与转专业课程对照。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  search_labs_hybrid: { title: "检索苏大科研课题组", description: "按研究方向、导师姓名、学院、校区及已有技能软匹配检索苏大 1,105 个公开课题组，支持两跳邻近扩展。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  search_outlets_hybrid: { title: "检索就业岗位与能力画像", description: "按专业、AI 风险、学历偏好与面试轮次检索 306 个无薪资合规岗位画像。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  search_companies_hybrid: { title: "检索长三角实习企业", description: "按城市、行业与专业适配度检索 235+ 长三角公开校招/实习企业。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  search_competitions_hybrid: { title: "检索分级学科竞赛与 84 白名单", description: "按 T0–T3 分级、硬核赛道及 84 项白名单检索 175 项学科竞赛及时间窗。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  search_grad_programs: { title: "检索苏大研招专业目录", description: "按学院、学硕/专硕、是否统考 408 及数学级别检索苏大 29 院研招目录。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  lookup_policy_clauses: { title: "查询校内学业与奖助政策条款", description: "检索保研推免、考研、考公选调、奖助学金、征兵入伍与创新创业公开政策条款。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  check_gpa_and_calendar: { title: "查询学业红线日历与学分绩点规则", description: "按年级、月份与紧急度查询苏大校历红线节点、毕业学分规则及分学科求职攻略。", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+};
 export interface ToolArgs {
-  query?: string; top_k?: number; major_id?: string; major_query?: string; target_transfer_major_id?: string; current_semester?: number;
+  query?: string; expanded_queries?: string[]; top_k?: number; major_id?: string; major_query?: string; target_transfer_major_id?: string; current_semester?: number;
   college?: string; campus?: string; known_skills?: string[]; excluded_keywords?: string[]; open_to_cross_majors?: boolean;
   degree_preference?: string; suzhou_ecosystem_fit?: string; exclude_high_ai_risk?: boolean; exclude_heavy_coding?: boolean;
   exclude_hardware?: boolean; interview_prep?: boolean; city?: string; industry_sector?: string; tier?: string;
@@ -46,7 +58,7 @@ export function validateCall(value: unknown, data: AdvisorCatalog): ToolCall | u
   const search = !["major","calendar"].includes(toolKinds[name]);
   for (const [key,v] of Object.entries(call.arguments)) {
     if (v === undefined) continue;
-    if (key !== "major_id" && !(search && ["query","top_k"].includes(key)) && !fields[name].includes(key)) return;
+    if (key !== "major_id" && !(search && ["query","expanded_queries","top_k"].includes(key)) && !fields[name].includes(key)) return;
     if (key === "top_k") {
       if (!Number.isSafeInteger(v)) return;
       args[key] = Math.max(1,Math.min(toolKinds[name] === "policy" ? 4 : 5, v));
@@ -56,6 +68,9 @@ export function validateCall(value: unknown, data: AdvisorCatalog): ToolCall | u
     } else if (booleans.has(key)) {
       if (typeof v !== "boolean") return;
       args[key] = v;
+    } else if (key === "expanded_queries") {
+      if (!Array.isArray(v) || v.length > 3 || !v.every(x => typeof x === "string" && x.trim() && x.length <= 1200)) return;
+      args[key] = v.map(x => x.trim());
     } else if (["known_skills","excluded_keywords","policy_tabs"].includes(key)) {
       if (!Array.isArray(v) || v.length > 24 || !v.every(x => typeof x === "string" && x.trim() && x.length <= 1200)) return;
       args[key] = v.map(x => x.trim());
@@ -73,69 +88,123 @@ export function validateCall(value: unknown, data: AdvisorCatalog): ToolCall | u
   return { name, arguments:args };
 }
 
-type Row = { id: string; title: string; snippet: string; item: {
-  source_url: string; collected_at?: string; confidence_status: string; advisor_name?: string; public_email?: string;
-} };
-const cache = new WeakMap<RagAssets, Map<string, MiniSearch>>();
+type Lab = Awaited<ReturnType<typeof loadLabs>>[number];
+type Hit = [string,string];
+function labFields(r: Lab): Hit[] {
+  const values: Hit[] = [["lab_name",r.lab_name],["advisor_name",r.advisor_name]];
+  for (const field of ["research_directions","achievements"] as const)
+    for (const value of r[field] ?? []) values.push([field,value]);
+  for (const [key,items] of Object.entries(r.required_skills))
+    if (Array.isArray(items)) for (const value of items) values.push(["required_skills."+key,value]);
+  return values;
+}
 
-function rank<T extends Row>(rows: T[], kind: string, input: string, assets: RagAssets, count: number, embedding?: number[]) {
+type Row = { fields?: Hit[]; id: string; title: string; snippet: string; searchText?: string; skillText?: string; item: {
+  source_url: string; collected_at?: string; confidence_status: string; advisor_name?: string; advisor_title?: string; public_email?: string;
+} };
+export { skillMatches };
+
+function byId(a: Row, b: Row) {
+  return a.id < b.id ? -1 : a.id === b.id ? 0 : 1;
+}
+
+function rank<T extends Row>(
+  rows: T[], kind: string, input: string, assets: RagAssets, count: number,
+  embedding?: number[], boosts?: Map<string, number>,
+) {
   if (!rows.length) return [];
   if (!input.trim()) return [];
-  const { query, direct, extra } = expandQuery(input, assets.focus, assets.concept_synonyms);
+  const activeFocus = Object.keys(assets.focus).length ? assets.focus : DEFAULT_FOCUS;
+  const { query, direct, extra } = expandQuery(input, activeFocus, assets.concept_synonyms);
   const expanded = [query, ...extra].join(" ");
-  const vector = assets.vector_mode === "deterministic_concept_512" ? project(expanded, assets.focus) : embedding;
+  const vector = assets.vector_mode === "deterministic_concept_512" ? project(expanded, activeFocus) : embedding;
   const docs = assets.docs.filter(d => d.doc_type === kind);
   const ids = new Map(docs.map(d => [d.entity_id, d.doc_id]));
-  const searches = cache.get(assets) ?? new Map<string, MiniSearch>();
-  cache.set(assets, searches);
-  let engine = searches.get(kind);
-  const indexed = docs.length && assets.words.length === assets.docs.length;
-  if (!engine || !indexed) {
-    engine = new MiniSearch({ fields: ["title", "words"], tokenize: (s, field) => field === "words" ? s.split(" ") : tokenize(s) });
-    engine.addAll(indexed ? docs.map(d => ({ id: d.entity_id, title: d.title, words: assets.words[d.doc_id].join(" ") }))
-      : rows.map(r => ({ id: r.id, title: r.title, words: tokenize(r.snippet).join(" ") })));
-    if (indexed) searches.set(kind, engine);
-  }
-  const bm = new Map(engine.search(expanded, { boost: { title: 2 } }).map(r => [r.id, r.score]));
   const tokens = Array.from(new Set([...grams(query), ...direct]));
-  const scores = rows.map(row => {
+  const keywords = [...tokens,...tokens,...tokens,...Array.from(new Set(grams(extra.join(" "))))];
+  if (!keywords.length && kind === "lab") keywords.push(query);
+  if (!keywords.length) return [];
+  const bm = new Map<number,number>();
+  const index = assets.sparse;
+  const live = new Map<string,number>();
+  if (index) {
+    const avg = index.doc_len.reduce((sum,n)=>sum+n,0)/index.doc_len.length;
+    for (const token of keywords) {
+      const posting = Object.hasOwn(index.postings,token) ? index.postings[token] : [];
+      for (const i of posting) {
+        const weight = index.idf[posting.length] / (1 + 1.5*(.25 + .75*index.doc_len[i]/avg));
+        bm.set(i,(bm.get(i) || 0)+weight);
+      }
+    }
+  } else {
+    const corpus = rows.map(r => new Set(grams(r.title+" "+(r.searchText ?? r.snippet))));
+    const df = new Map<string,number>();
+    for (const words of corpus) for (const word of Array.from(words)) df.set(word,(df.get(word) || 0)+1);
+    const avg = Math.max(1,corpus.reduce((s,w)=>s+w.size,0)/rows.length);
+    corpus.forEach((words,i) => {
+      const penalty = 1 + 1.5*(.25 + .75*words.size/avg);
+      live.set(rows[i].id,keywords.reduce((s,w)=>words.has(w) ?
+        s+Math.log((rows.length+1)/(df.get(w)!+.5))/penalty : s,0));
+    });
+  }
+  const scores: Array<{ row: T; dense: number; structural: number; bm: number; score: number; literal: number }> = [];
+  for (const row of rows) {
+    const title = row.title.toLowerCase(), body = (row.searchText ?? row.snippet).toLowerCase();
     const i = ids.get(row.id);
     let dense = 0;
     if (i !== undefined && assets.vectors && assets.scales && vector?.length === 512) {
       const at = 16 + i * 516;
       for (let d=0; d<512; d++) dense += assets.vectors[at + 4 + d] * vector[d];
-      dense *= assets.scales.getFloat32(at, true);
+      dense = Math.round(dense * assets.scales.getFloat32(at, true) * 1e5)/1e5;
     }
-    const title = row.title.toLowerCase(), body = row.snippet.toLowerCase();
-    function match(words: string[], a: number, b: number) {
-      return words.reduce((s, w) => s + a*Number(title.includes(w)) + b*Number(body.includes(w)), 0);
-    }
-    const structural = match(direct,12,5) + match(tokens,2,1) + match(extra,.4,.2) + (query.includes(title) ? 25 : 0);
-    const lexical = bm.get(row.id) || 0;
+    const match = (words: string[], a: number, b: number) =>
+      words.reduce((s, w) => s + a*Number(title.includes(w)) + b*Number(body.includes(w)), 0);
+    const advisor = (row.item.advisor_name || "").toLowerCase();
+    const advisorHit = Boolean(advisor.length >= 2 && query.includes(advisor));
+    const structural = match(direct,12,5) + match(tokens,2,1) + match(extra,.4,.2)
+      + (query.includes(title) ? 25 : 0) + (advisorHit ? 25 : 0);
+    const lexical = (index ? bm.get(i!) : live.get(row.id)) || 0;
     if (assets.vector_mode !== "bge_small_zh_v1.5" && !structural && !lexical) dense = 0;
-    return { row, dense, structural, bm: lexical, score: 0,
-      literal: Number(query.includes(title) || direct.some(w => title.includes(w))) };
-  });
+    scores.push({ row, dense, structural, bm: lexical, score: 0,
+      literal: Number(query.includes(title) || advisorHit || direct.some(w => title.includes(w))) });
+  }
   for (const key of ["bm", "dense", "structural"] as const) {
-    [...scores].sort((a,b) => b[key]-a[key]).forEach((r,i) => {
+    [...scores].sort((a,b) => Math.round(b[key]*1e8)-Math.round(a[key]*1e8) || byId(a.row,b.row)).forEach((r,i) => {
       if (r[key] > 1e-6) r.score += (key === "structural" ? .8 : 1) / (60 + i + 1);
     });
   }
-  return scores.filter(r => r.score > 0).sort((a,b) => b.literal-a.literal || b.score-a.score || b.structural-a.structural).slice(0, count);
+  if (boosts?.size) {
+    for (const r of scores) {
+      const boost = boosts.get(r.row.id) || 0;
+      if (r.score > 0 && boost > 0) r.score += boost;
+    }
+  }
+  return scores.filter(r => r.score > 0).sort((a,b) => b.literal-a.literal || Math.round(b.score*1e12)-Math.round(a.score*1e12) || Math.round(b.structural*1e8)-Math.round(a.structural*1e8) || byId(a.row,b.row)).slice(0, count);
 }
 
 export function fallbackCalls(msg: string, m: SessionMemoryState, catalog: AdvisorCatalog, relation="follow_up") {
   const calls: ToolCall[] = [];
   const signals = understandQuery(msg, catalog, m.major_id, m.excluded_preferences);
   const current = categories(msg);
+  const curTerms = extractQueryTerms(msg);
   const continued = !current.length && ["refinement","follow_up"].includes(relation);
-  const kinds = continued ? categories(m.active_topic || "") : current;
+  const inheritTerms = ["refinement","follow_up"].includes(relation) && (!current.length || !curTerms.length);
+  let kinds = continued ? categories(m.active_topic || "") : current;
+  if (!kinds.length && continued && m.last_shown_entities?.length) {
+    const firstType = m.last_shown_entities[0].entity_type;
+    if (Object.hasOwn(topics, firstType)) kinds = [firstType];
+  }
   const goals = m.active_goals?.length ? m.active_goals : !kinds.length && !m.active_topic ? m.goals : [];
+  const inherited = inheritTerms ? Array.from(new Set([...(m.active_query_terms ?? []), ...(m.active_interests ?? [])])) : [];
   const add = (name: ToolName, args: ToolArgs = {}) => {
     const kind = toolKinds[name];
-    const query = Array.from(new Set([kinds.length > 1 ? focus(msg,kind) : msg,
-      ...(continued ? m.active_interests ?? [] : [])])).join(" ").slice(0,1200);
-    const count = countFor(msg,topics[kind]);
+    let query = Array.from(new Set([kinds.length > 1 ? focus(msg,kind) : msg, ...inherited])).join(" ").slice(0,1200);
+    if (kind === "lab" && relation !== "reference") {
+      const terms = m.active_query_terms?.length ? m.active_query_terms : inheritTerms ? m.active_interests : [];
+      if (terms?.length && kinds.length <= 1 && !/研究方向|老师|学院|对比|比较/.test(msg)) query = terms.join(" ");
+      else if (relation === "correction") query = positiveText(query);
+    }
+    const count = countFor(msg,topics[kind]) ?? (kind==="lab" ? m.top_k : undefined);
     calls.push({name, arguments:{major_id:m.major_id, ...(!["major","calendar"].includes(kind) ?
       {query,...(count ? {top_k:count} : {})} : {}), ...args}});
   };
@@ -155,10 +224,12 @@ export function fallbackCalls(msg: string, m: SessionMemoryState, catalog: Advis
   if (kinds.includes("calendar"))
     add("check_gpa_and_calendar", { topic: msg, grade: m.grade ?? undefined, month: Number(msg.match(/(1[0-2]|[1-9])月/)?.[1]) || undefined,
       include_playbook: msg.includes("求职"), urgency: msg.includes("红线") ? "红线必办" : "" });
-  const tech = kinds.includes("lab") || !kinds.length && /深度学习|agent|智能体|神经网络|大模型|机器学习/i.test(msg);
+  const tech = kinds.includes("lab") || (!kinds.length && (interests.test(msg) || curTerms.length > 0));
   const general = !calls.length, prefs = m.excluded_preferences.join(" ");
-  if (tech || general && (goals.includes("research_lab") || !goals.length && !kinds.length))
-    add("search_labs_hybrid", { known_skills: m.known_skills, open_to_cross_majors: msg.includes("跨专业") ? true : undefined });
+  if (tech || general && (goals.includes("research_lab") || !goals.length && !kinds.length)) {
+    add("search_labs_hybrid", { campus:m.active_campus, known_skills:m.known_skills,
+      excluded_keywords:m.excluded_terms, open_to_cross_majors:m.open_to_cross_majors ?? undefined });
+  }
   if (general && goals.includes("postgrad_exam")) add("search_grad_programs");
   if (kinds.includes("outlet") || general && (goals.includes("direct_employment") || !kinds.length && !goals.length))
     add("search_outlets_hybrid", { exclude_heavy_coding: /代码|编程|no_heavy_coding/.test(prefs), exclude_hardware: /硬件|no_hardware/.test(prefs),
@@ -173,33 +244,92 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
   const validated = validateCall(call, data);
   if (!validated) throw new TypeError("无效的检索参数");
   const start = performance.now(), kind = toolKinds[call.name], a = validated.arguments;
-  const query = a.query || a.topic || "";
+  let query = a.query || a.topic || "";
+  let named = false;
   const major = a.major_query ? statedMajor(a.major_query, data, true)
     : data.majors_catalog.majors.find(r => r.major_id === a.major_id);
   const fields: Partial<AgentTurnResponse> = {};
   const evidence: EvidenceItem[] = [];
   const items: unknown[] = [];
-  function emit(r: Row, type: string = kind) {
+  const hop2 = { queries: [] as string[], added: 0, latency_ms: 0 };
+  function emit(r: Row, type: string = kind, match_level: NonNullable<EvidenceItem["match_level"]> = "exact") {
     const v = r.item;
     evidence.push({ eid: "", entity_type: type, entity_id: r.id, title: r.title, snippet: r.snippet.slice(0,240),
       source_url: v.source_url, confidence_status: v.confidence_status, collected_at: v.collected_at || "",
-      advisor_name: v.advisor_name, public_email: v.public_email });
+      advisor_name: v.advisor_name, advisor_title: v.advisor_title, public_email: v.public_email, match_level });
     items.push(v);
   }
-  function select<T extends Row>(rows: T[]) {
+  function select<T extends Row>(rows: T[], boosts?: Map<string, number>) {
     const count = Math.max(1, Math.min(kind === "policy" ? 4 : 5, Math.trunc(a.top_k || 3)));
     const structured = Object.entries(a).some(([k,v]) => {
       if (k === "major_id") return !!major && kind !== "policy" && kind !== "calendar";
-      if (["query","topic","top_k","include_playbook"].includes(k)) return false;
+      if (["query","expanded_queries","topic","top_k","include_playbook","known_skills"].includes(k)) return false;
       if (k === "open_to_cross_majors" || k === "uses_408") return typeof v === "boolean";
       return Array.isArray(v) ? v.length > 0 : !!v;
     });
-    const matches = !query && structured ? rows.slice(0,count).map(row => ({row, score:1/61}))
-      : rank(rows, kind, query, assets, count, embedding);
-    return matches.map(({row, score}) => {
-      emit(row);
-      return kind === "lab" ? { ...row.item, match_score: Math.min(100, Math.round(score*2200)), match_reason: row.snippet } : row.item;
-    }) as Array<T["item"]>;
+    const out: Array<T["item"]> = [];
+    const allRows = rows;
+    const subjects = kind === "lab" && !named ? labSubjects(query) : [];
+    const exact = new Map<string,Hit>();
+    if (kind === "lab") {
+      for (const row of rows) {
+        const hit: Hit | undefined = query.includes(row.title) ? ["lab_name",row.title] : named ? ["advisor_name",row.item.advisor_name!] : literalHit(row.fields ?? [],subjects);
+        if (hit) exact.set(row.id,hit);
+      }
+      if (named || subjects.length) rows = rows.filter(row=>exact.has(row.id));
+      else if (structured) query = "";
+      else return out;
+    }
+
+    const seen = new Set<string>();
+    const pushHit = (row: T, score: number, hop: 1 | 2, related?: Hit) => {
+      seen.add(row.id);
+      const level = kind === "lab" ? exact.has(row.id) ? "exact" : related ? "adjacent" : "filter_only"
+        : hop===2 ? "adjacent" : query.trim() ? "exact" : "filter_only";
+      emit(row,kind,level);
+      const e = evidence[evidence.length-1];
+      const filter = kind === "lab" && (["campus","college","open_to_cross_majors"] as const).find(k=>a[k]!=null && a[k]!=="");
+      const [field,value] = exact.get(row.id) ?? related ??
+        (filter ? [filter,String((row.item as Lab)[filter])] : ["title",row.title]);
+      const proof = {retrieval_hop:hop, matched_field:field, matched_excerpt:value.slice(0,160)};
+      Object.assign(e,proof);
+      if (kind === "lab") {
+        const matched_skills = (a.known_skills ?? []).filter(w => skillMatches(w,row.skillText ?? ""));
+        out.push({ ...row.item, ...proof, match_score: Math.min(100, Math.round(score*2200)), match_reason: row.snippet,
+          matched_skills, match_mode: level } as T["item"]);
+      } else out.push(row.item);
+    };
+    let matches: Array<{ row: T; score: number }>;
+    if (!query.trim() && structured) {
+      const ordered = [...rows].sort((x,y)=>(boosts?.get(y.id) || 0)-(boosts?.get(x.id) || 0) || byId(x,y));
+      matches = ordered.slice(0, count).map(row => ({ row, score: 1/61 + (boosts?.get(row.id) || 0) }));
+    } else {
+      matches = rank(rows, kind, query, assets, count, embedding, boosts);
+    }
+    for (const { row, score } of matches) pushHit(row, score, 1);
+
+    if (!named && query.trim() && out.length < count && !["major","calendar"].includes(kind)) {
+      const queries = approvedBridges(query,a.expanded_queries,a.excluded_keywords,assets.concept_synonyms);
+      const start2 = performance.now();
+      for (const eq of queries) {
+        if (out.length >= count) break;
+        const remaining = allRows.filter(r=>!seen.has(r.id));
+        if (!remaining.length) break;
+        hop2.queries.push(eq);
+        const hits = new Map<string,Hit>();
+        const related = kind !== "lab" ? remaining : remaining.filter(r=>{
+          const hit = literalHit(r.fields ?? [],eq.split(/\s+/));
+          if (hit) hits.set(r.id, hit);
+          return Boolean(hit);
+        });
+        for (const { row,score } of rank(related,kind,eq,assets,count-out.length,undefined,boosts)) {
+          pushHit(row,score,2,hits.get(row.id));
+          hop2.added++;
+        }
+      }
+      if (hop2.queries.length) hop2.latency_ms = Math.round(performance.now()-start2);
+    }
+    return out;
   }
 
   if (kind === "major" && major) {
@@ -213,18 +343,41 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
       "转入"+target.major_name+"，"+target.transfer_rules.assessment_method : "培养方案参考 " + plan.total_credits_required +
       " 学分，" + courses.slice(0,5).map(c => c.name).join("、") });
   } else if (kind === "lab") {
-    fields.recommended_labs = select((await loadLabs()).filter(r =>
+    const labs = await loadLabs();
+    const specified = new Set(labs.filter(r=>query.split(" ").includes(r.lab_id) || r.lab_name === query).map(r=>r.lab_id));
+    const advisors = new Set(labs.map(r=>r.advisor_name).filter(n=>n.length>=2 && query.includes(n)));
+    const colleges = new Set(labs.map(r=>r.college).filter(c=>query.includes(c)));
+    named = advisors.size > 0 || specified.size > 0;
+    const labRows = labs.filter(r =>
+      (!named || (specified.size ? specified.has(r.lab_id) : advisors.has(r.advisor_name)) && (!colleges.size || colleges.has(r.college))) &&
       (!a.college || r.college.includes(a.college)) && (!a.campus || r.campus === a.campus || r.secondary_campuses?.includes(a.campus))
       && (a.open_to_cross_majors == null || a.open_to_cross_majors === r.open_to_cross_majors)
       && (!major || r.open_to_cross_majors || r.related_majors.includes(major.major_name)))
-      .map(item => ({ item, id: item.lab_id, title: item.lab_name,
-        snippet: [item.college,item.advisor_name,[...item.research_directions.slice(0,4),...item.required_skills.core_tech.slice(0,3)].join("、")].join(" · ") }))
+      .map(item => {
+        const core = item.required_skills.core_tech ?? [];
+        const tools = item.required_skills.programming_and_tools ?? [];
+        const nice = item.required_skills.nice_to_have ?? [];
+        const ach = (item.achievements ?? []).slice(0, 2).map(s => s.slice(0, 80));
+        const snippetParts = Array.from(new Set([...item.research_directions.slice(0, 5), ...core.slice(0, 4), ...tools.slice(0, 3)].filter(Boolean)));
+        const snippet = [item.college, item.advisor_name, snippetParts.join("、")].join(" · ");
+        const searchText = [item.college, item.campus || "", item.advisor_name, ...item.research_directions, ...core, ...tools, ...nice, ...ach].filter(Boolean).join(" ");
+        const skillText = Object.values(item.required_skills).filter(Array.isArray).flat().join(" ").toLowerCase();
+        return { item, fields: labFields(item), id: item.lab_id, title: item.lab_name, snippet, searchText, skillText };
+      })
       .filter(r => {
-        const skills = Object.values(r.item.required_skills).filter(Array.isArray).flat().join(" ").toLowerCase();
-        const text = (r.title + r.snippet).toLowerCase() + skills;
-        return (!a.known_skills?.length || a.known_skills.some(w => skills.includes(w.toLowerCase()))) &&
-          !a.excluded_keywords?.some(w => text.includes(w.toLowerCase()));
-      }));
+        const text = (r.title + " " + r.searchText).toLowerCase() + " " + r.skillText;
+        return !a.excluded_keywords?.some(w => skillMatches(w,text));
+      });
+    let boosts: Map<string, number> | undefined;
+    if (a.known_skills?.length) {
+      boosts = new Map();
+      const total = a.known_skills.length;
+      for (const r of labRows) {
+        const matchedN = a.known_skills.filter(w => skillMatches(w,r.skillText)).length;
+        if (matchedN) boosts.set(r.id, 0.006 * (matchedN / total));
+      }
+    }
+    fields.recommended_labs = select(labRows, boosts);
   } else if (kind === "outlet") {
     fields.recommended_outlets = select((await loadOutlets()).filter(r =>
       (!major || r.related_majors.includes(major.major_name)) && (!a.degree_preference || r.degree_preference?.includes(a.degree_preference))
@@ -278,5 +431,5 @@ export async function executeTool(call: ToolCall, data: AdvisorCatalog, assets: 
       emit({ item, title: item.title, id: "credit_rules", snippet: summary }, "policy");
     }
   }
-  return { fields, evidence, items, tool_name: call.name, latency_ms: Math.round(performance.now()-start) };
+  return { fields, evidence, items, tool_name: call.name, latency_ms: Math.round(performance.now()-start), hop2 };
 }

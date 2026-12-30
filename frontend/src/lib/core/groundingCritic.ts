@@ -4,12 +4,34 @@ import { guaranteeClaims } from "./policyClaims";
 
 export interface EvidenceItem {
   eid: string; title: string; snippet: string; source_url: string; entity_id: string; entity_type: string;
-  confidence_status: string; collected_at: string; advisor_name?: string; public_email?: string;
+  confidence_status: string; collected_at: string; advisor_name?: string; advisor_title?: string; public_email?: string;
+  match_level?: "exact" | "adjacent" | "filter_only";
+  retrieval_hop?: 1 | 2;
+  matched_field?: string;
+  matched_excerpt?: string;
+}
+export interface CriticContext {
+  majorNames?: string[];
+  weeklyHoursBudget?: number | null;
 }
 interface Entity { title: string; doc_type: string; advisor_name?: string }
-const numeric = /(?:GPA|绩点|学分|排名|分数线|比例|门槛|阈值|保研|推免|申请条件|最低要求)\s*(?:至少|最低|不低于|达到|必须|要求|前|为|约|[≥>=:：]){0,5}\s*\d+(?:\.\d+)?[%％]?|\d+(?:,\d{3})*(?:\.\d+)?\s*(?:学分|万元|元(?:\/年)?|[%％]|绩点|GPA|月|年|分|名|人|天)|(?<!\d)(?:408|84)(?!\d)/gi;
-const digits = (s: string) => s.toLowerCase().replace(/[\s,]/g, "");
+const numeric = /(?:GPA|绩点|学分|排名|分数线|比例|门槛|阈值|保研|推免|申请条件|最低要求)\s*(?:至少|最低|不低于|达到|必须|要求|前|为|约|[≥>=:：]){0,5}\s*\d+(?:\.\d+)?[%％]?|\d+(?:,\d{3})*(?:\.\d+)?\s*(?:学分|万元|元(?:\/年)?|[%％]|绩点|GPA|月|年|分(?!钟)|名|人|天|分钟|个?小时)|(?<!\d)(?:408|84)(?!\d)/gi;
+const advisorSuffix = /(?:副教授|教授|研究员|副研究员|老师|导师|课题组|团队)$/;
+const personal = /(?:你是|我是|你就读于?|就读于?|本人(?:是)?|作为|你的专业是|你所在的|你目前是)\s*(?:大[一二三四五]的?)?$/;
+const rule = /免修|免考|认定|公示|请假|规定|要求|限时|时限|面试|保研|推免|学分|截止|期限|申请|招生|政策|录取|奖学|毕业|实习|学费|上限|下限/;
+const titles = /(?<![副助理])(?:副教授|教授|副研究员|研究员|副研究馆员|研究馆员|讲师|助理研究员)/g;
+function claimAt(text: string, start: number, length: number) {
+  const boundary = /[，,。；;！!？?\n]/;
+  return [text.slice(0,start).split(boundary).at(-1) || "", text.slice(start+length).split(boundary)[0]];
+}
+const digits = (s: string) => s.toLowerCase().replace(/[\s,]/g, "").replace(/％/g, "%");
 const compiled = new WeakMap<Entity[], { names: Set<string>; pattern: RegExp }>();
+
+function parseWeeklyHours(text: string): number | null {
+  const match = Array.from(text.matchAll(/(?:每周|一周|周末|^)(?:只|能|可|有|投入|大约|约|腾出|抽出?|安排|\s)*(\d{1,2})\s*(?:个?小时|h)(?!以上|以内)/gi)).at(-1);
+  const hours = Number(match?.[1]);
+  return hours >= 1 && hours <= 84 ? hours : null;
+}
 
 export function catalogEntityIndex(docs: Entity[]) {
   const previous = compiled.get(docs);
@@ -26,7 +48,7 @@ export function catalogEntityIndex(docs: Entity[]) {
   return index;
 }
 
-export function groundingCritic(text: string, evidence: EvidenceItem[], docs: Entity[], _user = "") {
+export function groundingCritic(text: string, evidence: EvidenceItem[], docs: Entity[], user = "", ctx?: CriticContext) {
   const index = catalogEntityIndex(docs);
   const started = performance.now();
   const issues: GroundingIssue[] = [];
@@ -34,7 +56,19 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
     issues.push({ code, severity, span: "[已隐去]", action_taken });
   }
   const sources = norm(evidence.map(e => e.title + " " + e.snippet).join("\n"));
+  const contextMajors = new Set((ctx?.majorNames ?? []).filter(Boolean).map(norm));
+  const budget = ctx?.weeklyHoursBudget ?? (user ? parseWeeklyHours(user) : null);
   const allowed = new Set(sources.match(numeric)?.map(digits));
+  const hasTitle = (name: string, role: string) => evidence.some(e => e.entity_type === "lab" &&
+    e.advisor_name === name && e.advisor_title?.match(titles)?.includes(role));
+  for (const major of Array.from(contextMajors)) {
+    if (!major) continue;
+    for (let i = text.indexOf(major); i >= 0; i = text.indexOf(major,i+major.length)) {
+      const after = claimAt(text,i,major.length)[1];
+      if (rule.test(after) && !sources.split("\n").some(s => s.includes((major+after).split("[")[0].trim())))
+        issue("UNVERIFIED_POLICY", "major", "移除未取证的专业制度");
+    }
+  }
   const emails: string[] = [];
   const claims = guaranteeClaims(text);
   if (claims.length) {
@@ -56,13 +90,19 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
       issue("INVALID_CITATION", "minor", "移除无效引用");
       return "";
     })
-    .replace(/(导师|教授|指导教师|课题组|实验室)\s*(?:[:=]|是|为)\s*([\u3400-\u9fffA-Za-z·]{2,32})/g, (match, label, name) => {
+    .replace(/(导师|教授|指导教师|课题组|实验室)\s*(?:[:=]|是|为)\s*([\u3400-\u9fffA-Za-z·]{2,32})/g, (match, label, name: string) => {
+      const base = name.replace(advisorSuffix, "");
       if (label === "课题组" || label === "实验室") {
-        if (evidence.some(e => e.entity_type === "lab" && e.title === name)) return match;
+        if (evidence.some(e => e.entity_type === "lab" && (e.title === name || (base && e.advisor_name === base && /(?:课题组|实验室|团队)$/.test(name))))) return match;
         issue("UNGROUNDED_ENTITY", "major", "移除证据外条目");
         return "相关方向";
       }
-      if (evidence.some(e => e.entity_type === "lab" && e.advisor_name === name)) return match;
+      for (const e of evidence) {
+        if (e.entity_type !== "lab" || !e.advisor_name || !name.startsWith(e.advisor_name)) continue;
+        const tail = name.slice(e.advisor_name.length);
+        const role = tail.match(/^(老师|导师|副教授|教授|副研究员|助理研究员|研究员|讲师)/)?.[0];
+        if (!tail || role && (["老师","导师"].includes(role) || hasTitle(e.advisor_name, role))) return match;
+      }
       issue("INVENTED_ADVISOR", "major", "改用目录证据");
       return "校内教师";
     })
@@ -71,25 +111,49 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
       issue("UNGROUNDED_ENTITY", "major", "改用已核实的企业名称");
       return "相关企业";
     })
-    .replace(index.pattern, name => {
+    .replace(index.pattern, (name, offset: number, whole: string) => {
       if (index.names.has(name)) {
         if (evidence.some(e => e.advisor_name === name)) return name;
         issue("UNGROUNDED_ADVISOR", "major", "移除证据外导师");
         return "相关";
       }
-      if (sources.includes(name)) return name;
+      if (sources.includes(name) || (contextMajors.has(name) && personal.test(whole.slice(0,offset)))) return name;
       issue("UNGROUNDED_ENTITY", "minor", "移除未引证条目");
       return "相关方向";
     })
-    .replace(/([\u3400-\u9fff]{2,4}?)(副教授|教授|老师|导师|课题组)/g, (match, name: string, role: string) => {
+    .replace(/([\u3400-\u9fff]{2,4}?)(副教授|教授|副研究员|助理研究员|研究员|讲师|老师|导师|课题组)/g, (match, name: string, role: string) => {
+      const advisor = evidence.find(e => e.advisor_name && name.endsWith(e.advisor_name))?.advisor_name;
+      if (advisor && !["老师","导师","课题组"].includes(role)) {
+        if (hasTitle(advisor,role)) return match;
+        issue("INVENTED_ADVISOR", "major", "移除未经证实的职称");
+        return name+"老师";
+      }
       if (role === "课题组" && evidence.some(e => e.entity_type === "lab" && e.title.includes(name))) return match;
       if (sources.includes(match) || evidence.some(e => e.advisor_name && name.endsWith(e.advisor_name)) ||
           /(?:专业|辅导员|任课|学院|指导|联系|授课|相关|目标|对口|咨询|匹配|科研|推荐|校内|苏大|已核验|未核验|核验|的)$/.test(name)) return match;
       issue("INVENTED_ADVISOR", "major", "改用目录证据");
       return "校内教师";
     })
-    .replace(numeric, n => {
-      if (allowed.has(digits(n))) return n;
+    .replace(numeric, (n, offset: number, whole: string) => {
+      const [left,right] = claimAt(whole,offset,n.length);
+      const clause = (left+n+right).replace(/\[E\d+\]/g,"").trim();
+      if (rule.test(clause)) {
+        if (sources.split("\n").some(s => s.includes(clause))) return n;
+      } else if (allowed.has(digits(n))) return n;
+      else {
+        const duration = n.match(/^(\d+(?:\.\d+)?)\s*(天|分钟|个?小时)$/);
+        if (duration) {
+          const value = Number(duration[1]);
+          if (duration[2] === "天") {
+            if (budget && Number.isInteger(value) && value >= 1 && value <= 7 && /(?:分|分成|拆成|安排|拆分为)\s*$/.test(left)) return n;
+          } else {
+            const minutes = duration[2] === "分钟" ? value : value*60;
+            if (/(?:每周|一周|周末)\s*$/.test(left) && budget && minutes === budget*60) return n;
+            if (/^\s*(?:学|复现|读|看论文|做|练|预习|复习|推进|完成|整理|实验)/.test(right) &&
+                minutes > 0 && minutes <= (budget ? budget*60 : 90)) return n;
+          }
+        }
+      }
       issue("UNVERIFIED_NUMBER", "minor", "移除无依据数值");
       return "（具体数值以当年通知为准）";
     });

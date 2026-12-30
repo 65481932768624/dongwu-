@@ -6,14 +6,25 @@ from unicodedata import normalize
 
 from ...core.agent_schemas import GroundingAudit, GroundingIssue
 from ...core.guardrail import Guardrail, normalized_text
-from .fallback_router import ADVICE
+from .fallback_router import ADVICE, exact_hours
 from .registry import NUMBER, TurnEvidenceWhitelist, numbers
 
 EMAIL = re.compile(r"[\w.+-]*[a-zA-Z0-9._%+-]@[\w.-]+\.[A-Za-z]{2,}", re.ASCII)
 CITE = re.compile(r"https?://[^\s，。；、！？（）\[\]<>\"')]+|\[E\d+\]", re.I)
 NAMED = re.compile(r"(导师|教授|指导教师|课题组|实验室)\s*(?:[:=]|是|为)\s*([\u3400-\u9fffA-Za-z·]{2,32})")
-MENTOR = re.compile(r"([\u3400-\u9fff]{2,4}?)(副教授|教授|老师|导师|课题组)")
+ADVISOR_SUFFIX = re.compile(r"(?:副教授|教授|副研究员|助理研究员|研究员|讲师|老师|导师|课题组|团队)$")
+MENTOR = re.compile(r"([\u3400-\u9fff]{2,4}?)(副教授|教授|副研究员|助理研究员|研究员|讲师|老师|导师|课题组)")
 COMMON = re.compile(r"(?:任课|专业|授课|学院|指导|辅导员|联系|咨询|各位|这位|目标|相关|不同|对口|合适|加入|筛选|苏大|推荐|了解|科研|研究生|报考|选择|校内|匹配|心仪|研究|所在|这个|一个|已核验|未核验|核验|的)$")
+PERSONAL = re.compile(r"(?:你是|我是|你就读于?|就读于?|本人(?:是)?|作为|你的专业是|你所在的|你目前是)\s*(?:大[一二三四五]的?)?$")
+RULE = re.compile("免修|免考|认定|公示|请假|规定|要求|限时|时限|面试|保研|推免|学分|截止|期限|申请|招生|政策|录取|奖学|毕业|实习|学费|上限|下限")
+DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*(天|分钟|个?小时)")
+TITLE = re.compile("副教授|教授|副研究员|研究员|讲师|助理研究员")
+
+
+def claim_at(text, start, end):
+    left = re.split(r"[，,。；;！!？?\n]", text[:start])[-1]
+    right = re.split(r"[，,。；;！!？?\n]", text[end:])[0]
+    return left, right
 
 
 def normalized_name(text):
@@ -190,7 +201,8 @@ class GroundingCritic:
                     return "direct_answer", clause
             return "refuse", "现有苏州大学公开推免政策中未查到该项自动保研或内部通道条款，不能将其视为有效推免依据，请以学校正式推免办法和学院当年公示为准。"
 
-    def check(self, text: str, allowed: TurnEvidenceWhitelist, user_text=""):
+    def check(self, text: str, allowed: TurnEvidenceWhitelist, user_text="", *,
+              context_majors=(), weekly_hours_budget=None):
         start = perf_counter()
         issues = []
         approved = []
@@ -199,6 +211,14 @@ class GroundingCritic:
         text = normalized_text(text)
         verified = allowed.numbers
         sources = "\n".join(normalize("NFKC", s) for s in allowed.entities | allowed.snippets)
+        personal_majors = allowed.context_entities | {
+            normalize("NFKC", m) for m in context_majors if isinstance(m, str) and m.strip()
+        }
+        budget = (
+            weekly_hours_budget
+            if weekly_hours_budget is not None
+            else (allowed.weekly_hours_budget if allowed.weekly_hours_budget is not None else (exact_hours(user_text) if user_text else None))
+        )
 
         def issue(code, severity, action):
             issues.append(GroundingIssue(code=code, severity=severity, span="[已隐去]", action_taken=action))
@@ -217,18 +237,43 @@ class GroundingCritic:
             return ""
 
         def number(m):
-            if numbers(m[0]) <= verified:
+            left, right = claim_at(m.string, m.start(), m.end())
+            clause = re.sub(r"\[E\d+\]", "", left + m[0] + right).strip()
+            if RULE.search(clause):
+                if any(clause in source for source in sources.splitlines()):
+                    return m[0]
+            elif numbers(m[0]) <= verified:
                 return m[0]
+            elif duration := DURATION.fullmatch(m[0]):
+                n, unit = float(duration[1]), duration[2]
+                if unit == "天":
+                    if budget and n.is_integer() and 1 <= n <= 7 and re.search(r"(?:分|分成|拆成|安排|拆分为)\s*$", left):
+                        return m[0]
+                else:
+                    minutes = n if unit == "分钟" else n * 60
+                    weekly = re.search(r"(?:每周|一周|周末)\s*$", left)
+                    learning = re.match(r"\s*(?:学|复现|读|看论文|做|练|预习|复习|推进|完成|整理|实验)", right)
+                    if weekly and budget and minutes == budget * 60:
+                        return m[0]
+                    if learning and 0 < minutes <= (budget * 60 if budget else 90):
+                        return m[0]
             issue("UNVERIFIED_NUMBER", "minor", "移除无依据的数值")
             return "（具体数值以当年通知为准）"
 
         def named(m):
             label, name = m.groups()
+            base = ADVISOR_SUFFIX.sub("", name)
             if label in ("课题组", "实验室"):
-                if name in allowed.labs:
+                if name in allowed.labs or (base and base in allowed.advisors and name.endswith(("课题组", "实验室", "团队"))):
                     return m[0]
                 issue("UNGROUNDED_ENTITY", "major", "移除证据外条目")
                 return "相关方向"
+            for advisor in allowed.advisors:
+                if advisor and name.startswith(advisor):
+                    tail = name[len(advisor):]
+                    role = re.match(r"老师|导师|副教授|教授|副研究员|助理研究员|研究员|讲师", tail)
+                    if role and (role[0] in ("老师", "导师") or role[0] in allowed.advisor_titles.get(advisor, ())):
+                        return m[0]
             if name in allowed.advisors:
                 return m[0]
             issue("INVENTED_ADVISOR", "major", "改用目录证据")
@@ -236,6 +281,12 @@ class GroundingCritic:
 
         def mentor(m):
             name = m[1]
+            advisor = next((w for w in allowed.advisors if w and name.endswith(w)), "")
+            if advisor and TITLE.fullmatch(m[2]):
+                if m[2] in allowed.advisor_titles.get(advisor, ()):
+                    return m[0]
+                issue("INVENTED_ADVISOR", "major", "移除未经证实的职称")
+                return name + "老师"
             # A subject such as 深度学习 can modify 课题组 without naming a person.
             if m[2] == "课题组" and any(name in title for title in allowed.labs):
                 return m[0]
@@ -244,6 +295,11 @@ class GroundingCritic:
             issue("INVENTED_ADVISOR", "major", "改用目录证据")
             return "校内教师"
 
+        for major in personal_majors:
+            for hit in re.finditer(re.escape(major), text):
+                before, after = claim_at(text, hit.start(), hit.end())
+                if RULE.search(after) and not any((major + after).split("[")[0].strip() in src for src in sources.splitlines()):
+                    issue("UNVERIFIED_POLICY", "major", "移除未取证的专业制度")
         claims = guarantee_claims(text)
         if claims and not claims <= set().union(*(guarantee_claims(s) for s in allowed.snippets)):
             issue("UNVERIFIED_POLICY", "major", "改用本轮已核实的政策依据")
@@ -262,7 +318,8 @@ class GroundingCritic:
             if kind == "advisor" and name not in allowed.advisors:
                 issue("UNGROUNDED_ADVISOR", "major", "移除本轮证据外的导师")
                 chunks.append("相关")
-            elif (kind == "entity" and name not in allowed.entities and text[i:j] not in sources):
+            elif (kind == "entity" and name not in allowed.entities and text[i:j] not in sources
+                  and not (name in personal_majors and PERSONAL.search(text[:i]))):
                 issue("UNGROUNDED_ENTITY", "minor", "移除未引证条目")
                 chunks.append("相关方向")
             else:

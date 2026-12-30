@@ -17,6 +17,7 @@ resources:
       environmentVariables:
         LLM_BASE_URL: ${env('LLM_BASE_URL')}
         LLM_API_KEY: ${env('LLM_API_KEY')}
+        PROXY_SHARED_SECRET: ${env('PROXY_SHARED_SECRET')}
         DEFAULT_MODEL: ${env('DEFAULT_MODEL')}
         LOCK_MODEL: "1"
         ALLOWED_ORIGIN: "https://65481932768624.github.io"

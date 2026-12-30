@@ -20,6 +20,11 @@ export interface SessionMemoryState {
   active_topic?: string;
   active_goals?: GoalType[];
   active_interests?: string[];
+  active_query_terms?: string[];
+  active_campus?: string;
+  excluded_terms?: string[];
+  open_to_cross_majors?: boolean | null;
+  top_k?: number | null;
   last_shown_entities?: Array<{ eid: string; entity_id: string; entity_type: string; title: string }>;
   weekly_hours_num?: number | null;
   asked_slots?: string[];
@@ -53,7 +58,7 @@ export interface DecisionTradeoff {
 
 export interface ToolTraceStep {
   step_index: number;
-  stage: "guardrail_in" | "planner" | "tool_exec" | "hybrid_rerank" | "synthesizer" | "critic";
+  stage: "guardrail_in" | "planner" | "tool_exec" | "hop2_expand" | "hybrid_rerank" | "synthesizer" | "critic";
   tool_name: string;
   summary: string;
   arguments_preview: Record<string, unknown>;

@@ -15,19 +15,22 @@ interface Meta {
   concept_synonyms: Record<string, string[]>;
   focus: Record<string, string[]>;
 }
-type Manifest = Meta & { dim: number; count: number; counts: Record<string, number>; vector_sha256: string };
+type Manifest = Meta & {
+  identity_sha256: string; vector_digest: string;
+  rules: string; source_sha256: string; meta_sha256: string; sparse_sha256: string; dim: number; count: number; counts: Record<string, number>; vector_sha256: string };
 type Sparse = { index_id: string; doc_len: number[]; idf: number[]; postings: Record<string, number[]> };
 export interface RagAssets extends Meta {
   vectors?: Int8Array;
   scales?: DataView;
   words: string[][];
+  sparse?: Sparse;
 }
 const empty: Meta = { docs: [], index_id: "", vector_mode: "bm25_only", concept_synonyms: {}, focus: {} };
 const prefix = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "") + "/data-chunks/rag/";
 let pending: Promise<RagAssets> | undefined;
 
-async function read(name: string) {
-  const response = await fetch(prefix + name + "?v=20.1");
+async function read(name: string, version = "field-quota-v3") {
+  const response = await fetch(prefix + name + "?v="+encodeURIComponent(version));
   if (!response.ok) throw new Error("索引分片不可用");
   return response;
 }
@@ -73,26 +76,35 @@ async function vectors(meta: Manifest, buffer?: ArrayBuffer) {
     const scale = scales.getFloat32(i, true);
     if (!Number.isFinite(scale) || scale <= 0 || scale > 1) return;
   }
-  const id = new TextEncoder().encode(meta.index_id);
-  const bytes = new Uint8Array(buffer.byteLength + id.length);
-  bytes.set(id);
-  bytes.set(new Uint8Array(buffer), id.length);
+  const hash = await sha256(buffer);
+  if (hash === meta.vector_digest && hash === meta.vector_sha256) return { vectors: new Int8Array(buffer), scales, vector_mode: meta.vector_mode };
+}
+
+async function sha256(value: unknown) {
+  const bytes = value instanceof ArrayBuffer ? value : new TextEncoder().encode(JSON.stringify(value));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
-  const hash = Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,"0")).join("");
-  if (hash === meta.vector_sha256) return { vectors: new Int8Array(buffer), scales, vector_mode: meta.vector_mode };
+  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,"0")).join("");
 }
 
 async function load(): Promise<RagAssets> {
-  const [meta, sparse, buffer] = await Promise.all([
-    read("rag_meta.json").then(r => r.json() as Promise<Manifest>).catch(() => undefined),
-    read("rag_bm25_index.json").then(r => r.json() as Promise<Sparse>).catch(() => undefined),
-    read("rag_vectors_i8.bin").then(r => r.arrayBuffer()).catch(() => undefined),
-  ]);
-  if (!meta || !validDocuments(meta)) return { ...empty, words: [] };
+  const meta = await read("rag_meta.json").then(r => r.json() as Promise<Manifest>);
+  const id = await sha256([meta.rules,meta.source_sha256,meta.meta_sha256,meta.identity_sha256,meta.sparse_sha256,meta.vector_digest]);
+  if (meta.rules !== "field-quota-v3" || meta.index_id !== id.slice(0,24) ||
+      !validDocuments(meta) ||
+      await sha256(meta.docs.map(d=>[d.doc_id,d.doc_type,d.entity_id,d.title])) !== meta.identity_sha256) return { ...empty, words: [] };
+  const trusted = await sha256([meta.docs,meta.focus,meta.concept_synonyms,meta.vector_mode]) === meta.meta_sha256;
   catalogEntityIndex(meta.docs);
-  const dense = await vectors(meta, buffer).catch(() => undefined);
-  return { index_id:meta.index_id, docs:meta.docs, words:sparseWords(meta, sparse), vector_mode:"bm25_only",
-    focus:validClusters(meta.focus), concept_synonyms:validClusters(meta.concept_synonyms), ...dense };
+  const [sparse, dense] = await Promise.all([
+    read("rag_bm25_index.json",meta.index_id).then(async response => {
+      const data = await response.json() as Sparse;
+      const {index_id,...payload} = data;
+      if (index_id === meta.index_id && await sha256(payload) === meta.sparse_sha256) return data;
+    }).catch(() => undefined),
+    read("rag_vectors_i8.bin",meta.index_id).then(r => r.arrayBuffer()).then(b => vectors(meta,b)).catch(() => undefined),
+  ]);
+  const words = sparseWords(meta,sparse);
+  return { index_id:meta.index_id, docs:meta.docs, words, sparse:words.length ? sparse : undefined, vector_mode:"bm25_only",
+    focus:trusted ? validClusters(meta.focus) : {}, concept_synonyms:trusted ? validClusters(meta.concept_synonyms) : {}, ...dense };
 }
 
 export function loadRagChunks() {

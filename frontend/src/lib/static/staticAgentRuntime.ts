@@ -2,17 +2,18 @@ import type { AgentBackendMode, AgentTurnRequest, AgentTurnResponse, DecisionTra
   GoalType, SessionMemoryState, ToolTraceStep } from "@/types/api";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
 import { groundingCritic, type EvidenceItem } from "../core/groundingCritic";
+import { approvedBridges } from "../core/conceptSynonyms";
 import { cleanPayload } from "../privacy";
 import { statedGrade, statedMajor, weeklyBudget } from "../staticIntent";
 import { buildInterviewStepCatalog } from "./chunks";
-import { categories, context, countFor, exactHours, interests, negative, positiveText, slotOnly, topics, verifyClaim } from "./turnContext";
+import { categories, context, countFor, exactHours, extractQueryTerms, extractCampus, dropTopic, interests, negative, positiveText, slotOnly, topics, verifyClaim } from "./turnContext";
 import { executeTool, fallbackCalls, toolKinds, validateCall, type ToolCall, type ToolName } from "./hybridRag";
 import { loadRagChunks } from "./ragChunks";
 
 export interface AgentDriver {
   mode: AgentBackendMode;
   model: string;
-  request: (stage: "plan" | "synthesize", payload: object) => Promise<Record<string, unknown>>;
+  request: (stage: "plan" | "synthesize", payload: object, timeoutMs?: number) => Promise<Record<string, unknown>>;
 }
 
 const goals: Record<GoalType, RegExp> = {
@@ -46,20 +47,54 @@ function card(slot: Slot): FollowUpCard {
 }
 
 export function cleanRequest(req: AgentTurnRequest): AgentTurnRequest {
-  return cleanPayload(req);
+  const input = cleanPayload(req);
+  const m = input.session_memory;
+  if (m) {
+    m.active_query_terms = boundedTerms(m.active_query_terms);
+    m.active_interests = boundedTerms(m.active_interests,16);
+    m.excluded_terms = boundedTerms(m.excluded_terms);
+    m.known_skills = boundedTerms(m.known_skills,24);
+    m.active_topic = m.active_topic?.slice(0,240);
+  }
+  return input;
+}
+
+function boundedTerms(values: string[] = [], limit = 12) {
+  const clean = new Map<string,string>();
+  for (const raw of values) {
+    if (typeof raw !== "string") continue;
+    const term = raw.normalize("NFKC").trim().replace(/\s+/g," ");
+    if (/^[\u3400-\u9fffA-Za-z0-9 .+#/_-]{1,48}$/.test(term) && !clean.has(term.toLowerCase()))
+      clean.set(term.toLowerCase(),term);
+  }
+  return Array.from(clean.values()).slice(-limit);
 }
 
 function merge(req: AgentTurnRequest, data: AdvisorCatalog, relation: string): SessionMemoryState {
   const msg = positiveText(req.message);
   const selected = slots.flatMap(s => card(s).options).find(o => o.option_id === req.selected_option_id);
   const old = { ...req.session_memory, ...(!req.force_skip_clarify && selected?.slot_patch) };
+  if (relation === "new_topic") Object.assign(old,{active_campus:"", excluded_terms:[], top_k:null, open_to_cross_majors:null});
   if (relation === "correction") old.interests = old.interests?.filter(s => !old.active_interests?.includes(s));
-  if (relation === "correction" || relation === "new_topic") Object.assign(old,{ active_goals:[], active_interests:[], active_topic:"", last_shown_entities:[],
+  if (relation === "correction" || relation === "new_topic") Object.assign(old,{ active_goals:[], active_interests:[], active_query_terms:[], active_topic:"", last_shown_entities:[],
     asked_slots:[], skipped_slots:[], clarify_rounds_used:0 });
   const union = <T,>(a: T[] = [], b: T[], limit: number) => Array.from(new Set([...a, ...b])).slice(-limit);
   const hours = exactHours(msg);
   const budget = weeklyBudget(msg,data);
   const found = msg.match(interests) ?? [];
+  const queryTerms = extractQueryTerms(msg);
+  const previous = boundedTerms(req.session_memory?.active_query_terms);
+  if (queryTerms.length && previous.length && !/保留|以及|还要|同时|加上|也看|加个/.test(msg) &&
+      !previous.some(w=>msg.toLowerCase().includes(w.toLowerCase()))) {
+    old.active_query_terms = [];
+    old.active_interests = [];
+  }
+  const denied = [...Array.from(req.message.matchAll(negative)),...Array.from(req.message.matchAll(dropTopic))];
+  const restored = new Set(queryTerms.map(t=>t.toLowerCase()));
+  const excludedTerms = boundedTerms([...(old.excluded_terms ?? []), ...denied.flatMap(m=>extractQueryTerms(m[1]))])
+    .filter(w=>!restored.has(w.toLowerCase()));
+  const blocked = new Set(excludedTerms.map(t=>t.toLowerCase()));
+  const mergedQueryTerms = boundedTerms([...(old.active_query_terms ?? []),...queryTerms]).filter(t=>!blocked.has(t.toLowerCase()));
   const identity = msg.match(/(?:^|[，,。；;\s])(?:我(?:是|学(?!过|会)|读)|就读|本人|专业[是为:：]|大[一二三四五1-5])[^，,。；;]*/)?.[0];
   const major = identity && statedMajor(identity.split(/想|了解|咨询|转专业|转到|转入|跨考|打算|朋友|同学的/)[0], data, true);
   const positive = (Object.keys(goals) as GoalType[]).filter(k => goals[k].test(msg));
@@ -72,11 +107,17 @@ function merge(req: AgentTurnRequest, data: AdvisorCatalog, relation: string): S
     major_id: (major && major.major_id) || old.major_id || req.major_id || "",
     grade: statedGrade(msg,data.advisor.supplement_rules) || old.grade || req.grade || 1,
     goals: union(old.goals?.length ? old.goals : req.goals, positive, 9).filter(g => !goals[g].test(prefs) && !excluded.includes("no_"+g)),
-    known_skills: union(old.known_skills, learned, 24).filter(w => w.trim() && !prefs.includes(w.toLowerCase())),
+    known_skills: boundedTerms(union(old.known_skills, learned, 24),24).filter(w => w.trim() && !prefs.includes(w.toLowerCase())),
     interests: union(old.interests,found,16),
-    active_topic: (categories(msg).length || found.length || !old.active_topic && !slotOnly.test(msg)) ? msg.slice(0,240) : old.active_topic,
+    active_topic: (categories(msg).length || found.length || queryTerms.length || !old.active_topic && !slotOnly.test(msg)) ? msg.slice(0,240) : old.active_topic,
     active_goals: union(old.active_goals,positive,9).filter(g => !goals[g].test(prefs) && !excluded.includes("no_"+g)),
-    active_interests: union(old.active_interests,found,16), last_shown_entities:old.last_shown_entities?.slice(0,8) ?? [],
+    active_interests: boundedTerms(union(old.active_interests,found,16),16),
+    active_query_terms: mergedQueryTerms,
+    active_campus: /不限校区|所有校区|校区不限/.test(msg) ? "" : extractCampus(msg) || extractCampus(old.active_campus || ""),
+    excluded_terms:excludedTerms,
+    open_to_cross_majors: req.message.includes("跨专业") ? !/(?:不要|不考虑|不看|排除|不)跨专业/.test(req.message) : old.open_to_cross_majors ?? null,
+    top_k: countFor(msg,topics.lab) ?? (old.top_k && Number.isInteger(old.top_k) && old.top_k>=1 && old.top_k<=5 ? old.top_k : null),
+    last_shown_entities:old.last_shown_entities?.slice(0,8) ?? [],
     weekly_hours_num: hours ?? (budget ? null : old.weekly_hours ? exactHours(old.weekly_hours) : old.weekly_hours_num ?? null),
     excluded_preferences: excluded,
     asked_slots: union([], (old.asked_slots ?? []).filter(s => Object.hasOwn(questions,s)), 3),
@@ -129,8 +170,9 @@ function summarize(evidence: EvidenceItem[], memory: SessionMemoryState) {
   else if (["项目优先","做一个小项目"].includes(memory.academic_pace) || ["10小时","7–12 小时","12 小时以上"].includes(memory.weekly_hours))
     task += "，再把过程和遇到的难点整理成一页复盘";
   const reply = !cards.length ? "按这些条件暂时没有查到对口条目。可以放宽一项限制，或告诉我具体的专业、校区和方向。" :
-    [...picks.map(e => e.title+" ["+e.eid+"] · "+e.snippet.slice(0,115)),
-      time+"这周可以"+task+"。"+cards[0].risk_warning+"。"].join("\n\n");
+    [picks.some(e=>e.entity_type==="lab") && !picks.some(e=>e.entity_type==="lab" && e.match_level==="exact") ? "无直接命中。" : "",
+      ...picks.map(e => (e.entity_type==="lab" ? (e.match_level==="exact" ? "直接命中" : e.match_level==="adjacent" ? "邻近方向" : "仅条件匹配")+" · " : "") + e.title+" ["+e.eid+"] · "+e.snippet.slice(0,115)),
+      time+"这周可以"+task+"。"+cards[0].risk_warning+"。"].filter(Boolean).join("\n\n");
   const compare = picks.length > 1 && picks.some(e => !["policy","calendar","major"].includes(e.entity_type));
   return { cards:compare ? cards : [], reply };
 }
@@ -152,6 +194,7 @@ function isTradeoff(value: unknown): value is DecisionTradeoff {
 
 export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, signal?: AbortSignal): Promise<AgentTurnResponse> {
   signal?.throwIfAborted();
+  const started = performance.now();
   const req = cleanRequest(input);
   const salary = req.message.includes("[相关内容已隐藏]");
   if (salary) req.message = req.message.replaceAll("[相关内容已隐藏]","").split(/[？?。！!；;\n]/)
@@ -161,6 +204,9 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   const data = await buildInterviewStepCatalog();
   const {relation, routed, refs, history} = context(req);
   const m = merge(req, data, relation);
+  const previousTerms = req.session_memory?.active_query_terms ?? [];
+  if (previousTerms.length && !previousTerms.some(w=>m.active_query_terms?.some(t=>w.toLowerCase()===t.toLowerCase())))
+    history.length = 0;
   const requestedKinds = refs.length ? refs.map(e=>e.entity_type) : categories(routed);
   if (!requestedKinds.length) requestedKinds.push(...categories(m.active_topic || ""));
   const steps: ToolTraceStep[] = [];
@@ -187,14 +233,18 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     history, profile_context:req.profile_context?.slice(0,600), turn_relation:relation, requested_categories:requestedKinds,
     weekly_hours_num:m.weekly_hours_num, requested_task_count:countFor(msg,/任务|行动|小目标|件事儿?|事情|步/), referenced_entities:refs };
   let unavailable = false;
-  const started = performance.now();
+
   async function request(stage: "plan" | "synthesize", body: object): Promise<Record<string,unknown>> {
     signal?.throwIfAborted();
     if (!driver || driver.mode === "offline_hybrid") return {};
+    const cloud = driver.mode === "cloud_proxy" || driver.mode === "direct_api";
+    const remaining = 12000 - (performance.now() - started);
+    if (cloud && remaining < 150) return {};
     const clean = cleanPayload(body);
     if (JSON.stringify(body) !== JSON.stringify(clean)) out.guardrail_passed = false;
     try {
-      const result = await driver.request(stage, clean);
+      const timeoutMs = Math.ceil(Math.min(stage === "plan" ? 3000 : 6000,remaining));
+      const result = cloud ? await driver.request(stage,clean,timeoutMs) : await driver.request(stage,clean);
       signal?.throwIfAborted();
       return result ?? {};
     } catch (error) {
@@ -235,18 +285,53 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     fallbackPlan = name ? [{name,arguments:["major","calendar"].includes(ref.entity_type)
       ? {major_id:m.major_id} : {query,top_k:1}}].filter(allowed) : [];
   }
-  const explicit = requestedKinds.length && (relation === "correction" || refs.length || req.history?.length || req.session_memory?.active_topic ||
-    /课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位/.test(routed));
+  const hardFilters = new Set([
+    "major_id", "target_transfer_major_id", "major_query", "current_semester",
+    "college", "campus", "open_to_cross_majors", "excluded_keywords",
+    "degree_preference", "suzhou_ecosystem_fit", "exclude_high_ai_risk",
+    "exclude_heavy_coding", "exclude_hardware", "interview_prep",
+    "city", "industry_sector", "tier", "hard_tech_track", "only_84_whitelist",
+    "uses_408", "degree_type", "math_level", "policy_tabs",
+    "grade", "month", "urgency", "include_playbook", "top_k",
+  ]);
+  const explicit = (fallbackPlan.some(c=>c.name==="search_labs_hybrid") && !!m.active_query_terms?.length) || requestedKinds.length && (relation === "correction" || refs.length || req.history?.length || req.session_memory?.active_topic ||
+    /课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位|校区|3dgs|nerf|vla|pinn|单细胞/i.test(routed));
   if (refs.length) modelCalls.length = 0;
   else if (explicit && fallbackPlan.length && modelCalls.length) {
-    const matching = modelCalls.filter(c=>fallbackPlan.some(f=>f.name===c.name));
+    const requestedLabs = modelCalls.filter(c=>c.name==="search_labs_hybrid");
+    const seenKeys = new Set<string>();
+    const matching = modelCalls.filter(c => {
+      if (!fallbackPlan.some(f => f.name === c.name)) return false;
+      const key = c.name === "search_labs_hybrid" ? c.name : `${c.name}::${String(c.arguments.query ?? "").trim().toLowerCase()}`;
+      if (seenKeys.has(key)) return false;
+      seenKeys.add(key);
+      return true;
+    });
+    const staleTerms = relation === "correction"
+      ? [...(req.session_memory?.active_interests ?? []), ...(req.session_memory?.active_query_terms ?? [])].filter(Boolean).map(s => s.toLowerCase())
+      : [];
     modelCalls.length = 0;
     for (const model of matching) {
       const expected = fallbackPlan.find(c=>c.name===model.name)!;
       const args = {...model.arguments};
+      if (model.name === "search_labs_hybrid") {
+        const expanded_queries = approvedBridges(expected.arguments.query || "", args.expanded_queries, m.excluded_terms);
+        const count = args.top_k === 1 ? new Set(requestedLabs.map(c=>c.arguments.query)).size : args.top_k;
+        model.arguments = {...expected.arguments,top_k:expected.arguments.top_k ?? count,expanded_queries};
+        if (JSON.stringify(model.arguments)!==JSON.stringify(args)) repaired.add(model);
+        modelCalls.push(model);
+        continue;
+      }
       for (const [key,val] of Object.entries(expected.arguments)) {
-        if (key === "query" && requestedKinds.length === 1 && !req.history?.length && !req.session_memory?.active_topic) continue;
-        if (val != null && val !== "" && (!Array.isArray(val) || val.length)) Object.assign(args,{[key]:val});
+        if (val == null || val === "" || (Array.isArray(val) && !val.length)) continue;
+        if (key === "query") {
+          const curQ = typeof args.query === "string" ? args.query.trim() : "";
+          if (!curQ || staleTerms.some(t => curQ.toLowerCase().includes(t))) Object.assign(args, { query: val });
+        } else if (key === "known_skills") {
+          if (!args.known_skills?.length) Object.assign(args, { known_skills: val });
+        } else if (hardFilters.has(key)) {
+          Object.assign(args, { [key]: val });
+        }
       }
       if (JSON.stringify(args)!==JSON.stringify(model.arguments)) repaired.add(model);
       model.arguments = args;
@@ -274,7 +359,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   const missing = plan.action === "clarify" && slots.includes(requested) && canAsk(m,requested)
     ? requested : slots.slice(0,2).find(s => canAsk(m,s));
   const broad = /迷茫|没想好|不知道|怎么规划|没方向|都看看|纠结|怎么办|规划一下|^(你好|求建议|帮帮我|推荐一下|学业规划)[！。]?$/.test(msg);
-  const specific = /课题组|岗位|企业|专业课|竞赛|奖学金|408|政策|日历|导师|实验室|时间|报名/.test(msg);
+  const specific = /课题组|岗位|企业|专业课|竞赛|奖学金|408|政策|日历|导师|实验室|时间|报名|校区|3dgs|3d高斯泼溅|高斯泼溅|nerf|vla|pinn|单细胞|研究方向/i.test(msg);
   if (!req.force_skip_clarify && m.clarify_rounds_used < 2 && !modelCalls.length && missing &&
       (plan.action === "clarify" && !explicit || !specific && (broad || req.selected_option_id || m.clarify_rounds_used))) {
     m.clarify_rounds_used++;
@@ -314,7 +399,19 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
       if (policy) out.policy_cards.push(policy);
       if (e.entity_type === "playbook" && fields.matched_playbook) out.matched_playbook = fields.matched_playbook;
     }
-    step("tool_exec",r.evidence.length ? "已查阅目录" : "没有匹配条目", { status:repaired.has(active[index]) ? "repaired" : "ok", tool_name:r.tool_name, hit_count:r.evidence.length, latency_ms:r.latency_ms });
+    const firstCount = r.evidence.filter(e => e.retrieval_hop !== 2).length;
+    step("tool_exec",r.evidence.length ? "已查阅目录" : "没有匹配条目", {
+      status:repaired.has(active[index]) ? "repaired" : "ok", tool_name:r.tool_name,
+      hit_count:firstCount, latency_ms:Math.max(0,r.latency_ms-r.hop2.latency_ms),
+      arguments_preview:{campus:active[index].arguments.campus,query:active[index].arguments.query},
+    });
+    if (r.hop2.queries.length) {
+      step("hop2_expand", r.hop2.added ? `精确命中不足，已按邻近概念补搜 ${r.hop2.added} 条` : "已尝试邻近概念扩展补搜", {
+        tool_name: r.tool_name, hit_count: r.hop2.added, latency_ms: r.hop2.latency_ms,
+        arguments_preview: { expanded_queries: r.hop2.queries,
+          matches:r.evidence.filter(e=>e.retrieval_hop===2).map(e=>e.matched_field+" · "+e.matched_excerpt?.slice(0,38)) },
+      });
+    }
   }
   if (refs[0]?.entity_type === "direction") {
     const row = data.directions.directions.find(d=>d.direction_id===refs[0].entity_id);
@@ -369,7 +466,14 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   }
   const parts = [prose, ...cards.flatMap(c => [c.option_title,c.fit_for,c.upside,c.risk_warning]),
     cards.flatMap(c => c.evidence_ids.map(id => /^E\d+$/.test(id) ? "["+id+"]" : "[E0]")).join("")];
-  const { audit,reply } = groundingCritic(parts.map(p => p.replace(/\x1e/g,"")).join("\x1e"), evidence, assets.docs, msg);
+  const studentMajor = data.majors_catalog.majors.find(row => row.major_id === m.major_id)?.major_name;
+  const { audit,reply } = groundingCritic(
+    parts.map(p => p.replace(/\x1e/g,"")).join("\x1e"),
+    evidence,
+    assets.docs,
+    msg,
+    { majorNames: studentMajor ? [studentMajor] : [], weeklyHoursBudget: m.weekly_hours_num ?? null },
+  );
   const values = reply.split("\x1e");
   if (values.length !== parts.length) audit.status = "fallback_evidence";
   const fallback = audit.status === "fallback_evidence";
@@ -378,6 +482,11 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   audit.guardrail_passed = out.guardrail_passed && audit.guardrail_passed;
   out.guardrail_passed = audit.guardrail_passed;
   out.reply = prefix + (fallback ? base.reply : values[0]);
+  const labs = evidence.filter(e=>e.entity_type==="lab");
+  if (generated && !fallback && labs.some(e=>e.match_level==="adjacent") && labs.some(e=>e.match_level==="exact"))
+    out.reply += "\n\n"+labs.map(e=>(e.match_level==="exact"?"直接命中":"邻近方向")+" ["+e.eid+"]").join(" · ");
+  if (labs.length && !labs.some(e=>e.match_level==="exact") && !out.reply.includes("无直接命中"))
+    out.reply = "无直接命中。"+(labs.some(e=>e.match_level==="adjacent")?"以下为邻近方向。":"仅满足筛选条件。")+"\n\n"+out.reply;
   out.decision_tradeoffs = fallback ? base.cards : cards.map((c,i) => ({
     option_title:values[i*4+1],fit_for:values[i*4+2],upside:values[i*4+3],risk_warning:values[i*4+4],
     evidence_ids:c.evidence_ids.filter(id => evidence.some(e => e.eid === id)),
@@ -405,7 +514,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     out.decision_tradeoffs = [];
   }
   out.top_three_actions = out.decision_tradeoffs.slice(0,3).map(c => c.upside);
-  out.understood_signals = m.active_interests || [];
+  out.understood_signals = Array.from(new Set([...(m.active_interests || []), ...(m.active_query_terms || [])]));
   out.excluded_notes = m.excluded_preferences;
   const next = slots.slice(1).find(s => canAsk(m,s));
   if (!req.force_skip_clarify && next && m.clarify_rounds_used < 2) {

@@ -171,6 +171,9 @@ export interface LabItem extends Provenance {
   missing_skills?: string[];
   match_reason?: string;
   match_mode?: string;
+  retrieval_hop?: 1 | 2;
+  matched_field?: string;
+  matched_excerpt?: string;
   lab_id: string;
   lab_name: string;
   college: string;

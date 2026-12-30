@@ -139,6 +139,11 @@ class Contracts:
             original = EvidenceItem(item.eid, item.entity_type, item.entity_id, row[FIELDS[item.entity_type][1]],
                                     describe(item.entity_type, row)[:240], row.get("source_url", ""),
                                     row.get("confidence_status", "待核实"), row.get("collected_at", ""))
+            # Verify additional evidence fields against the same public record.
+            if item.matched_field:
+                title_key = FIELDS[item.entity_type][1]
+                original = replace(original, matched_field=title_key, matched_excerpt=row[title_key][:160],
+                                   advisor_title=row.get("advisor_title", ""))
             expected = perturb(original) if counterfactual and i == 1 else original
             require(asdict(expected) == obj, "evidence provenance")
             allowed.add(item, row)

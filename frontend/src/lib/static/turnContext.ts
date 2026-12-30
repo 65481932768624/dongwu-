@@ -1,13 +1,29 @@
 import type { AgentTurnRequest } from "@/types/api";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
 import { loadGraduatePrograms, loadLabs } from "./chunks";
+import { DEFAULT_FOCUS } from "../core/conceptSynonyms";
 import { guaranteeClaims } from "../core/policyClaims";
 
-export const negative = /(?:不会|没学过|没有学过|没掌握|不(?=科研|保研|考研|就业|推免|留学)|放弃|不再|不想|不考虑|不打算|避开|排斥|讨厌|排除|不要)\s*((?:(?!了|改|但是|但|只想|而是|不过|我会|想要)[^，。？！,.;；!?\n]){1,48})/g;
-const dropTopic = /(?:先)?不看\s*((?:(?!了|改问|改看|改成|换成|想问|只看)[^，,。；;！？!?\n])+)(?:了)?/g;
+export const negative = /(?:不会|没学过|没有学过|没掌握|不是|不(?=科研|保研|考研|就业|推免|留学)|放弃|不再|不想|不考虑|不打算|避开|排斥|讨厌|排除|不要)\s*((?:(?!了|改|但是|但|只想|而是|不过|我会|想要)[^，。？！,.;；!?\n]){1,48})/g;
+export const dropTopic = /(?:先)?不看\s*((?:(?!了|改问|改看|改成|换成|想问|只看)[^，,。；;！？!?\n])+)(?:了)?/g;
 export const positiveText = (text: string) => text.replace(dropTopic,"").replace(negative,"，");
 export const interests = /深度学习|智能体|大模型|agent|机器学习|计算机视觉|自然语言处理|数据分析|机器人|设计|数学建模|金融|激光|(?:喜欢|感兴趣的)[^，。]{1,12}/gi;
 export const slotOnly = /^(?:(?:每周|一周|周末|每天)?\s*\d{1,2}\s*(?:个?小时|h)|先稳住课内|做一个小项目|按现有信息给我建议)[。！!]?$/i;
+const campusPattern = /(未来校区|(?:天赐庄|独墅湖|阳澄湖)(?:校区)?)/;
+const learnedClause = /(?:我)?(?:会|掌握|学过|用过|擅长)\s*(?:一点)?\s*(?:[a-zA-Z+#0-9]+|数据分析|剪辑|绘画|写作)/g;
+const queryTermAscii = /\d{1,4}[a-z][a-z0-9+#]*|[a-z][a-z0-9+#]+/gi;
+const queryTermSkipAscii = new Set(["h", "hr", "hrs", "t0", "t1", "t2", "t3", "gpa"]);
+const advisorQuery = /(?:^|[，,。；;！？!?\s问查想])([\u3400-\u9fff]{2,4}?)(?:副教授|教授|研究员|老师|导师)?的(?:研究方向|课题组|实验室)/g;
+const wantPhrase = /(?:想学|想做|想研究|想了解|研究|学习|做|喜欢|感兴趣(?:的)?)\s*([A-Za-z0-9+#\u3400-\u9fff]{2,16}?)(?=[，,。；;！？!?\s]|该进|进组|课题组|实验室|导师|老师|教授|方向|岗位|竞赛|企业|考研|保研|推免|实习|在哪|哪些|有没有|推荐|适合|专业|$)/g;
+const boilerplateTerms = new Set((
+  "计科 软工 计算机 人工智能 软件工程 计算机科学与技术 课题组 实验室 导师 老师 教授 科研 进组 方向 岗位 实习 企业 竞赛 考研 保研 推免 政策 日历 " +
+  "未来校区 独墅湖校区 天赐庄校区 阳澄湖校区 未来 独墅湖 天赐庄 阳澄湖 校区 上海 苏州 南京 杭州 无锡 宁波 常州 合肥 嘉兴 " +
+  "大一 大二 大三 大四 大五 本科 硕士 专硕 学硕 跨专业 哪一个 这一个 那一个 某一个 哪些 只看 有哪些 有没有 什么 怎么 如何 推荐 适合 " +
+  "任务 行动 事情 小时 分钟 课内 项目 专业课 培养方案"
+).split(" "));
+const focusQueryTerms = Object.keys(DEFAULT_FOCUS).filter(k => !["保研", "考研", "国奖"].includes(k));
+const countNum = "(?:(?<![哪这那某每任唯统一])一|[二两三四五]|(?<![哪这那某每任唯统一])1(?![A-Za-z\\d.#+\\-])|[2-5](?![A-Za-z\\d.#+\\-]))";
+
 export const topics: Record<string, RegExp> = {
   lab:/科研|课题组|进组|导师|实验室|老师/, competition:/竞赛|比赛|电赛|建模|白名单|蓝桥杯|挑战杯|T[0-3]/i,
   company:/企业|公司|实习|通勤|园区/, outlet:/岗位|就业|面试|工作|求职/,
@@ -17,7 +33,42 @@ export const topics: Record<string, RegExp> = {
 };
 export function categories(msg: string) {
   const text = positiveText(msg);
-  return Object.keys(topics).filter(k => topics[k].test(text));
+  const kinds = Object.keys(topics).filter(k => topics[k].test(text));
+  if (!kinds.length && (text.match(advisorQuery) || focusQueryTerms.some(w=>text.toLowerCase().includes(w)))) return ["lab"];
+  return kinds;
+}
+export function extractCampus(text: string) {
+  const m = (text || "").match(campusPattern)?.[1];
+  return m ? (m.endsWith("校区") ? m : m + "校区") : "";
+}
+export function extractQueryTerms(text: string): string[] {
+  const clean = positiveText(text).trim();
+  if (!clean || slotOnly.test(clean)) return [];
+  const withoutSkills = clean.replace(learnedClause, " ");
+  const low = withoutSkills.toLowerCase();
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const push = (raw: string) => {
+    const term = raw.trim().replace(/^(?:喜欢|感兴趣的?)/, "").replace(/^[，,。；;！？!?的\s]+|[，,。；;！？!?的\s]+$/g, "");
+    if (term.length < 2 || term.length > 20) return;
+    const tl = term.toLowerCase();
+    if (seen.has(tl) || queryTermSkipAscii.has(tl) || boilerplateTerms.has(term)) return;
+    if (/^\d+$/.test(term) || /校区|课题组|实验室|大[一二三四五]|哪一个|这一个|某一个/.test(term)) return;
+    seen.add(tl);
+    out.push(term);
+  };
+  for (const m of withoutSkills.match(queryTermAscii) ?? []) push(m);
+  for (const concept of focusQueryTerms) if (low.includes(concept)) push(concept);
+  for (const m of withoutSkills.match(interests) ?? []) push(m);
+  for (const m of Array.from(withoutSkills.matchAll(advisorQuery), x => x[1])) {
+    if (!boilerplateTerms.has(m) && !/专业|学院|学校|苏大|科研|大家|同学/.test(m)) push(m);
+  }
+  for (const m of Array.from(withoutSkills.matchAll(wantPhrase), x => x[1])) push(m);
+  if (!out.length) {
+    const bare = withoutSkills.match(/^(?:推荐|查|找)?([\u3400-\u9fff]{2,12}?)(?:的)?(?:课题组|实验室)$/)?.[1];
+    if (bare && !/个|只看|推荐|一下|校区|比较|适合|对比|研究方向/.test(bare)) push(bare);
+  }
+  return out.slice(0, 8);
 }
 export function exactHours(msg: string) {
   const match = Array.from(msg.matchAll(/(?:每周|一周|周末|^)(?:只|能|可|有|投入|大约|约|腾出|抽出?|安排|\s)*(\d{1,2})\s*(?:个?小时|h)(?!以上|以内)/gi)).at(-1);
@@ -25,7 +76,11 @@ export function exactHours(msg: string) {
   return hours >= 1 && hours <= 84 ? hours : null;
 }
 export function countFor(msg: string, pattern: RegExp) {
-  const n = msg.match(new RegExp("(?<![第大\\d])([一二两三四五1-5])(?!\\d|\\s*个?小时)\\s*[个项家条所场]?\\s*[^，,。和、及与\\d一二两三四五]{0,10}?(?:" + pattern.source + ")"))?.[1];
+  msg = msg.replace(/(?<![A-Za-z\d])(?:\d+[A-Za-z][A-Za-z\d+#]*|[二三四五]维)/g,"术语");
+  const n = msg.match(new RegExp(
+    "(?<![第大A-Za-z\\d])(" + countNum + ")(?!\\d|\\s*(?:个?小时|分钟|h\\b|学分|年|月|日|天|周|名|%|％|万|千|百|元))\\s*[个项家条所场]?\\s*[^，,。和、及与\\d一二两三四五]{0,10}?(?:" + pattern.source + ")",
+    "i"
+  ))?.[1];
   return n ? Number(n) || "一二三四五".indexOf(n.replace("两","二")) + 1 : undefined;
 }
 export function focus(msg: string, kind: string) {
@@ -50,17 +105,18 @@ export function context(req: AgentTurnRequest) {
   const ref = match && entities[index];
   const dropped = Array.from(text.matchAll(dropTopic));
   const negated = Array.from(text.matchAll(negative));
-  const active = old?.active_interests?.filter(Boolean).map(s=>s.toLowerCase()) ?? [];
+  const active = [...(old?.active_interests ?? []), ...(old?.active_query_terms ?? [])].filter(Boolean).map(s=>s.toLowerCase());
   const replacement = text.match(/(?:改成|换成)(.+)/)?.[1];
-  const corrected = replacement && (dropped.length || active.length &&
-    replacement.match(interests)?.some(s=>!active.includes(s.toLowerCase()))) ||
+  const repTerms = replacement ? [...(replacement.match(interests) ?? []), ...extractQueryTerms(replacement)] : [];
+  const corrected = /不是.+?[，,](?:而)?是/.test(text) || replacement && (dropped.length || active.length &&
+    repTerms.some(s=>!active.includes(s.toLowerCase()))) ||
     [...dropped,...negated].some(m => active.some(s => m[1].toLowerCase().includes(s)));
   const relation = corrected ? "correction" : /换个?话题|另外问|先不看|改问|换个?方向/.test(text) ? "new_topic" :
     negated.some(m => categories(m[1]).length) ? "correction" :
     ref ? "reference" : slotOnly.test(text) ? "refinement" :
     (current.length && previous.length && !current.some(k => previous.includes(k))) ||
       (!before && !old?.last_shown_entities?.length && !old?.clarify_rounds_used && !req.selected_option_id) ? "new_topic" :
-      exactHours(text) !== null || /只要|限于|改成|缩小/.test(text) ? "refinement" : "follow_up";
+      exactHours(text) !== null || /只要|只看|限于|改成|缩小|校区/.test(text) ? "refinement" : "follow_up";
   const reset = relation === "new_topic" || relation === "correction";
   const history = reset ? [] : (req.history ?? []).slice(-4);
   const start = history.findIndex(t => t.role === "user" && old?.active_topic && positiveText(t.content).startsWith(old.active_topic));

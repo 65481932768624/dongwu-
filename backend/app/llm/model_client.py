@@ -73,6 +73,14 @@ class ModelClient:
         self.plan_timeout_s = settings.agent_plan_timeout_s or (35.0 if cpu else 10.0)
         self.synth_timeout_s = settings.agent_synth_timeout_s or (75.0 if cpu else 20.0)
         self.turn_timeout_s = settings.agent_turn_timeout_s or (120.0 if cpu else 35.0)
+        if self.mode == "cloud_proxy":
+            self.plan_timeout_s = min(6.0, self.plan_timeout_s)
+            self.synth_timeout_s = min(8.0, self.synth_timeout_s)
+            self.turn_timeout_s = min(12.0, self.turn_timeout_s)
+        elif self.mode in ("cloud_api", "direct_api"):
+            self.plan_timeout_s = min(10.0, self.plan_timeout_s)
+            self.synth_timeout_s = min(12.0, self.synth_timeout_s)
+            self.turn_timeout_s = min(20.0, self.turn_timeout_s)
         # Concurrent turns must never pick up another request's failure or stage limit.
         self._reason = ContextVar("agent_error", default="")
         self._timeout = ContextVar("stage_timeout", default=1.5)
@@ -102,10 +110,12 @@ class ModelClient:
         for client in pools.values():
             await client.aclose()
 
-    async def _post(self, url, body, key):
+    async def _post(self, url, body, key, *, proxy=False):
         if not valid_url(url, local_only=self.mode == "local_gguf"):
             raise ValueError("Invalid model destination")
         headers = {"Authorization": "Bearer " + key} if key else {}
+        if proxy and self.mode == "cloud_proxy" and key:
+            headers["X-Soopath-Proxy-Key"] = key
         local = self.mode == "local_gguf"
         budget = self._timeout.get()
         deadline = monotonic() + budget
@@ -185,7 +195,7 @@ class ModelClient:
                 if self.mode == "cloud_proxy":
                     # The proxy exposes a single synthesis route.
                     path = "plan" if plan else "synthesize"
-                    value = await self._post(url.removesuffix("/v1") + "/v1/agent/" + path, payload, key)
+                    value = await self._post(url.removesuffix("/v1") + "/v1/agent/" + path, payload, key, proxy=True)
                 else:
                     await self._set_adapter(1.0 if plan else 0.0, self.settings.agent_api_key.get_secret_value())
                     fmt = {"type": "json_object"}

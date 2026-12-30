@@ -18,8 +18,8 @@ from ..engines.agent_tools.fallback_router import (
     fallback_tool_plan, merge_memory, positive_text, references, route_message, summarize, turn_relation,
 )
 from ..engines.agent_tools.grounding_critic import CatalogEntityIndex, GroundingCritic, repair_synthesis
-from ..engines.agent_tools.registry import EvidenceBundle, TOOLS, ToolRegistry, add_row
-from ..engines.rag.hybrid_index import HybridIndex
+from ..engines.agent_tools.registry import EvidenceBundle, TOOLS, ToolRegistry, add_row, tool_descriptors
+from ..engines.rag.hybrid_index import HybridIndex, approved_bridges
 from .agent_prompts import PlannerPlan, Synthesis
 from .model_client import ModelClient, parse_json
 
@@ -112,8 +112,20 @@ def interview_evidence(report):
 
 
 def prompt_evidence(bundle):
-    return [{k: v for k, v in asdict(e).items() if k in ("eid", "entity_id", "entity_type", "title", "snippet")}
+    return [{k: v for k, v in asdict(e).items()
+             if k in ("eid", "entity_id", "entity_type", "title", "snippet", "match_level", "retrieval_hop", "matched_field", "matched_excerpt", "advisor_title")}
             for e in bundle.evidence[:8]]
+
+
+HARD_FILTERS = frozenset({
+    "major_id", "target_transfer_major_id", "major_query", "current_semester",
+    "college", "campus", "open_to_cross_majors", "excluded_keywords",
+    "degree_preference", "suzhou_ecosystem_fit", "exclude_high_ai_risk",
+    "exclude_heavy_coding", "exclude_hardware", "interview_prep",
+    "city", "industry_sector", "tier", "hard_tech_track", "only_84_whitelist",
+    "uses_408", "degree_type", "math_level", "policy_tabs",
+    "grade", "month", "urgency", "include_playbook", "top_k",
+})
 
 
 class AgentRuntime:
@@ -129,7 +141,8 @@ class AgentRuntime:
                 if self.client.mode != "offline_hybrid" else "offline_hybrid",
                 "vector_mode": self.index.store.vector_mode, "document_count": len(self.index.store.docs),
                 "turn_timeout_ms": round(self.client.turn_timeout_s*1000), "synth_model": self.client.synth_model,
-                "lora_split_enabled": self.client.lora_split_enabled, "tools": list(TOOLS)}
+                "lora_split_enabled": self.client.lora_split_enabled, "tools": list(TOOLS),
+                "tool_descriptors": tool_descriptors()}
 
     def tools_for(self, data):
         with self.lock:
@@ -165,7 +178,14 @@ class AgentRuntime:
             raw = await self.client.complete("interview_synthesize", payload, deadline=deadline)
             draft = Synthesis.model_validate(parse_json(raw))
             reply, _ = repair_synthesis(draft.reply, [], bundle.evidence, [])
-            text, audit = critic.check(reply, bundle.whitelist_delta, payload["message"])
+            student_major = data.majors.get(result.intake.major_id or "")
+            context_majors = [student_major.major_name] if student_major else ()
+            if student_major:
+                bundle.whitelist_delta.context_entities.add(student_major.major_name)
+            bundle.whitelist_delta.weekly_hours_budget = profile["weekly_hours_num"]
+            text, audit = critic.check(reply, bundle.whitelist_delta, payload["message"],
+                                       context_majors=context_majors,
+                                       weekly_hours_budget=profile["weekly_hours_num"])
             if audit.status == "fallback_evidence" or not re.search(r"\[E\d+\]", text):
                 return result
             # These cards were sanitized by the interview engine, independently of the generated prose.
@@ -232,7 +252,9 @@ class AgentRuntime:
             return finish(*verdict)
         routed = route_message(req)
         requested = [e["entity_type"] for e in refs] or categories(routed) or categories(memory.active_topic)
-        history = [] if relation in ("new_topic", "correction") else clean["history"]
+        previous_terms = {w.lower() for w in req.session_memory.active_query_terms}
+        changed = previous_terms and not previous_terms.intersection(w.lower() for w in memory.active_query_terms)
+        history = [] if changed or relation in ("new_topic", "correction") else clean["history"]
         for i, row in enumerate(history):
             if row["role"] == "user" and positive_text(row["content"]).startswith(req.session_memory.active_topic or "\0"):
                 history = history[i:]
@@ -294,22 +316,61 @@ class AgentRuntime:
             plan = None
         fallback = fallback_tool_plan(routed, memory, data, skip=req.force_skip_clarify,
                                       selected=req.selected_option_id, turn_relation=relation, refs=refs)
-        # A syntactically valid plan can still repeat the previous question.
+        # A syntactically valid plan can still repeat the previous question or ignore structured hard filters.
         explicit = bool(requested and (relation == "correction" or refs or req.history or req.session_memory.active_topic or
-                        re.search("课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位", routed)))
+                        re.search(r"课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位|校区|3dgs|nerf|vla|pinn|单细胞", routed, re.I)))
+        explicit |= bool(memory.active_query_terms and any(
+            c["name"] == "search_labs_hybrid" for c in fallback.get("calls", [])))
         if refs:
             # Free-form model filters must not displace a specifically referenced entry.
             plan = fallback
         elif explicit and fallback["action"] == "call_tools" and fallback["calls"]:
             expected = {c["name"]: c for c in fallback["calls"]}
             if plan and plan["action"] == "call_tools":
-                matching = [c for c in plan["calls"] if c["name"] in expected]
+                seen_keys = set()
+                matching = []
+                for c in plan["calls"]:
+                    if c["name"] not in expected:
+                        continue
+                    dedup_key = (c["name"],) if c["name"] == "search_labs_hybrid" else (c["name"], (c["arguments"].get("query") or "").strip().lower())
+                    if dedup_key in seen_keys:
+                        continue
+                    seen_keys.add(dedup_key)
+                    matching.append(c)
                 dropped += len(plan["calls"]) - len(matching)
+                stale_terms = [
+                    s.lower() for s in (
+                        *(req.session_memory.active_interests if relation == "correction" else ()),
+                        *(req.session_memory.active_query_terms if relation == "correction" else ()),
+                    ) if s
+                ]
                 for c in matching:
                     filters = expected[c["name"]]["arguments"]
+                    if c["name"] == "search_labs_hybrid":
+                        expansions = approved_bridges(filters.get("query", ""), c["arguments"].get("expanded_queries"),
+                                                       memory.excluded_terms)
+                        repaired = dict(filters, expanded_queries=expansions)
+                        if not memory.top_k:
+                            # Multiple proposed searches share a single subject and result cap.
+                            count = c["arguments"].get("top_k", 3)
+                            if count == 1:
+                                count = len({x["arguments"].get("query") for x in plan["calls"] if x["name"] == c["name"]})
+                            repaired["top_k"] = count
+                        c["repaired"] = repaired != c["arguments"]
+                        c["arguments"] = repaired
+                        continue
                     for k, v in filters.items():
-                        if v is not None and v != "" and v != [] and (
-                                k != "query" or len(requested) > 1 or req.history or req.session_memory.active_topic):
+                        if v is None or v == "" or v == []:
+                            continue
+                        if k == "query":
+                            # Preserve strong model query & expanded_queries; only repair empty or stale-correction query.
+                            current_q = (c["arguments"].get("query") or "").strip()
+                            if not current_q or (stale_terms and any(t in current_q.lower() for t in stale_terms)):
+                                c["arguments"][k], c["repaired"] = v, True
+                        elif k == "known_skills":
+                            if not c["arguments"].get("known_skills"):
+                                c["arguments"][k] = v
+                        elif k in HARD_FILTERS:
                             if c["arguments"].get(k) != v:
                                 c["arguments"][k], c["repaired"] = v, True
                 if matching:
@@ -361,10 +422,21 @@ class AgentRuntime:
             if result is None:
                 step("tool_exec", "已跳过无效检索条件", tool_name=call["name"], status="skipped")
                 continue
+            first_count = sum(1 for e in result.evidence if e.retrieval_hop == 1)
             step("tool_exec", "已查阅目录" if result.hit_count else "没有匹配条目", tool_name=result.tool_name,
                  status="repaired" if call.get("repaired") else "ok",
-                 hit_count=result.hit_count, latency_ms=result.latency_ms,
-                 arguments_preview={k: v for k, v in call["arguments"].items() if k in ("top_k", "month", "uses_408", "tier")})
+                 hit_count=first_count, latency_ms=max(0, result.latency_ms - result.hop2_latency_ms),
+                 arguments_preview={k: v for k, v in call["arguments"].items()
+                                    if k in ("query", "top_k", "month", "uses_408", "tier", "campus", "city") and v})
+            if result.hop2_queries:
+                step("hop2_expand",
+                     f"精确命中不足，已按邻近概念补搜 {result.hop2_added} 条" if result.hop2_added else "已尝试邻近概念扩展补搜",
+                     tool_name=result.tool_name,
+                     hit_count=result.hop2_added,
+                     latency_ms=result.hop2_latency_ms,
+                     arguments_preview={"expanded_queries": result.hop2_queries,
+                                        "matches": [f"{e.matched_field} · {e.matched_excerpt[:38]}"
+                                                    for e in result.evidence if e.retrieval_hop == 2]})
         step("hybrid_rerank", "按关键词、概念和结构化条件融合排序", hit_count=bundle.hit_count)
 
         # S3. No unaudited generated strings may enter cards, sources or memory.
@@ -395,11 +467,18 @@ class AgentRuntime:
         step("synthesizer", "根据本轮证据整理建议" + (f" ({synth_error})" if synth_error else ""),
              status="ok" if generated else "fallback", latency_ms=round((perf_counter()-start)*1000))
         # S4. One audit over all displayed prose, including evidence IDs on model cards.
+        student_major = data.majors.get(memory.major_id)
+        context_majors = [student_major.major_name] if student_major else ()
+        if student_major:
+            bundle.whitelist_delta.context_entities.add(student_major.major_name)
+        bundle.whitelist_delta.weekly_hours_budget = memory.weekly_hours_num
         fields = ("option_title", "fit_for", "upside", "risk_warning")
         parts = [reply, *(getattr(c, k) for c in cards for k in fields)]
         badges = "".join(f"[{eid}]" if re.fullmatch(r"E\d+", eid) else "[E0]" for c in cards for eid in c.evidence_ids)
         joined = "\x1e".join(p.replace("\x1e", "") for p in [*parts, badges])
-        cleaned, audit = critic.check(joined, bundle.whitelist_delta, req.message)
+        cleaned, audit = critic.check(joined, bundle.whitelist_delta, req.message,
+                                      context_majors=context_majors,
+                                      weekly_hours_budget=memory.weekly_hours_num)
         values = cleaned.split("\x1e")
         if audit.status == "fallback_evidence" or len(values) != len(parts)+1:
             reply, cards = summarize(bundle, memory, quantities)
@@ -425,7 +504,15 @@ class AgentRuntime:
         if next_slot and not req.force_skip_clarify and memory.clarify_rounds_used < 2:
             memory.asked_slots.append(next_slot)
             follow_up = [card(next_slot)]
+        labs = [e for e in bundle.evidence if e.entity_type == "lab"]
+        if generated and labs and {e.match_level for e in labs} >= {"adjacent","exact"}:
+            reply += "\n\n" + " · ".join(
+                ("直接命中" if e.match_level == "exact" else "邻近方向") + f" [{e.eid}]" for e in labs)
+        if labs and not any(e.match_level == "exact" for e in labs) and "无直接命中" not in reply:
+            label = "以下为邻近方向。" if any(e.match_level == "adjacent" for e in labs) else "仅满足筛选条件。"
+            reply = "无直接命中。" + label + "\n\n" + reply
         return finish("call_tools", reply, decision_tradeoffs=cards, grounding_audit=audit,
                       follow_up_cards=follow_up,
-                      top_three_actions=[c.upside for c in cards[:3]], understood_signals=memory.active_interests,
+                      top_three_actions=[c.upside for c in cards[:3]],
+                      understood_signals=list(dict.fromkeys([*memory.active_interests, *memory.active_query_terms])),
                       excluded_notes=memory.excluded_preferences, **response_fields(bundle))

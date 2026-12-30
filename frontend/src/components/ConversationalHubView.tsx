@@ -661,6 +661,10 @@ function Reply({ answer, busy, onAsk, onOpen, report, resourcesOnly }: {
         {answer.recommended_labs.map((row) => <article key={row.lab_id} className="advisor-card">
           <p className="text-xs text-ink-muted">{safeText(row.college)} · {safeText(row.advisor_name)}</p>
           <h4>{safeText(row.lab_name)}</h4>
+          {row.matched_excerpt && <p className="text-xs text-ink-muted">
+            {row.match_mode === "exact" ? "直接命中" : row.match_mode === "adjacent" ? "邻近方向" : "仅条件匹配"}
+            {" · "}{safeText(row.matched_excerpt)}
+          </p>}
           <LabMatchInsight lab={row} />
           <Tags items={row.required_skills.core_tech.slice(0, 4)} />
           <p className="break-all text-xs">公开办公邮箱 {row.public_email}</p>

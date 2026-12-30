@@ -11,7 +11,7 @@ from ..academic_graph import transfer_candidates
 from ..advisor import policy_index
 from ..catalog_query import filter_competitions, filter_graduate_programs, filter_yrd_companies
 from ..intent_nlu import stated_major
-from ..rag.hybrid_index import HybridIndex
+from ..rag.hybrid_index import HybridIndex, approved_bridges, skill_matches, lab_subjects, literal_hit
 
 
 class MajorArgs(BaseModel):
@@ -27,6 +27,7 @@ class PlanArgs(MajorArgs):
 
 class SearchArgs(MajorArgs):
     query: str = Field(default="", max_length=1200)
+    expanded_queries: list[str] = Field(default_factory=list, max_length=3)
     top_k: int = Field(3, ge=1, le=5)
 
 
@@ -88,6 +89,94 @@ TOOLS = {
     "lookup_policy_clauses": ("policy", PolicyArgs),
     "check_gpa_and_calendar": ("calendar", CalendarArgs),
 }
+TOOL_ANNOTATIONS: dict[str, dict] = {
+    "query_major_plan": {
+        "title": "查询培养方案与转专业课程折抵",
+        "description": "查询苏大 143 个本科专业培养方案、分学期课程、毕业学分与转专业课程对照。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    "search_labs_hybrid": {
+        "title": "检索苏大科研课题组",
+        "description": "按研究方向、导师姓名、学院、校区及已有技能软匹配检索苏大 1,105 个公开课题组，支持两跳邻近扩展。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    "search_outlets_hybrid": {
+        "title": "检索就业岗位与能力画像",
+        "description": "按专业、AI 风险、学历偏好与面试轮次检索 306 个无薪资合规岗位画像。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    "search_companies_hybrid": {
+        "title": "检索长三角实习企业",
+        "description": "按城市、行业与专业适配度检索 235+ 长三角公开校招/实习企业。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    "search_competitions_hybrid": {
+        "title": "检索分级学科竞赛与 84 白名单",
+        "description": "按 T0–T3 分级、硬核赛道及 84 项白名单检索 175 项学科竞赛及时间窗。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    "search_grad_programs": {
+        "title": "检索苏大研招专业目录",
+        "description": "按学院、学硕/专硕、是否统考 408 及数学级别检索苏大 29 院研招目录。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    "lookup_policy_clauses": {
+        "title": "查询校内学业与奖助政策条款",
+        "description": "检索保研推免、考研、考公选调、奖助学金、征兵入伍与创新创业公开政策条款。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+    "check_gpa_and_calendar": {
+        "title": "查询学业红线日历与学分绩点规则",
+        "description": "按年级、月份与紧急度查询苏大校历红线节点、毕业学分规则及分学科求职攻略。",
+        "readOnlyHint": True,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": False,
+    },
+}
+
+
+def tool_descriptors() -> list[dict]:
+    """Return lightweight MCP-compatible tool summaries for status and introspection."""
+    items = []
+    for name, (entity_type, _) in TOOLS.items():
+        meta = TOOL_ANNOTATIONS[name]
+        items.append({
+            "name": name,
+            "entity_type": entity_type,
+            "title": meta["title"],
+            "description": meta["description"],
+            "annotations": {
+                "readOnlyHint": meta["readOnlyHint"],
+                "destructiveHint": meta["destructiveHint"],
+                "idempotentHint": meta["idempotentHint"],
+                "openWorldHint": meta["openWorldHint"],
+            },
+        })
+    return items
+
+
 FIELDS = {
     "lab": ("lab_id", "lab_name"), "outlet": ("outlet_id", "title"),
     "company": ("company_id", "company_name"), "grad": ("program_id", "program_name"),
@@ -97,7 +186,7 @@ FIELDS = {
 }
 NUMBER = re.compile(
     r"(?:GPA|绩点|学分|排名|分数线|比例|门槛|阈值|保研|推免|申请条件|最低要求)\s*(?:至少|最低|不低于|达到|必须|要求|前|为|约|[≥>=:：]){0,5}\s*"
-    r"\d+(?:\.\d+)?[%％]?|\d+(?:,\d{3})*(?:\.\d+)?\s*(?:学分|万元|元(?:/年)?|[%％]|绩点|GPA|月|年|分|名|人|天)"
+    r"\d+(?:\.\d+)?[%％]?|\d+(?:,\d{3})*(?:\.\d+)?\s*(?:学分|万元|元(?:/年)?|[%％]|绩点|GPA|月|年|分(?!钟)|名|人|天|分钟|个?小时)"
     r"|(?<!\d)(?:408|84)(?!\d)", re.I)
 
 
@@ -115,16 +204,24 @@ class EvidenceItem:
     source_url: str
     confidence_status: str
     collected_at: str
+    match_level: str = "exact"
+    retrieval_hop: int = 1
+    matched_field: str = ""
+    matched_excerpt: str = ""
+    advisor_title: str = ""
 
 
 @dataclass
 class TurnEvidenceWhitelist:
     labs: set[str] = field(default_factory=set)
+    advisor_titles: dict[str, set[str]] = field(default_factory=dict)
     advisors: set[str] = field(default_factory=set)
     emails: set[str] = field(default_factory=set)
     urls: set[str] = field(default_factory=set)
     eids: set[str] = field(default_factory=set)
     entities: set[str] = field(default_factory=set)
+    context_entities: set[str] = field(default_factory=set)
+    weekly_hours_budget: int | None = None
     snippets: set[str] = field(default_factory=set)
     numbers: set[str] = field(default_factory=set)
 
@@ -136,7 +233,10 @@ class TurnEvidenceWhitelist:
         self.numbers.update(numbers(item.title + " " + item.snippet))
         if item.entity_type == "lab":
             self.labs.add(item.title)
-            self.advisors.add(row["advisor_name"])
+            name = row["advisor_name"]
+            self.advisors.add(name)
+            self.advisor_titles.setdefault(name, set()).update(
+                re.findall(r"(?<![副助理])(?:副教授|教授|副研究员|研究员|副研究馆员|研究馆员|讲师|助理研究员)", row.get("advisor_title", "")))
             if row["public_email"].lower().endswith("@suda.edu.cn"):
                 self.emails.add(row["public_email"].lower())
 
@@ -148,6 +248,9 @@ class EvidenceBundle:
     evidence: list[EvidenceItem] = field(default_factory=list)
     whitelist_delta: TurnEvidenceWhitelist = field(default_factory=TurnEvidenceWhitelist)
     latency_ms: int = 0
+    hop2_queries: list[str] = field(default_factory=list)
+    hop2_added: int = 0
+    hop2_latency_ms: int = 0
 
     @property
     def hit_count(self):
@@ -166,7 +269,12 @@ class EvidenceBundle:
 
 def describe(kind, r):
     if kind == "lab":
-        return f"{r['college']} · {r['advisor_name']} · " + "、".join(r["research_directions"][:4] + r["required_skills"]["core_tech"][:3])
+        parts = [
+            *r["research_directions"][:5],
+            *r["required_skills"]["core_tech"][:4],
+            *r["required_skills"].get("programming_and_tools", [])[:3],
+        ]
+        return f"{r['college']} · {r['advisor_name']} · " + "、".join(dict.fromkeys(p for p in parts if p))
     if kind == "outlet":
         if r.get("interview_prep") and r["interview_rounds"]:
             return " · ".join(f"{stage['round']}，{stage['focus']}" for stage in r["interview_rounds"])
@@ -188,11 +296,42 @@ def describe(kind, r):
     return r.get("summary") or r.get("subtitle", "")
 
 
-def add_row(result, kind, row, snippet=None):
+def lab_search_text(r):
+    skills = r.get("required_skills") or {}
+    parts = [
+        r.get("college", ""),
+        r.get("campus", ""),
+        r.get("advisor_name", ""),
+        *r.get("research_directions", []),
+        *skills.get("core_tech", []),
+        *skills.get("programming_and_tools", []),
+        *skills.get("nice_to_have", []),
+        *(a[:80] for a in (r.get("achievements") or [])[:2] if isinstance(a, str)),
+    ]
+    return " ".join(p for p in parts if p)
+
+
+def add_row(result, kind, row, snippet=None, match_level="exact"):
     key, title = FIELDS[kind]
     result.append(EvidenceItem("", kind, row[key], row[title], (snippet or describe(kind, row))[:240],
                                row.get("source_url", ""), row.get("confidence_status", "待核实"),
-                               row.get("collected_at", "")), row)
+                               row.get("collected_at", ""), match_level=match_level,
+                               retrieval_hop=row.get("retrieval_hop", 2 if match_level=="adjacent" else 1),
+                               matched_field=row.get("matched_field", title),
+                               matched_excerpt=row.get("matched_excerpt", row[title])[:160],
+                               advisor_title=row.get("advisor_title", "")), row)
+
+
+def lab_fields(row):
+    yield "lab_name", row["lab_name"]
+    yield "advisor_name", row["advisor_name"]
+    for field in ("research_directions", "achievements"):
+        for value in row[field]:
+            yield field, value
+    for key, values in row["required_skills"].items():
+        if isinstance(values, list):
+            for value in values:
+                yield "required_skills." + key, value
 
 
 class ToolRegistry:
@@ -200,8 +339,10 @@ class ToolRegistry:
         self.data, self.index = data, index
         self.policies = [dict(row, entity_id=f"policy_{i}") for i, row in enumerate(policy_index(data.policies))]
         self.labs = [row.model_dump() for row in data.labs]
+        self.lab_fields = {r["lab_id"]: list(lab_fields(r)) for r in self.labs}
         self.outlets = [row.model_dump() for row in data.outlets]
         self.texts = {r["lab_id"]: describe("lab", r) for r in self.labs}
+        self.search_texts = {r["lab_id"]: lab_search_text(r) for r in self.labs}
         self.skill_texts = {r["lab_id"]: " ".join(
             w for values in r["required_skills"].values() if isinstance(values, list) for w in values).lower()
             for r in self.labs}
@@ -220,7 +361,7 @@ class ToolRegistry:
                 if not major:
                     raise ValueError("Unknown major")
                 setattr(validated, key, major.major_id)
-        for field_name in ("known_skills", "excluded_keywords", "policy_tabs"):
+        for field_name in ("known_skills", "excluded_keywords", "policy_tabs", "expanded_queries"):
             if any(not w for w in getattr(validated, field_name, ())):
                 raise ValueError("Empty filter")
         return validated
@@ -233,21 +374,108 @@ class ToolRegistry:
         rows = getattr(self, name)(a)
         key, title = FIELDS[kind]
         candidates = {r[key]: r for r in rows}
-        texts = {i: (r[title], self.texts[i] if kind == "lab" else describe(kind, r)) for i, r in candidates.items()}
+        texts = {i: (r[title], self.search_texts[i] if kind == "lab" else describe(kind, r)) for i, r in candidates.items()}
         query = getattr(a, "query", getattr(a, "topic", ""))
+        top_k = getattr(a, "top_k", 3)
         # Only filters applied to this particular catalog count as structural hits.
         filters = a.model_dump(exclude_defaults=True, exclude_none=True,
-                               exclude={"query", "topic", "top_k", "include_playbook"})
+                               exclude={"query", "expanded_queries", "topic", "top_k", "include_playbook"})
         if kind in ("calendar", "policy"):
             filters.pop("major_id", None)
+        filters.pop("known_skills", None)
         structured = bool(filters) or kind == "major"
-        for i, score in self.index.rank(query, kind, texts, getattr(a, "top_k", 3), embedding,
-                                        structured=structured):
-            r = candidates[i]
+        boosts = None
+        advisors = None
+        named = {r["advisor_name"] for r in self.labs if len(r["advisor_name"]) >= 2 and r["advisor_name"] in query} if kind == "lab" else set()
+        if kind == "lab":
+            specified = {r["lab_id"] for r in self.labs if r["lab_id"] in query.split() or r["lab_name"] == query}
+            if specified:
+                named = {r["advisor_name"] for r in self.labs if r["lab_id"] in specified}
+                candidates = {i:r for i,r in candidates.items() if i in specified}
+                texts = {i:texts[i] for i in candidates}
+        if named:
+            colleges = {r["college"] for r in self.labs if r["college"] in query}
+            candidates = {i: r for i, r in candidates.items() if r["advisor_name"] in named
+                          and (not colleges or r["college"] in colleges)}
+            texts = {i: texts[i] for i in candidates}
+        if kind == "lab":
+            advisors = {i: r["advisor_name"] for i, r in candidates.items()}
+            if a.known_skills:
+                n_skills = len(a.known_skills)
+                boosts = {}
+                for i in candidates:
+                    matched_n = sum(1 for w in a.known_skills if skill_matches(w, self.skill_texts[i]))
+                    if matched_n:
+                        boosts[i] = 0.006 * (matched_n / n_skills)
+
+        seen = set()
+        subjects = lab_subjects(query) if kind == "lab" and not named else []
+        exact = {}
+        if kind == "lab":
+            for i, row in candidates.items():
+                if row["lab_name"] in query:
+                    exact[i] = ("lab_name", row["lab_name"])
+                elif named:
+                    exact[i] = ("advisor_name", row["advisor_name"])
+                elif hit := literal_hit(self.lab_fields[i], subjects):
+                    exact[i] = hit
+
+        def emit_hit(i, score, hop, hit=None):
+            seen.add(i)
+            row = candidates[i]
+            level = "exact" if hop == 1 else "adjacent"
             if kind == "lab":
-                r = dict(r, match_score=min(100, round(score*2200)), match_reason=self.texts[i],
-                         matched_skills=[w for w in a.known_skills if w.lower() in self.skill_texts[i]])
-            add_row(result, kind, r)
+                if i in exact:
+                    level = "exact"
+                    field_name, excerpt = exact[i]
+                elif hit:
+                    level = "adjacent"
+                    field_name, excerpt = hit
+                else:
+                    level = "filter_only"
+                    field_name = next((k for k in ("campus", "college", "open_to_cross_majors") if k in filters), "lab_name")
+                    excerpt = str(row[field_name])
+                row = dict(row, match_score=min(100, round(score*2200)), match_reason=self.texts[i],
+                           matched_skills=[w for w in a.known_skills if skill_matches(w, self.skill_texts[i])],
+                           match_mode=level, retrieval_hop=hop, matched_field=field_name, matched_excerpt=excerpt[:160])
+            elif not query.strip() and structured:
+                level = "filter_only"
+            add_row(result, kind, row, match_level=level)
+
+        first = texts
+        if kind == "lab":
+            if named or subjects:
+                first = {i: texts[i] for i in exact}
+            elif structured or not query.strip():
+                query = ""
+            else:
+                return result
+        for i, score in self.index.rank(query, kind, first, top_k, embedding,
+                                        structured=structured, boosts=boosts, advisors=advisors):
+            emit_hit(i, score, 1)
+
+        # A planner may order reviewed bridges. It cannot introduce an unrelated subject.
+        if not named and query.strip() and result.hit_count < top_k and kind not in ("major", "calendar"):
+            queries = approved_bridges(query, a.expanded_queries, getattr(a, "excluded_keywords", ()),
+                                       self.index.store.synonyms)
+            start2 = perf_counter()
+            for eq in queries:
+                if result.hit_count >= top_k:
+                    break
+                remaining = {i: t for i, t in texts.items() if i not in seen}
+                if not remaining:
+                    break
+                result.hop2_queries.append(eq)
+                adjacent = {}
+                if kind == "lab":
+                    adjacent = {i: hit for i in remaining if (hit := literal_hit(self.lab_fields[i], eq.split()))}
+                    remaining = {i: remaining[i] for i in adjacent}
+                for i, score in self.index.rank(eq, kind, remaining, top_k - result.hit_count, boosts=boosts):
+                    emit_hit(i, score, 2, adjacent.get(i))
+                    result.hop2_added += 1
+            if result.hop2_queries:
+                result.hop2_latency_ms = round((perf_counter() - start2) * 1000)
+
         if kind == "calendar":
             self.add_calendar_context(result, a)
         result.latency_ms = round((perf_counter()-start)*1000)
@@ -282,10 +510,8 @@ class ToolRegistry:
             if major and major.major_name not in r["related_majors"] and not r["open_to_cross_majors"]:
                 continue
             skills = self.skill_texts[r["lab_id"]]
-            text = (r["lab_name"] + self.texts[r["lab_id"]]).lower() + skills
-            if a.known_skills and not any(w.lower() in skills for w in a.known_skills):
-                continue
-            if not any(w.lower() in text for w in a.excluded_keywords):
+            text = (r["lab_name"] + self.search_texts[r["lab_id"]]).lower() + skills
+            if not any(skill_matches(w, text) for w in a.excluded_keywords):
                 yield r
 
     def search_outlets_hybrid(self, a):

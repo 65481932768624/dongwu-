@@ -15,6 +15,24 @@ BGE = "bge_small_zh_v1.5"
 PROJECTION = "deterministic_concept_512"
 
 
+BUILD_RULES = "field-quota-v3"
+
+
+def content_hash(value):
+    raw = json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()
+    return hashlib.sha256(raw).hexdigest()
+
+
+def doc_identity(docs):
+    return [[d["doc_id"], d["doc_type"], d["entity_id"], d["title"]] for d in docs]
+
+
+def manifest_id(meta):
+    # Payloads exclude their own index_id to avoid a circular digest.
+    return content_hash([BUILD_RULES, meta["source_sha256"], meta["meta_sha256"], meta["identity_sha256"],
+                         meta["sparse_sha256"], meta["vector_digest"]])[:24]
+
+
 def valid_docs(meta, docs):
     if (not isinstance(docs, list) or not docs or meta.get("count") != len(docs)
             or not isinstance(meta.get("index_id"), str) or not meta["index_id"]):
@@ -56,10 +74,14 @@ class RagStore:
         try:
             meta = json.loads((self.directory / "rag_meta.json").read_text("utf8"))
             docs = meta["docs"]
-            if not valid_docs(meta, docs):
+            if (meta["rules"] != BUILD_RULES or meta["index_id"] != manifest_id(meta)
+                    or not valid_docs(meta, docs) or content_hash(doc_identity(docs)) != meta["identity_sha256"]):
                 return
             self.docs = docs
-            synonyms = meta.get("concept_synonyms")
+            # Missing optional display fields must not discard the verified posting map.
+            # Ignore unverified optional descriptors instead of using them in retrieval.
+            metadata_ok = content_hash([docs, meta.get("focus"), meta.get("concept_synonyms"), meta.get("vector_mode")]) == meta["meta_sha256"]
+            synonyms = meta.get("concept_synonyms") if metadata_ok else None
             if isinstance(synonyms, dict):
                 self.synonyms = {k: v for k, v in synonyms.items() if k and isinstance(v, list)
                                  and all(isinstance(w, str) and w.strip() for w in v)}
@@ -67,7 +89,8 @@ class RagStore:
             return
         try:
             sparse = json.loads((self.directory / "rag_bm25_index.json").read_text("utf8"))
-            if valid_sparse(sparse, meta):
+            payload = {k: v for k, v in sparse.items() if k != "index_id"}
+            if valid_sparse(sparse, meta) and content_hash(payload) == meta["sparse_sha256"]:
                 self.bm25 = sparse
         except (OSError, ValueError, KeyError, TypeError, OverflowError, RecursionError):
             pass
@@ -80,7 +103,7 @@ class RagStore:
             if (meta.get("dim") == DIM and HEADER.unpack_from(raw) == (MAGIC, DIM, len(docs))
                     and meta["vector_mode"] in (BGE, PROJECTION)
                     and all(math.isfinite(s) and 0 < s <= 1 for s in scales)
-                    and hashlib.sha256(meta["index_id"].encode() + raw).hexdigest() == meta.get("vector_sha256")):
+                    and hashlib.sha256(raw).hexdigest() == meta["vector_digest"] == meta.get("vector_sha256")):
                 self.vectors = raw
                 self.vector_mode = meta["vector_mode"]
         except (OSError, KeyError, ValueError, struct.error):

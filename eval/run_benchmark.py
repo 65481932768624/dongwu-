@@ -53,9 +53,9 @@ class ObservedClient(ModelClient):
 
 class ObservedCritic(GroundingCritic):
     """Capture the runtime's merged, renumbered evidence even for repeated tool names."""
-    def check(self, text, allowed, user_text=""):
+    def check(self, text, allowed, user_text="", **kwargs):
         self.allowed = allowed
-        return super().check(text, allowed, user_text)
+        return super().check(text, allowed, user_text, **kwargs)
 
 
 def valid_plan(client, registry):

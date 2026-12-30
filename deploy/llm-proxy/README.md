@@ -42,7 +42,8 @@ node deploy/llm-proxy/local-server.mjs --port 8787
 | `DEFAULT_MODEL` | 核心默认 `DeepSeek-v4.1-flash-1017`。云模板需显式提供上游实际支持的白名单模型。 |
 | `LOCK_MODEL`、`EXTRA_ALLOWED_MODELS` | 云模板用 `1` 固定默认模型，避免用户切到高价模型。其他值允许选白名单模型，额外模型 ID 用逗号分隔。白名单外的请求回退到默认模型。 |
 | `ALLOWED_ORIGIN` | 逗号分隔，配置后替换默认列表。仅填协议、主机及非默认端口，不带路径或末尾斜线。默认 `https://65481932768624.github.io,http://localhost:3000,http://127.0.0.1:3000`，两份云模板只开放 Pages 来源。 |
-| `ALLOW_ORIGINLESS_REQUESTS` | 默认关闭。三个 POST 路由缺少 Origin 均返回 403。仅在有独立鉴权的服务端入口设为 `1`。显式非白名单 Origin 始终拒绝。GET /health 可不传 Origin。 |
+| `PROXY_SHARED_SECRET` | 仅注入代理服务端和 FastAPI（对应 `AGENT_API_KEY`）。通过密钥管理服务独立生成，使用 Bearer 或 X-Soopath-Proxy-Key 验证无 Origin 请求。上游模型凭据单独保存在代理的 `LLM_API_KEY` 中。两者均须避开前端变量、构建产物和日志。 |
+| `ALLOW_ORIGINLESS_REQUESTS` | 默认关闭。无 Origin 且未通过共享密钥验证的 POST 请求返回 403。仅在有独立鉴权的服务端入口设为 `1`。显式非白名单 Origin 始终拒绝。GET /health 可不传 Origin。 |
 | `ENABLE_LEGACY_CHAT` | 默认关闭，旧 `POST /` 返回 403。设为 `1` 时仅接受 user 和 assistant 消息，丢弃客户端 system 消息。 |
 | `RATE_LIMIT_PER_MIN` | 三个 POST 路由共用每 IP 滑动 60 秒窗口，默认 24 次，最高 1024。实例内最多 4096 个活跃桶，满时拒绝新增。预检和非法来源不扣限额。 |
 | `HEALTH_RATE_LIMIT_PER_MIN` | 健康检查有单独的每 IP 窗口，默认沿用聊天阈值，云模板为 6。先检查本地窗口，再检查共享窗口，最后才查询日预算。 |
@@ -66,7 +67,7 @@ $env:BUDGET_DB_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host '预�
 
 ## 3. 选择部署平台
 
-部署 CLI 仅在运维机使用。以下命令均从仓库根目录开始，使用前面配置的部署环境变量。`build.mjs` 只将入口、共享模块、Node 适配器和 CommonJS 启动文件及其模块声明放进各自的 `.bundle`。每次更改代码后重新打包，不要上传整个仓库或带有凭据的文件。不要在代理前叠加通配符 CORS，确保 OPTIONS 能到达函数。
+部署 CLI 仅在运维机使用。以下命令均从仓库根目录开始，使用前面配置的部署环境变量。`build.mjs` 只将入口、共享模块、Node 适配器和 CommonJS 启动文件及其模块声明放进各自的 `.bundle`。从仓库根目录执行 `node deploy/llm-proxy/build.mjs` 一次重建两套函数包及 Worker，执行 `python -m unittest tests.test_v21_p0_core` 校验包入口和字节一致性。每次更改代码后重新打包，不要上传整个仓库或带有凭据的文件。不要在代理前叠加通配符 CORS，确保 OPTIONS 能到达函数。
 
 ### 阿里云 FC 3.0
 
@@ -110,6 +111,8 @@ try {
 - **硅基流动向量**。在模型列表核实账号可用的具体模型。若支持 [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5)，配置 `EMBED_BASE_URL=https://api.siliconflow.cn/v1`、`EMBED_MODEL=BAAI/bge-small-zh-v1.5`，另注入 `EMBED_API_KEY`。代理自动追加 [`/embeddings`](https://docs.siliconflow.cn/docs/usercases/use-siliconcloud-in-DB-GPT)，与规划并发。只有同源时才可复用聊天密钥。请确认索引与查询模型匹配，核验输出应显示 512 维向量。模型缺失、维数不符、非有限值或 1.5 秒超时均省略向量，可关闭该功能。输入长度与向量维数是两个不同指标。
 - **智谱免费 Flash**。可试 `https://open.bigmodel.cn/api/paas/v4` 配合 `glm-4.7-flash`。按**单并发**安排免费账号联调，留意控制台实际限额。IP 限频无法保证账号并发为 1，多个客户端共用时可在平台侧限制并发。参考[免费版发布信息](https://docs.bigmodel.cn/cn/update/new-releases)。
 - **DeepSeek**。根地址 `https://api.deepseek.com/v1`，按账号支持情况选 `deepseek-flash` 等模型。批量评测优先安排在北京时间工作日夜间或周末，避开工作日 09:00–12:00、14:00–18:00。执行前复核[官方峰谷价格和模型名](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。
+
+白名单 Pages 来源可匿名调用演示入口。生产服务端入口应在网关核验调用身份，单独设置预算并限制源站直连。
 
 ## 5. 让 GitHub Pages 使用代理
 

@@ -103,7 +103,7 @@ const commonSurname = String.raw`欧阳|司马|上官|诸葛|[赵钱孙李周吴
 const advisorName = new RegExp(String.raw`(^|[,。;、!?\n][ \t]*)((?:${commonSurname})[\u3400-\u9fff]{1,2})(?=[ \t]*(?:[,。;、!?\n]|学号|手机|电话|邮箱|\[已脱敏|1[3-9]\d{9}|$))`, "g");
 const advisorTerms = new Set("高数 高数挂 高考 高绩点 吴江 宁波 常州 苏州人 苏大人 宿舍 全国 金融 金工 李群 米哈游 周六 周日 周三 周一 周二 周四 周五 周末忙".split(" "));
 const standaloneName = new RegExp(String.raw`^(?:${commonSurname})[\u3400-\u9fff]{1,2}$`);
-const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法 金融".split(" "));
+const academicLabels = new Set("保研 考研 考公 留学 转专业 学术 科研 校招 辅修 法学 商法 民法 刑法 周末 周报 周计划 张量 方程 马原 杨枝塘 夏令营 单细胞 单科线 吴中 东吴 苏大 中文 英语 日语 数学 苏州 周易 张量法 金融".split(" "));
 
 export function isStandaloneStudentName(value: string, majorNames?: ReadonlySet<string>) {
   const label = normalizedText(value).trim().replace(/^[「『“"']+|[」』”"']+$/g, "").trim();
