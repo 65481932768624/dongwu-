@@ -376,7 +376,7 @@ foreach ($code in 404,405,501,503) {
         readme = (ROOT / "README.md").read_text("utf8")
         notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text("utf8")
         for doc in (readme, notices):
-            self.assertIn("v20.1", doc)
+            self.assertIn("v21.0", doc)
             self.assertIn("学字﹝2026﹞88号", doc)
         recipe = yaml.safe_load((TRAIN / "qwen25_3b_sft.yaml").read_text("utf8"))
         self.assertIn(recipe["model_name_or_path"], notices)
