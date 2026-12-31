@@ -1,5 +1,6 @@
 import { handleRequest } from "./agent_proxy_core.mjs";
 import { webcrypto } from "node:crypto";
+import { once } from "node:events";
 
 // Node 18 does not expose Web Crypto globally by default.
 globalThis.crypto ??= webcrypto;
@@ -93,6 +94,28 @@ export async function nodeHandler(req, res) {
   if (!req.readableEnded) req.resume?.();
   res.statusCode = response.status;
   response.headers.forEach((value, key) => res.setHeader(key, value));
+  if (response.headers.get("content-type")?.includes("text/event-stream") && response.body) {
+    res.flushHeaders?.();
+    const stream = response.body[Symbol.asyncIterator]();
+    const abort = new AbortController();
+    const disconnect = () => {
+      abort.abort();
+      stream.return?.().catch(() => {});
+    };
+    res.once?.("close", disconnect);
+    try {
+      for await (const chunk of stream) {
+        if (res.destroyed) break;
+        if (res.write(chunk) === false) await once(res, "drain", { signal: abort.signal });
+      }
+    } catch {
+      res.destroy?.();
+    } finally {
+      res.off?.("close", disconnect);
+      if (!res.destroyed) res.end();
+    }
+    return;
+  }
   res.end(await response.text());
 }
 

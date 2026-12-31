@@ -46,10 +46,11 @@ import {
 } from "./mascot/petConfig";
 
 export function DongwuMascotPet({
-  onNavigate, reading = false, defaultExpanded = false,
+  onNavigate, reading = false, defaultExpanded = false, avoidRightPx = 0,
 }: {
   reading?: boolean;
   defaultExpanded?: boolean;
+  avoidRightPx?: number;
   onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies") => void;
 }) {
   const [mounted, setMounted] = useState(false);
@@ -170,13 +171,22 @@ export function DongwuMascotPet({
     const initKey: PetSizeKey = isMobile ? "sm" : "md";
     setSizeKey(initKey);
     const s = SIZE_SPECS[initKey];
-    const defaultPos = clampPos(window.innerWidth - s.w - 18, window.innerHeight - s.h - 16, s.w, s.h);
+    // When a right-hand rail is present on desktop, dock gracefully in the bottom-left bamboo garden margin
+    // so the mascot never occludes the chat composer, Send button, or right-hand snapshot/canvas rail.
+    const preferLeftDock = !isMobile && avoidRightPx > 0 && window.innerWidth >= 1024;
+    const footerClearance = 44;
+    const defaultPos = preferLeftDock
+      ? clampPos(36, window.innerHeight - s.h - footerClearance, s.w, s.h)
+      : clampPos(window.innerWidth - s.w - 18, window.innerHeight - s.h - footerClearance, s.w, s.h);
     try {
       const saved = window.localStorage.getItem(STORAGE_POS);
       if (saved) {
         const parsed = JSON.parse(saved) as { x?: number; y?: number };
         if (typeof parsed.x === "number" && typeof parsed.y === "number") {
-          setPos(clampPos(parsed.x, parsed.y, s.w, s.h));
+          const clamped = clampPos(parsed.x, parsed.y, s.w, s.h);
+          const safeRight = !isMobile && avoidRightPx > 0 ? avoidRightPx + 18 : 18;
+          const maxSafeX = Math.max(EDGE_MARGIN, window.innerWidth - s.w - safeRight);
+          setPos({ x: preferLeftDock && clamped.x > 260 ? defaultPos.x : Math.min(clamped.x, maxSafeX), y: Math.min(clamped.y, window.innerHeight - s.h - footerClearance) });
         } else {
           setPos(defaultPos);
         }
@@ -218,6 +228,18 @@ export function DongwuMascotPet({
       window.removeEventListener("resize", onResize);
     };
   }, []);
+
+  // Automatically glide clear of an open right-hand snapshot/canvas rail without blocking user drags.
+  useEffect(() => {
+    if (!mounted || dragging || flinging || avoidRightPx <= 0 || window.innerWidth <= 980) return;
+    const s = specRef.current;
+    const maxSafeX = Math.max(EDGE_MARGIN, window.innerWidth - s.w - avoidRightPx - 18);
+    setPos(prev => {
+      if (prev.x <= maxSafeX) return prev;
+      // Dock cleanly into the bottom-left bamboo margin instead of colliding with the center composer.
+      return { x: window.innerWidth >= 1024 ? 36 : maxSafeX, y: Math.min(prev.y, window.innerHeight - s.h - 44) };
+    });
+  }, [mounted, avoidRightPx, dragging, flinging]);
 
   // Cursor gaze tracking & chase target coordinates
   useEffect(() => {

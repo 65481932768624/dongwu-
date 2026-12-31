@@ -1,0 +1,100 @@
+你是 SooPath Advisor（东吴学途参谋）项目的资深主程。请严格阅读并执行 `docs/19-v23-jiangnan-agent-polish-spec.md` 中的 **波次 3A（引擎、契约与纯函数层）** 全部任务。
+
+### 绝对红线（不可违背）
+1. **严禁修改受保护基线**：`backend/app/llm/provider.py`、`frontend/public/data-chunks/bootstrap.json`。
+2. **100% 保持历史接口与现有测试兼容**：所有历史测试（`tests/test_*.py`）必须全部通过，不得删除或破坏原有 8 个 v22 工具与原有 3 类 Artifact 行为。
+3. **严格遵守六层单向依赖架构**：每次改动后必须确保 `.\.venv\Scripts\python.exe scripts/check_architecture.py` 输出 **0 circular dependencies, 0 layer boundary violations**。前端 `L1_CORE` 不得依赖 `L2..L5`，`L2_STATIC` 不得依赖 `L3..L5`。
+4. **严格遵守零薪资与隐私红线**：`国家奖学金 / 国家励志奖学金 / 国家助学金` 属于校内助学政策，确保生成的 GPA/资格诊断文案通过 `audit_redlines` 且不被误杀，同时严禁出现任何商业薪资/个人隐私。
+5. **本波次（3A）不要大改前端 UI 组件（`L5_UI`）和 `agent-v22.css`**（除非为了 TypeScript 编译通过给 `ArtifactCanvasPanel.tsx` 的 `Record<AgentArtifactKind, ...>` 补最小类型分支）；完整 UI 美化与动效将在波次 3B 专门施工。
+
+---
+
+### 波次 3A 具体实现清单
+
+#### 1. 第 9 个原生工具 `evaluate_gpa_and_eligibility` 与第 4 类产物 `gpa_diagnostic`（三端 100% 同步）
+在以下三处保持工具名、描述、JSON Schema 完全一致：
+- `backend/app/engines/agent_tools/v22_tool_schemas.py`
+- `deploy/llm-proxy/agent_proxy_core.mjs`（`CHAT_TOOLS` Map 与 `CHAT_SYSTEM`，并在修改后运行 `node deploy/llm-proxy/build.mjs` 重新打包 `cloudflare-worker.js` 及 `.bundle/`）
+- `frontend/src/lib/core/toolSchemas.ts`（同步更新 `V22_OPENAI_TOOLS`、`V22_TOOL_NAMES`、`V22_ARTIFACT_TOOLS`、`V22_TOOL_LABELS`）
+
+工具定义规格：
+- `name`: `"evaluate_gpa_and_eligibility"`
+- `description`: `"按苏大4.0抛物线绩点公式反推目标GPA所需均分，并确定性诊断推免、奖助、转专业与选调资格，生成或更新诊断画布。"`
+- `parameters` (`type: "object"`, `additionalProperties: false`, `required: ["advisor_notes", "priority_actions"]`):
+  - `current_gpa`: `{"type": "number", "minimum": 0, "maximum": 4}`
+  - `completed_gpa_credits`: `{"type": "number", "minimum": 0, "maximum": 300}`
+  - `remaining_gpa_credits`: `{"type": "number", "minimum": 0, "maximum": 300}`
+  - `target_gpa`: `{"type": "number", "minimum": 1, "maximum": 4}`
+  - `rank_pct`: `{"type": "number", "minimum": 1, "maximum": 100}`
+  - `comprehensive_rank_pct`: `{"type": "number", "minimum": 1, "maximum": 100}`
+  - `cet4_score`: `{"type": "integer", "minimum": 0, "maximum": 710}`
+  - `cet6_score`: `{"type": "integer", "minimum": 0, "maximum": 710}`
+  - `has_failed_course`: `{"type": "boolean"}`
+  - `volunteer_hours`: `{"type": "number", "minimum": 0, "maximum": 2000}`
+  - `focus_tracks`: `{"type": "array", "items": {"type": "string", "enum": ["postgrad", "scholarship", "transfer", "xuandiao"]}, "maxItems": 4}`
+  - `advisor_notes`: `{"type": "string"}`
+  - `priority_actions`: `{"type": "array", "items": {"type": "string"}}`
+  - `revision_note`: `{"type": "string"}`
+
+注意：检查 `V22_TOOL_NAMES` 切片逻辑！原来 `V22_READ_TOOLS = V22_TOOL_NAMES[:5]`、`V22_ARTIFACT_TOOLS = V22_TOOL_NAMES[5:]`，新增第 9 个工具放在末尾后自然归入 `V22_ARTIFACT_TOOLS`（共 4 个产物工具：5 查证 + 4 产物）。
+
+#### 2. 确定性苏大 GPA 抛物线反推 + 四轨资格诊断引擎（前后端算法 100% 同构）
+- **后端新增 `backend/app/engines/agent_tools/gpa_eligibility.py`**（`L2_ENGINES` 纯算法模块）
+- **前端新增 `frontend/src/lib/core/gpaEligibility.ts`**（`L1_CORE` 纯算法模块）
+- 两者实现完全一致的确定性算法与返回结构：
+  1. **苏大 4.0 分段抛物线绩点公式**（与 `GpaStudioPanel.tsx` 一致）：
+     - `suda_gpa_from_score(score)`：`< 60` 返回 `0`，`60..100` 返回 `4 - 3 * ((100 - score) ** 2) / 1600`（保留 4 位小数 / 展示保留 2 位）。
+     - `suda_score_from_gpa(gpa)`：对 `gpa ∈ [1.0, 4.0]` 返回 `100 - sqrt((4 - gpa) * 1600 / 3)`（保留 2 位小数）；若 `gpa < 1.0` 返回 `60.0`；若 `gpa > 4.0` 返回 `null/None`。
+  2. **GPA 目标反推 (`gpa_projection`)**：
+     - 若提供了 `current_gpa`、`completed_gpa_credits`、`remaining_gpa_credits > 0`、`target_gpa`：
+       - `total_credits = completed_gpa_credits + remaining_gpa_credits`
+       - `required_future_gpa = (target_gpa * total_credits - current_gpa * completed_gpa_credits) / remaining_gpa_credits`
+       - `max_possible_gpa = (current_gpa * completed_gpa_credits + 4.0 * remaining_gpa_credits) / total_credits`
+       - `achievable`: `required_future_gpa <= 4.0`
+       - `required_future_score`: 若 `achievable` 则按 `suda_score_from_gpa(max(1.0, required_future_gpa))` 计算（若 `required_future_gpa <= 0` 则为 `60.0`），否则 `null`
+       - `difficulty`: `"已达标"`（`required_future_gpa <= 0` 或 `current_gpa >= target_gpa`）、`"稳妥可达"`（`<= 3.3`）、`"发力冲刺"`（`<= 3.7`）、`"高难度冲刺"`（`<= 4.0`）、`"需重修提分或下调目标"`（`> 4.0`）
+       - `scenarios`: 列表给出未来剩余学分分别考到均分 `85 / 90 / 95` 分时的 `projected_gpa`（用苏大公式先算对应绩点再加权求累计 GPA！）
+     - 若未提供完整 GPA 参数，则 `gpa_projection = { has_projection: False, missing_fields: [...] }`（不报错，优雅提示补充当前均绩/已修学分/剩余学分/目标绩点）。
+  3. **四轨资格确定性诊断 (`tracks`)**：
+     - 默认评估 `focus_tracks`（若未传则评估全部 4 轨：`["postgrad", "scholarship", "transfer", "xuandiao"]`）。每条返回 `{ track_id, title, status, met, unmet, unknown, note }`，其中 `status ∈ {"高度匹配", "冲刺边缘", "待核实前提", "暂不满足"}`：
+       - `postgrad`（普通推免保研资格）：检查无不及格课程 (`has_failed_course === false`)、学业排名（`<= 15%` 优势、`15%~35%` 边缘建议并行考研、`> 35%` 暂不占优）、英语四六级（`cet6 >= 425` 满足大多数学院门槛，否则提示对照学院当年细则）、已修学分/年级进度；`note` 强调“以当年学院推免细则与正式通知为准，不构成保研保证”。
+       - `scholarship`（国家奖学金与校设奖学金）：检查大二及以上 (`grade >= 2`)、无挂科 (`has_failed_course === false`)、双排名（`rank_pct <= 10` & `comprehensive_rank_pct <= 10` 常规达标，`<= 30` 可凭突出成果破格）、志愿时长（`>= 36` 小时）；`note` 注明国奖与国励同学年互斥不可兼得，以校学工部当年评审细则为准。
+       - `transfer`（校内转专业资格）：检查当前年级（大一/大二为主流窗口期，大三及以上提示窗口受限）、无挂科/学业记录良好、建议结合目标专业先修缺口使用学分核对单。
+       - `xuandiao`（江苏名校优生选调 / 考公党团）：检查无挂科、提醒党员/学生干部/校级以上表彰等软性门槛（标记为 `unknown` 待核实，绝不编造达标）。
+
+#### 3. 接入后端、云代理与前端 L0–L3
+- `backend/app/core/agent_schemas.py`: `AgentArtifactKind = Literal["weekly_plan", "outreach_email", "academic_checklist", "gpa_diagnostic"]`。
+- `backend/app/engines/agent_tools/artifact_tools.py`: 新增 `execute_evaluate_gpa_and_eligibility(args, existing_artifacts, evidence, major_name, grade, duration_years, guardrail) -> AgentArtifact`，所有文本字段经 `_text` / `_strings` 过 `audit_redlines`，版本自动 `+1`。
+- `backend/app/engines/agent_tools/v22_tool_dispatcher.py`: 支持分发 `evaluate_gpa_and_eligibility`，返回精简摘要给大模型下一轮汇总。
+- `backend/app/llm/agent_prompts_v22.py`: 更新 `SYSTEM_PROMPT`（引导在用户问 GPA 冲刺、绩点反推、保研/奖学金/转专业/选调资格诊断时主动调用 `evaluate_gpa_and_eligibility`）与 `_EDITABLE["gpa_diagnostic"]`。
+- `frontend/src/types/agentStream.ts`:
+  - `AgentArtifactKind` 新增 `"gpa_diagnostic"`；
+  - 新增类型：`MemoryConstraintChip`（`{ id: string; category: "profile" | "goal" | "hours" | "gpa" | "focus" | "exclude" | "campus"; label: string; value: string; removable?: boolean; updatedAt?: number }`）、`OutboundRedactionInfo`（`{ redacted: boolean; categories: string[]; summary: string }`）、`StoredAgentSession`（`{ id: string; title: string; updatedAt: string; majorId: string; grade: number; turns: AgentChatTurn[]; dismissedChips: string[]; artifacts: ArtifactHistory }`）；
+  - `AgentChatTurn` 增加可选字段：`redaction?: OutboundRedactionInfo`、`audit?: RedlineAudit`。
+- `frontend/src/lib/core/artifactStore.ts`: 更新 `artifactKinds`、`emptyArtifacts()` 与 `isArtifact()` 支持 `"gpa_diagnostic"`，兼容旧 `localStorage` 中不含 `gpa_diagnostic` 的数据（自动补空数组不崩）。
+- `frontend/src/lib/core/sessionMemory.ts`（新增 `L1_CORE` 纯函数模块）：
+  - `inspectOutboundRedaction(rawText: string, cleanedText: string): OutboundRedactionInfo`：比对发送前原文和 `cleanAgentData(rawText)`，精准识别被本地拦截的类别（`"手机号"`, `"学号"`, `"身份证/证件号"`, `"邮箱"`, `"姓名"`, `"商业薪资词"`），生成简明中文提示；绝不回显敏感原文！
+  - `extractMemoryConstraints(profile, majorName, completedCount, turns, artifacts, dismissedIds): MemoryConstraintChip[]`：从当前学生画像、已修课数、最新产物（如每周学时、目标 GPA）和近几轮用户消息中确定性提取活跃上下文与动态约束胶囊（例如“每周 8 小时”、“目标 GPA 3.7”、“方向：3DGS”、“规避：纯硬件”），过滤掉 `dismissedIds`。
+  - `loadSessionsFromStorage()` / `saveSessionsToStorage(sessions)`：读写 `soopath-v23-sessions`（最多保留 15 条会话，单条最多保留 30 条轮次，写入前全量经 `cleanAgentData` 脱敏，兼容无 `localStorage` 环境）。
+- `frontend/src/lib/static/staticToolExecutor.ts` & `frontend/src/lib/static/reactAgentLoop.ts` & `frontend/src/lib/adapter/agentStreamClient.ts`:
+  - `staticToolExecutor.ts` 支持执行 `evaluate_gpa_and_eligibility`（调用 `L1_CORE` `gpaEligibility.ts`）并返回 `gpa_diagnostic` 产物；
+  - `reactAgentLoop.ts` 的 `canvasContext` 增加 `gpa_diagnostic` 字段映射；
+  - `agentStreamClient.ts` 的 `directPrompt` 同步提示 `evaluate_gpa_and_eligibility`。
+- `frontend/src/components/agent/ArtifactCanvasPanel.tsx`: 仅做最小类型适配（`titles` 和 `prompts` 补 `gpa_diagnostic` 占位分支，确保 `npm run typecheck` 零报错；精美渲染留给波次 3B）。
+
+#### 4. 补齐并运行测试与门禁
+- 扩展 `tests/test_v22_true_agent.py` 与 `tests/test_v22_frontend_agent.py`（或新增 `tests/test_v23_gpa_and_memory.py`）：
+  1. 校验三端工具契约 100% 同步（9 个工具名与参数 Schema 在 `v22_tool_schemas.py`、`agent_proxy_core.mjs`、`toolSchemas.ts` 一致）；
+  2. 测试苏大抛物线 GPA 正反算精度（60分=1.0、100分=4.0、目标 3.7 所需均分约 87.35、目标超 4.0 给出不可达提示）；
+  3. 测试四轨资格诊断确定性输出与无绝对保证/无商业薪资红线；
+  4. 测试后端与前端 `evaluate_gpa_and_eligibility` 版本递增 `v1 -> v2` 及 `audit_redlines` 不误杀国家奖学金文案；
+  5. 测试 `sessionMemory.ts` 的出站脱敏识别、约束提取与多会话脱敏持久化；
+  6. 运行以下全部验证并在报告中如实给出结果：
+     - `node deploy/llm-proxy/build.mjs`
+     - `.\.venv\Scripts\python.exe scripts/check_architecture.py`
+     - `.\.venv\Scripts\python.exe scripts/security_scan.py`
+     - `.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"`
+     - `npm --prefix frontend run typecheck`
+     - `git diff --stat -- backend/app/llm/provider.py frontend/public/data-chunks/bootstrap.json`（必须为空）
+- 不要运行 `npm run build`（本地 3000 端口 `next dev` 正在运行中，避免锁 `.next`）。
+- 最后请输出简明完工报告（修改文件清单、三端同步确认、验证命令与实测结果）。

@@ -241,3 +241,56 @@ class AgentTurnResponse(BaseModel):
     policy_cards: list[dict[str, str]] = Field(default_factory=list)
     module_links: list[AdvisorModuleLink] = Field(default_factory=list)
     action_roadmap: list[ActionRoadmapItem] = Field(default_factory=list)
+
+
+AgentArtifactKind = Literal["weekly_plan", "outreach_email", "academic_checklist", "gpa_diagnostic"]
+
+
+class AgentArtifact(BaseModel):
+    artifact_id: str = Field(min_length=1, max_length=128)
+    kind: AgentArtifactKind
+    title: str
+    version: int = Field(default=1, ge=1)
+    summary: str = ""
+    updated_at: str = ""
+    revision_note: str = ""
+    data: dict[str, Any] = Field(default_factory=dict)
+    evidence_ids: list[str] = Field(default_factory=list)
+    source_urls: list[str] = Field(default_factory=list)
+
+
+class RedlineNotice(BaseModel):
+    code: str
+    severity: str
+    message: str
+    action_taken: str
+
+
+class RedlineAudit(BaseModel):
+    status: Literal["passed", "sanitized", "warning"] = "passed"
+    notices: list[RedlineNotice] = Field(default_factory=list)
+    guardrail_passed: bool = True
+    checked_evidence_count: int = Field(default=0, ge=0)
+    latency_ms: float = Field(default=0, ge=0)
+
+
+class AgentHistoryMessage(ChatMessage):
+    content: str = Field(max_length=4000)
+
+
+class AgentStreamRequest(BaseModel):
+    major_id: str = Field(default="", max_length=96)
+    grade: int = Field(default=1, ge=1, le=5)
+    goals: list[str] = Field(default_factory=list, max_length=9)
+    known_skills: list[str] = Field(default_factory=list, max_length=24)
+    completed_course_ids: list[str] = Field(default_factory=list, max_length=120)
+    message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=6000)]
+    history: list[AgentHistoryMessage] = Field(default_factory=list, max_length=24)
+    artifacts: list[AgentArtifact] = Field(default_factory=list, max_length=12)
+    model_name: str | None = Field(default=None, max_length=120)
+
+
+class AgentStreamEvent(BaseModel):
+    type: Literal["status", "tool_call", "tool_result", "artifact_upsert", "text_delta",
+                  "guardrail_notice", "done", "error"]
+    payload: dict[str, Any] = Field(default_factory=dict)

@@ -27,6 +27,9 @@ import type {
 import { agentClient, agentStatus, serverStatus, serverTurnSignal, type AgentStatus } from "./adapter/agentClient";
 import { explicitOffline, configSignal } from "./llmClient";
 import { sanitizeLabFilters } from "./privacy";
+import { getApiBase } from "./adapter/apiBase";
+import { streamAgentTurn } from "./adapter/agentStreamClient";
+export { getApiBase };
 
 const USE_STATIC = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
 const loadStaticDemo = () => import("./staticDemo").then((module) => module.staticDemoApi);
@@ -43,17 +46,6 @@ function catalogQuery(path: string, params: Record<string, string | boolean | un
     if (value !== undefined && value !== "") query.set(field, String(value));
   }
   return query.size ? `${path}?${query}` : path;
-}
-
-export function getApiBase(): string {
-  const configured = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
-  if (configured) return configured.replace(/\/$/, "");
-  if (typeof window !== "undefined") {
-    const host = window.location.hostname;
-    if (host === "localhost" || host === "127.0.0.1" || host === "[::1]") return `http://${host}:8000/api/v1`;
-    return "/api/v1";
-  }
-  return "http://localhost:8000/api/v1";
 }
 
 export const API_BASE =
@@ -110,6 +102,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const probeAgent = () => request<AgentStatus>("/advisor/agent-status");
 
 export const api = {
+  agentStream: streamAgentTurn,
   agentTurn: (payload: import("@/types/api").AgentTurnRequest, signal?: AbortSignal) =>
     agentClient(payload, USE_STATIC || explicitOffline() ? undefined :
       (clean, abort) => request<import("@/types/api").AgentTurnResponse>("/advisor/agent-turn", {

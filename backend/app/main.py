@@ -12,16 +12,22 @@ from .core.guardrail import Guardrail
 from .llm.provider import LLMProvider
 from .data.rag_store import RagStore
 from .llm.agent_runtime import AgentRuntime
+from .llm.react_runtime import ReactAgentRuntime
 from .routers.api import CorrectionLog, router
 from .student_auth import StudentAuth
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    state = app.state
+    state.react_runtime = ReactAgentRuntime(state.settings, state.rag_store, state.guardrail, state.agent_runtime)
     try:
         yield
     finally:
-        await app.state.agent_runtime.client.aclose()
+        try:
+            await state.react_runtime.aclose()
+        finally:
+            await state.agent_runtime.client.aclose()
 
 
 def create_app(settings: Settings | None = None, *, correction_log_path: Path | None = None) -> FastAPI:

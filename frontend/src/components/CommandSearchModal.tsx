@@ -16,9 +16,9 @@ interface SearchRow {
   target: ResourceTarget;
 }
 
-async function loadIndex(): Promise<Record<string, SearchRow[]>> {
+async function loadIndex(agentOnly = false): Promise<Record<string, SearchRow[]>> {
   const [majors, labs, jobs, competitions, directions, policies, experiences, graduate, companies] = await Promise.all([
-    api.getMajorsCatalog(), api.listLabs(), api.listOutlets(), api.listCompetitions(), api.listDirections(), api.getPolicies(), api.getExperiences(),
+    api.getMajorsCatalog(), api.listLabs(), api.listOutlets(), api.listCompetitions(), api.listDirections(), api.getPolicies(), agentOnly ? undefined : api.getExperiences(),
     api.listGraduatePrograms(), api.listCompanies(),
   ]);
   return {
@@ -50,7 +50,7 @@ async function loadIndex(): Promise<Record<string, SearchRow[]>> {
       target: { view: "competitions", id: row.comp_id } })),
     方向: directions.directions.map((row) => ({ title: row.name, detail: row.domain_group, fields: [row.tagline, row.summary, ...row.recommended_skills],
       target: { view: "directions", id: row.direction_id } })),
-    互动沙盘与辩题: [
+    互动沙盘与辩题: !experiences ? [] : [
       ...experiences.crossroads_debates.map((row): SearchRow => ({ title: row.title, detail: row.category,
         fields: [row.option_a, row.option_b, row.hook_question, row.debate_id], target: { view: "play", id: "debates", debateId: row.debate_id } })),
       ...experiences.persona_quiz.archetypes.map((row): SearchRow => ({ title: row.name, detail: row.campus_landmark,
@@ -65,14 +65,14 @@ async function loadIndex(): Promise<Record<string, SearchRow[]>> {
   };
 }
 
-export function CommandSearchModal({ open, onClose, onOpen }: {
-  open: boolean; onClose: () => void; onOpen: (target: ResourceTarget) => void;
+export function CommandSearchModal({ open, onClose, onOpen, agentOnly = false }: {
+  open: boolean; onClose: () => void; onOpen: (target: ResourceTarget) => void; agentOnly?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const index = useRemote("global-command-index", loadIndex, open);
+  const index = useRemote(agentOnly ? "agent-command-index" : "global-command-index", () => loadIndex(agentOnly), open);
   const needle = searchKey(query);
   const groups = Object.entries(index.data ?? index.previous ?? {}).map(([group, items]) => [group, needle ? items.map((row) => {
     const title = searchKey(row.title);

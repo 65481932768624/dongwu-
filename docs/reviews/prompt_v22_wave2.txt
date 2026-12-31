@@ -1,0 +1,145 @@
+你是东吴学途参谋（SooPath Advisor，仓库根目录 E:\dongwu_xuetu）的高级前端架构师与 UI 工程师。
+Wave 1（云代理 `/v1/agent/chat` SSE + 后端 `ReactAgentRuntime` + `POST /api/v1/advisor/agent-stream` + `redline_guardrail.py` + `artifact_tools.py`）已经全部完成并通过 291/291 测试与 6 层架构门禁。
+
+请先完整阅读以下参考文件以确保前后端 100% 契约一致：
+- `docs/18-v22-true-agent-architecture-blueprint.md`
+- `scripts/check_architecture.py`
+- `backend/app/core/agent_schemas.py`（末尾 v22 新增 Schema）
+- `backend/app/engines/agent_tools/v22_tool_schemas.py`
+- `backend/app/engines/agent_tools/artifact_tools.py`
+- `backend/app/llm/react_runtime.py`
+- `deploy/llm-proxy/agent_proxy_core.mjs`（`/v1/agent/chat` 请求与 SSE 响应格式）
+
+本次任务为 **v22.0 波次 2（Wave 2）：前端 6 层解耦流式 Agent 内核 + Antigravity 风格双栏对话/可演进产物工作台 + 产品极简瘦身（仅留苏小吴桌宠）+ 专项测试与构建验收**。
+
+## 必须严守的铁律
+1. **绝对禁止修改**受保护基线：`backend/app/llm/provider.py`、`frontend/public/data-chunks/bootstrap.json`。
+2. **保留历史兼容组件文件以防旧回归失败**：请**不要删除或破坏** `WorkspaceShell.tsx`、`ConversationalHubView.tsx`、`InteractivePlayHubView.tsx`、`PersonaQuiz.tsx` 等历史文件，而是**新建干净独立的 `AgentWorkspaceShell.tsx` 并在 `frontend/src/app/page.tsx` 中切换主入口为 `<AgentWorkspaceShell />`**！这样真实用户打开页面看到的 100% 是极简纯粹的 v22 真智能体工作台，同时历史回归测试 100% 保持通过。
+3. **严格遵守前端 6 层单向 DAG**（见 `scripts/check_architecture.py`）：
+   - `L0_TYPES` (`types/*`)
+   - `L1_CORE` (`lib/*` 且非 static/adapter/state/api/llmClient/workspace)
+   - `L2_STATIC` (`lib/static/*`, `lib/staticDemo`, `lib/staticAdvisor`, `lib/staticAuth`)
+   - `L3_ADAPTER` (`lib/adapter/*`, `lib/api`, `lib/llmClient`)
+   - `L4_STATE` (`lib/state/*`, `lib/workspace`)
+   - `L5_UI` (`app/*`, `components/*`)
+   - **绝对禁止**：① 任何循环依赖；② 任何低层反向导入高层（特别注意 `L2_STATIC` 中的 `reactAgentLoop.ts` **绝不能**导入 `L3_ADAPTER`，必须通过回调参数接收流式传输函数！）；③ `L4_STATE` 或 `L5_UI` 直接导入 `L2_STATIC`（必须统一经 `L3_ADAPTER` 的 `api` / `agentStreamClient` 调用）！
+4. **安全与合规红线**：Markdown 渲染严禁 `dangerouslySetInnerHTML`；出站请求经 `cleanPayload` / 隐私脱敏；严禁在前端硬编码任何 API Key；First Load JS 维持轻量化（静态导出 `/` 页面目标 ≤ 230 kB）。
+
+## 波次 2 详细实现清单
+
+### 1. `L0_TYPES` — `frontend/src/types/agentStream.ts`（新增）
+定义与 Wave 1 后端 100% 字节对齐的类型：
+- `AgentArtifactKind = "weekly_plan" | "outreach_email" | "academic_checklist"`
+- `AgentArtifact`：`artifact_id`, `kind`, `title`, `version`, `summary`, `updated_at`, `revision_note`, `data: Record<string, unknown>`, `evidence_ids: string[]`, `source_urls: string[]`
+- `RedlineNotice`、`RedlineAudit`
+- `AgentEvidenceItem`：`eid`, `entity_type`, `entity_id`, `title`, `snippet`, `source_url`, `confidence_status`, `collected_at`, `match_level?`, `advisor_name?`, `public_email?`, `lab_id?`, `lab_name?`
+- `AgentCitedSource`：`eid`, `title`, `url`, `status`, `collected_at`
+- `AgentToolStep`：`tool_call_id`, `tool_name`, `step_index`, `arguments?`, `latency_ms?`, `hit_count?`, `status: "running" | "ok" | "error"`, `summary?`
+- `AgentStreamRequest`：`major_id`, `grade`, `goals`, `known_skills`, `completed_course_ids`, `message`, `history`（最多 24 条）, `artifacts: AgentArtifact[]`, `model_name?`
+- `AgentStreamEvent`：`type: "status" | "tool_call" | "tool_result" | "artifact_upsert" | "text_delta" | "guardrail_notice" | "done" | "error"`, `payload: Record<string, unknown>`
+- `AgentChatTurn`（前端对话线程中的单条消息状态模型）
+
+### 2. `L1_CORE` — 纯工具 Schema、精准红线守门员、产物存储与导出
+1. **`frontend/src/lib/core/toolSchemas.ts`**（新增）：
+   - 声明 `V22_OPENAI_TOOLS`、`V22_TOOL_NAMES`、`V22_READ_TOOLS`、`V22_ARTIFACT_TOOLS`，与后端 `v22_tool_schemas.py` 完全一致；
+   - 提供 `V22_TOOL_LABELS: Record<string, string>`（中文友好名，如 `search_suda_labs -> "查阅苏大课题组目录"`、`upsert_weekly_plan -> "更新周行动计划"` 等）。
+2. **`frontend/src/lib/core/redlineGuardrail.ts`**（新增）：
+   - 精准红线守门员 `auditRedlines(text: string, evidence: AgentEvidenceItem[], options?: { final?: boolean }) -> { text: string; audit: RedlineAudit }`：
+     - 仅做 5 条硬红线外科手术校验：① PII 脱敏（保留本轮已核实的 `@suda.edu.cn` 公开邮箱）；② 零薪资过滤（保护已核实官助奖学金标准）；③ 未核实邮箱局部替换为 `（公开邮箱请以学院官网为准）`；④ 未核实外部非 `*.suda.edu.cn` 且不在 `evidence` 中的 URL 局部替换为 `（请以官方页面为准）`；⑤ 未经本轮政策证据核实的绝对保研/免修保证（调用 `guaranteeClaims`）在 `final=true` 时追加温和纠偏提示，**绝不清空正文**；⑥ 移除越界 `[E99]` 引用；
+     - **铁律**：包含“2周、3章、45分钟、前30%”等常规学习建议数字时 100% 原样放行，绝不误杀或整段回退！
+3. **`frontend/src/lib/core/artifactStore.ts`**（新增）：
+   - `rebalanceWeeklyMinutes(tasks, totalMinutes)`（确定性整数分钟守恒，与后端 `artifact_tools.py` 一致）；
+   - `buildWeeklyPlanMarkdown(artifact)`、`buildWeeklyPlanIcs(artifact)`（可复用 `calendarIcs.ts` 生成标准 `.ics` 供日历导入）；
+   - `pushArtifactVersion(historyMap, artifact)`（按 `kind` 维护 `v1, v2, v3...` 版本栈，最多保留 12 个版本）；
+   - `latestArtifactsList(historyMap)`（提取各类最新版本供发给 Agent 实现多轮修订）；
+   - `saveArtifactsToStorage` / `loadArtifactsFromStorage`（安全读写 `localStorage` 键 `soopath-v22-artifacts`，带脱敏与容错）。
+
+### 3. `L2_STATIC` — 浏览器端工具执行器与有界 ReAct 流式引擎（用于静态 Pages + 云代理 / Direct API / 离线兜底）
+1. **`frontend/src/lib/static/staticToolExecutor.ts`**（新增）：
+   - 复用现有 `hybridRag.ts`、`chunks.ts`、`ragChunks.ts`、`academicAndPlannerApi.ts`、`academicCredits.ts`；
+   - 实现 `StaticV22Dispatcher`：
+     - 5 个查证工具：`search_suda_labs`、`query_major_plan`、`lookup_suda_policies`、`search_competitions_and_grad`、`search_career_and_companies`，累加去重并顺排 `E1, E2, ...`；
+     - 3 个产物工具：`upsert_weekly_plan`、`draft_outreach_email`（核对目录课题组与公开工作邮箱，保留模型定制正文，标记 `requires_confirmation: true, auto_send: false`）、`build_academic_checklist`（调用 `staticWorkflowApi.evaluateAcademic` 算出真实学分完成度、核心待修课、先修锁死链和可选转专业差额，融合模型建议）；
+     - 提供 `offlineFallback()`（仅在离线或上游故障无产出时启用）。
+2. **`frontend/src/lib/static/reactAgentLoop.ts`**（新增）：
+   - **严格遵守依赖方向**：不导入 `L3_ADAPTER`，通过参数接收 `streamCompletion` 回调接口！
+   - 实现 `runStaticReactLoop(request: AgentStreamRequest, options: { mode: AgentBackendMode; model: string; streamCompletion?: StreamCompletionFn; signal?: AbortSignal }): AsyncGenerator<AgentStreamEvent>`：
+     - S0：隐私脱敏输入与最多 24 条历史（单条保留 2400 字，**取消 260 字截断**），极端隐私/薪资索要礼貌拒答；
+     - S1–S3（有界 ReAct 循环，最多 3 轮 Tool Calling）：
+       - 实时产出 `status` / `tool_call` / `tool_result` / `artifact_upsert` / `text_delta`（句末滑窗红线清洗，确保未审核敏感词不露屏）；
+       - 0 工具通用学习/规划问题直接流式输出，**即使本地知识库 0 命中也绝不阻断大模型自由作答**！
+     - S4：运行 `auditRedlines`，有局部修正时推送 `guardrail_notice`，绝不整段回退；
+     - 上游报错且未产出正文时才降级为 `offline_hybrid` 并推送 `done` 事件（事件结构与后端 `react_runtime.py` 100% 一致）。
+
+### 4. `L3_ADAPTER` — 统一流式传输适配层
+1. **`frontend/src/lib/adapter/agentStreamClient.ts`**（新增）：
+   - 实现唯一流式入口 `streamAgentTurn(request: AgentStreamRequest, signal?: AbortSignal): AsyncGenerator<AgentStreamEvent>`：
+     - **模式 1（后端托管 SSE）**：当非静态导出模式（`process.env.NEXT_PUBLIC_STATIC_DEMO !== "1"`）且 `usesServerAgent(config)` 时，直接 `POST ${API_BASE}/api/v1/advisor/agent-stream` 解析后端 SSE `AgentStreamEvent` 流（若后端不可达则自动无缝降级到静态运行时）；
+     - **模式 2（云代理 `/v1/agent/chat` SSE）**：当配置了 `cloud_proxy`（默认 `NEXT_PUBLIC_AGENT_PROXY_URL` 或用户填写代理地址），向 `reactAgentLoop` 注入 `streamCompletion` 回调，调用 `POST {proxyRoot}/v1/agent/chat`（`stream: true`，传 `messages`、`tools: V22_OPENAI_TOOLS`、`student_context`、`artifacts`），实时解析 OpenAI SSE `delta.content` 与流式拼接 `delta.tool_calls`；
+     - **模式 3（Direct DeepSeek API / 本地 OpenAI 兼容端点）**：用户填写了兼容地址与 Key（如 `https://api.deepseek.com/v1` + `deepseek-chat`），向 `reactAgentLoop` 注入 `streamCompletion` 回调直连 `/chat/completions`（带 `stream: true`、`tools: V22_OPENAI_TOOLS` 与双源分层 System Prompt）；
+     - **模式 4（离线检索兜底）**：走 `reactAgentLoop` 离线模式。
+   - 提供 `parseSseLines` 纯函数，正确处理跨网络 chunk 拆分的 `data: {...}\n\n` 与 `data: [DONE]`。
+2. **`frontend/src/lib/api.ts`**（增量扩展）：
+   - 导出 `agentStream: streamAgentTurn` 到 `api` 对象上，保持其他所有 API 方法原样不动。
+
+### 5. `L4_STATE` — 会话与画布状态管理
+- **`frontend/src/lib/state/useAgentSession.ts`**（新增，仅依赖 `L3_ADAPTER` / `L1_CORE` / `L0_TYPES`，严禁导入 `L2_STATIC`）：
+  - 维护 `turns: AgentChatTurn[]`、`artifactHistory: Record<AgentArtifactKind, AgentArtifact[]>`、`selectedVersions`、`activeArtifactKind`、`canvasOpen`、`isStreaming`、`statusMessage`、`error`；
+  - `sendMessage(rawText)`：构建最近 12 轮（24 条）完整 `history` + 当前 `latestArtifacts` + `profile` + `completedCourseIds`，消费 `api.agentStream(...)` 实时逐字更新流式正文、工具步骤状态、右侧画布版本栈与引用来源；
+  - `stopStreaming()`（触发 `AbortController.abort()` 立即停止并保留已收到的内容）；
+  - `resetSession()`（新对话，可选是否保留画布）；
+  - `toggleWeeklyTaskDone(artifactId, taskIndex)`、`editOutreachDraft(artifactId, patch)`（支持用户在画布中直接勾选周计划任务、编辑套磁信并同步到本地状态）；
+  - `requestArtifactRevision(promptText)`（一键把改稿指令发回对话框，例如“按剩余未完成任务重排本周计划”或“把套磁信语气改得更谦虚诚恳”）。
+
+### 6. `L5_UI` — Antigravity 风格极简双栏智能体工作台 + 产品瘦身（仅留苏小吴桌宠）
+打造极高审美、呼吸感强、现代清透的「姑苏数字园林 × Antigravity 智能体工作台」视觉与交互：
+1. **`frontend/src/components/agent/AgentMarkdown.tsx`**（新增）：
+   - 安全、清爽的纯 React Markdown 渲染器（绝不使用 `dangerouslySetInnerHTML`）：支持标题（`##`/`###`）、加粗、行内代码、代码块、无序/有序列表、引用块、分段，以及将 `[E1]` 渲染为精致可点击的校内溯源角标（悬停显示来源标题，点击新标签打开已核实 `source_url`）。
+2. **`frontend/src/components/agent/ToolStepTimeline.tsx`**（新增）：
+   - Antigravity 风格轻量折叠执行条：执行中实时显示呼吸态（如 `正在查阅苏大课题组目录…`），完成后折叠为一行高信息密度摘要（如 `已完成 2 步操作 · 查阅课题组(4条) · 更新周计划 v2`），点击展开每一步耗时、状态、筛选参数预览与命中摘要。
+3. **`frontend/src/components/agent/ArtifactCanvasPanel.tsx`**（新增）：
+   - 右侧独立可折叠/展开的任务交付画布（桌面端优雅分屏，移动端平滑抽屉）：
+   - 顶栏：3 个产物 Tab（`周行动计划` / `导师套磁信` / `学分核对单`，带小圆点提示已有内容）+ 版本选择器（`v1` / `v2` / `v3` + 修订备注）+ 关闭按钮；
+   - **周行动计划视图**：顶部展示每周总时长守恒胶囊、聚焦目标、任务勾选清单（含星期建议/类别/分钟数/产出物/`[E#]`），底部操作栏：`复制 Markdown`、`导出 .ics 日历`、`让 AI 按剩余任务重排`；
+   - **导师套磁信视图**：顶部展示目标课题组与导师、已核实的公开邮箱（或诚实的学院官网提示）及安全提示「仅草稿 · 不会自动发送」，支持直接编辑主题与正文、勾选面试准备清单、`一键复制全文`，并提供快捷对话润色按钮（`语气更谦虚`、`补充我做过项目`）；
+   - **学分核对单视图**：展示真实学分进度条（已修/总学分/尚缺）、模块缺口、待修核心课与先修锁死提醒（支持直接勾选/取消已修课同步到 `completedCourseIds`！）、转专业补修差额、DeepSeek 建议与优先行动，以及跳转「培养方案学分图谱」按钮。
+4. **`frontend/src/components/agent/AgentChatWorkbench.tsx`**（新增）：
+   - 纯净无噪音的智能体主对话流：
+     - 顶栏精简 1 条：1 秒学籍定位（年级 pills + `MajorPicker compact`）+ 极简引擎状态胶囊（显示当前 `DeepSeek 云端` / `自定义 API` / `离线检索兜底`，点击弹出干净的 API 配置折叠面板，内置 DeepSeek 快捷预设 `https://api.deepseek.com/v1` + `deepseek-chat`，**不堆冗余技术黑话**）+ `任务画布` 开关按钮 + `新对话` 按钮；
+     - 空态欢迎屏：精致东吴小印 + 简洁欢迎语 + **4 个精选真实痛点起手卡片**（覆盖①通用前沿路线如“零基础学 3DGS / 大模型 Agent 怎么入门并排一份每周 6 小时计划”、②苏大精准课题组查证、③培养方案与选课/转专业学分核对、④保研/竞赛政策查证与套磁准备），点击即发；
+     - 对话消息流：用户气泡清爽克制；Agent 回复区含 `ToolStepTimeline` → 流式 `AgentMarkdown` 正文（流式时带柔和光标）→ 若有红线修正则显示克制的单行提示条 → 可折叠「本轮校内参考来源」→ 末轮底部展示 2–3 个轻量追问建议芯片；
+     - 底部固定优雅输入框：支持 Enter 发送 / Shift+Enter 换行、流式输出时按钮切为「停止生成」、一行轻提示「发送前自动脱敏个人隐私与商业薪资」。
+5. **`frontend/src/components/agent/AgentWorkspaceShell.tsx`**（新增）+ **`frontend/src/app/page.tsx`**（更新）：
+   - `frontend/src/app/page.tsx` 改为渲染 `<AgentWorkspaceShell />`；
+   - `AgentWorkspaceShell` 顶栏精简为：品牌印章 `东吴学途参谋 · 苏州大学` + **`苏小吴` 桌宠召唤胶囊**（唯一保留的趣味陪伴功能，按需懒加载 `DongwuMascotPet`）+ `全站秒搜 (Ctrl+K)` + 视图切换（`学生端` / `辅导员脱敏看板`）；
+   - 左侧极简导航栏仅保留 **2 组共 5 个核心入口**（可折叠，让主对话+画布空间最大化）：
+     - `智能体工作台`：`东吴学途 Agent`（默认首屏）
+     - `校内可信资料库`（全部 `next/dynamic` 懒加载，供溯源深看）：`培养方案与学分树`、`29 学院课题组`、`学科竞赛白名单`、`升学与校内政策`
+   - **彻底移出主界面与主导航**：人生模拟器、辩论台、30 秒盲盒、旧版 6 步表单、首屏 7 格数据统计条、首次遮罩式 Spotlight 引导；
+   - 保留 `CommandSearchModal`、`CounselorDashboardView`（懒加载）与底部极简合规免责/纠错入口。
+6. **`frontend/src/app/styles/agent-v22.css`**（新增并在 `globals.css` 导入）：
+   - 延续姑苏温润宣纸底色与东吴绛红/湖蓝/松绿点缀，采用现代极简分屏排版、细腻边框与阴影层次、清晰的代码/列表/引用排版、平滑画布展开动效与移动端响应式适配（确保无横向溢出、无嵌套双滚动条陷阱）。
+
+### 7. 波次 2 专项测试（`tests/test_v22_frontend_agent.py`）
+使用与仓库一致的 Node + TypeScript 桥接测试方式（可参考 `tests/test_v21_p1_ui.py`），覆盖：
+1. `redlineGuardrail.ts`：常规数字建议（“2周、3章、45分钟”）100% 原样放行；未核实 `@suda.edu.cn` 邮箱与商业薪资局部修正但保留完整正文；本轮已核实公开邮箱合法保留。
+2. `artifactStore.ts`：整数分钟守恒校准、Markdown 与 `.ics` 导出合法性、多版本 `v1 -> v2 -> v3` 版本栈。
+3. `reactAgentLoop.ts`：
+   - 0 工具通用学科问题直接流式输出（本地无命中也不阻断）；
+   - 多步 ReAct（`search_suda_labs` + `upsert_weekly_plan` + 流式回复）并携带 20+ 条长历史（验证不截断到 260 字）；
+   - 连续两轮修改周计划与套磁信实现 `v1 -> v2` 版本递增；
+   - 上游断网/失败时自动降级 `offline_hybrid`。
+4. `AgentWorkspaceShell.tsx` 渲染结构验收：默认首屏激活 Agent 工作台、仅保留极简导航（不含人生模拟器/辩论台/30秒盲盒/6步表单）、保留苏小吴桌宠唤醒入口与辅导员脱敏看板切换。
+
+## 完成前必须运行并全部通过的验证命令
+```powershell
+npm --prefix frontend run typecheck
+npm --prefix frontend run build
+$env:STATIC_EXPORT="1"; $env:NEXT_PUBLIC_STATIC_DEMO="1"; npm --prefix frontend run build; Remove-Item Env:STATIC_EXPORT,Env:NEXT_PUBLIC_STATIC_DEMO -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe scripts/check_architecture.py
+.\.venv\Scripts\python.exe -m unittest tests.test_v22_true_agent tests.test_v22_frontend_agent tests.test_architecture_boundaries -v
+.\.venv\Scripts\python.exe scripts/validate_data.py
+.\.venv\Scripts\python.exe scripts/security_scan.py
+git diff --stat -- backend/app/llm/provider.py frontend/public/data-chunks/bootstrap.json
+```
+最后输出清晰的 Wave 2 实施总结（改动文件清单、First Load JS 体积实测、所有验收命令结果）。不要执行 `git commit` 或 `git push`。

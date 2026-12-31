@@ -1,0 +1,112 @@
+你是东吴学途参谋（SooPath Advisor，仓库根目录 E:\dongwu_xuetu）的高级系统架构师与编码主程。
+请先完整阅读架构蓝图文档：`docs/18-v22-true-agent-architecture-blueprint.md`，以及 `scripts/check_architecture.py`（严格 6 层单向 DAG 门禁）。
+
+本次任务为 **v22.0 波次 1（Wave 1）：云端安全代理原生流式接口 + 后端 ReAct 流式智能体内核 + 精准红线守门员 + 可演进产物工具 + 全套单元测试**。
+
+## 必须严守的铁律
+1. **绝对禁止修改**受保护基线文件：`backend/app/llm/provider.py`、`frontend/public/data-chunks/bootstrap.json`。
+2. **100% 保持历史接口与现有测试兼容**：不得破坏现有 `/api/v1/advisor/agent-turn`、`/api/v1/advisor/chat`、`/api/v1/advisor/interview`、`/v1/agent/plan`、`/v1/agent/synthesize` 及 `tests/test_*.py` 全部历史测试。
+3. **严格遵守 6 层单向 DAG**（`L5_BOOTSTRAP -> L4_ROUTERS -> L3_LLM -> L2_ENGINES -> L1_DATA -> L0_CORE`），实现后必须运行 `.\.venv\Scripts\python.exe scripts/check_architecture.py` 并保证 **0 cycles, 0 layer boundary violations**。
+4. **安全与合规红线**：零薪资、零真实个人隐私泄露、客户端严禁注入 `system` 提示词、不得在代码中硬编码任何密钥。
+
+## 波次 1 具体实现清单
+
+### 模块 A：云端安全代理层（`deploy/llm-proxy/`）
+1. 修改 `deploy/llm-proxy/agent_proxy_core.mjs`：
+   - 完整保留 `/health`、`/v1/agent/plan`、`/v1/agent/synthesize` 现有逻辑。
+   - 新增路由 `POST /v1/agent/chat`：
+     - 复用既有的 Origin 白名单校验、IP 滑动窗口限流、共享/本地日预算熔断、128 KiB 请求体限制。
+     - 校验入参 `{ messages, tools, student_context, artifacts, stream, model }`：
+       - `messages`：最多 24 条；只允许 `role` 为 `user` / `assistant` / `tool`（**严格丢弃客户端任何 `system` 角色**）；支持 `assistant` 带合法 `tool_calls` 与 `tool` 带 `tool_call_id`；单条 `content` 上限 6000 字符；所有字符串通过 `cleanTree` / `sanitizeText` 清洗 PII 与零薪资。
+       - `tools`：可选数组；只允许白名单工具名 `["search_suda_labs", "query_major_plan", "lookup_suda_policies", "search_competitions_and_grad", "search_career_and_companies", "upsert_weekly_plan", "draft_outreach_email", "build_academic_checklist"]`，过滤掉任何未知或恶意工具定义。
+       - `student_context`（可选对象：major_id, major_name, grade, college, goals, known_skills, completed_course_names 等安全字段）与 `artifacts`（可选数组：当前画布中已有产物的精简版本摘要）：全部经 `cleanTree` 脱敏。
+       - 服务端强制在 `messages` 最前注入受保护的 **SooPath v22 System Prompt**（清晰声明双源知识边界：苏大课题组/培养方案/政策/研招/竞赛/企业等校内硬事实优先调用工具查证并附 `[E#]`，一般学科学习方法/前沿路线/职业分析/套磁润色充分释放模型自身知识与推理；涉及周计划/套磁信/学分核对单时主动调用产物工具并在多轮对话中按要求修订；严禁薪资/隐私/编造邮箱与政策保证）。
+     - 转发到 `endpoint(env.LLM_BASE_URL, "/chat/completions")`，默认兼容 `deepseek-chat` 等白名单模型，遵循 `LOCK_MODEL` 与 `DEFAULT_MODEL`。
+     - 当 `stream: true`：
+       - 超时放宽至 45000ms（避免 DeepSeek 长回答被截断）；
+       - 返回 `Content-Type: text/event-stream; charset=utf-8`、`Cache-Control: no-store` 与 CORS 头；
+       - 通过 `TransformStream` / `ReadableStream` 逐行解析上游 SSE `data: {...}`：对 `choices[0].delta.content` 进行安全流式脱敏（防 PII 与薪资跨越单 token 边界漏出，可保留小滑窗缓冲并在句末/流结束时 flush），原样保留 `delta.tool_calls`、`finish_reason` 与 `data: [DONE]`。
+     - 当 `stream: false`：返回清洗后的 `{ message: { role: "assistant", content, tool_calls }, finish_reason, model }` JSON。
+2. 修改 `deploy/llm-proxy/node-adapter.mjs`：
+   - 在 `nodeHandler` 中，当 `response.headers.get("content-type")` 包含 `text/event-stream` 且 `response.body` 存在时，先 `res.flushHeaders?.()` 并逐块异步流式 `res.write(chunk)`，最后 `res.end()`；非流式响应维持原有 `res.end(await response.text())`。
+3. 在仓库根目录运行 `node deploy/llm-proxy/build.mjs`，同步更新 `cloudflare-worker.js`、`aliyun-fc/.bundle/`、`tencent-scf/.bundle/`，确保与现有字节一致性测试兼容。
+
+### 模块 B：后端六层 DAG 真智能体内核（`backend/app/`）
+1. **`L0_CORE` — `backend/app/core/agent_schemas.py`**（增量扩展，不动已有字段）：
+   - 新增 `AgentArtifactKind = Literal["weekly_plan", "outreach_email", "academic_checklist"]`
+   - 新增 `AgentArtifact`：`artifact_id`, `kind`, `title`, `version: int >= 1`, `summary`, `updated_at`, `revision_note`, `data: dict[str, Any]`, `evidence_ids: list[str]`, `source_urls: list[str]`
+   - 新增 `RedlineNotice`：`code`, `severity`, `message`, `action_taken`
+   - 新增 `RedlineAudit`：`status: Literal["passed", "sanitized", "warning"]`, `notices: list[RedlineNotice]`, `guardrail_passed: bool`, `checked_evidence_count: int`, `latency_ms: float`
+   - 新增 `AgentStreamRequest`：`major_id`, `grade`, `goals`, `known_skills`, `completed_course_ids`, `message`, `history`（最多 24 条，单条 content 上限 4000 字符，禁止截断到 260 字！）, `artifacts: list[AgentArtifact]`（当前画布产物，供多轮修改）, `model_name`
+   - 新增 `AgentStreamEvent`：`type: Literal["status", "tool_call", "tool_result", "artifact_upsert", "text_delta", "guardrail_notice", "done", "error"]`, `payload: dict[str, Any]`
+   - 确保 `backend/app/schemas.py` 如有 re-export 也保持同步。
+
+2. **`L2_ENGINES` — 纯工具契约、精准红线守门员、可演进产物工具、工具分发器**：
+   - 新增 `backend/app/engines/agent_tools/v22_tool_schemas.py`：
+     - 定义 5 个查证工具 + 3 个产物工具的标准 OpenAI `tools` JSON Schema（`V22_OPENAI_TOOLS`、`V22_TOOL_NAMES`、`V22_READ_TOOLS`、`V22_ARTIFACT_TOOLS`），零上层依赖。
+   - 新增 `backend/app/engines/agent_tools/redline_guardrail.py`：
+     - 实现纯函数 `audit_redlines(text: str, evidence: list[dict], guardrail: Guardrail) -> tuple[str, RedlineAudit]`：
+       - ① PII 脱敏与 ② 零薪资过滤（复用 `guardrail.filter_text`，但注意保护已核实官方奖助学金标准与已核实的本轮 `@suda.edu.cn` 课题组公开邮箱）；
+       - ③ 未核实 `@suda.edu.cn` 或其他个人邮箱 → 局部替换为 `（公开邮箱请以学院官网为准）`；
+       - ④ 未核实外部 URL（不在本轮 `evidence` 的 `source_url` 且非 `*.suda.edu.cn` 官方域名）→ 局部替换为 `（请以官方页面为准）`；
+       - ⑤ 虚假保研/免修绝对保证（复用 `guarantee_claims` 概念，但只对未经本轮政策证据核实的绝对保证追加温和纠偏附注，**绝不清空正文**）；
+       - ⑥ 移除越界的 `[E99]` 引用编号；
+       - **铁律：绝不因为普通数字、学习周数、分钟数、通用课程/技术概念而破坏或回退整段正文！**
+   - 新增 `backend/app/engines/agent_tools/artifact_tools.py`：
+     - `execute_upsert_weekly_plan(args, existing_artifacts, evidence, major_name, guardrail) -> AgentArtifact`：
+       - 支持创建或修订已有 `weekly_plan`（`version = prev.version + 1`）；
+       - 确定性整数分钟守恒校验（确保 `sum(task.minutes) == weekly_hours * 60`，偏差自动合理校准到最后一个非零任务）；
+       - 清洗 PII 与零薪资，并附带可供导出使用的 `markdown` 预览文本。
+     - `execute_draft_outreach_email(args, existing_artifacts, evidence, data, major_name, grade, guardrail) -> AgentArtifact`：
+       - 核对 `lab_id` 或 `advisor_name` 是否命中本轮查证目录或 `data.labs`，若命中则带入已核实的公开工作邮箱（否则标记 `recipient_email: "未检索到公开信息（请以学院官网师资页为准）"`）；
+       - 保留 DeepSeek 结合学生经历起草/润色的 `subject`、`body`、`prep_checklist`（经 PII/零薪资清洗，绝不覆盖成僵硬模板！），标记 `requires_confirmation: True, auto_send: False`，版本递增 `v+1`。
+     - `execute_build_academic_checklist(args, existing_artifacts, data, major_id, grade, completed_course_ids, guardrail) -> AgentArtifact`：
+       - 调用现有 `academic_graph` 与 `core/credits` 算出真实学分完成度、核心待修课、先修锁死链及可选转专业补修差额，并与 DeepSeek 传入的 `advisor_notes` / `priority_actions` 融合，版本递增 `v+1`。
+   - 新增 `backend/app/engines/agent_tools/v22_tool_dispatcher.py`：
+     - 将 5 个查证工具（`search_suda_labs`、`query_major_plan`、`lookup_suda_policies`、`search_competitions_and_grad`、`search_career_and_companies`）映射到现有 `ToolRegistry`（不重写检索算法，完整复用混合检索、Hop-2 邻近扩展、官方培养方案与政策索引）；
+     - 统一维护本轮 `evidence` 池（去重并顺排 `E1, E2, ...`），将精简结构化工具结果返回给 DeepSeek 继续推理；
+     - 分发 3 个产物工具并更新本轮 `artifacts` 映射。
+
+3. **`L3_LLM` — 提示词、DeepSeek SSE 客户端、有界 ReAct 流式运行时**：
+   - 新增 `backend/app/llm/agent_prompts_v22.py`：构建双源分层 System Prompt 与学生/画布上下文块。
+   - 新增 `backend/app/llm/deepseek_stream_client.py`：
+     - 支持 `cloud_api` / `direct_api`（直连 OpenAI-compatible `/chat/completions` + `stream: true` + `tools`）与 `cloud_proxy`（连接 `/v1/agent/chat` + `stream: true`）；
+     - 实时产出 `{"type": "text_delta", "delta": "..."}` 与完整聚合后的 `{"type": "message_done", "content": "...", "tool_calls": [...], "finish_reason": "...", "model": "..."}`；
+     - 出站全量经 `Guardrail.filter_fields` 清洗；支持优雅超时和取消。
+   - 新增 `backend/app/llm/react_runtime.py`：
+     - `ReactAgentRuntime.stream_turn(request: AgentStreamRequest, data) -> AsyncIterator[AgentStreamEvent]`：
+       - S0：清洗用户输入、最近 12 轮历史（保留至多 24 条消息、单条最长 2400 字）、已有画布产物，发出 `status` 事件；对直接索要隐私/商业报酬的极端违规输入做礼貌拒答并结束。
+       - S1–S3（有界 ReAct 循环，最多 3 轮 Tool Calling）：
+         - 调用 `deepseek_stream_client`；
+         - 若本轮流式产出正文文本且无 `tool_calls`，边流边推送 `text_delta`；
+         - 若产出 `tool_calls`，推送 `tool_call` 事件 → 并行/顺序经 `v22_tool_dispatcher` 执行 → 推送 `tool_result`（以及 `artifact_upsert` 若为产物工具）→ 追加 `assistant(tool_calls)` 和 `tool(result)` 消息进入下一轮 ReAct；
+         - **当问题为通用学习方法/前沿概念且 DeepSeek 未调用工具时，直接 0 工具流式输出完整高质量回答，绝不拦截！**
+       - S4：对最终完整回复运行 `audit_redlines`；若有局部修正（如脱敏或替换未核实邮箱）则推送 `guardrail_notice` 事件（并在有修改时附带 `corrected_reply`），绝不整段回退离线模板！
+       - 离线兜底：仅当 `mode == "offline_hybrid"` 或上游连接/超时/HTTP 真正失败且尚未产出有效回复时，自动执行本地查证与精简可读回复并标注 `backend_mode: "offline_hybrid"`。
+       - 最后推送 `done` 事件（包含 `reply`, `backend_mode`, `model_used`, `cited_sources`, `evidence`, `artifacts`, `tool_steps`, `redline_audit`, `suggested_followups`）。
+
+4. **`L4_ROUTERS` & `L5_BOOTSTRAP`**：
+   - `backend/app/routers/advisor.py` 新增 `POST /api/v1/advisor/agent-stream`（`StreamingResponse` 输出 `data: <json>\n\n` + `data: [DONE]\n\n`，带 `Cache-Control: no-cache`, `X-Accel-Buffering: no`）。
+   - `backend/app/main.py` 在 `lifespan` 中初始化并挂载 `app.state.react_runtime`，并在关闭时安全释放客户端。
+
+### 模块 C：完备单元测试（`tests/test_v22_true_agent.py`）
+编写覆盖以下场景的独立可靠测试（使用本地 mock 上游/异步假流，无需真实公网 API Key）：
+1. 代理 `/v1/agent/chat`：SSE 流式转发 + 流式 PII/薪资清洗 + 非流式 JSON + 客户端 `system` 角色剥离 + 工具白名单过滤 + 非法 Origin 403 + 三端包一致性校验。
+2. 精准红线守门员 `redline_guardrail`：通用建议含多个数字（如“先花 2 周看前 3 章，每天 45 分钟”）100% 原样放行（0 误杀、不回退）；未核实 `@suda.edu.cn` 邮箱与商业薪资局部替换但保留其余分析正文；本轮目录中已核实的 `@suda.edu.cn` 邮箱合法保留。
+3. 产物工具 `artifact_tools`：`upsert_weekly_plan` 整数分钟守恒与 v1 → v2 修订；`draft_outreach_email` 带入已核实课题组公开邮箱与 v1 → v2 润色且 `auto_send=False`；`build_academic_checklist` 计算真实培养方案学分与先修缺口。
+4. `ReactAgentRuntime` 与 `/api/v1/advisor/agent-stream`：
+   - 0 工具通用学科问题直接流式输出（无本地命中也不拦截）；
+   - 校内课题组 + 生成周计划的多步 ReAct 流式闭环（产出 `tool_call` / `tool_result` / `artifact_upsert` / `text_delta` / `done`）；
+   - 多轮对话传递既有 `artifacts` 实现 v1 → v2 修订；
+   - 离线/上游故障优雅兜底。
+
+## 完成前必须运行并全部通过的验证命令
+```powershell
+node deploy/llm-proxy/build.mjs
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"
+.\.venv\Scripts\python.exe scripts/check_architecture.py
+.\.venv\Scripts\python.exe scripts/validate_data.py
+.\.venv\Scripts\python.exe scripts/security_scan.py
+git diff --stat -- backend/app/llm/provider.py frontend/public/data-chunks/bootstrap.json
+```
+最后输出一份简明清晰的 Wave 1 实施总结（改动文件清单、验证命令结果、遗留说明）。不要执行 `git commit` 或 `git push`。
