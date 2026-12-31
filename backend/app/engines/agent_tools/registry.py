@@ -140,7 +140,14 @@ def describe(kind, r):
             return r["course_focus"]
         if r.get("transfer_target") and r["transfer_rules"]:
             return f"转入{r['transfer_target']}，" + r["transfer_rules"]["assessment_method"]
-        return f"培养方案参考 {r['total_credits_required']:g} 学分，" + "、".join(c["name"] for c in r["stage_courses"][:5])
+        reqs = r.get("curriculum_requirements") or {}
+        parts = [
+            r.get("credits_note") or f"培养方案参考 {r['total_credits_required']:g} 学分",
+            reqs.get("software_proficiency_test", "") if isinstance(reqs, dict) else "",
+            reqs.get("graduation_thesis_requirement", "") if isinstance(reqs, dict) else "",
+            ("核心课：" + "、".join(c["name"] for c in r["stage_courses"][:5])) if r.get("stage_courses") else "",
+        ]
+        return " ".join(p for p in parts if isinstance(p, str) and p.strip())
     if kind == "calendar":
         return f"{r['month']}月 · {r['urgency']} · {r['action_summary']}"
     if kind == "direction":
@@ -165,7 +172,8 @@ def lab_search_text(r):
 
 def add_row(result, kind, row, snippet=None, match_level="exact"):
     key, title = FIELDS[kind]
-    result.append(EvidenceItem("", kind, row[key], row[title], (snippet or describe(kind, row))[:240],
+    max_len = 360 if kind == "major" else 240
+    result.append(EvidenceItem("", kind, row[key], row[title], (snippet or describe(kind, row))[:max_len],
                                row.get("source_url", ""), row.get("confidence_status", "待核实"),
                                row.get("collected_at", ""), match_level=match_level,
                                retrieval_hop=row.get("retrieval_hop", 2 if match_level=="adjacent" else 1),
@@ -276,6 +284,16 @@ class ToolRegistry:
                     matched_n = sum(1 for w in a.known_skills if skill_matches(w, self.skill_texts[i]))
                     if matched_n:
                         boosts[i] = 0.006 * (matched_n / n_skills)
+        elif kind == "competition" and query.strip():
+            q_low = query.lower()
+            comp_boosts = {}
+            for i, row in candidates.items():
+                if row["name"].lower() in q_low or any(
+                    len(alias.strip()) >= 2 and alias.strip().lower() in q_low for alias in (row.get("aliases") or ())
+                ):
+                    comp_boosts[i] = 0.08
+            if comp_boosts:
+                boosts = comp_boosts
 
         seen = set()
         subjects = lab_subjects(query) if kind == "lab" and not named else []
@@ -415,8 +433,20 @@ class ToolRegistry:
                                                              major_id=a.major_id, strict_major=True)]
 
     def search_competitions_hybrid(self, a):
-        return [r.model_dump() for r in filter_competitions(self.data, a.tier, a.major_id, hard_tech_track=a.hard_tech_track)
+        rows = [r.model_dump() for r in filter_competitions(self.data, a.tier, a.major_id, hard_tech_track=a.hard_tech_track)
                 if not a.only_84_whitelist or r.in_84_whitelist]
+        if a.query and a.major_id:
+            q_low = a.query.lower()
+            seen_ids = {r["comp_id"] for r in rows}
+            for r in filter_competitions(self.data, a.tier, "", hard_tech_track=a.hard_tech_track):
+                if r.comp_id in seen_ids or (a.only_84_whitelist and not r.in_84_whitelist):
+                    continue
+                if r.name.lower() in q_low or any(
+                    len(alias.strip()) >= 2 and alias.strip().lower() in q_low for alias in r.aliases
+                ):
+                    rows.append(r.model_dump())
+                    seen_ids.add(r.comp_id)
+        return rows
 
     def search_grad_programs(self, a):
         return [dict(r, uses_408=r["uses_national_408"]) for r in filter_graduate_programs(

@@ -262,7 +262,12 @@ function rank<T extends Row>(
   if (boosts?.size) {
     for (const r of scores) {
       const boost = boosts.get(r.row.id) || 0;
-      if (r.score > 0 && boost > 0) r.score += boost;
+      if (boost >= 0.05) {
+        r.literal = 1;
+        r.score = Math.max(r.score, 1 / 61) + boost;
+      } else if (r.score > 0 && boost > 0) {
+        r.score += boost;
+      }
     }
   }
   return scores.filter(r => r.score > 0).sort((a,b) => b.literal-a.literal || Math.round(b.score*1e12)-Math.round(a.score*1e12) || Math.round(b.structural*1e8)-Math.round(a.structural*1e8) || byId(a.row,b.row)).slice(0, count);
@@ -342,7 +347,7 @@ export async function executeTool(call: RoutedToolCall, data: AdvisorCatalog, as
   const hop2 = { queries: [] as string[], added: 0, latency_ms: 0 };
   function emit(r: Row, type: string = kind, match_level: NonNullable<EvidenceItem["match_level"]> = "exact") {
     const v = r.item;
-    evidence.push({ eid: "", entity_type: type, entity_id: r.id, title: r.title, snippet: r.snippet.slice(0,240),
+    evidence.push({ eid: "", entity_type: type, entity_id: r.id, title: r.title, snippet: r.snippet.slice(0, type === "major" ? 360 : 240),
       source_url: v.source_url, confidence_status: v.confidence_status, collected_at: v.collected_at || "",
       advisor_name: v.advisor_name, advisor_title: v.advisor_title, public_email: v.public_email, match_level });
     items.push(v);
@@ -441,9 +446,15 @@ export async function executeTool(call: RoutedToolCall, data: AdvisorCatalog, as
       courseFocus = "「" + courses[0].name + "」 · 先修课：" + (prior.join("、") || "目录未列出") +
         " · 直接依赖本课的后续课程：" + (downstream.join("、") || "目录未列出");
     }
+    const reqs = (plan.curriculum_requirements ?? {}) as Record<string, unknown>;
+    const majorHighlights = [
+      plan.credits_note || `培养方案参考 ${plan.total_credits_required} 学分`,
+      typeof reqs.software_proficiency_test === "string" ? reqs.software_proficiency_test : "",
+      typeof reqs.graduation_thesis_requirement === "string" ? reqs.graduation_thesis_requirement : "",
+      courses.length ? "核心课：" + courses.slice(0, 5).map(c => c.name).join("、") : "",
+    ].filter(Boolean).join(" ");
     emit({ item, id: plan.major_id, title: plan.major_name, snippet: courseFocus || (target !== plan && target.transfer_rules ?
-      "转入"+target.major_name+"，"+target.transfer_rules.assessment_method : "培养方案参考 " + plan.total_credits_required +
-      " 学分，" + courses.slice(0,5).map(c => c.name).join("、")) });
+      "转入"+target.major_name+"，"+target.transfer_rules.assessment_method : majorHighlights) });
   } else if (kind === "lab") {
     const labs = await loadLabs();
     const specified = new Set(labs.filter(r=>query.split(" ").includes(r.lab_id) || r.lab_name === query).map(r=>r.lab_id));
@@ -498,11 +509,22 @@ export async function executeTool(call: RoutedToolCall, data: AdvisorCatalog, as
       .map(item => ({ item, id: item.company_id, title: item.company_name, snippet: [item.city, item.industry_sector,
         ...item.typical_intern_roles.slice(0,3), ...item.application_windows.slice(0,1)].join(" · ") })));
   } else if (kind === "competition") {
-    fields.recommended_competitions = select((await loadCompetitions()).filter(r => (!a.tier || r.tier === a.tier)
-      && (!a.only_84_whitelist || r.in_84_whitelist) && (!a.hard_tech_track || r.hard_tech_track === a.hard_tech_track)
-      && (!major || [...(r.related_majors ?? []), ...(r.suitable_majors ?? [])].includes(major.major_name)))
-      .map(item => ({ item, id: item.comp_id, title: item.name,
-        snippet: [item.tier,item.aliases?.slice(0,4).join("、"),item.registration_window].join(" · ") })));
+    const qLow = query.toLowerCase();
+    const isAliasHit = (r: { name: string; aliases?: string[] }) => Boolean(
+      qLow && (qLow.includes(r.name.toLowerCase()) ||
+        (r.aliases ?? []).some(alias => alias.trim().length >= 2 && qLow.includes(alias.trim().toLowerCase()))),
+    );
+    const compBoosts = new Map<string, number>();
+    const compRows = (await loadCompetitions()).filter(r => {
+      const hit = isAliasHit(r);
+      if (hit) compBoosts.set(r.comp_id, 0.08);
+      return (!a.tier || r.tier === a.tier)
+        && (!a.only_84_whitelist || r.in_84_whitelist)
+        && (!a.hard_tech_track || r.hard_tech_track === a.hard_tech_track)
+        && (!major || hit || [...(r.related_majors ?? []), ...(r.suitable_majors ?? [])].includes(major.major_name));
+    }).map(item => ({ item, id: item.comp_id, title: item.name,
+      snippet: [item.tier, item.aliases?.slice(0, 4).join("、"), item.registration_window].join(" · ") }));
+    fields.recommended_competitions = select(compRows, compBoosts.size ? compBoosts : undefined);
   } else if (kind === "grad") {
     fields.matched_graduate_programs = select((await loadGraduatePrograms()).programs.filter(r =>
       (!major || !!query || r.related_undergrad_majors.includes(major.major_name)) &&

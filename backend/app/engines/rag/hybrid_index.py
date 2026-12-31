@@ -325,15 +325,20 @@ class HybridIndex:
                 if scores[key] > 1e-6:
                     ranks[key] += weight / (60 + rank)
         if boosts:
-            for key in list(ranks):
-                if ranks[key] > 0 and boosts.get(key, 0.0) > 0:
-                    ranks[key] += boosts[key]
-        # A strong literal concept or advisor name in the title/query is a separate relevance tier.
+            for key, b in boosts.items():
+                if key not in candidates or b <= 0:
+                    continue
+                if b >= 0.05:
+                    ranks[key] = max(ranks[key], 1.0 / 61) + b
+                elif ranks[key] > 0:
+                    ranks[key] += b
+        # A strong literal concept, advisor name, or explicit competition alias is a separate relevance tier.
         def priority(key):
             title = candidates[key][0].lower()
             adv = (advisors.get(key) or "").lower() if advisors else ""
             literal = (bool(title and title in query)
                        or bool(adv and len(adv) >= 2 and adv in query)
+                       or bool(boosts and boosts.get(key, 0.0) >= 0.05)
                        or any(w in title for w in direct))
             return (-literal, -round(ranks[key], 12), -round(structural[key], 8), key)
         return [(k, round(ranks[k], 6)) for k in sorted(list(ranks), key=priority)[:top_k]]

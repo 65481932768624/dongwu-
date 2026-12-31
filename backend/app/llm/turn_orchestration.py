@@ -356,7 +356,7 @@ def parse_and_reconcile_plan(raw, req, routed, requested, memory, relation, refs
     # A syntactically valid plan can still repeat the previous question or ignore structured hard filters.
     explicit = bool(requested and (
         relation == "correction" or refs or req.history or req.session_memory.active_topic or
-        re.search(r"课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位|校区|3dgs|nerf|vla|pinn|单细胞", routed, re.I)
+        re.search(r"课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位|校区|培养方案|总学分|毕业.{0,4}学分|多少学分|CCF\s*CSP|\bCSP\b|3dgs|nerf|vla|pinn|单细胞", routed, re.I)
     ))
     explicit |= bool(memory.active_query_terms and any(
         c["name"] == "search_labs_hybrid" for c in fallback.get("calls", [])

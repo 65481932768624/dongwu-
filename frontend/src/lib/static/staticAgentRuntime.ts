@@ -214,7 +214,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
         refs.length ||
         req.history?.length ||
         req.session_memory?.active_topic ||
-        /课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位|校区|3dgs|nerf|vla|pinn|单细胞/i.test(routed)));
+        /课题组|实验室|竞赛|企业|实习|转专业|奖学|政策|推免|408|岗位|校区|培养方案|总学分|毕业.{0,4}学分|多少学分|CCF\s*CSP|\bCSP\b|3dgs|nerf|vla|pinn|单细胞/i.test(routed)));
   if (selected || refs.length) modelCalls.length = 0;
   else if (explicit && fallbackPlan.length && modelCalls.length) {
     reconcileStaticCalls(modelCalls, fallbackPlan, repaired, req, m, relation);

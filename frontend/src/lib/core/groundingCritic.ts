@@ -140,6 +140,12 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
     .replace(numeric, (n, offset: number, whole: string) => {
       const [left,right] = claimAt(whole,offset,n.length);
       const clause = (left+n+right).replace(/\[E\d+\]/g,"").trim();
+      const d = digits(n);
+      const trailingNum = d.match(/(\d+(?:\.\d+)?)$/)?.[1];
+      const trailingUnit = right.match(/^(学分|万元|元(?:\/年)?|[%％]|绩点|GPA|月|年|分(?!钟)|名|人|天)/i)?.[1];
+      const combined = trailingNum && trailingUnit ? digits(trailingNum + trailingUnit) : "";
+      if (allowed.has(d) || (combined && allowed.has(combined)) ||
+          Array.from(allowed).some(a => a === d + "/年" || a === d + "/学年" || a === d + "/生/年")) return n;
       const duration = n.match(/^(\d+(?:\.\d+)?)\s*(天|分钟|个?小时)$/);
       if (duration && !hardRule.test(clause)) {
         const value = Number(duration[1]);
@@ -153,7 +159,7 @@ export function groundingCritic(text: string, evidence: EvidenceItem[], docs: En
       }
       if (rule.test(clause)) {
         if (sources.split("\n").some(s => s.includes(clause))) return n;
-      } else if (allowed.has(digits(n))) return n;
+      }
       issue("UNVERIFIED_NUMBER", "minor", "移除无依据数值");
       return "（具体数值以当年通知为准）";
     });

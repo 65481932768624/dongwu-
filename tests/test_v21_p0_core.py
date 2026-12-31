@@ -388,6 +388,32 @@ assert.ok(t3.matched_companies.length && t3.matched_companies.every(c => c.city 
             self.assertEqual(audit.issues, [], text)
             self.assertEqual(out, text)
 
+        # Paraphrased policy numbers that ARE present in evidence must pass; unverified ones must still fail
+        policy_bundle = self.registry.execute("lookup_policy_clauses", {"query": "当兵入伍 保留学籍 学费补偿 考研加10分", "top_k": 4})
+        paraphrased_ok = "退役后3年内考研初试可加10分，享受学费补偿最高20000元，国家助学金3700元/年 [E1][E4]。"
+        out_p, audit_p = self.critic.check(paraphrased_ok, policy_bundle.whitelist_delta)
+        self.assertEqual(audit_p.status, "passed", audit_p.issues)
+        self.assertEqual(out_p, paraphrased_ok)
+
+        # Explicit competition alias recall bypasses major filter and includes 西门子杯 + 电赛 in both runtimes
+        comp_bundle = self.registry.execute(
+            "search_competitions_hybrid",
+            {"major_id": "eie_2025", "query": "西门子杯和全国大学生电子设计竞赛", "top_k": 5},
+        )
+        comp_ids = {item["comp_id"] for item in comp_bundle.items}
+        self.assertIn("comp_siemens", comp_ids)
+        self.assertTrue(any("nuedc" in cid or "电子设计" in item["name"] for cid, item in zip(comp_ids, comp_bundle.items)))
+
+        # Verified major plan evidence carries graduation credits + CCF CSP requirement, and Critic accepts paraphrased 161学分 while rejecting 160学分
+        major_bundle = self.registry.execute("query_major_plan", {"major_id": "cs_2025"})
+        self.assertIn("161", major_bundle.evidence[0].snippet)
+        self.assertIn("CCF CSP", major_bundle.evidence[0].snippet)
+        ok_major, audit_major = self.critic.check("计科2025级毕业总学分为161学分，必修131学分，CCF CSP成绩≥200分合格 [E1]。", major_bundle.whitelist_delta)
+        self.assertEqual(audit_major.status, "passed", audit_major.issues)
+        self.assertEqual(ok_major, "计科2025级毕业总学分为161学分，必修131学分，CCF CSP成绩≥200分合格 [E1]。")
+        _, bad_major = self.critic.check("计科2025级毕业总学分为160学分 [E1]。", major_bundle.whitelist_delta)
+        self.assertIn("UNVERIFIED_NUMBER", [i.code for i in bad_major.issues])
+
         # Fail cases (hallucinations MUST still be caught!)
         for text, expected_code, kwargs in [
             ("导师是李明老师 [E1]。", "INVENTED_ADVISOR", {}),

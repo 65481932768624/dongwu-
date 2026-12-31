@@ -248,6 +248,14 @@ class GroundingCritic:
         def number(m):
             left, right = claim_at(m.string, m.start(), m.end())
             clause = re.sub(r"\[E\d+\]", "", left + m[0] + right).strip()
+            vals = numbers(m[0])
+            tail_num = re.search(r"(\d+(?:\.\d+)?)$", m[0])
+            tail_unit = re.match(r"(学分|万元|元(?:/年)?|[%％]|绩点|GPA|月|年|分(?!钟)|名|人|天)", right, re.I)
+            combined = numbers(tail_num[1] + tail_unit[1]) if (tail_num and tail_unit) else set()
+            if (vals and (vals <= verified or all(
+                v in verified or any(v + s in verified for s in ("/年", "/学年", "/生/年")) for v in vals
+            ))) or (combined and combined <= verified):
+                return m[0]
             if (duration := DURATION.fullmatch(m[0])) and not HARD_RULE.search(clause):
                 n, unit = float(duration[1]), duration[2]
                 if unit == "天":
@@ -264,8 +272,6 @@ class GroundingCritic:
             if RULE.search(clause):
                 if any(clause in source for source in sources.splitlines()):
                     return m[0]
-            elif numbers(m[0]) <= verified:
-                return m[0]
             issue("UNVERIFIED_NUMBER", "minor", "移除无依据的数值")
             return "（具体数值以当年通知为准）"
 
