@@ -379,6 +379,9 @@ assert.ok(t3.matched_companies.length && t3.matched_companies.every(c => c.city 
             (f"你是计算机科学与技术专业，推荐{title} [E1]。", {"context_majors": ["计算机科学与技术"]}),
             ("可用90分钟学C++，30分钟看论文 [E1]。", {}),
             ("每周6小时，分3天推进，每次可用90分钟学C++，30分钟复现 [E1]。", {"weekly_hours_budget": 6}),
+            ("且这些是导师/课题组信息，所有导师方向须以学院正式通知和导师本人确认为准 [E1]。", {}),
+            ("作为青年导师可备选，未来校区这几位老师、四位老师与年轻导师均可核查 [E1]。", {}),
+            ("每周 6 小时是上限，可用 2 小时查证官网与阅读论文 [E1]。", {"weekly_hours_budget": 6}),
         ]:
             out, audit = self.critic.check(text, bundle.whitelist_delta, **kwargs)
             self.assertEqual(audit.status, "passed", (text, audit.issues))
@@ -460,6 +463,9 @@ for (const [text, code, ctx] of fixture.failCases) {
                     ["课题组是高宏课题组 [E1]。", {}],
                     [f"你是计算机科学与技术专业，推荐{title} [E1]。", {"majorNames": ["计算机科学与技术"]}],
                     ["每周6小时，分3天推进，每次可用90分钟学C++，30分钟复现 [E1]。", {"weeklyHoursBudget": 6}],
+                    ["且这些是导师/课题组信息，所有导师方向须以学院正式通知和导师本人确认为准 [E1]。", {}],
+                    ["作为青年导师可备选，未来校区这几位老师、四位老师与年轻导师均可核查 [E1]。", {}],
+                    ["每周 6 小时是上限，可用 2 小时查证官网与阅读论文 [E1]。", {"weeklyHoursBudget": 6}],
                 ],
                 failCases=[
                     ["导师是李明老师 [E1]。", "INVENTED_ADVISOR", {}],

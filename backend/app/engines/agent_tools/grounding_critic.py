@@ -14,9 +14,18 @@ CITE = re.compile(r"https?://[^\s，。；、！？（）\[\]<>\"')]+|\[E\d+\]",
 NAMED = re.compile(r"(导师|教授|指导教师|课题组|实验室)\s*(?:[:=]|是|为)\s*([\u3400-\u9fffA-Za-z·]{2,32})")
 ADVISOR_SUFFIX = re.compile(r"(?:副教授|教授|副研究员|助理研究员|研究员|讲师|老师|导师|课题组|团队)$")
 MENTOR = re.compile(r"([\u3400-\u9fff]{2,4}?)(副教授|教授|副研究员|助理研究员|研究员|讲师|老师|导师|课题组)")
-COMMON = re.compile(r"(?:任课|专业|授课|学院|指导|辅导员|联系|咨询|各位|这位|目标|相关|不同|对口|合适|加入|筛选|苏大|推荐|了解|科研|研究生|报考|选择|校内|匹配|心仪|研究|所在|这个|一个|已核验|未核验|核验|的)$")
+COMMON = re.compile(
+    r"(?:[的是为和与及向给找问看查把将由被让请叫当按据以在从或等这那该某各每些个位几哪谁不未无非也都才就再又还只仅可能回会要需应须想先更最很太而但却并且故因之们里中内外有跟对]"
+    r"|任课|专业|授课|学院|指导|辅导员|联系|咨询|各位|这位|目标|相关|不同|对口|合适|加入|筛选|苏大|推荐|了解|科研|研究生|报考|选择|校内|匹配|心仪|研究|所在|这个|一个|已核验|未核验|核验"
+    r"|所有|全部|其他|其余|另外|上述|以上|以下|这些|那些|那个|多个|几个|两个|三个|每个|各个|哪位|那位|每位|某位|本院|同院|跨院|校外|本校|学校|院系|大学|企业|行业|产业|官方|公开|目录|对应|候选|备选|首选|意向|潜力|热门|核心|主力|重点|方向|领域|邻近|衔接|具体|同类"
+    r"|学科|学业|学术|实验|课题|项目|论文|毕业|本科|硕士|博士|硕博|保研|推免|考研|直博|联培|青年|年轻|资深|一线|优秀|知名|主讲|带队|班主任|教务|学工|行政|竞赛|双创|大创|实习|兼职|专任|兼任|外聘|客座|特聘"
+    r"|请教|沟通|对接|查询|挑选|进入|申请|拜访|约见|发给|抄送|确认|核实|通知|公告|招生|招募|信息|名单|列表|主页|邮箱|简介|情况|意见|建议|回复|反馈|要求|标准|说明|直接|间接|精准|潜在"
+    r"|视觉|图形|渲染|重建|感知|光学|成像|驾驶|智能|人工|机器|深度|学习|模型|算法|网络|系统|安全|芯片|电路|材料|纳米|化学|物理|数学|生物|医学|临床|药学|法学|金融|经济|管理|人文|语言|交叉|前沿|计算|数据|软件|信息|通信|电子|机电|能源|环境|建筑|纺织|音乐|体育|教育|传媒|心理|艺术|设计|三维|二维|多模态|具身|自动|控制|量子|光子|传感|声学)$"
+)
 PERSONAL = re.compile(r"(?:你是|我是|你就读于?|就读于?|本人(?:是)?|作为|你的专业是|你所在的|你目前是)\s*(?:大[一二三四五]的?)?$")
 RULE = re.compile("免修|免考|认定|公示|请假|规定|要求|限时|时限|面试|保研|推免|学分|截止|期限|申请|招生|政策|录取|奖学|毕业|实习|学费|上限|下限")
+HARD_RULE = re.compile("免修|免考|认定|公示|请假|规定|要求|限时|时限|面试|保研|推免|学分|截止|期限|申请|招生|政策|录取|奖学|毕业|实习|学费")
+STUDY_ACTION_VERB = re.compile(r"\s*(?:学|复现|读|阅读|看论文|查证|核对|核实|拆解|搭建|运行|配置|调试|调研|联系|撰写|总结|梳理|入门|刷题|实操|跟进|跑通|测试|备考|准备|做|练|预习|复习|推进|完成|整理|实验)")
 DURATION = re.compile(r"(\d+(?:\.\d+)?)\s*(天|分钟|个?小时)")
 TITLE = re.compile("副教授|教授|副研究员|研究员|讲师|助理研究员")
 
@@ -239,12 +248,7 @@ class GroundingCritic:
         def number(m):
             left, right = claim_at(m.string, m.start(), m.end())
             clause = re.sub(r"\[E\d+\]", "", left + m[0] + right).strip()
-            if RULE.search(clause):
-                if any(clause in source for source in sources.splitlines()):
-                    return m[0]
-            elif numbers(m[0]) <= verified:
-                return m[0]
-            elif duration := DURATION.fullmatch(m[0]):
+            if (duration := DURATION.fullmatch(m[0])) and not HARD_RULE.search(clause):
                 n, unit = float(duration[1]), duration[2]
                 if unit == "天":
                     if budget and n.is_integer() and 1 <= n <= 7 and re.search(r"(?:分|分成|拆成|安排|拆分为)\s*$", left):
@@ -252,11 +256,16 @@ class GroundingCritic:
                 else:
                     minutes = n if unit == "分钟" else n * 60
                     weekly = re.search(r"(?:每周|一周|周末)\s*$", left)
-                    learning = re.match(r"\s*(?:学|复现|读|看论文|做|练|预习|复习|推进|完成|整理|实验)", right)
+                    learning = STUDY_ACTION_VERB.match(right)
                     if weekly and budget and minutes == budget * 60:
                         return m[0]
                     if learning and 0 < minutes <= (budget * 60 if budget else 90):
                         return m[0]
+            if RULE.search(clause):
+                if any(clause in source for source in sources.splitlines()):
+                    return m[0]
+            elif numbers(m[0]) <= verified:
+                return m[0]
             issue("UNVERIFIED_NUMBER", "minor", "移除无依据的数值")
             return "（具体数值以当年通知为准）"
 
