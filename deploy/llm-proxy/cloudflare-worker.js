@@ -531,7 +531,7 @@ export async function handleRequest(request, env, ip = "anonymous") {
 
   try {
     const [data, vector] = await Promise.all([
-      postJSON(endpoint(env.LLM_BASE_URL, "/chat/completions"), env.LLM_API_KEY, chat, Math.max(1, Math.min(stage === "plan" ? 3000 : 6000, deadline-Date.now()))),
+      postJSON(endpoint(env.LLM_BASE_URL, "/chat/completions"), env.LLM_API_KEY, chat, Math.max(1, Math.min(stage === "plan" ? 7500 : 11500, deadline-Date.now()))),
       embed ? embedding(env, query).catch(() => undefined) : undefined,
     ]);
     // Only a boolean marker about the submitted query. No echo or debug payload.

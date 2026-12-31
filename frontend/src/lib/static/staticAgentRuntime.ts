@@ -156,11 +156,11 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     signal?.throwIfAborted();
     if (!driver || driver.mode === "offline_hybrid") return {};
     const cloud = driver.mode === "cloud_proxy" || driver.mode === "direct_api";
-    const remaining = 12000 - (performance.now() - started);
+    const remaining = 22000 - (performance.now() - started);
     if (cloud && remaining < 150) return {};
     const clean = cleanPayload(body, () => { out.guardrail_passed = false; });
     try {
-      const timeoutMs = Math.ceil(Math.min(stage === "plan" ? 3000 : 6000, remaining));
+      const timeoutMs = Math.ceil(Math.min(stage === "plan" ? 8000 : 12500, remaining));
       const result = cloud ? await driver.request(stage, clean, timeoutMs) : await driver.request(stage, clean);
       signal?.throwIfAborted();
       return result ?? {};
