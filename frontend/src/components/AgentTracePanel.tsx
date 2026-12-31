@@ -26,7 +26,7 @@ const labels: Record<string, string> = {
 const verdict = {
   passed: "核验通过",
   patched_locally: "已移除未核实内容",
-  fallback_evidence: "已改用证据摘要",
+  fallback_evidence: "反查兜底（已改用证据摘要）",
   repaired_by_llm: "已修正",
 };
 
@@ -168,8 +168,11 @@ export function AgentTracePanel({
       </ol>
       {!!audit.issues.length && (
         <p>
-          本轮核对了 {audit.checked_evidence_count} 条依据，
-          {Array.from(new Set(audit.issues.map((i) => i.action_taken))).join("、")}。
+          {answer.backend_mode === "offline_hybrid" &&
+            audit.status === "fallback_evidence" &&
+            answer.tool_trace.some((s) => s.stage === "synthesizer" && s.status === "ok")
+            ? `云端模型已生成回答，但反查护栏核对 ${audit.checked_evidence_count} 条依据时触发兜底（${Array.from(new Set(audit.issues.map((i) => i.action_taken))).join("、")}），已改用离线证据摘要以防幻觉。`
+            : `本轮核对了 ${audit.checked_evidence_count} 条依据，${Array.from(new Set(audit.issues.map((i) => i.action_taken))).join("、")}。`}
         </p>
       )}
       <details className="agent-contracts" onToggle={handleToggleContracts}>

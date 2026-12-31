@@ -40,7 +40,8 @@ const PLANNER = "根据学生问题选择工具并做双层学术查询展开。
   + '例如 {"action":"call_tools","calls":[{"name":"search_labs_hybrid","arguments":{"query":"3DGS","expanded_queries":["3D高斯泼溅 实时渲染","三维重建 计算机视觉"]}}]}。'
   + "query 放精确前沿词/缩写/导师名；遇到前沿或跨学科细分词时在 expanded_queries 中给出 1 至 3 个高一层级中英文学术邻近检索词。"
   + "保留 major_id、campus、college、city、uses_408、tier、top_k（1 到 5）等结构化条件。"
-  + "query_major_plan 用 major_id 或 major_query，check_gpa_and_calendar 用 month、grade 或 topic。"
+  + "query_major_plan 仅允许 major_id、major_query、target_transfer_major_id、current_semester(1-10整数)，严禁传 grade/query/top_k/expanded_queries/uses_408。"
+  + "check_gpa_and_calendar 仅允许 major_id、grade(1-5整数)、month(1-12整数，不确定月份时省略，严禁填“当前”)、urgency、include_playbook、topic。"
   + "当 guide_mode=true 且提供 controlled_candidates 时，可在 recommended_candidates 返回最多 4 个受控 candidate_id 与简短理由，严禁编造列表外 ID。"
   + "可用工具：query_major_plan、check_gpa_and_calendar、search_labs_hybrid、search_outlets_hybrid、"
   + "search_companies_hybrid、search_competitions_hybrid、search_grad_programs、lookup_policy_clauses。";
@@ -48,8 +49,8 @@ const SYNTHESIZER = "你是苏大懂校情、懂前沿的高年级学长。只�
   + "严禁编造导师、联系方式、政策阈值与商业报酬。先直接回答当前 message，再给出可执行步骤，严格遵守 requested_task_count 与每周 weekly_hours_num 小时（如提供）。"
   + "区分 evidence 中的 match_level=exact（目录原文直接命中）与 match_level=adjacent（邻近方向）与 filter_only（仅满足筛选条件），按 matched_field、matched_excerpt 说明依据：先重点推荐 exact，再诚实说明 adjacent 的衔接过渡价值；若仅有 adjacent，先说明暂未查到直接命中该细分词的条目。"
   + "科研方向勿当招募公告，升学/政策提示以当年正式通知为准，就业岗位零薪资表述。"
-  + "仅返回 JSON，正文写入 reply 字段；decision_tradeoffs 可省略或为空数组（直接问答、单项查询、行动计划必须为空数组），仅在比较多种选择时给最多 4 项，"
-  + "每项含 option_title、fit_for、upside、risk_warning 和 evidence_ids 数组。";
+  + "仅返回 JSON，正文写入 reply 字段，简明扼要控制在 350–850 字内（严禁超过 1200 字）；decision_tradeoffs 可省略或为空数组（直接问答、单项查询、行动计划必须为空数组），仅在比较多种选择时给最多 4 项，"
+  + '每项含 option_title、fit_for、upside、risk_warning 和 evidence_ids 数组（evidence_ids 填纯编号如 ["E1"]，不要带方括号）。';
 const SYSTEM = "你是苏州大学学业参谋。" + SPOTLIGHTING;
 const csv = value => (value || "").split(",").map(s => s.trim()).filter(Boolean);
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -420,7 +421,12 @@ function output(data, stage, model, vector) {
   const cleaned = cleanTree(result);
   const reply = cleaned?.reply;
   // Allow synthesizer responses that omit decision_tradeoffs (defaulting to []), while still rejecting invalid arrays/cards.
-  const tradeoffs = cleaned?.decision_tradeoffs === undefined ? [] : cleaned.decision_tradeoffs;
+  const rawTradeoffs = cleaned?.decision_tradeoffs === undefined ? [] : cleaned.decision_tradeoffs;
+  const tradeoffs = Array.isArray(rawTradeoffs)
+    ? rawTradeoffs.map(card => record(card) && Array.isArray(card.evidence_ids)
+      ? { ...card, evidence_ids: card.evidence_ids.map(id => typeof id === "string" ? id.trim().replace(/^\[(E[1-9]\d*)\]$/, "$1") : id) }
+      : card)
+    : rawTradeoffs;
   if (typeof reply !== "string" || !reply.trim() || [...reply].length > 1800 ||
       !Array.isArray(tradeoffs) || tradeoffs.length > 4 || !tradeoffs.every(validCard))
     throw new Error("reply");

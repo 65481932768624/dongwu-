@@ -482,7 +482,7 @@ def audit_and_finalize_turn(reply, cards, bundle, req, memory, data, critic, qua
     action_proposals = build_action_proposals(req, memory, bundle, data, requested_count=count)
     weekly = next((p.preview for p in action_proposals if p.kind == "weekly_plan"), None)
     budget_repaired = False
-    if weekly and (count or (hours and re.search(r"周计划|本周任务|周安排|学习计划|时间分配", req.message))):
+    if weekly and (count or ((not generated or fell_back) and hours and re.search(r"周计划|本周任务|周安排|学习计划|时间分配", req.message))):
         canonical = action_plan(weekly)
         budget_repaired = reply != canonical
         fell_back = fell_back or budget_repaired

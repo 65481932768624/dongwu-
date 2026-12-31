@@ -382,11 +382,25 @@ assert.ok(t3.matched_companies.length && t3.matched_companies.every(c => c.city 
             ("且这些是导师/课题组信息，所有导师方向须以学院正式通知和导师本人确认为准 [E1]。", {}),
             ("作为青年导师可备选，未来校区这几位老师、四位老师与年轻导师均可核查 [E1]。", {}),
             ("每周 6 小时是上限，可用 2 小时查证官网与阅读论文 [E1]。", {"weekly_hours_budget": 6}),
+            ("大二同时想进课题组和找实习，先以进课题组为主，便于兼顾课题组，继续留在课题组，可联系课程老师或本科生导师 [E1]。", {}),
+            ("本轮只有课题组条目，苏大现有课题组方向参考：高宏课题组：聚焦3DGS实时渲染与空间交互 [E1]。", {}),
+            ("课题组：暂未查到直接命中该方向的校内条目 [E1]。", {}),
+            ("根据苏州大学计算机科学与技术学院公开方向，推荐高宏课题组 [E1]。", {"context_majors": ["计算机科学与技术"]}),
+            ("本周 6 小时安排（建议分 3 次，每次 2 小时），第 1 小时打基础，第 6 小时复盘，第 1 天（1.5 小时）配环境，第 2 天花 30 分钟浏览课题组方向，按 2+2+2 分三天且卡住超过 15 分钟先跳过 [E1]。", {"weekly_hours_budget": 6}),
         ]:
             out, audit = self.critic.check(text, bundle.whitelist_delta, **kwargs)
             self.assertEqual(audit.status, "passed", (text, audit.issues))
             self.assertEqual(audit.issues, [], text)
             self.assertEqual(out, text)
+
+        grad_bundle = self.registry.execute("search_grad_programs", {"uses_408": True, "top_k": 3})
+        out_g, audit_g = self.critic.check(
+            "根据苏州大学计算机科学与技术学院招生目录，以下方向初试考408 [E1]。",
+            grad_bundle.whitelist_delta,
+            context_majors=["计算机科学与技术"],
+        )
+        self.assertEqual(audit_g.status, "passed", audit_g.issues)
+        self.assertEqual(out_g, "根据苏州大学计算机科学与技术学院招生目录，以下方向初试考408 [E1]。")
 
         # Paraphrased policy numbers that ARE present in evidence must pass; unverified ones must still fail
         policy_bundle = self.registry.execute("lookup_policy_clauses", {"query": "当兵入伍 保留学籍 学费补偿 考研加10分", "top_k": 4})
@@ -417,8 +431,12 @@ assert.ok(t3.matched_companies.length && t3.matched_companies.every(c => c.city 
         # Fail cases (hallucinations MUST still be caught!)
         for text, expected_code, kwargs in [
             ("导师是李明老师 [E1]。", "INVENTED_ADVISOR", {}),
+            ("导师：李明 [E1]。", "INVENTED_ADVISOR", {}),
+            ("课题组：量子光速飞船实验室 [E1]。", "UNGROUNDED_ENTITY", {}),
+            ("齐进老师建议进组 [E1]。", "INVENTED_ADVISOR", {}),
             ("李明老师建议进组 [E1]。", "INVENTED_ADVISOR", {}),
             ("你是软件工程专业，推荐高宏课题组 [E1]。", "UNGROUNDED_ENTITY", {"context_majors": ["计算机科学与技术"]}),
+            ("每次 8 小时学习深度学习 [E1]。", "UNVERIFIED_NUMBER", {"weekly_hours_budget": 6}),
             ("保研要求绩点3.8，分数线380分 [E1]。", "UNVERIFIED_NUMBER", {"weekly_hours_budget": 6}),
             ("毕业需要160学分，奖学金5000元 [E1]。", "UNVERIFIED_NUMBER", {"weekly_hours_budget": 6}),
             ("公示7天内提交申请 [E1]。", "UNVERIFIED_NUMBER", {"weekly_hours_budget": 6}),
@@ -451,9 +469,25 @@ assert.ok(t3.matched_companies.length && t3.matched_companies.every(c => c.city 
         self.assertIn("90分钟", res["reply"])
         self.assertNotIn("相关方向专业", res["reply"])
 
+        # Natural weekly study plan (without explicit task count) MUST preserve cloud prose & cloud backend_mode
+        weekly_synth = {
+            "reply": f"本周 6 小时安排（建议分 3 次，每次 2 小时），先围绕{title} [E1] 推进，花 30 分钟浏览方向细节。",
+            "decision_tradeoffs": [],
+        }
+        with patch.object(self.runtime.client, "mode", "cloud_api"), patch.object(
+            self.runtime.client, "complete", new=AsyncMock(side_effect=[plan, weekly_synth])
+        ):
+            w_res = self.turn("我每周有6小时，给我安排一个本周学习计划，想学3DGS", major_id="cs_2025", grade=2)
+        self.assertEqual(w_res["backend_mode"], "cloud_api", w_res["grounding_audit"])
+        self.assertEqual(w_res["grounding_audit"]["status"], "passed", w_res["grounding_audit"])
+        self.assertIn("每次 2 小时", w_res["reply"])
+        w_prop = next(p for p in w_res["action_proposals"] if p["kind"] == "weekly_plan")
+        self.assertEqual(w_prop["preview"]["total_minutes"], 360)
+
         self.run_node(
             r"""
 const { groundingCritic } = require("./src/lib/core/groundingCritic");
+const { agentTurn } = require("./src/lib/static/staticAgentRuntime");
 const { loadRagChunks } = require("./src/lib/static/ragChunks");
 const assets = await loadRagChunks();
 const evidence = [{
@@ -475,6 +509,23 @@ for (const [text, code, ctx] of fixture.failCases) {
   const { audit } = groundingCritic(text, evidence, assets.docs, "", ctx);
   assert.ok(audit.issues.some(i => i.code === code), text + " expected " + code + " got " + JSON.stringify(audit.issues));
 }
+const weeklyOut = await agentTurn(
+  { major_id: "cs_2025", grade: 2, goals: [], history: [], message: "我每周有6小时，给我安排一个本周学习计划，想学3DGS" },
+  {
+    mode: "cloud_proxy",
+    model: "deepseek-chat",
+    async request(stage) {
+      if (stage === "plan") {
+        return { action: "call_tools", calls: [{ name: "search_labs_hybrid", arguments: { query: "3DGS", top_k: 1 } }] };
+      }
+      return { reply: `本周 6 小时安排（建议分 3 次，每次 2 小时），先围绕${fixture.title} [E1] 推进，花 30 分钟浏览方向细节。`, decision_tradeoffs: [] };
+    },
+  },
+);
+assert.equal(weeklyOut.backend_mode, "cloud_proxy", JSON.stringify(weeklyOut.grounding_audit));
+assert.equal(weeklyOut.grounding_audit.status, "passed", JSON.stringify(weeklyOut.grounding_audit));
+assert.ok(weeklyOut.reply.includes("每次 2 小时"));
+assert.equal(weeklyOut.action_proposals.find(p => p.kind === "weekly_plan").preview.total_minutes, 360);
 """,
             dict(
                 gaohongId=GAOHONG_ID,
@@ -492,10 +543,19 @@ for (const [text, code, ctx] of fixture.failCases) {
                     ["且这些是导师/课题组信息，所有导师方向须以学院正式通知和导师本人确认为准 [E1]。", {}],
                     ["作为青年导师可备选，未来校区这几位老师、四位老师与年轻导师均可核查 [E1]。", {}],
                     ["每周 6 小时是上限，可用 2 小时查证官网与阅读论文 [E1]。", {"weeklyHoursBudget": 6}],
+                    ["大二同时想进课题组和找实习，先以进课题组为主，便于兼顾课题组，继续留在课题组，可联系课程老师或本科生导师 [E1]。", {}],
+                    ["本轮只有课题组条目，苏大现有课题组方向参考：高宏课题组：聚焦3DGS实时渲染与空间交互 [E1]。", {}],
+                    ["课题组：暂未查到直接命中该方向的校内条目 [E1]。", {}],
+                    ["根据苏州大学计算机科学与技术学院公开方向，推荐高宏课题组 [E1]。", {"majorNames": ["计算机科学与技术"]}],
+                    ["本周 6 小时安排（建议分 3 次，每次 2 小时），第 1 小时打基础，第 6 小时复盘，第 1 天（1.5 小时）配环境，第 2 天花 30 分钟浏览课题组方向，按 2+2+2 分三天且卡住超过 15 分钟先跳过 [E1]。", {"weeklyHoursBudget": 6}],
                 ],
                 failCases=[
                     ["导师是李明老师 [E1]。", "INVENTED_ADVISOR", {}],
+                    ["导师：李明 [E1]。", "INVENTED_ADVISOR", {}],
+                    ["课题组：量子光速飞船实验室 [E1]。", "UNGROUNDED_ENTITY", {}],
+                    ["齐进老师建议进组 [E1]。", "INVENTED_ADVISOR", {}],
                     ["你是软件工程专业，推荐高宏课题组 [E1]。", "UNGROUNDED_ENTITY", {"majorNames": ["计算机科学与技术"]}],
+                    ["每次 8 小时学习深度学习 [E1]。", "UNVERIFIED_NUMBER", {"weeklyHoursBudget": 6}],
                     ["保研要求绩点3.8，分数线380分 [E1]。", "UNVERIFIED_NUMBER", {"weeklyHoursBudget": 6}],
                     ["公示7天内提交申请 [E1]。", "UNVERIFIED_NUMBER", {"weeklyHoursBudget": 6}],
                 ],

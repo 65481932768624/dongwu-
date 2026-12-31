@@ -393,7 +393,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     req, memory: m, data, evidence, out, calendarEvents, majorPlan, transferDiff, requestedCount: count,
   });
   const weekly = out.action_proposals.find(p => p.kind === "weekly_plan");
-  if (weekly && (count || (m.weekly_hours_num && /周计划|本周任务|周安排|学习计划|时间分配/.test(msg)))) {
+  if (weekly && (count || ((!generated || fallback) && m.weekly_hours_num && /周计划|本周任务|周安排|学习计划|时间分配/.test(msg)))) {
     enforceBudgetedTaskPlan(out, prefix, weekly.preview);
   }
   out.top_three_actions = out.decision_tradeoffs.slice(0, 3).map((c) => c.upside);
