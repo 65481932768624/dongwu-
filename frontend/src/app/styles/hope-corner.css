@@ -436,14 +436,34 @@
   100% { transform: scale(1) rotate(-6deg); opacity: 1; }
 }
 
-/* Keyframes */
+/* Keyframes: Silk-scroll & lattice framing (移步换景 · 展卷框景) */
 @keyframes jn-scroll-unfold {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    clip-path: inset(0 0 3% 0 round 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0 round 12px);
+  }
 }
 @keyframes jn-tab-reveal {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    clip-path: inset(0 0 2% 0 round 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0 round 8px);
+  }
+}
+@keyframes jn-bamboo-breathe {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.15deg); }
 }
 @keyframes jn-modal-spring {
   from { opacity: 0; transform: translateY(14px) scale(0.95); }

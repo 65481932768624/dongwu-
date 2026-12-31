@@ -10,7 +10,7 @@ import { WEEKLY_PLAN_STORAGE_KEY, normalizeWeeklyPlan } from "@/lib/core/weeklyP
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
 import { sanitizeCorrection } from "@/lib/privacy";
-import { DongwuSeal, JiangnanSidebarCrest } from "./JiangnanArt";
+import { ColophonSeal, DongwuSeal, JiangnanSidebarCrest } from "./JiangnanArt";
 import { JiangnanMotionLayer } from "./JiangnanMotionLayer";
 import { useExploreTour } from "@/lib/state/useExploreTour";
 import {
@@ -430,6 +430,10 @@ export function WorkspaceShell() {
       else navigate(nextView);
     }} />}
     <footer className="workspace-footer">
+      <div className="jn-colophon-brand">
+        <ColophonSeal />
+        <span className="jn-colophon-motto">养天地正气 · 法古今完人</span>
+      </div>
       <span className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-pine" />{disclaimer}</span>
       <button type="button" className="text-link inline-flex shrink-0 items-center gap-1" onClick={() => setCorrection(blankTarget)}>
         <CircleHelp size={15} /> 提交数据纠错

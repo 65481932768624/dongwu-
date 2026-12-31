@@ -5,18 +5,20 @@
 @layer base {
   html,
   body {
-    background-color: var(--jn-canvas, #F4F1E8);
-    color: var(--jn-ink, #192432);
+    background-color: var(--jn-canvas, #F4F0E6);
+    color: var(--jn-ink, #1C1C1A);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Zero-lag Xuan-paper ink-wash canvas (NO background-attachment: fixed!) */
+  /* Zero-lag Xuan-paper fiber + ink-wash canvas (subtle Daiqing, Gilt & Ouhé misty washes, NO fixed bg) */
   body {
     background-image:
-      radial-gradient(64rem 34rem at 90% 0%, rgba(30, 99, 88, 0.075), transparent 62%),
-      radial-gradient(52rem 30rem at 5% 16%, rgba(166, 118, 38, 0.068), transparent 62%),
-      radial-gradient(56rem 36rem at 92% 72%, rgba(35, 82, 124, 0.065), transparent 60%);
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E"),
+      radial-gradient(64rem 34rem at 92% 0%, rgba(63, 91, 90, 0.072), transparent 62%),
+      radial-gradient(50rem 28rem at 6% 18%, rgba(200, 169, 106, 0.078), transparent 62%),
+      radial-gradient(54rem 34rem at 88% 76%, rgba(201, 184, 196, 0.085), transparent 62%),
+      radial-gradient(46rem 26rem at 14% 88%, rgba(111, 127, 94, 0.055), transparent 64%);
   }
 
   .tabular-nums {
@@ -331,11 +333,12 @@
   .knowledge-strip > div:last-child { border-right: 0; }
   .knowledge-strip dt { @apply truncate text-[11px] text-ink-secondary; }
   .knowledge-strip dd { @apply text-lg font-semibold leading-tight text-dongwu; }
-  @media (max-width: 1023px) {
+  @media (max-width: 859px) {
     .knowledge-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .knowledge-strip > div { border-bottom: 1px solid #e5ded0; }
     .knowledge-strip > div:nth-child(4n), .knowledge-strip > div:last-child { border-right: 0; }
     .knowledge-strip > div:nth-child(n+5) { border-bottom: 0; }
+    .knowledge-strip > div:last-child { grid-column: span 2; }
   }
   @media (max-width: 639px) {
     .knowledge-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -495,14 +498,14 @@
   .v8-editorial .studio-tag, .v8-panel .studio-tag { white-space: normal; }
 
   .v8-kpi {
-    --metric: #255c99;
+    --metric: #3F5B5A;
     @apply min-w-0 space-y-1 rounded-panel border border-lake-border border-t-2 border-t-lake bg-lake-soft p-3 text-sm leading-6 text-ink-secondary sm:p-4;
     overflow-wrap: anywhere;
   }
   .v8-kpi > :is(dt, h3, h4) { @apply font-semibold text-ink; }
-  .v8-kpi[data-tone="dongwu"] { --metric: #9b1b30; @apply border-dongwu-border border-t-dongwu bg-dongwu-soft; }
-  .v8-kpi[data-tone="pine"] { --metric: #1e6b52; @apply border-pine-border border-t-pine bg-pine-soft; }
-  .v8-kpi[data-tone="ginkgo"] { --metric: #80560f; @apply border-ginkgo-border border-t-ginkgo bg-ginkgo-soft; }
+  .v8-kpi[data-tone="dongwu"] { --metric: #9A2835; @apply border-dongwu-border border-t-dongwu bg-dongwu-soft; }
+  .v8-kpi[data-tone="pine"] { --metric: #4D6041; @apply border-pine-border border-t-pine bg-pine-soft; }
+  .v8-kpi[data-tone="ginkgo"] { --metric: #7A5920; @apply border-ginkgo-border border-t-ginkgo bg-ginkgo-soft; }
   .v8-metric { @apply block text-xl font-bold leading-tight tabular-nums sm:text-2xl xl:text-3xl; color: var(--metric); }
   .v8-action { @apply rounded-panel border border-stone bg-canvas p-3 text-sm leading-6; overflow-wrap: anywhere; }
   .v8-step-no { @apply inline-block shrink-0 text-xl font-bold tabular-nums text-lake; }

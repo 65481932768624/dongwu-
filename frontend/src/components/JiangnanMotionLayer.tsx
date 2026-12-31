@@ -6,6 +6,7 @@ const RIPPLE_SELECTOR = [
   "button",
   ".filter-chip",
   ".advisor-starter",
+  ".advisor-starter-chip",
   ".studio-v7-card",
   ".master-option",
   ".preset-option",
@@ -15,11 +16,42 @@ const RIPPLE_SELECTOR = [
   ".command-result",
 ].join(",");
 
+/**
+ * Lightweight 60fps Jiangnan motion layer (zero external CDN dependencies):
+ * 1. Top ink-line (墨线) scroll progress hairline via GPU scaleX.
+ * 2. Restrained water-ripple feedback on click (transform/opacity only).
+ * Automatically degrades cleanly when prefers-reduced-motion: reduce is active.
+ */
 export function JiangnanMotionLayer() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+
+    let rafId = 0;
+    function syncInkProgress() {
+      rafId = 0;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+      const ratio = maxScroll > 12 ? Math.min(1, Math.max(0.06, window.scrollY / maxScroll)) : 0.16;
+      doc.style.setProperty("--jn-scroll-progress", ratio.toFixed(4));
+    }
+
+    function onScroll() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(syncInkProgress);
+    }
+
+    syncInkProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    if (reduced) {
+      return () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      };
+    }
 
     function handlePointerDown(event: PointerEvent) {
       const origin = event.target instanceof Element ? event.target.closest(RIPPLE_SELECTOR) : null;
@@ -61,9 +93,12 @@ export function JiangnanMotionLayer() {
 
     document.addEventListener("pointerdown", handlePointerDown, { passive: true });
     return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       document.removeEventListener("pointerdown", handlePointerDown);
     };
   }, []);
 
-  return null;
+  return <div className="jn-ink-progress" aria-hidden="true" />;
 }

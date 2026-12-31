@@ -324,7 +324,9 @@
   transition: border-color .16s, background-color .16s, transform .16s;
 }
 .advisor-starter-chip:hover:not(:disabled), .advisor-dynamic-chip-btn:hover:not(:disabled) {
-  border-color: var(--jn-indigo); background: #f6f9fc; transform: translateY(-1px);
+  border-color: rgba(200, 169, 106, 0.72);
+  background: linear-gradient(155deg, #FFFEFA 0%, #F4F0E6 100%);
+  transform: translateY(-1px);
 }
 .advisor-chip-top { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .81rem; color: var(--jn-ink); }
 .advisor-chip-reason { font-size: .73rem; line-height: 1.45; color: var(--jn-ink-2); }
@@ -351,7 +353,7 @@
 }
 .advisor-candidate-btn[data-scope="official"] { border-left: 3px solid var(--jn-indigo); }
 .advisor-candidate-btn[data-scope="research"] { border-left: 3px solid var(--jn-celadon); }
-.advisor-candidate-btn:hover:not(:disabled) { background: #f2f7fa; border-color: var(--jn-indigo); }
+.advisor-candidate-btn:hover:not(:disabled) { background: #ECF2F0; border-color: var(--jn-indigo); }
 .advisor-candidate-title { font-weight: 600; color: var(--jn-ink); }
 .advisor-candidate-sub { font-size: .73rem; color: var(--jn-ink-2); }
 .advisor-candidate-meta { font-size: .69rem; color: #5c6773; }
@@ -378,10 +380,10 @@
   padding: .24rem .65rem; font-size: .76rem; font-weight: 500;
   border: 1px solid var(--jn-border); background: var(--jn-silk); color: var(--jn-ink);
 }
-.advisor-constraint-chip[data-tone="lake"] { color: var(--jn-indigo); background: #eaf1f7; border-color: #bcd0e3; }
-.advisor-constraint-chip[data-tone="pine"] { color: var(--jn-celadon); background: #e6f2ec; border-color: #b4d2c5; }
-.advisor-constraint-chip[data-tone="crimson"] { color: var(--jn-crimson); background: #faeceb; border-color: #e4bcc0; }
-.advisor-constraint-chip[data-tone="gilt"] { color: #7e5617; background: #fbf2de; border-color: #e4cfa3; }
+.advisor-constraint-chip[data-tone="lake"] { color: var(--jn-indigo); background: #ecf2f0; border-color: #b9cbc9; }
+.advisor-constraint-chip[data-tone="pine"] { color: var(--jn-celadon); background: #eff3ea; border-color: #bfcbb5; }
+.advisor-constraint-chip[data-tone="crimson"] { color: var(--jn-crimson); background: #faf1f0; border-color: #e1beb9; }
+.advisor-constraint-chip[data-tone="gilt"] { color: var(--jn-gilt-ink); background: #fbf6ea; border-color: #e2cfa4; }
 .advisor-constraint-chip:hover:not(:disabled) { border-color: currentColor; }
 
 .advisor-artifacts {

@@ -9,41 +9,41 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // 「烟雨东吴 · 姑苏雅韵」Jiangnan Water-Town & Scholarly Porcelain Tokens
-        canvas: "#F3F1EA",
+        // 「姑苏数字园林 · 东吴书院」Restrained Xuan-Paper, Ink & Daiqing Tokens
+        canvas: "#F4F0E6",
         surface: "#FFFEFA",
-        stone: "#DDD7C9",
-        "stone-strong": "#C4BBA7",
+        stone: "#DCD6C8",
+        "stone-strong": "#A8B0A8",
         dongwu: {
-          DEFAULT: "#8E1F32",
-          hover: "#731727",
-          soft: "#FAF0F1",
-          border: "#E3BEC4",
+          DEFAULT: "#9A2835",
+          hover: "#7D1E2A",
+          soft: "#FAF1F0",
+          border: "#E1BEB9",
         },
         ink: {
-          DEFAULT: "#192432",
-          secondary: "#3E4D5F",
-          muted: "#647285",
+          DEFAULT: "#1C1C1A",
+          secondary: "#3D4644",
+          muted: "#5E6763",
         },
         pine: {
-          DEFAULT: "#1E6358",
-          soft: "#EBF4F2",
-          border: "#B7D9D2",
+          DEFAULT: "#4D6041",
+          soft: "#EFF3EA",
+          border: "#BFCBB5",
         },
         lake: {
-          DEFAULT: "#23527C",
-          soft: "#EBF2F8",
-          border: "#BFD4E6",
+          DEFAULT: "#3F5B5A",
+          soft: "#ECF2F0",
+          border: "#B9CBC9",
         },
         ginkgo: {
-          DEFAULT: "#A67626",
-          soft: "#FBF5E8",
-          border: "#E6CFA0",
+          DEFAULT: "#9B7B3C",
+          soft: "#FBF6EA",
+          border: "#E2CFA4",
         },
         plum: {
-          DEFAULT: "#5E4370",
-          soft: "#F4F0F7",
-          border: "#D8CCE3",
+          DEFAULT: "#6D5B6B",
+          soft: "#F5F1F4",
+          border: "#D8CBD5",
         },
       },
       fontFamily: {
