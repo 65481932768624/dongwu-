@@ -24,13 +24,12 @@ import type {
   RosterSummaryResponse, StudentAccount, StudentImportResult,
 } from "@/types/api";
 
-import { completeExperiences, experienceError } from "./experienceValidation";
-import { staticDemoApi } from "./staticDemo";
 import { agentClient, agentStatus, serverStatus, serverTurnSignal, type AgentStatus } from "./adapter/agentClient";
 import { explicitOffline, configSignal } from "./llmClient";
 import { sanitizeLabFilters } from "./privacy";
 
 const USE_STATIC = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
+const loadStaticDemo = () => import("./staticDemo").then((module) => module.staticDemoApi);
 const loadStaticAuth = () => import("./staticAuth").then((module) => module.staticAuth);
 const studentTokenKey = "soopath-student-session";
 
@@ -122,21 +121,21 @@ export const api = {
   },
   getMajorGuide: (majorId: string, grade = 1) =>
     USE_STATIC
-      ? staticDemoApi.getMajorGuide(majorId, grade)
+      ? loadStaticDemo().then((d) => d.getMajorGuide(majorId, grade))
       : request<MajorGuideResponse>(catalogQuery("/advisor/major-guide", { major_id: majorId, grade: String(grade) })),
   prefetchIdle: (majorId: string) => {
-    if (USE_STATIC) staticDemoApi.prefetchIdle(majorId);
+    if (USE_STATIC) void loadStaticDemo().then((d) => d.prefetchIdle(majorId));
   },
-  health: () => (USE_STATIC ? staticDemoApi.health() : request<{ status: string; llm_mode: string; models: string[] }>("/health")),
-  listMajors: () => (USE_STATIC ? staticDemoApi.listMajors() : request<MajorSummary[]>("/majors")),
+  health: () => (USE_STATIC ? loadStaticDemo().then((d) => d.health()) : request<{ status: string; llm_mode: string; models: string[] }>("/health")),
+  listMajors: () => (USE_STATIC ? loadStaticDemo().then((d) => d.listMajors()) : request<MajorSummary[]>("/majors")),
   getMajorsCatalog: (params: MajorCatalogFilters = {}) => {
-    if (USE_STATIC) return staticDemoApi.getMajorsCatalog(params);
+    if (USE_STATIC) return loadStaticDemo().then((d) => d.getMajorsCatalog(params));
     const qs = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== "") qs.set(key, String(value));
     return request<AllMajorsCatalogResponse>(`/majors/catalog${qs.size ? `?${qs}` : ""}`);
   },
   getMajorPlan: (majorId: string) =>
-    USE_STATIC ? staticDemoApi.getMajorPlan(majorId) : request<MajorPlan>(`/majors/${majorId}/plan`),
+    USE_STATIC ? loadStaticDemo().then((d) => d.getMajorPlan(majorId)) : request<MajorPlan>(`/majors/${majorId}/plan`),
   evaluateAcademic: (payload: {
     major_id: string;
     current_semester: number;
@@ -144,17 +143,17 @@ export const api = {
     target_transfer_major_id?: string | null;
   }) =>
     USE_STATIC
-      ? staticDemoApi.evaluateAcademic(payload)
+      ? loadStaticDemo().then((d) => d.evaluateAcademic(payload))
       : request<AcademicEvaluateResponse>("/academic/evaluate", {
           method: "POST",
           body: JSON.stringify(payload),
         }),
 
-  getNluTaxonomy: () => USE_STATIC ? staticDemoApi.getNluTaxonomy() : request<IntentTaxonomy>("/nlu/taxonomy"),
+  getNluTaxonomy: () => USE_STATIC ? loadStaticDemo().then((d) => d.getNluTaxonomy()) : request<IntentTaxonomy>("/nlu/taxonomy"),
 
   listLabs: (params: LabFilters = {}) => {
     const clean = sanitizeLabFilters(params);
-    if (USE_STATIC) return staticDemoApi.listLabs(clean);
+    if (USE_STATIC) return loadStaticDemo().then((d) => d.listLabs(clean));
     if ((clean.mode && clean.mode !== "all") || clean.known_skills?.length ||
       clean.completed_skills?.length || clean.interests?.length || clean.q) {
       return request<LabItem[]>("/labs/match", { method: "POST", body: JSON.stringify(clean) });
@@ -176,32 +175,32 @@ export const api = {
     student_note?: string;
   }) =>
     USE_STATIC
-      ? staticDemoApi.draftLabEmail(payload)
+      ? loadStaticDemo().then((d) => d.draftLabEmail(payload))
       : request<EmailDraftResponse>("/labs/email-draft", {
           method: "POST",
           body: JSON.stringify(payload),
         }),
 
   listOutlets: (params?: OutletFilters) => {
-    if (USE_STATIC) return staticDemoApi.listOutlets(params);
+    if (USE_STATIC) return loadStaticDemo().then((d) => d.listOutlets(params));
     return request<OutletItem[]>(catalogQuery("/outlets", params));
   },
 
-  listGraduatePrograms: (params?: GraduateProgramFilters) => USE_STATIC ? staticDemoApi.listGraduatePrograms(params)
+  listGraduatePrograms: (params?: GraduateProgramFilters) => USE_STATIC ? loadStaticDemo().then((d) => d.listGraduatePrograms(params))
     : request<GraduateProgramsResponse>(catalogQuery("/graduate-programs", params)),
 
-  listCompanies: (params?: CompanyFilters) => USE_STATIC ? staticDemoApi.listCompanies(params)
+  listCompanies: (params?: CompanyFilters) => USE_STATIC ? loadStaticDemo().then((d) => d.listCompanies(params))
     : request<YrdCompanyItem[]>(catalogQuery("/companies", params)),
 
-  getCareerPlaybooks: (majorId?: string) => USE_STATIC ? staticDemoApi.getCareerPlaybooks(majorId)
+  getCareerPlaybooks: (majorId?: string) => USE_STATIC ? loadStaticDemo().then((d) => d.getCareerPlaybooks(majorId))
     : request<CareerPlaybooksResponse>(catalogQuery("/career-playbooks", { major_id: majorId })),
 
   getOutletResources: (outletId: string) => USE_STATIC
-    ? staticDemoApi.getOutletResources(outletId)
+    ? loadStaticDemo().then((d) => d.getOutletResources(outletId))
     : request<OutletResourcesResponse>(`/outlets/${encodeURIComponent(outletId)}/resources`),
 
   listCompetitions: (params?: CompetitionFilters) => {
-    if (USE_STATIC) return staticDemoApi.listCompetitions(params);
+    if (USE_STATIC) return loadStaticDemo().then((d) => d.listCompetitions(params));
     const qs = new URLSearchParams();
     if (params?.tier) qs.set("tier", params.tier);
     if (params?.hard_tech_track) qs.set("hard_tech_track", params.hard_tech_track);
@@ -211,19 +210,19 @@ export const api = {
     return request<CompetitionItem[]>(`/competitions${suffix}`);
   },
 
-  getWhitelist84: () => (USE_STATIC ? staticDemoApi.getWhitelist84() : request<WhitelistCatalogMeta>("/competitions/whitelist-84")),
+  getWhitelist84: () => (USE_STATIC ? loadStaticDemo().then((d) => d.getWhitelist84()) : request<WhitelistCatalogMeta>("/competitions/whitelist-84")),
 
-  getPolicies: () => (USE_STATIC ? staticDemoApi.getPolicies() : request<PoliciesBundle>("/policies")),
+  getPolicies: () => (USE_STATIC ? loadStaticDemo().then((d) => d.getPolicies()) : request<PoliciesBundle>("/policies")),
 
   listDirections: (params?: { domain_group?: string; q?: string }) => {
-    if (USE_STATIC) return staticDemoApi.listDirections(params);
+    if (USE_STATIC) return loadStaticDemo().then((d) => d.listDirections(params));
     const qs = new URLSearchParams();
     if (params?.domain_group) qs.set("domain_group", params.domain_group);
     if (params?.q) qs.set("q", params.q);
     return request<DirectionsCatalogResponse>(`/directions${qs.size ? `?${qs}` : ""}`);
   },
 
-  getDirectionDetail: (id: string) => USE_STATIC ? staticDemoApi.getDirectionDetail(id)
+  getDirectionDetail: (id: string) => USE_STATIC ? loadStaticDemo().then((d) => d.getDirectionDetail(id))
     : request<DirectionDetailResponse>(`/directions/${encodeURIComponent(id)}`),
 
   recommendPathways: (payload: {
@@ -252,7 +251,7 @@ export const api = {
     model_name?: string;
   }) =>
     USE_STATIC
-      ? staticDemoApi.generatePlan(payload)
+      ? loadStaticDemo().then((d) => d.generatePlan(payload))
       : request<PlannerResponse>("/planner/generate", {
           method: "POST",
           body: JSON.stringify(payload),
@@ -266,14 +265,14 @@ export const api = {
     model_name?: string;
   }) =>
     USE_STATIC
-      ? staticDemoApi.adjustPlan(payload)
+      ? loadStaticDemo().then((d) => d.adjustPlan(payload))
       : request<PlannerResponse>("/planner/adjust", {
           method: "POST",
           body: JSON.stringify(payload),
         }),
 
   advisorInterview: async (payload: AdvisorInterviewRequest = {}, signal?: AbortSignal) =>
-    USE_STATIC || explicitOffline() ? staticDemoApi.advisorInterview(payload)
+    USE_STATIC || explicitOffline() ? loadStaticDemo().then((d) => d.advisorInterview(payload))
       : request<AdvisorInterviewResponse>("/advisor/interview", {
           method: "POST", body: JSON.stringify(payload),
           signal: await serverTurnSignal(AbortSignal.any([configSignal(), ...(signal ? [signal] : [])]), probeAgent),
@@ -281,7 +280,7 @@ export const api = {
 
   advisorChat: (payload: AdvisorChatRequest, signal?: AbortSignal) =>
     USE_STATIC || explicitOffline()
-      ? staticDemoApi.advisorChat(payload)
+      ? loadStaticDemo().then((d) => d.advisorChat(payload))
       : request<AdvisorChatResponse>("/advisor/chat", {
           method: "POST", body: JSON.stringify(payload),
           signal: AbortSignal.any([configSignal(), AbortSignal.timeout(15000), ...(signal ? [signal] : [])]),
@@ -294,7 +293,7 @@ export const api = {
     suggested_source_url?: string;
   }, inputPassed = true) => {
     const result = USE_STATIC
-      ? await staticDemoApi.submitCorrection(payload)
+      ? await loadStaticDemo().then((d) => d.submitCorrection(payload))
       : await request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
           method: "POST",
           body: JSON.stringify(payload),
@@ -303,11 +302,14 @@ export const api = {
   },
 
   getExperiences: async (): Promise<V6Experiences> => {
-    const data = USE_STATIC ? await staticDemoApi.getExperiences() : await request<unknown>("/experiences");
+    const [{ completeExperiences, experienceError }, data] = await Promise.all([
+      import("./experienceValidation"),
+      USE_STATIC ? loadStaticDemo().then((d) => d.getExperiences()) : request<unknown>("/experiences"),
+    ]);
     if (!completeExperiences(data)) throw new Error(experienceError);
     return data;
   },
-  getCounselorOverview: (college = "") => USE_STATIC ? staticDemoApi.getCounselorOverview(college)
+  getCounselorOverview: (college = "") => USE_STATIC ? loadStaticDemo().then((d) => d.getCounselorOverview(college))
     : request<CounselorOverviewResponse>(`/counselor/overview${college ? "?" + new URLSearchParams({ college }) : ""}`),
 
   studentAuth: {

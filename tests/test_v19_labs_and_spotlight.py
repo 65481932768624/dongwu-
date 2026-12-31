@@ -310,11 +310,14 @@ global.HTMLElement = class {};
 let dialog = null;
 global.document = {activeElement: null, querySelector: selector => selector === 'dialog[open]' ? dialog : null};
 const shell = renderer(WorkspaceShell);
-const tour = () => find(shell(), n => n.type === ExploreSpotlightTour);
+const tour = () => find(shell(), n => n.props?.onDismiss && n.props?.targetRef);
 const search = () => find(shell(), n => n.type === CommandSearchModal);
 const key = (name, options = {}) => Object.assign(new Event('keydown', {cancelable: true}), {key: name}, options);
 const storageKey = 'soopath-explore-tour-v1';
+// First visit never auto-blocks the screen; spotlight opens on demand via 「探索指南」.
 shell();
+assert.equal(tour(), undefined);
+button(shell(), '探索指南').props.onClick();
 const props = {...tour().props};
 const render = renderer(ExploreSpotlightTour, props);
 assert.equal(props.open, true);
@@ -331,21 +334,22 @@ const shortcut = key('k', {ctrlKey: true});
 window.dispatchEvent(shortcut);
 assert.ok(shortcut.defaultPrevented);
 assert.equal(search().props.open, true);
-props.open = tour().props.open;
+assert.equal(tour(), undefined);
+props.open = false;
 assert.equal(render(), null);
 dialog = {};
 window.dispatchEvent(key('Escape'));
 search().props.onClose();
 dialog = null;
 assert.equal(search().props.open, false);
-assert.equal(tour().props.open, false);
+assert.equal(tour(), undefined);
 assert.equal(records.has(storageKey), false);
 button(shell(), '探索指南').props.onClick();
 assert.equal(tour().props.open, true);
 button(shell(), '辅导员脱敏看板').props.onClick();
 assert.equal(tour(), undefined);
 button(shell(), '学生端').props.onClick();
-assert.equal(tour().props.open, false);
+assert.equal(tour(), undefined);
 assert.equal(records.has(storageKey), false);
 """)
 
@@ -359,19 +363,22 @@ global.document = {documentElement: {clientWidth: 1280}, querySelector: () => nu
 Object.assign(window, {innerWidth: 1280, innerHeight: 800, cancelAnimationFrame() {}});
 const storageKey = 'soopath-explore-tour-v1';
 const shell = renderer(WorkspaceShell);
-const tour = tree => find(tree, n => n.type === ExploreSpotlightTour);
+const tour = tree => find(tree, n => n.props?.onDismiss && n.props?.targetRef);
 const target = tree => find(tree, n => n.props['data-spotlight-target'] === 'true');
 const chat = tree => find(tree, n => n.type === ConversationalHubView).props.active;
 const first = shell();
 assert.equal(chat(first), true);
-assert.equal(tour(first).props.open, false);
+assert.equal(tour(first), undefined);
 const groups = byClass(target(first), 'workspace-nav-group');
 assert.deepEqual(groups.map(n => n.props['aria-label']), ['学业与能力探索', '升学 · 体制 · 奖助政策']);
 const menus = tree => all(target(tree), n => n.type === 'button');
 assert.equal(menus(first).length, 7);
 assert.equal(button(target(first), 'AI 引导访谈参谋'), undefined);
-const props = {...tour(first).props};
-assert.equal(target(first).ref, props.targetRef);
+// Open spotlight on demand via the top-bar button
+button(first, '探索指南').props.onClick();
+const opened = shell();
+const props = {...tour(opened).props};
+assert.equal(target(opened).ref, props.targetRef);
 const sidebar = {getBoundingClientRect: () => ({top: 64, bottom: 800})};
 let rect = {left: 12, right: 247, top: 280, bottom: 684};
 let scrollOptions, scheduled, observed;
@@ -388,7 +395,7 @@ const card = {offsetHeight: 500, focus() {}};
 const useRef = react.useRef;
 const render = renderer(ExploreSpotlightTour, props);
 function draw() {
-  props.open = tour(shell()).props.open;
+  props.open = Boolean(tour(shell())?.props.open);
   react.useRef = value => useRef(value === null ? card : value);
   try { return render(); } finally { react.useRef = useRef; }
 }
@@ -471,9 +478,7 @@ for (let i = 0; i < 7; i++) {
   assert.equal(menus(shell())[i].props['aria-current'], 'page');
 }
 const returnVisit = renderer(WorkspaceShell);
-const returningTour = renderer(ExploreSpotlightTour, tour(returnVisit()).props);
-assert.equal(returningTour(), null);
-assert.ok(!tour(returnVisit()).props.open);
+assert.equal(tour(returnVisit()), undefined);
 button(shell(), '辅导员脱敏看板').props.onClick();
 assert.equal(tour(shell()), undefined);
 assert.equal(button(shell(), '探索指南'), undefined);

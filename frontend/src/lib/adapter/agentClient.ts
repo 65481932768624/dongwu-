@@ -1,7 +1,6 @@
 import type { AgentBackendMode, AgentTurnRequest, AgentTurnResponse } from "@/types/api";
 import { activeAgentMode, configSignal, explicitOffline, agentProxyUrl, loadSessionLlmConfig, localAgentUrl, type SessionLlmConfig } from "../llmClient";
 import { ACTION_PLUGIN_DESCRIPTORS, type ActionPluginDescriptor } from "../core/actionProposals";
-import { toolDescriptors, toolKinds } from "../static/hybridRag";
 import type { AgentDriver } from "../static/staticAgentRuntime";
 import { cleanPayload } from "../privacy";
 
@@ -111,6 +110,7 @@ export async function serverTurnSignal(abort: AbortSignal, probe?: Probe) {
 
 export async function agentStatus(server?: Probe): Promise<AgentStatus> {
   const c = loadSessionLlmConfig();
+  const { toolDescriptors, toolKinds } = await import("../static/hybridRag");
   const staticDescriptors = {
     tools: Object.keys(toolKinds),
     tool_descriptors: toolDescriptors(),

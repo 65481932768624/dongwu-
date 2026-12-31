@@ -12,8 +12,7 @@ import { api } from "@/lib/api";
 import { sanitizeCorrection } from "@/lib/privacy";
 import { DongwuSeal, JiangnanSidebarCrest } from "./JiangnanArt";
 import { JiangnanMotionLayer } from "./JiangnanMotionLayer";
-import { DongwuMascotPet } from "./DongwuMascotPet";
-import { ExploreSpotlightTour, useExploreTour } from "./ExploreSpotlightTour";
+import { useExploreTour } from "@/lib/state/useExploreTour";
 import {
   bookmarkKey, emptyManualCredits, goalLabels, grades, majorName, presets, requestError, sanitizeBookmark, sanitizeBookmarks, undergraduateYears,
   sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
@@ -21,17 +20,20 @@ import {
 import type { PolicyTab } from "@/types/api";
 import { entityQuestion, type ChatPrompt, type ResourceTarget } from "@/types/navigation";
 import { ConversationalHubView } from "./ConversationalHubView";
-import { AdvisorChatDrawer } from "./AdvisorChatDrawer";
-import { CourseDagView } from "./CourseDagView";
 import { PrintStudyPlan, StudyPlanList } from "./StudyPlanList";
 import { CommandSearchModal } from "./CommandSearchModal";
 import { CompareContext, useComparePool } from "./CompareTray";
 import { AchievementContext, BookmarkContext, CorrectionContext, disclaimer, Failure, GoalChecks, Loading, MajorPicker, Modal, type CorrectionTarget } from "./WorkspaceUI";
 
+const MASCOT_OPT_IN_KEY = "soopath-mascot-enabled";
 const CounselorDashboardView = dynamic(() => import("./CounselorDashboardView").then((module) => module.CounselorDashboardView), {
   loading: () => <Loading label="正在打开辅导员脱敏看板…" />,
 });
 const loadingView = () => <Loading />;
+const CourseDagView = dynamic(() => import("./CourseDagView").then((module) => module.CourseDagView), { ssr: false, loading: loadingView });
+const DongwuMascotPet = dynamic(() => import("./DongwuMascotPet").then((module) => module.DongwuMascotPet), { ssr: false });
+const ExploreSpotlightTour = dynamic(() => import("./ExploreSpotlightTour").then((module) => module.ExploreSpotlightTour), { ssr: false });
+const AdvisorChatDrawer = dynamic(() => import("./AdvisorChatDrawer").then((module) => module.AdvisorChatDrawer), { ssr: false });
 const ResearchLabsView = dynamic(() => import("./ResearchLabsView").then((module) => module.ResearchLabsView), { loading: loadingView });
 const CareerAndSkillsHubView = dynamic(() => import("./CareerAndSkillsHubView").then((module) => module.CareerAndSkillsHubView), { loading: loadingView });
 const CompetitionsView = dynamic(() => import("./CompetitionsView").then((module) => module.CompetitionsView), { loading: loadingView });
@@ -39,9 +41,8 @@ const PoliciesHubView = dynamic(() => import("./PoliciesHubView").then((module) 
 const GrowthToolboxView = dynamic(() => import("./GrowthToolboxView").then((module) => module.GrowthToolboxView), { loading: loadingView });
 const InteractivePlayHubView = dynamic(() => import("./InteractivePlayHubView").then((module) => module.InteractivePlayHubView), { loading: loadingView });
 const groups = [
-  { label: "智能引导与沙盘", items: [
+  { label: "智能引导与工具", items: [
     { id: "chat", title: "AI 引导访谈参谋", icon: MessageSquare },
-    { id: "play", title: "东吴人生模拟器与辩论台", icon: Gamepad2 },
     { id: "toolbox", title: "成长驾驶舱与工具箱", icon: Gauge },
   ] },
   { label: "学业与能力探索", items: [
@@ -54,6 +55,9 @@ const groups = [
     { id: "grad_paths", title: "考研 · 保研 · 海外留学", icon: GraduationCap },
     { id: "public_party", title: "考公 · 选调 · 当兵 · 党团", icon: Landmark },
     { id: "awards_academies", title: "奖助学金 · 双创 · 书院", icon: BookOpenCheck },
+  ] },
+  { label: "趣味沙盘", items: [
+    { id: "play", title: "东吴人生模拟器与辩论台", icon: Gamepad2 },
   ] },
 ] as const;
 const navigation = groups.flatMap((group) => [...group.items]);
@@ -89,12 +93,23 @@ export function WorkspaceShell() {
     return () => observer.disconnect();
   }, []);
   const [advisorOpen, setAdvisorOpen] = useState(false);
+  const [visitedDrawer, setVisitedDrawer] = useState(false);
+  const [visitedPlay, setVisitedPlay] = useState(false);
+  const [mascotLoaded, setMascotLoaded] = useState(false);
+  const [mascotExpandedOnLoad, setMascotExpandedOnLoad] = useState(false);
   const [readingAdvice, setReadingAdvice] = useState(false);
   const [navigationVersion, setNavigationVersion] = useState(0);
   const [view, setView] = useState<View>("chat");
   const [counselor, setCounselor] = useState(false);
   const exploreGroupsRef = useRef<HTMLDivElement>(null);
   const { tourOpen, setTourOpen, dismissTour } = useExploreTour();
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(MASCOT_OPT_IN_KEY) === "1") setMascotLoaded(true);
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }, []);
   const openSearch = useCallback(() => {
     setTourOpen(false);
     setSearchOpen(true);
@@ -218,6 +233,7 @@ export function WorkspaceShell() {
     setAdvisorContext("");
     setTarget(resource);
     setNavigationVersion((previous) => previous + 1);
+    if (next === "play") setVisitedPlay(true);
     setView(next);
     if (next !== view) window.scrollTo(0, 0);
   }
@@ -286,7 +302,28 @@ export function WorkspaceShell() {
         </div>
       </div>
       <div className="top-tools">
-        <span id="advisor-pet-dock" />
+        <span id="advisor-pet-dock">
+          {!mascotLoaded && (
+            <button
+              type="button"
+              className="jn-mascot-dock"
+              aria-label="唤醒东吴桌宠苏小吴与希望角"
+              title="打开苏小吴伴读桌宠与希望角"
+              onClick={() => {
+                setMascotExpandedOnLoad(true);
+                setMascotLoaded(true);
+                try {
+                  window.localStorage.setItem(MASCOT_OPT_IN_KEY, "1");
+                } catch {
+                  // Ignore unavailable storage.
+                }
+              }}
+            >
+              <Sparkles size={14} />
+              <span>苏小吴 · 希望角</span>
+            </button>
+          )}
+        </span>
         {!counselor && <button type="button" className="studio-button whitespace-nowrap" aria-haspopup="dialog"
           aria-expanded={Boolean(tourOpen)} onClick={() => setTourOpen(true)}><Compass size={16} className="text-dongwu" /> 探索指南</button>}
         <button type="button" className="studio-button whitespace-nowrap" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
@@ -305,7 +342,7 @@ export function WorkspaceShell() {
           <Sparkles size={16} className="text-dongwu" /> 去问 AI 参谋
         </button>}
         {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap"
-          aria-haspopup="dialog" aria-label="打开侧边参谋" title="打开侧边参谋" onClick={() => setAdvisorOpen(true)}>
+          aria-haspopup="dialog" aria-label="打开侧边参谋" title="打开侧边参谋" onClick={() => { setVisitedDrawer(true); setAdvisorOpen(true); }}>
           <MessageSquare size={16} className="text-lake" /> 侧边问答
         </button>}
       </div>
@@ -318,6 +355,7 @@ export function WorkspaceShell() {
             {renderNavGroup(groups[1])}
             {renderNavGroup(groups[2])}
           </div>
+          {renderNavGroup(groups[3])}
         </nav>
         <section className="sidebar-profile">
           <div className="flex items-center justify-between gap-2"><h2 className="text-xs font-semibold text-ink-muted">当前规划目标</h2>
@@ -349,10 +387,10 @@ export function WorkspaceShell() {
           }}
           onOpen={openResource} onProfile={saveProfile} onGuideProfile={applyProfile} onPersona={syncPersona} onReading={setReadingAdvice}
           interviewLabel="6 步诊断访谈（兼容版）" onDiagnosis={completeDiagnosis} />
-        <InteractivePlayHubView active={!counselor && view === "play"} profile={profile}
+        {(visitedPlay || view === "play") && <InteractivePlayHubView active={!counselor && view === "play"} profile={profile}
           initialTab={target?.view === "play" ? target.id : undefined} navigationVersion={navigationVersion}
           debateId={target?.view === "play" ? target.debateId : undefined} archetypeId={target?.view === "play" ? target.archetypeId : undefined}
-          onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />
+          onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />}
         {counselor ? <div className="v10-view-stage" key="counselor"><CounselorDashboardView /></div> : <>
           {view === "career" && <div className="v10-view-stage space-y-4" key={"career-" + navigationVersion}><CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={target}
             onContext={setAdvisorContext} onOpen={openResource} onAsk={askEntity} /></div>}
@@ -382,22 +420,22 @@ export function WorkspaceShell() {
         </>}
       </main>
     </div>
-    {!counselor && <ExploreSpotlightTour targetRef={exploreGroupsRef} open={tourOpen} onDismiss={dismissTour}
+    {!counselor && tourOpen && <ExploreSpotlightTour targetRef={exploreGroupsRef} open={tourOpen} onDismiss={dismissTour}
       onAdvisor={interview => { setPrompt({text:"",interview}); navigate("chat"); }}
       onCourses={() => navigate("courses")} />}
     <CommandSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onOpen={openSearchResult} />
-    <DongwuMascotPet reading={readingAdvice || !counselor && view === "chat"} onNavigate={(nextView: View | "companies") => {
+    {mascotLoaded && <DongwuMascotPet defaultExpanded={mascotExpandedOnLoad} reading={readingAdvice || !counselor && view === "chat"} onNavigate={(nextView: View | "companies") => {
       setCounselor(false);
       if (nextView === "companies") openResource({ view: "companies", id: "" });
       else navigate(nextView);
-    }} />
+    }} />}
     <footer className="workspace-footer">
       <span className="flex items-start gap-2"><ShieldCheck size={16} className="mt-0.5 shrink-0 text-pine" />{disclaimer}</span>
       <button type="button" className="text-link inline-flex shrink-0 items-center gap-1" onClick={() => setCorrection(blankTarget)}>
         <CircleHelp size={15} /> 提交数据纠错
       </button>
     </footer>
-    {!counselor && <AdvisorChatDrawer key={profileSession.current} profile={profile} open={advisorOpen} initialQuestion={questionAboutPage()}
+    {!counselor && (advisorOpen || visitedDrawer) && <AdvisorChatDrawer key={profileSession.current} profile={profile} open={advisorOpen} initialQuestion={questionAboutPage()}
       onClose={() => setAdvisorOpen(false)} onInterview={() => {
         setAdvisorOpen(false); setPrompt({ text: "", interview: true }); navigate("chat");
       }} />}

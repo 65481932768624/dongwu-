@@ -364,9 +364,21 @@ global.fetch = async (url) => {
   assert.deepEqual(await staticDemoApi.advisorInterview({ intake }), interviewFromSnapshot(snapshot, { intake }));
   assert.deepEqual(requests, []);
 
+  let releaseBootstrap;
+  const bootstrapGate = new Promise((resolve) => { releaseBootstrap = resolve; });
+  const baseFetch = global.fetch;
+  global.fetch = async (url) => {
+    requests.push(url);
+    if (url.includes('bootstrap.json')) await bootstrapGate;
+    const chunk = JSON.parse(fs.readFileSync('public' + url.split('?')[0], 'utf8'));
+    return { ok: true, json: async () => chunk };
+  };
   const pending = staticDemoApi.listOutlets();
+  for (let i = 0; i < 10 && requests.length < 2; i++) await Promise.resolve();
   assert.deepEqual(requests, [`/data-chunks/bootstrap.json?v=${CHUNK_VERSION}`, `/data-chunks/outlets.json?v=${CHUNK_VERSION}`]);
+  releaseBootstrap();
   await pending;
+  global.fetch = baseFetch;
   const majors = await staticDemoApi.listMajors();
   assert.equal(majors.length, snapshot.majors_catalog.majors.length);
   for (const major of majors) {

@@ -98,13 +98,14 @@ export function MajorSelect({ value, onChange, allLabel, exclude, label = "专�
   </select>;
 }
 
-export function MajorPicker({ value, onChange, disabled = false, allowAll = false, exclude, label = "专业" }: {
-  value: string; onChange: (id: string) => void; disabled?: boolean; allowAll?: boolean; exclude?: string; label?: string;
+export function MajorPicker({ value, onChange, disabled = false, allowAll = false, exclude, label = "专业", compact = false }: {
+  value: string; onChange: (id: string) => void; disabled?: boolean; allowAll?: boolean; exclude?: string; label?: string; compact?: boolean;
 }) {
   const result = useRemote("majors-catalog", () => api.getMajorsCatalog());
   const [college, setCollege] = useState("");
   const [discipline, setDiscipline] = useState("");
   const [query, setQuery] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   if (result.error) return <Failure message={result.error} retry={result.retry} />;
   if (!result.data) return <Loading label="正在加载全校专业目录…" />;
   const { majors: entries, colleges, discipline_categories } = result.data;
@@ -113,7 +114,8 @@ export function MajorPicker({ value, onChange, disabled = false, allowAll = fals
     && (!discipline || row.discipline_category === discipline)
     && [row.major_name, row.major_code, row.college, row.major_id].some((field) => searchKey(field).includes(searchKey(query))))
     .sort((a, b) => Number(b.has_detailed_dag) - Number(a.has_detailed_dag));
-  return <fieldset disabled={disabled} className="space-y-2">
+  const activeFilterCount = Number(Boolean(query.trim())) + Number(Boolean(college)) + Number(Boolean(discipline));
+  const filterControls = (
     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
       <input className="studio-input min-w-0" value={query} onChange={(event) => setQuery(event.target.value)}
         aria-label={label + "关键词"} placeholder="搜索专业名称或代码" />
@@ -124,13 +126,32 @@ export function MajorPicker({ value, onChange, disabled = false, allowAll = fals
         <option value="">全部学科门类</option>{discipline_categories.map((entry) => <option key={entry}>{entry}</option>)}
       </select>
     </div>
-    <select aria-label={label} className="studio-input w-full min-w-0" value={value} onChange={(event) => onChange(event.target.value)}>
+  );
+  const selectEl = (
+    <select aria-label={label} className={compact ? "studio-input min-w-0 flex-1" : "studio-input w-full min-w-0"} value={value} onChange={(event) => onChange(event.target.value)}>
       <option value="" disabled={!allowAll}>{allowAll ? "全部关联专业" : "请选择专业"} · {matches.length} 个</option>
       {picked && !matches.includes(picked) && <option value={picked.major_id}>{picked.major_name}（当前选择）</option>}
       {matches.map((row) => <option key={row.major_id} value={row.major_id}>
         {row.major_name} · {row.college}{row.has_detailed_dag ? " · 精确学期 DAG" : ""}
       </option>)}
     </select>
+  );
+  if (compact) {
+    return <fieldset disabled={disabled} className="min-w-0 space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {selectEl}
+        <button type="button" className="studio-button shrink-0 text-xs" aria-expanded={filtersOpen}
+          onClick={() => setFiltersOpen((prev) => !prev)}>
+          {filtersOpen ? "收起筛选" : activeFilterCount > 0 ? `筛选专业 (${activeFilterCount})` : "按学院/搜索"}
+        </button>
+      </div>
+      {filtersOpen && filterControls}
+      {!matches.length && <p className="text-xs text-ink-muted">没有符合当前筛选条件的专业。</p>}
+    </fieldset>;
+  }
+  return <fieldset disabled={disabled} className="space-y-2">
+    {filterControls}
+    {selectEl}
     {!matches.length && <p className="text-xs text-ink-muted">没有符合当前筛选条件的专业。</p>}
   </fieldset>;
 }

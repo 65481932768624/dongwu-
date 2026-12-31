@@ -8,19 +8,15 @@ import { safeText, useRemote } from "@/lib/workspace";
 import type { AdvisorChatResponse, CompetitionItem, DirectionItem, LabItem, PolicyCard } from "@/types/api";
 import { ActionRoadmap, CareerInsights, ReplyTools, SupplementInsights } from "../AdvisorInsights";
 import { CompareTray, useCompare } from "../CompareTray";
-import { JiangnanHeroArtwork, JiangnanRibbon } from "../JiangnanArt";
 import { LabMatchInsight } from "../LabMatchInsight";
 import { ProvenanceBadge } from "../ProvenanceBadge";
 import { BookmarkButton, BulletList, Failure, Loading, Source, Tags } from "../WorkspaceUI";
 import { directionQuestion, ResourceButton, Tier, type ResourceTarget } from "../shared/NavigationUI";
 
 const starters = [
+  "我想找苏州大学大模型 / 3DGS 相关课题组，每周 6 小时帮我排本周学习计划并起草联系导师邮件",
   "大二想了解当兵入伍政策（转专业/考研加分/学费补偿），顺便看看智能车和电赛什么时候报名",
-  "家里条件一般，大一能申请哪些贫困助学金、助学贷款和勤工助学？",
-  "我数学不好不想写代码，但喜欢内容策划或视觉设计，有哪些出路？",
-  "T0 硬核竞赛怎么选？想对比西门子杯、电赛、智能车、中国机器人大赛、码蹄杯和百度之星。",
-  "我还没想好要干什么，按我的专业未来会学的能力能进哪些课题组？",
-  "想去苏州工业园区做研发，苏大有哪些课程和课题组能帮我补齐能力缺口？",
+  "想去苏州工业园区做研发或交叉学科方向，苏大有哪些课程、课题组与 T0 竞赛能补齐能力缺口？",
 ];
 
 export function LabCompareTray() {
@@ -30,14 +26,16 @@ export function LabCompareTray() {
 
 export function AdvisorWelcomeSection({ onAsk }: { onAsk: (text: string) => void }) {
   return <section className="advisor-welcome">
-    <JiangnanHeroArtwork />
-    <div className="advisor-symbol"><Compass size={25} strokeWidth={1.5} /></div>
-    <h2>烟雨东吴，你想探索什么？</h2>
-    <p>聊聊你喜欢做的事、正在考虑的方向，或者大学里还没想明白的问题。</p>
-    <JiangnanRibbon />
+    <div className="advisor-welcome-head">
+      <div className="advisor-symbol"><Compass size={20} strokeWidth={1.6} /></div>
+      <div>
+        <h2>烟雨东吴，从哪一步开始？</h2>
+        <p>可按你的专业、年级与每周可用时长，跨课题组、培养方案、竞赛与政策库一次查证并生成可执行行动卡。</p>
+      </div>
+    </div>
     <div className="advisor-starters">
-      {starters.map((text, i) => <button type="button" key={text} className={i === 4 ? "advisor-starter featured" : "advisor-starter"}
-        onClick={() => onAsk(text)}>{text}<ArrowRight size={16} className="shrink-0" /></button>)}
+      {starters.map((text, i) => <button type="button" key={text} className={i === 0 ? "advisor-starter featured" : "advisor-starter"}
+        onClick={() => onAsk(text)}>{text}<ArrowRight size={15} className="shrink-0" /></button>)}
     </div>
   </section>;
 }

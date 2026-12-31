@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
-import { ArrowRight, Send, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
+import { ArrowRight, CheckCircle2, Layers, Send, ShieldCheck, Sparkles, Workflow } from "lucide-react";
 import { api } from "@/lib/api";
 import { advisorContext, advisorText, assistantHistory, profileLabel, profileLines, reportMemory } from "@/lib/advisorPresentation";
 import { enhanceReplyWithLlm, explicitOffline } from "@/lib/llmClient";
@@ -14,9 +15,13 @@ import { ContextQuestions, ConversationMemory, FilterableChoiceGroup, LlmEngineB
 import { AgentTracePanel } from "./AgentTracePanel";
 import { AgentAnswer, DecisionTradeoffCards } from "./DecisionTradeoffCards";
 import { FollowUpCardGroup } from "./FollowUpCardGroup";
-import { PersonaQuizLoader } from "./PersonaQuiz";
 import { Failure, Loading, MajorPicker, PageHeading } from "./WorkspaceUI";
 import { ActionArtifactCards } from "./advisor/ActionArtifactCards";
+
+const PersonaQuizLoader = dynamic(() => import("./PersonaQuiz").then((m) => m.PersonaQuizLoader), {
+  ssr: false,
+  loading: () => <Loading label="正在加载人格破冰盲盒…" />,
+});
 import {
   ActiveConstraintsBar, clearAllConstraintsFromMemory, removeConstraintFromMemory, type ConstraintRemoval,
 } from "./advisor/ActiveConstraintsBar";
@@ -433,6 +438,9 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
       <button type="button" aria-pressed={mode === "interview"} onClick={() => setMode("interview")}>{interviewLabel}</button>
       <button type="button" aria-pressed={mode === "quiz"} onClick={() => setMode("quiz")}>30 秒人格盲盒破冰</button>
       {!agentEnabled && <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}>自由多轮对话</button>}
+      {mode === "chat" && turns.length > 0 && (
+        <button type="button" className="advisor-new-chat-btn" onClick={newChat}>新对话</button>
+      )}
     </nav>
     {mode === "quiz" && active && <div className="v10-tab-stage"><PersonaQuizLoader onOpen={onOpen} onSync={(text) => {
       if (onPersona) onPersona(text);
@@ -570,20 +578,34 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
       </form>}
     </section>}
     {(mode === "chat" || (mode === "interview" && interview?.completed)) && <div className="studio-panel advisor-workbench v10-tab-stage">
-      {mode === "chat" && <div className="section-bar">
-        <h2 className="section-title">自由多轮对话</h2>
-        <button type="button" className="studio-button" onClick={newChat}>新对话</button>
-      </div>}
-      <ConversationMemory profile={profile} last={turns.at(-1)?.answer} disabled={!turns.length}
-        onClear={newChat} onInterview={() => { setMode("interview"); if (interview?.completed) goToStep(1); }} />
+      {(turns.length > 0 || (mode === "interview" && interview?.completed)) && (
+        <ConversationMemory profile={profile} last={turns.at(-1)?.answer} disabled={!turns.length}
+          onClear={newChat} onInterview={() => { setMode("interview"); if (interview?.completed) goToStep(1); }} />
+      )}
       {mode === "chat" && agentEnabled && <DynamicGuideBar
         profile={profile} active={active} busy={busy} guideMode={guideMode}
+        showStarters={turns.length === 0}
         onGuideModeChange={setGuideMode} onProfile={changeGuideProfile}
         onAsk={askCandidate} onOpen={onOpen} />}
+      {mode === "chat" && agentEnabled && turns.length === 0 && (
+        <div className="agent-pipeline-bar" aria-label="智能体闭环架构">
+          <span className="agent-pipeline-title">智能体闭环</span>
+          <ol className="agent-pipeline-steps">
+            <li><ShieldCheck size={13} aria-hidden="true" /><span>脱敏护栏</span></li>
+            <li aria-hidden="true" className="agent-pipeline-sep">→</li>
+            <li><Workflow size={13} aria-hidden="true" /><span>云端规划 / 双层查证</span></li>
+            <li aria-hidden="true" className="agent-pipeline-sep">→</li>
+            <li><CheckCircle2 size={13} aria-hidden="true" /><span>事实反查 Critic</span></li>
+            <li aria-hidden="true" className="agent-pipeline-sep">→</li>
+            <li><Layers size={13} aria-hidden="true" /><span>6 类可执行动作卡</span></li>
+          </ol>
+        </div>
+      )}
       {agentEnabled && <ActiveConstraintsBar memory={activeMemory} disabled={busy}
         onRemove={handleRemoveConstraint} onClearAll={handleClearAllConstraints} />}
-      {turns.length === 0 && mode === "chat" ? <AdvisorWelcomeSection onAsk={(text) => void send(text)} />
-        : turns.length > 0 && <div className="advisor-thread" role="region" aria-label="与参谋的对话" tabIndex={0}>
+      {turns.length === 0 && mode === "chat" ? (
+        (!agentEnabled || !profile.major) && <AdvisorWelcomeSection onAsk={(text) => void send(text)} />
+      ) : turns.length > 0 && <div className="advisor-thread" role="region" aria-label="与参谋的对话" tabIndex={0}>
         {turns.map((turn, index) => <section key={index} ref={index === turns.length - 1 ? latest : undefined} className="advisor-turn">
           <p className="advisor-question"><span>你</span>{turn.question}</p>
           <div className="advisor-reply">
@@ -614,7 +636,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         </section>)}
       </div>}
       <form onSubmit={submit} className="advisor-composer">
-        {(!agentEnabled || !turns.length) && <ContextQuestions profile={profile} busy={busy} last={turns.at(-1)?.answer} onAsk={(text) => void send(text)} />}
+        {!agentEnabled && <ContextQuestions profile={profile} busy={busy} last={turns.at(-1)?.answer} onAsk={(text) => void send(text)} />}
         <label htmlFor="advisor-message" className="sr-only">向东吴学途参谋提问</label>
         <textarea id="advisor-message" className="studio-input advisor-input" ref={composer} value={draft}
           onChange={(event) => {

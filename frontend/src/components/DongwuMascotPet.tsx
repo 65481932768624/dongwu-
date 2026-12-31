@@ -46,13 +46,14 @@ import {
 } from "./mascot/petConfig";
 
 export function DongwuMascotPet({
-  onNavigate, reading = false,
+  onNavigate, reading = false, defaultExpanded = false,
 }: {
   reading?: boolean;
+  defaultExpanded?: boolean;
   onNavigate?: (view: "chat" | "grad_paths" | "competitions" | "companies") => void;
 }) {
   const [mounted, setMounted] = useState(false);
-  const [dockChoice, setMinimized] = useState<boolean>();
+  const [dockChoice, setMinimized] = useState<boolean | undefined>(defaultExpanded ? false : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hopeOpen, setHopeOpen] = useState(false);
   const [dragging, setDragging] = useState(false);

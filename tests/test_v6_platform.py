@@ -249,7 +249,7 @@ function locate(node, test, path = []) {
 const shell = () => render(WorkspaceShell, shellState);
 const chat = () => locate(shell(), (node) => node.type === ConversationalHubView).node;
 const play = () => locate(shell(), (node) => node.props.onPersona && node.type !== ConversationalHubView);
-assert.equal(play().node.props.active, false);
+assert.equal(play(), undefined);
 chat().props.onOpen({ view: 'play', id: 'simulator' });
 const before = play();
 assert.equal(before.node.props.active, true);

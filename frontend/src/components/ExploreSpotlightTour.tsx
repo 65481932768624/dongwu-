@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ArrowRight, BookOpen, Landmark, X } from "lucide-react";
 import { JiangnanBannerBackdrop } from "./JiangnanArt";
 
-const STORAGE_KEY = "soopath-explore-tour-v1";
+export { useExploreTour } from "@/lib/state/useExploreTour";
+
 const GAP = 8;
 const MARGIN = 10;
 const CARD_GAP = 14;
@@ -15,27 +16,6 @@ interface TourProps {
   onDismiss: () => void;
   onCourses: () => void;
   onAdvisor: (interview: boolean) => void;
-}
-
-// Keep the first-visit check in the shell so returning from counselor mode cannot replay it.
-export function useExploreTour() {
-  const [tourOpen, setTourOpen] = useState(false);
-  useEffect(() => {
-    try {
-      setTourOpen(!window.localStorage.getItem(STORAGE_KEY));
-    } catch {
-      setTourOpen(true);
-    }
-  }, []);
-  const dismissTour = useCallback(() => {
-    setTourOpen(false);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, "1");
-    } catch {
-      // Explicit dismissal still works for this session without storage.
-    }
-  }, []);
-  return { tourOpen, setTourOpen, dismissTour };
 }
 
 function sidebarBounds(sidebar: HTMLElement) {

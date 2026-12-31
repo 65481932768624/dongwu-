@@ -144,26 +144,27 @@ export function AgentTracePanel({
           </span>
         )}
       </summary>
-      <ol>
-        {answer.tool_trace.map((s) => (
-          <li key={s.step_index}>
-            <strong>{s.stage === "hop2_expand" ? labels.hop2_expand : labels[s.tool_name || s.stage] || s.tool_name}</strong>
-            <span>
-              {s.summary}
-              {s.stage === "tool_exec" && " · " + s.hit_count + " 条"}
-              {s.status === "fallback" && " · 已用本地规则"}
-            </span>
-            {s.stage === "hop2_expand" && (
+      <ol className="agent-trace-list">
+        {answer.tool_trace.map((s) => {
+          const hop2Meta = s.stage === "hop2_expand"
+            ? ["expanded_queries", "matches"]
+                .map((k) => (Array.isArray(s.arguments_preview?.[k]) ? s.arguments_preview[k].join("、") : ""))
+                .filter(Boolean)
+                .join(" · ")
+            : "";
+          return (
+            <li key={s.step_index}>
+              <strong>{s.stage === "hop2_expand" ? labels.hop2_expand : labels[s.tool_name || s.stage] || s.tool_name}</strong>
               <span>
-                {["expanded_queries", "matches"]
-                  .map((k) => (Array.isArray(s.arguments_preview?.[k]) ? s.arguments_preview[k].join("、") : ""))
-                  .filter(Boolean)
-                  .join(" · ")}
+                {s.summary}
+                {s.stage === "tool_exec" && " · " + s.hit_count + " 条"}
+                {s.status === "fallback" && " · 已用本地规则"}
               </span>
-            )}
-            <small>{s.latency_ms} ms</small>
-          </li>
-        ))}
+              <small>{s.latency_ms} ms</small>
+              {hop2Meta && <span className="agent-trace-hop2-meta">{hop2Meta}</span>}
+            </li>
+          );
+        })}
       </ol>
       {!!audit.issues.length && (
         <p>

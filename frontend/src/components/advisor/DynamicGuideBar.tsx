@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, BookOpen, Compass, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Compass, GraduationCap, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { grades, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { ControlledCandidate, DynamicGuideChip, MajorGuideResponse } from "@/types/api";
@@ -20,6 +20,7 @@ export function DynamicGuideBar({
   active,
   busy,
   guideMode,
+  showStarters = true,
   onGuideModeChange,
   onProfile,
   onAsk,
@@ -30,6 +31,7 @@ export function DynamicGuideBar({
   active: boolean;
   busy: boolean;
   guideMode: boolean;
+  showStarters?: boolean;
   onGuideModeChange: (next: boolean) => void;
   onProfile?: (next: Profile) => void;
   onAsk: (prompt: string, candidateId?: string) => void;
@@ -111,7 +113,7 @@ export function DynamicGuideBar({
         </div>
 
         <div className="advisor-locator-major">
-          <MajorPicker disabled={busy} value={profile.major} onChange={handleMajorChange} label="当前本科专业" />
+          <MajorPicker compact disabled={busy} value={profile.major} onChange={handleMajorChange} label="当前本科专业" />
         </div>
       </div>
 
@@ -131,8 +133,8 @@ export function DynamicGuideBar({
       {guide && (
         <div className="advisor-guide-body">
           <div className="advisor-curriculum-strip">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-ink">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="text-sm font-semibold text-ink">
                 <BookOpen size={14} className="mr-1 inline text-lake" aria-hidden="true" />
                 {safeText(guide.major_name)}
               </span>
@@ -145,18 +147,26 @@ export function DynamicGuideBar({
               </span>
               {guide.plan_verified ? (
                 <span className="studio-tag studio-tag-pine">培养方案已核验</span>
+              ) : guide.curriculum_summary.has_detailed_dag && guide.curriculum_summary.has_prerequisites &&
+                  guide.curriculum_summary.confidence_status === "待核实" && !guide.curriculum_summary.stale_warning ? (
+                <span className="studio-tag studio-tag-neutral">含先修图谱 · 来源待核实</span>
               ) : (
-                <span className="studio-tag studio-tag-ginkgo">
-                  {guide.curriculum_summary.has_detailed_dag && guide.curriculum_summary.has_prerequisites &&
-                    guide.curriculum_summary.confidence_status === "待核实" && !guide.curriculum_summary.stale_warning
-                    ? "含先修图谱 · 来源待核实" : "待核对"}
-                </span>
+                <span className="studio-tag studio-tag-ginkgo">目录参考 · 待核对</span>
               )}
               {guide.collected_at && (
                 <span className="text-xs text-ink-muted tabular-nums">采集日 {guide.collected_at}</span>
               )}
+              {!guide.plan_verified && onOpen && (
+                <button
+                  type="button"
+                  className="text-link ml-auto inline-flex items-center gap-1 text-xs"
+                  onClick={() => onOpen({ view: "courses", id: guide.major_id })}
+                >
+                  查看培养方案目录 <ArrowRight size={12} aria-hidden="true" />
+                </button>
+              )}
             </div>
-            {guide.curriculum_summary.stage_core_courses.length > 0 && (
+            {showStarters && guide.curriculum_summary.stage_core_courses.length > 0 && (
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary">
                 <span className="text-ink-muted">本阶段核心课：</span>
                 {guide.curriculum_summary.stage_core_courses.slice(0, 4).map((course) => (
@@ -166,33 +176,14 @@ export function DynamicGuideBar({
                 ))}
               </div>
             )}
+            {!guide.plan_verified && guide.missing_plan_notice && (
+              <p className="mt-1 text-xs leading-5 text-ink-muted" role="status">
+                {safeText(guide.missing_plan_notice)}
+              </p>
+            )}
           </div>
 
-          {!guide.plan_verified && (
-            <div className="advisor-unverified-notice" role="status">
-              <AlertTriangle size={16} className="mt-0.5 shrink-0 text-ginkgo" aria-hidden="true" />
-              <div className="min-w-0 flex-1 space-y-1">
-                <p className="text-xs leading-5 text-ink">
-                  <strong className="mr-1.5 text-ginkgo">待核对</strong>
-                  {safeText(
-                    guide.missing_plan_notice ||
-                      "当前专业为目录参考培养方案（待核对），请结合本入学年份教务处培养方案目录核验。",
-                  )}
-                </p>
-              </div>
-              {onOpen && (
-                <button
-                  type="button"
-                  className="studio-button shrink-0 text-xs"
-                  onClick={() => onOpen({ view: "courses", id: guide.major_id })}
-                >
-                  查看培养方案目录 <ArrowRight size={13} aria-hidden="true" />
-                </button>
-              )}
-            </div>
-          )}
-
-          {guide.starter_chips.length > 0 && (
+          {showStarters && guide.starter_chips.length > 0 && (
             <div className="advisor-starter-section">
               <div className="advisor-subsection-head">
                 <h3>
@@ -224,7 +215,7 @@ export function DynamicGuideBar({
             </div>
           )}
 
-          {(officialCandidates.length > 0 || researchCandidates.length > 0) && (
+          {showStarters && (officialCandidates.length > 0 || researchCandidates.length > 0) && (
             <details className="advisor-candidates-drawer">
               <summary>
                 <span>
