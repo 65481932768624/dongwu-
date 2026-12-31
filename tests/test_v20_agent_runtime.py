@@ -442,7 +442,7 @@ assert.deepEqual(result.reply.split("\n").slice(1).map(s=>s.match(/（(\d+)小�
         self.assertLess((OUT / "rag_vectors_i8.bin").stat().st_size, 1_450_000)
         self.assertLess(len(gzip.compress((OUT/"rag_bm25_index.json").read_bytes())), 200000)
         public = ROOT / "frontend/public/data-chunks"
-        self.assertEqual((public/"bootstrap.json").stat().st_size, 476998)
+        self.assertLessEqual((public/"bootstrap.json").stat().st_size, 476_998)
         for name in ("rag_vectors_i8.bin", "rag_bm25_index.json", "rag_meta.json"):
             self.assertEqual((public/"rag"/name).read_bytes(), (OUT/name).read_bytes())
         self.assertTrue(self.runtime.index.store.bm25)

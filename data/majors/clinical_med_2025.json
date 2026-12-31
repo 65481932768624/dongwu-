@@ -6,7 +6,7 @@
   "degree": "医学学士",
   "duration_years": 5,
   "total_credits_required": 216,
-  "credits_note": "五年制共10学期。第五学年安排附属医院毕业轮转实习及期末毕业考核。为便于按学期规划，跨学期课程合计12学分按两学期均分作估算，实际记载以本届培养方案与教务成绩单为准。",
+  "credits_note": "2025级苏州医学院方案需CAS统一身份认证，待核实。公开2017级五年制为200学分，第五年毕业实习52周、17.5学分，毕业考试0学分。旧表216学分及12学分论文估算未经核实。",
   "curriculum_requirements": {
     "total_credits_required": 216.0,
     "general_elective_credits_min": 10.0,
@@ -659,9 +659,15 @@
       "credits": 6.0,
       "recommended_semester": 10,
       "module": "实践教学",
-      "prerequisites": ["MED407"],
+      "prerequisites": [
+        "MED407"
+      ],
       "is_core": true,
-      "skills_gained": ["临床操作", "临床病例分析", "医学综述"],
+      "skills_gained": [
+        "临床操作",
+        "临床病例分析",
+        "医学综述"
+      ],
       "description": "第10学期继续临床轮转，参加毕业临床技能操作考试（OSCE），按培养要求完成毕业论文或综述。"
     }
   ],
@@ -679,7 +685,11 @@
     ],
     "competition_or_portfolio_bonus": "临床医学学制5年，转入后几乎均需从低年级补修大量基础医学课程并延长修业年限，务必提前核算"
   },
-  "source_url": "https://medical.suda.edu.cn",
-  "collected_at": "2026-12-19",
-  "confidence_status": "待核实"
+  "source_url": "https://medical.suda.edu.cn/_upload/article/files/26/78/019035ae4eb39fe087314a8bb14c/80b4b143-6dd6-48d9-bc75-333588d2bc57.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "待核实",
+  "curriculum_highlights": [
+    "2017级临床实习50周、社区实习2周。2025级要求请核对校内执行方案。",
+    "2017级设基础医学知识、临床医学知识和临床技能操作三轮考核。"
+  ]
 }

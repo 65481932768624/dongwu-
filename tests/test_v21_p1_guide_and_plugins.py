@@ -54,6 +54,18 @@ PROXY = ROOT / "deploy" / "llm-proxy"
 SITE = "https://65481932768624.github.io"
 GAOHONG_ID = "lab_v17_b1_18"
 
+# PDF host, total, thesis and the seven module requirements in handbook order.
+VERIFIED_2025 = {
+    "cs_2025": ("scst", 161, 7, [10, 18, 24, 44, 27, 18, 20]),
+    "ai_2025": ("future", 159, 10, [10, 18, 19, 44.5, 28, 17, 22.5]),
+    "se_2025": ("scst", 161, 7, [10, 18, 24, 53.5, 22.5, 16, 17]),
+    "eie_2025": ("dzxx", 159, 12, [10, 18, 26, 33, 30, 22, 20]),
+    "law_2025": ("law", 154, 6, [10, 18, 22, 6, 66, 9, 23]),
+    "physics_2025": ("physics", 159, 10, [10, 18, 26, 19, 47, 13, 26]),
+    "me_2025": ("jdxy", 159, 8, [10, 18, 26, 46, 31, 18, 10]),
+}
+PENDING_2025 = ("math_2025", "chinese_2025", "clinical_med_2025", "finance_2025", "accounting_2025")
+
 
 class _MockProxyUpstream(BaseHTTPRequestHandler):
     def log_message(self, *args):
@@ -130,14 +142,33 @@ global.fetch = async url => new Response(fs.readFileSync("public" + url.split("?
         for row in majors:
             plan = self.data.majors[row.major_id]
             course_ids = {c.course_id for c in plan.courses}
+            verified = row.major_id in VERIFIED_2025
+            if verified:
+                host, total, thesis, modules = VERIFIED_2025[row.major_id]
+                self.assertTrue(plan.source_url.startswith(f"https://{host}.suda.edu.cn/_upload/"))
+                self.assertTrue(plan.source_url.endswith(".pdf"))
+                self.assertEqual(plan.collected_at, "2026-12-31")
+                self.assertEqual(plan.total_credits_required, total)
+                self.assertEqual(plan.curriculum_requirements["total_credits_required"], total)
+                self.assertEqual(plan.curriculum_requirements["graduation_thesis_credits"], thesis)
+                self.assertEqual([m.required_credits for m in plan.modules], modules)
+                self.assertEqual(row.module_credits, {m.module_name: m.required_credits for m in plan.modules})
+                self.assertEqual(row.total_credits_reference, total)
+                for field in ("source_url", "collected_at", "confidence_status", "curriculum_highlights", "credits_note"):
+                    self.assertEqual(getattr(row, field), getattr(plan, field))
+            elif row.major_id in PENDING_2025:
+                self.assertTrue(plan.has_detailed_dag)
+                self.assertEqual((plan.confidence_status, row.confidence_status), ("待核实", "待核实"))
             for grade in range(1, 6):
                 guide = get_major_guide(row.major_id, grade, self.data)
                 self.assertEqual(guide.major_id, row.major_id)
                 self.assertEqual(guide.grade, grade)
-                # No current catalog plan has both verified provenance and a complete DAG.
-                self.assertFalse(guide.plan_verified, (row.major_id, grade))
-                self.assertIn("待核对", guide.missing_plan_notice)
-                self.assertIn("目录", guide.missing_plan_notice)
+                self.assertIs(guide.plan_verified, verified, (row.major_id, grade))
+                if verified:
+                    self.assertEqual(guide.missing_plan_notice, "")
+                else:
+                    self.assertIn("待核对", guide.missing_plan_notice)
+                    self.assertIn("目录", guide.missing_plan_notice)
                 self.assertTrue(3 <= len(guide.starter_chips) <= 4, (row.major_id, grade))
                 self.assertGreaterEqual(len(guide.controlled_candidates), 4, (row.major_id, grade))
                 scopes = {c.scope for c in guide.controlled_candidates}
@@ -170,11 +201,12 @@ global.fetch = async url => new Response(fs.readFileSync("public" + url.split("?
                     "official_tracks": guide.curriculum_summary.official_tracks,
                 }
         self.assertEqual(len(signatures), 715)
+        self.assertEqual(sum(s["plan_verified"] for s in signatures.values()), 35)
 
         # Endpoint check + unknown major negative case
         ok_res = self.client.get("/api/v1/advisor/major-guide", params={"major_id": "cs_2025", "grade": 1})
         self.assertEqual(ok_res.status_code, 200)
-        self.assertFalse(ok_res.json()["plan_verified"])
+        self.assertTrue(ok_res.json()["plan_verified"])
         bad_res = self.client.get("/api/v1/advisor/major-guide", params={"major_id": "nonexistent_major_999", "grade": 2})
         self.assertEqual(bad_res.status_code, 200)
         self.assertFalse(bad_res.json()["plan_verified"])
@@ -193,10 +225,19 @@ let compared = 0;
 for (const row of snapshot.majors_catalog.majors) {
   const plan = snapshot.major_plans[row.major_id];
   const courseIds = new Set(plan.courses.map(c => c.course_id));
+  const verified = Object.hasOwn(fixture.verified, row.major_id);
+  if (verified) {
+    assert.equal(plan.total_credits_required, fixture.verified[row.major_id][1]);
+    assert.equal(row.total_credits_reference, plan.total_credits_required);
+    assert.equal(plan.curriculum_requirements.graduation_thesis_credits, fixture.verified[row.major_id][2]);
+    assert.deepEqual(plan.modules.map(m => m.required_credits), fixture.verified[row.major_id][3]);
+  }
   for (let grade = 1; grade <= 5; grade++) {
     const guide = buildMajorGuideFromCatalog(row.major_id, grade, snapshot, plan);
     assert.equal(guide.major_id, row.major_id);
-    assert.match(guide.missing_plan_notice, /待核对/, row.major_id);
+    assert.equal(guide.plan_verified, verified, row.major_id);
+    if (verified) assert.equal(guide.missing_plan_notice, "");
+    else assert.match(guide.missing_plan_notice, /待核对/, row.major_id);
     assert.ok(guide.starter_chips.length >= 3 && guide.starter_chips.length <= 4, row.major_id);
     const candIds = new Set(guide.controlled_candidates.map(c => c.candidate_id));
     for (const c of guide.controlled_candidates) {
@@ -219,23 +260,25 @@ for (const row of snapshot.majors_catalog.majors) {
   }
 }
 assert.equal(compared, 715);
-const asyncGuide = await getMajorGuide("cs_2025", 1);
-assert.equal(asyncGuide.major_id, "cs_2025");
-assert.equal(asyncGuide.plan_verified, false);
+for (const mid of [...Object.keys(fixture.verified), ...fixture.pending]) {
+  const asyncGuide = await getMajorGuide(mid, 1);
+  assert.equal(asyncGuide.major_id, mid);
+  assert.equal(asyncGuide.plan_verified, Object.hasOwn(fixture.verified, mid), mid);
+}
 const badGuide = await getMajorGuide("nonexistent_major_999", 2);
 assert.equal(badGuide.plan_verified, false);
 assert.match(badGuide.missing_plan_notice, /待核对/);
 """,
-            dict(signatures=signatures),
+            dict(signatures=signatures, verified=VERIFIED_2025, pending=PENDING_2025),
         )
 
     def test_plan_provenance_and_structure_are_independent(self):
         mid = "cs_2025"
         base = self.data.majors[mid]
-        self.assertEqual(base.confidence_status, "待核实")
+        self.assertEqual(base.confidence_status, "已核实")
         cases = [
-            ({}, False),
-            ({"confidence_status": "已核实"}, True),
+            ({}, True),
+            ({"confidence_status": "待核实"}, False),
             ({"confidence_status": "已核实", "has_detailed_dag": False}, False),
             ({"confidence_status": "已核实", "stale_warning": True}, False),
             (None, False),
@@ -250,7 +293,7 @@ assert.match(badGuide.missing_plan_notice, /待核对/);
                 self.assertIsNone(card)
                 continue
             self.assertIs(card.preview["plan_verified"], verified)
-            if not patch_values:
+            if patch_values.get("confidence_status") == "待核实":
                 self.assertTrue(guide.curriculum_summary.has_prerequisites)
                 self.assertIn("来源待核实", guide.missing_plan_notice)
                 self.assertIn("来源待核实", card.preview["notice"])
@@ -264,7 +307,7 @@ for (const [patch, verified] of fixture) {
   if (!plan) continue;
   const card = buildCreditChecklistProposal(plan, 2, [], "6.0");
   assert.equal(card.preview.plan_verified, verified);
-  if (!Object.keys(patch).length) {
+  if (patch.confidence_status === "待核实") {
     assert.match(guide.missing_plan_notice, /来源待核实/);
     assert.match(card.preview.notice, /来源待核实/);
   }
@@ -846,8 +889,12 @@ for (const [college, expected] of Object.entries(fixture.byCollege)) {
 
     # 8. Descriptors parity, proxy .bundle passthrough + PII scrubbing, layered notices, bootstrap 0-bloat
     def test_descriptors_proxy_bundles_notices_and_protected_files(self):
-        # Protected bootstrap.json must remain strictly 476,998 bytes (0 bloat)
-        self.assertEqual((ROOT / "frontend/public/data-chunks/bootstrap.json").stat().st_size, 476998)
+        # Keep the initial payload within the pre-upgrade budget.
+        bootstrap = ROOT / "frontend/public/data-chunks/bootstrap.json"
+        self.assertLessEqual(bootstrap.stat().st_size, 476_998)
+        rows = json.loads(bootstrap.read_text(encoding="utf-8"))["majors_catalog"]["majors"]
+        self.assertEqual(len(rows), 143)
+        self.assertTrue(all("semester_course_plan" not in row for row in rows))
 
         # Layered THIRD_PARTY_NOTICES.md checks
         notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")

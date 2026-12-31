@@ -78,6 +78,7 @@ CATALOG_MODULES = {
     "通识教育必修", "通识教育选修（含文化与艺术≥2学分）", "新生研讨课与导论",
     "学科基础与专业核心", "专业方向选修", "集中实践与双创（含劳育与毕业论文/设计）",
 }
+PLAN_MODULES_2025 = {"通识选修与新生研讨", "思政教育", "专项基础", "学科基础", "专业核心", "综合实践", "专业选修"}
 
 
 def scan_text_compliance(path: Path, data: Any, errors: List[str], *, major_names=None) -> None:
@@ -497,10 +498,16 @@ def main() -> int:
                         catalog_dags.add(row.get("major_id"))
                     courses = row.get("semester_course_plan")
                     modules = row.get("module_credits")
+                    verified = row.get("has_detailed_dag") and row.get("confidence_status") == "已核实"
+                    expected = PLAN_MODULES_2025 if verified else CATALOG_MODULES
                     if (not isinstance(courses, list) or not courses
-                            or not isinstance(modules, dict) or modules.keys() != CATALOG_MODULES):
-                        errors.append(f"[CATALOG] {row.get('major_id')}: 缺少分学期课程或六模块学分")
+                            or not isinstance(modules, dict) or modules.keys() != expected):
+                        errors.append(f"[CATALOG] {row.get('major_id')}: 缺少分学期课程或培养方案模块不匹配")
                         continue
+                    if verified and (not all(isinstance(n, (int, float)) and n >= 0 for n in modules.values())
+                                     or sum(modules.values()) != row.get("total_credits_required")
+                                     or row.get("total_credits_required") != row.get("total_credits_reference")):
+                        errors.append(f"[CATALOG] {row.get('major_id')}: 核实方案模块学分与目录总学分不一致")
                     if any(not isinstance(course, dict) or course.get("module") not in modules
                            or not course.get("course_id") or not isinstance(course.get("credits"), (int, float))
                            for course in courses):

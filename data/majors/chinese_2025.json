@@ -6,7 +6,7 @@
   "degree": "文学学士",
   "duration_years": 4,
   "total_credits_required": 144,
-  "credits_note": "苏州大学中国语言文学为江苏省优势学科；修正旧版《现代汉语（上/下）》《外国文学史（上/下）》合并单学期问题，已拆分至对应连续学期，并补齐通识10学分（含文学与艺术>=2）、新生研讨、劳动教育与双创实践节点。",
+  "credits_note": "2025级文学院页面访问超时，未取得PDF，待核实。公开2022级基地、师范均为160学分。旧表144学分及未分方向的课程仅供参考。",
   "curriculum_requirements": {
     "total_credits_required": 144.0,
     "general_elective_credits_min": 10.0,
@@ -552,7 +552,10 @@
       "通识教育课直接互认"
     ]
   },
-  "source_url": "https://wxy.suda.edu.cn",
-  "collected_at": "2026-12-19",
-  "confidence_status": "待核实"
+  "source_url": "https://wxy.suda.edu.cn/_upload/article/files/94/6f/ebc57a0144cb9f849e7ffd1b8f52/1a40dfff-e2b2-4009-9ba3-5bec3327d7e6.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "待核实",
+  "curriculum_highlights": [
+    "2022级采用1+3培养，第二学期分流。2025级总学分与分流要求待核实。"
+  ]
 }

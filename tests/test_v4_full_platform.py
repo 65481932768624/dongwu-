@@ -91,8 +91,14 @@ class FullPlatformTest(unittest.TestCase):
                 self.assertTrue(plan["source_url"].startswith("https://"))
                 self.assertTrue(plan["courses"])
                 if row["has_detailed_dag"]:
-                    upper = 42
-                    self.assertTrue(32 <= len(plan["courses"]) <= upper)
+                    self.assertGreaterEqual(len(plan["courses"]), 32)
+                    if plan["confidence_status"] == "已核实":
+                        self.assertEqual([c["course_id"] for c in plan["courses"]],
+                                         [c["course_id"] for c in row["semester_course_plan"]])
+                        self.assertEqual({m["module_name"]: m["required_credits"] for m in plan["modules"]},
+                                         row["module_credits"])
+                    else:
+                        self.assertLessEqual(len(plan["courses"]), 42)
                     self.assertEqual(sum(module["required_credits"] for module in plan["modules"]),
                                      plan["total_credits_required"])
                 else:
@@ -144,10 +150,14 @@ class FullPlatformTest(unittest.TestCase):
         self.assertEqual(art["min_credits"], 2)
         self.assertIn("《中国园林文化与艺术》", art["official_example_courses"])
         seminar = rules["freshman_seminar"]
-        self.assertIn("2.0 学分", seminar["typical_credits"])
+        self.assertIn("≤4学分", seminar["credit_cap_and_placement"])
         self.assertIn("10 人", "".join(seminar["teaching_features"]))
-        self.assertIn("不可申请期末缓考", "".join(seminar["assessment_and_exam_rules"]))
-        self.assertEqual(len(rules["general_education_required"]["ideological_and_political_courses"]["courses"]), 7)
+        deferral = "".join(seminar["assessment_and_exam_rules"])
+        self.assertIn("新生研讨课是否单独禁缓考待核实", deferral)
+        self.assertIn("期末成绩按缓考成绩的90%计", deferral)
+        politics = rules["general_education_required"]["ideological_and_political_courses"]["courses"]
+        self.assertEqual(sum(c["reference_credits"] for c in politics), 18)
+        self.assertTrue(any("四史" in c["name"] for c in politics))
         self.assertEqual(rules["innovation_and_practice"]["innovation_and_entrepreneurship_credits"]["maximum_convertible_credits"], 10)
         source = json.loads((ROOT / "data/policies/scholarships_suda.json").read_text(encoding="utf-8"))
         self.assertEqual(len(bundle["scholarships"]), len(source["items"]))
@@ -373,7 +383,7 @@ global.fetch = async (url) => {
                    [row["course_id"] for row in plan["courses"]]]
         queries = [{**payload, "completed_course_ids": sample} for sample in samples]
         expected = [self.post("/academic/evaluate", query)["transfer_diff"] for query in queries]
-        self.assertEqual((len(expected[0]["required_makeup_courses"]), expected[0]["makeup_credits"]), (23, 96.0))
+        self.assertEqual((len(expected[0]["required_makeup_courses"]), expected[0]["makeup_credits"]), (13, 27.0))
         self.run_frontend(r"""
 const { staticDemoApi } = require('./src/lib/staticDemo');
 (async () => {

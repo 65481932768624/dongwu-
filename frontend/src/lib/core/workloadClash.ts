@@ -32,7 +32,9 @@ export function workloadClash(
   plan: Pick<MajorPlan, "courses">, semester: number, competitions: Competition[],
   events: Redline[], now: Date, grade?: string,
 ) {
-  const core = plan.courses.filter(c => c.is_core && c.recommended_semester === semester).length;
+  const core = plan.courses.filter(
+    c => (c.is_core || c.module === "学科基础") && c.recommended_semester === semester,
+  ).length;
   if (!core) return null;
   const today = shanghaiDate(now);
   for (const offset of [0, 1]) {

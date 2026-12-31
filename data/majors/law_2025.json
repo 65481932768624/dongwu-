@@ -5,701 +5,1029 @@
   "college_url": "https://law.suda.edu.cn",
   "degree": "法学学士",
   "duration_years": 4,
-  "total_credits_required": 152,
-  "credits_note": "苏州大学王健法学院秉承东吴法科传统；对照教育部“10+X”法学核心课程体系拆分并补充证据法、法律职业伦理、知识产权、数据法、国际公/私法及通识10学分（含文学与艺术>=2）、新生研讨、劳动教育与双创实践节点。",
+  "total_credits_required": 154,
+  "credits_note": "2025级共154学分。专业核心66学分。毕业实习12周，论文6学分。先修连线为学习建议，选修课及未列课程按个人执行方案核算。",
   "curriculum_requirements": {
-    "total_credits_required": 152.0,
+    "total_credits_required": 154,
     "general_elective_credits_min": 10.0,
-    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "general_elective_note": "通识选修与新生研讨合计10学分。自2026级起，《人工智能基础》必修2学分计入这10学分。",
     "culture_and_arts_credits_min": 2.0,
-    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
-    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
-    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），常结合法律援助/普法志愿/法院调研完成。",
-    "innovation_practice_credits_min": 2.0,
-    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
-    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期约6-8学分），建议涉外法治方向辅修法律英语；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
-    "graduation_thesis_credits": 8.0,
+    "culture_and_arts_note": "通识选修中文学与艺术≥2学分。",
+    "freshman_seminar_requirement": "新生研讨课程≤4学分，最低开班人数10人。",
+    "labor_education_requirement": "专业劳动教育实践1学分，32学时及4周实践，第1学期开设，全学程教学。",
+    "english_and_pe_requirement": "第1至4学期大学英语共8学分，公共体育共4学分。第5、7学期健康标准测试各0学分。",
+    "graduation_thesis_credits": 6.0,
+    "graduation_thesis_requirement": "进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。",
+    "graduation_internship_requirement": "进入毕业实习须获得≥120学分。",
+    "transfer_requirements": "转入法学专业学习的学生，应随一年级新生学习专业课程，毕业时间顺延。",
     "elective_selection_tips": [
-      "法考核心（民法/刑法/行政法/三大诉讼/商经/理论法/三国法）在大一至大三下全部覆盖，大三下务必开始成体系做真题",
-      "王健法学院重视模拟法庭与法学英美法阅读，推荐积极参加“理律杯”“Jessup”“贸仲杯”等专业赛事",
-      "通识选修10学分须含“文学与艺术/美育”>=2学分，建议第4学期前完成，大四留给法考、考研或律所实习"
+      "专业选修分11个模块，共23学分。侵权责任法为选修，国际经济法为核心必修。"
     ]
   },
   "modules": [
     {
       "module_id": "general",
-      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含文学与艺术>=2学分）",
-      "required_credits": 42
+      "name": "通识选修与新生研讨",
+      "required_credits": 10
     },
     {
-      "module_id": "basic",
-      "name": "学科基础课程（法理学、宪法学、中国法制史、法律逻辑）",
-      "required_credits": 24
-    },
-    {
-      "module_id": "core",
-      "name": "专业核心课程（教育部“10+X”民刑行政诉讼商经知产三国法主干）",
-      "required_credits": 48
-    },
-    {
-      "module_id": "elective",
-      "name": "专业选修课程（证据法、法律检索、数据法与AI治理、法律职业伦理）",
+      "module_id": "politics",
+      "name": "思政教育",
       "required_credits": 18
     },
     {
+      "module_id": "special",
+      "name": "专项基础",
+      "required_credits": 22
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础",
+      "required_credits": 6
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心",
+      "required_credits": 66
+    },
+    {
       "module_id": "practice",
-      "name": "实践教学与双创（劳育、双创、模拟法庭、法律诊所、实习、毕业论文）",
-      "required_credits": 20
+      "name": "综合实践",
+      "required_credits": 9
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修",
+      "required_credits": 23
     }
   ],
   "courses": [
-    {
-      "course_id": "LAW101",
-      "name": "法理学",
-      "credits": 4.0,
-      "recommended_semester": 1,
-      "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "法律思维",
-        "法解释学入门"
-      ],
-      "description": ""
-    },
     {
       "course_id": "LAW102",
       "name": "宪法学",
       "credits": 3.0,
       "recommended_semester": 1,
-      "module": "学科基础",
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": true,
       "skills_gained": [
-        "公法框架",
-        "基本权利分析"
+        "宪法",
+        "基本权利"
       ],
-      "description": ""
+      "description": "LAWS5014"
     },
     {
-      "course_id": "LAW103",
-      "name": "中国法制史",
-      "credits": 3.0,
+      "course_id": "LAW1041",
+      "name": "大学英语（一）",
+      "credits": 2.0,
       "recommended_semester": 1,
-      "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "制度演变脉络"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW104",
-      "name": "大学英语（分层必修代表）",
-      "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
+      "module": "专项基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "英语阅读",
-        "涉外文献基础"
+        "英语沟通"
       ],
-      "description": ""
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
     },
     {
       "course_id": "LAW105",
       "name": "思想道德与法治",
       "credits": 3.0,
       "recommended_semester": 1,
-      "module": "通识教育",
+      "module": "思政教育",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "政治与法治素养"
+        "法治意识"
       ],
       "description": ""
-    },
-    {
-      "course_id": "LAW106",
-      "name": "新生研讨课（东吴法学经典研讨）",
-      "credits": 2.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "案例思辨",
-        "导师衔接"
-      ],
-      "description": "计入10学分通选框架，不可缓考。"
     },
     {
       "course_id": "LAW107",
       "name": "民法总论",
-      "credits": 3.5,
-      "recommended_semester": 2,
+      "credits": 4.0,
+      "recommended_semester": 1,
       "module": "专业核心",
-      "prerequisites": [
-        "LAW101"
-      ],
+      "course_type": "必修",
+      "prerequisites": [],
       "is_core": true,
       "skills_gained": [
-        "请求权基础",
-        "法律行为分析"
+        "民法",
+        "法律关系"
       ],
-      "description": ""
+      "description": "LAWS5013"
     },
     {
-      "course_id": "LAW108",
-      "name": "刑法总论",
-      "credits": 3.5,
-      "recommended_semester": 2,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW101"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "犯罪构成阶层",
-        "刑法解释"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW109",
-      "name": "法律逻辑学",
+      "course_id": "LAW111",
+      "name": "法学导论",
       "credits": 2.0,
-      "recommended_semester": 2,
+      "recommended_semester": 1,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "三段论推理",
-        "论辩反驳"
+        "法律思维"
       ],
-      "description": ""
+      "description": "LAWS2001"
     },
     {
-      "course_id": "LAW110",
-      "name": "通识选修·文学与艺术（美育限定）",
+      "course_id": "LAW112",
+      "name": "习近平法治思想概论",
       "credits": 2.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "审美素养",
-        "人文底蕴"
+        "法治理论"
       ],
-      "description": "毕业硬性要求>=2学分。"
-    },
-    {
-      "course_id": "LAW201",
-      "name": "物权法与担保制度",
-      "credits": 3.5,
-      "recommended_semester": 3,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW107"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "物权变动",
-        "案例鉴定式分析"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW202",
-      "name": "刑法分论",
-      "credits": 3.5,
-      "recommended_semester": 3,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW108"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "罪名辨析",
-        "实务量刑"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW203",
-      "name": "行政法与行政诉讼法",
-      "credits": 4.0,
-      "recommended_semester": 3,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW102"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "依法行政",
-        "复议与诉讼审查"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW204",
-      "name": "习近平新时代中国特色社会主义思想概论",
-      "credits": 3.0,
-      "recommended_semester": 3,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "习近平法治思想衔接",
-        "理论素养"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW205",
-      "name": "债法与合同法",
-      "credits": 4.0,
-      "recommended_semester": 4,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW107",
-        "LAW201"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "合同审查",
-        "违约救济"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW206",
-      "name": "商法总论与公司法",
-      "credits": 3.5,
-      "recommended_semester": 4,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW107"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "公司治理",
-        "股东权利与合规"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW207",
-      "name": "刑事诉讼法",
-      "credits": 3.5,
-      "recommended_semester": 4,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW108"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "程序正义",
-        "辩护与庭审流程"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW208",
-      "name": "通识选修·跨学科拓展（补足10学分）",
-      "credits": 4.0,
-      "recommended_semester": 4,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "经管科技视野",
-        "交叉知识"
-      ],
-      "description": "与新生研讨(2)+文学艺术(2)凑满10学分通选。"
-    },
-    {
-      "course_id": "LAW301",
-      "name": "民事诉讼法",
-      "credits": 3.5,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW205"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "诉讼策略",
-        "执行程序"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW302",
-      "name": "侵权责任法",
-      "credits": 2.5,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW107"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "归责原则",
-        "损害赔偿计算"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW303",
-      "name": "经济法学",
-      "credits": 3.0,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW102",
-        "LAW205"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "反垄断与竞争法",
-        "市场规制"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW304",
-      "name": "知识产权法学",
-      "credits": 3.0,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW201"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "著作权/专利/商标",
-        "IP维权检索"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW305",
-      "name": "国际公法",
-      "credits": 2.5,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW102"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "条约法",
-        "国际争端解决"
-      ],
-      "description": ""
+      "description": "LAWS5006"
     },
     {
       "course_id": "LAW306",
       "name": "专业劳动教育实践",
       "credits": 1.0,
-      "recommended_semester": 5,
-      "module": "实践教学",
+      "recommended_semester": 1,
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "普法志愿",
-        "法律服务"
+        "劳动实践"
       ],
-      "description": "苏大必修：32课堂学时 + 4周专业实践。"
+      "description": "LAWS5004。全学程教学，32学时及4周实践。"
     },
     {
-      "course_id": "LAW307",
-      "name": "国际私法",
-      "credits": 2.5,
-      "recommended_semester": 6,
-      "module": "专业核心",
-      "prerequisites": [
-        "LAW205",
-        "LAW305"
-      ],
-      "is_core": true,
+      "course_id": "LAWG14",
+      "name": "“四史”课程（四选一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "限选",
+      "prerequisites": [],
+      "is_core": false,
       "skills_gained": [
-        "冲突规范",
-        "涉外民商事"
+        "历史素养"
       ],
-      "description": ""
+      "description": "00021053–00021056。中共党史、新中国史、改革开放史、社会主义发展史四选一。"
     },
     {
-      "course_id": "LAW308",
-      "name": "国际经济法",
+      "course_id": "LAWG20",
+      "name": "国家安全教育",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国家安全意识"
+      ],
+      "description": "00021068"
+    },
+    {
+      "course_id": "LAWG21",
+      "name": "职业生涯规划指导（上）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361005"
+    },
+    {
+      "course_id": "LAW_GE061",
+      "name": "形势与政策（一）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021062"
+    },
+    {
+      "course_id": "LAW_GE07",
+      "name": "军事技能",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "军事技能"
+      ],
+      "description": "00351003。入学后前两周。"
+    },
+    {
+      "course_id": "LAW_GE081",
+      "name": "公共体育（一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061001"
+    },
+    {
+      "course_id": "LAW103",
+      "name": "中国法律史",
       "credits": 3.0,
-      "recommended_semester": 6,
-      "module": "专业选修",
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "LAW305"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "国际贸易合规",
-        "WTO规则"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW309",
-      "name": "证据法学",
-      "credits": 2.5,
-      "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "LAW207",
-        "LAW301"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "证明标准",
-        "非法证据排除"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW310",
-      "name": "法律检索与实证研究方法",
-      "credits": 2.0,
-      "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "LAW205"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "北大法宝/威科先行",
-        "判例分析报告"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW311",
-      "name": "数据法与人工智能治理",
-      "credits": 2.0,
-      "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "LAW304"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "数据合规",
-        "AI版权与隐私"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW312",
-      "name": "法律职业伦理与法律诊所",
-      "credits": 2.0,
-      "recommended_semester": 6,
-      "module": "实践教学",
-      "prerequisites": [
-        "LAW207",
-        "LAW301"
+        "LAW111"
       ],
       "is_core": true,
       "skills_gained": [
-        "法律援助",
-        "职业操守"
+        "法制史"
       ],
-      "description": ""
+      "description": "LAWS4068"
     },
     {
-      "course_id": "LAW401",
-      "name": "创新创业实践（双创学分）",
+      "course_id": "LAW1042",
+      "name": "大学英语（二）",
       "credits": 2.0,
-      "recommended_semester": 7,
-      "module": "实践教学",
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
       "prerequisites": [
-        "LAW310"
+        "LAW1041"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "模拟法庭/调研赛事"
+        "英语沟通"
       ],
-      "description": ""
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
     },
     {
-      "course_id": "LAW402",
-      "name": "模拟法庭与专业实习",
-      "credits": 6.0,
-      "recommended_semester": 7,
-      "module": "实践教学",
+      "course_id": "LAW108",
+      "name": "刑法总论",
+      "credits": 4.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "LAW207",
-        "LAW301"
+        "LAW111"
       ],
       "is_core": true,
       "skills_gained": [
-        "法庭辩论",
-        "律师/法务文书"
+        "犯罪构成",
+        "刑罚"
       ],
-      "description": ""
+      "description": "LAWS5015"
     },
     {
-      "course_id": "LAW403",
-      "name": "毕业论文",
-      "credits": 8.0,
-      "recommended_semester": 8,
-      "module": "实践教学",
+      "course_id": "LAW201",
+      "name": "物权法",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "LAW310"
+        "LAW107"
       ],
       "is_core": true,
       "skills_gained": [
-        "规范分析",
-        "法学论文写作"
+        "物权法"
       ],
-      "description": ""
+      "description": "LAWS5016"
+    },
+    {
+      "course_id": "LAW205",
+      "name": "债权法（含合同法）",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW107"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "债权法",
+        "合同法"
+      ],
+      "description": "LAWS5024"
+    },
+    {
+      "course_id": "LAWG15",
+      "name": "思想政治理论课实践（上）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021060。暑期2周。"
     },
     {
       "course_id": "LAW_GE02",
       "name": "中国近现代史纲要",
       "credits": 3.0,
       "recommended_semester": 2,
-      "module": "通识教育",
+      "module": "思政教育",
       "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "历史纵深",
-        "政策视野"
+        "历史分析"
       ],
       "description": ""
+    },
+    {
+      "course_id": "LAW_GE062",
+      "name": "形势与政策（二）",
+      "credits": 0.5,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021063"
+    },
+    {
+      "course_id": "LAW_GE082",
+      "name": "公共体育（二）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061002"
+    },
+    {
+      "course_id": "LAW_GE09",
+      "name": "大学生心理健康教育",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "心理调适"
+      ],
+      "description": "00320001"
+    },
+    {
+      "course_id": "LAW1043",
+      "name": "大学英语（三）",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW1042"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "LAW202",
+      "name": "刑法分论（一）",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW108"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "罪名分析"
+      ],
+      "description": "LAWS5018"
+    },
+    {
+      "course_id": "LAW203",
+      "name": "行政法",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "行政法"
+      ],
+      "description": "LAWS5020"
+    },
+    {
+      "course_id": "LAW206",
+      "name": "商法",
+      "credits": 4.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW107",
+        "LAW205"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "商法"
+      ],
+      "description": "LAWS5017"
+    },
+    {
+      "course_id": "LAW301",
+      "name": "民事诉讼法",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW107",
+        "LAW205"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "民事诉讼"
+      ],
+      "description": "LAWS5019"
+    },
+    {
+      "course_id": "LAW304",
+      "name": "知识产权法",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW107"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "知识产权"
+      ],
+      "description": "LAWS5035"
+    },
+    {
+      "course_id": "LAWG19",
+      "name": "军事理论",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国防知识"
+      ],
+      "description": "00351001"
     },
     {
       "course_id": "LAW_GE03",
       "name": "马克思主义基本原理",
       "credits": 3.0,
       "recommended_semester": 3,
-      "module": "通识教育",
+      "module": "思政教育",
       "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "逻辑思辨",
-        "哲学分析"
+        "理论分析"
       ],
-      "description": ""
+      "description": "00021033"
+    },
+    {
+      "course_id": "LAW_GE063",
+      "name": "形势与政策（三）",
+      "credits": 0.25,
+      "recommended_semester": 3,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021064"
+    },
+    {
+      "course_id": "LAW_GE083",
+      "name": "公共体育（三）",
+      "credits": 1.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061007"
+    },
+    {
+      "course_id": "LAW101",
+      "name": "法理学",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW111",
+        "LAW102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "法理学",
+        "法律论证"
+      ],
+      "description": "LAWS3002"
+    },
+    {
+      "course_id": "LAW1044",
+      "name": "大学英语（四）",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW1043"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "LAW207",
+      "name": "刑事诉讼法",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW108",
+        "LAW202"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "刑事诉讼"
+      ],
+      "description": "LAWS5021"
+    },
+    {
+      "course_id": "LAW209",
+      "name": "行政诉讼法",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "行政诉讼"
+      ],
+      "description": "LAWS5022"
+    },
+    {
+      "course_id": "LAW303",
+      "name": "经济法",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW206"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "经济法"
+      ],
+      "description": "LAWS5026"
+    },
+    {
+      "course_id": "LAW305",
+      "name": "国际公法",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW102"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "国际法"
+      ],
+      "description": "LAWS5025。双语。"
+    },
+    {
+      "course_id": "LAWG16",
+      "name": "思想政治理论课实践（下）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAWG15"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021061。暑期2周。"
+    },
+    {
+      "course_id": "LAWG22",
+      "name": "职业生涯规划指导（下）",
+      "credits": 0.5,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAWG21"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361006"
     },
     {
       "course_id": "LAW_GE04",
       "name": "毛泽东思想和中国特色社会主义理论体系概论",
       "credits": 2.0,
       "recommended_semester": 4,
-      "module": "通识教育",
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW_GE03"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021058"
+    },
+    {
+      "course_id": "LAW_GE064",
+      "name": "形势与政策（四）",
+      "credits": 0.25,
+      "recommended_semester": 4,
+      "module": "思政教育",
       "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "制度理解",
-        "国情分析"
+        "时事分析"
       ],
-      "description": ""
+      "description": "00021065"
     },
     {
-      "course_id": "LAW_GE06",
-      "name": "形势与政策",
+      "course_id": "LAW_GE084",
+      "name": "公共体育（四）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061008"
+    },
+    {
+      "course_id": "LAW302",
+      "name": "侵权责任法",
+      "credits": 2.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "course_type": "选修",
+      "prerequisites": [
+        "LAW107",
+        "LAW205"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "侵权责任"
+      ],
+      "description": "LAWS5047"
+    },
+    {
+      "course_id": "LAW307",
+      "name": "国际私法",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW107",
+        "LAW305"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "国际私法",
+        "法律英语"
+      ],
+      "description": "LAWS5029。全英文示范课。"
+    },
+    {
+      "course_id": "LAW309",
+      "name": "证据法",
+      "credits": 2.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "course_type": "选修",
+      "prerequisites": [
+        "LAW301",
+        "LAW207"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "证据分析"
+      ],
+      "description": "LAWS5000"
+    },
+    {
+      "course_id": "LAW313",
+      "name": "劳动与社会保障法",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW205",
+        "LAW203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "劳动法",
+        "社会保障法"
+      ],
+      "description": "LAWS5027"
+    },
+    {
+      "course_id": "LAW314",
+      "name": "环境法",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW203"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "环境法"
+      ],
+      "description": "LAWS5028"
+    },
+    {
+      "course_id": "LAW315",
+      "name": "婚姻法与继承法",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW107",
+        "LAW201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "婚姻法",
+        "继承法"
+      ],
+      "description": "LAWS5030"
+    },
+    {
+      "course_id": "LAW316",
+      "name": "模拟审判",
+      "credits": 2.0,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "course_type": "选修",
+      "prerequisites": [
+        "LAW301",
+        "LAW207"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "法庭辩论"
+      ],
+      "description": "LAWS5061"
+    },
+    {
+      "course_id": "LAWG17",
+      "name": "健康标准测试（一）",
+      "credits": 0.0,
+      "recommended_semester": 5,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061011"
+    },
+    {
+      "course_id": "LAW_GE065",
+      "name": "形势与政策（五）",
+      "credits": 0.25,
+      "recommended_semester": 5,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021066"
+    },
+    {
+      "course_id": "LAW204",
+      "name": "习近平新时代中国特色社会主义思想概论",
       "credits": 2.0,
       "recommended_semester": 6,
-      "module": "通识教育",
+      "module": "思政教育",
       "course_type": "必修",
-      "prerequisites": [],
+      "prerequisites": [
+        "LAW_GE04"
+      ],
       "is_core": false,
       "skills_gained": [
-        "时政研判",
-        "公共视野"
+        "理论分析"
       ],
-      "description": ""
+      "description": "00021059"
     },
     {
-      "course_id": "LAW_GE07",
-      "name": "军事理论与军事技能训练",
+      "course_id": "LAW308",
+      "name": "国际经济法",
       "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
+      "recommended_semester": 6,
+      "module": "专业核心",
       "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "国防意识",
-        "组织纪律"
+      "prerequisites": [
+        "LAW305",
+        "LAW303"
       ],
-      "description": ""
+      "is_core": true,
+      "skills_gained": [
+        "国际经济法"
+      ],
+      "description": "LAWS5031。双语。"
     },
     {
-      "course_id": "LAW_GE08",
-      "name": "体育（Ⅰ-Ⅳ）",
-      "credits": 4.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
+      "course_id": "LAW312",
+      "name": "法律职业伦理",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW111"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "法律职业伦理"
+      ],
+      "description": "LAWS4093"
+    },
+    {
+      "course_id": "LAW317",
+      "name": "法律文书写作与训练",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "专业选修",
+      "course_type": "选修",
+      "prerequisites": [
+        "LAW301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "法律写作"
+      ],
+      "description": "LAWS5065"
+    },
+    {
+      "course_id": "LAW_GE066",
+      "name": "形势与政策（六）",
+      "credits": 0.25,
+      "recommended_semester": 6,
+      "module": "思政教育",
       "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "体能素质",
+        "时事分析"
+      ],
+      "description": "00021067"
+    },
+    {
+      "course_id": "LAWG18",
+      "name": "健康标准测试（二）",
+      "credits": 0.0,
+      "recommended_semester": 7,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061012"
+    },
+    {
+      "course_id": "LAW402",
+      "name": "毕业实习",
+      "credits": 2.0,
+      "recommended_semester": 8,
+      "module": "综合实践",
+      "course_type": "必修",
+      "prerequisites": [
+        "LAW312"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "专业实践",
         "团队协作"
       ],
-      "description": ""
+      "description": "LAWS4002。12周。进入毕业实习须获得≥120学分。"
     },
     {
-      "course_id": "LAW_GE09",
-      "name": "大学生心理健康教育",
-      "credits": 1.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
+      "course_id": "LAW403",
+      "name": "毕业论文（设计）",
+      "credits": 6.0,
+      "recommended_semester": 8,
+      "module": "综合实践",
       "course_type": "必修",
-      "prerequisites": [],
+      "prerequisites": [
+        "LAW101",
+        "LAW301"
+      ],
       "is_core": false,
       "skills_gained": [
-        "心理调适",
-        "抗压沟通"
+        "独立研究",
+        "论文写作",
+        "答辩"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "LAW_GE10",
-      "name": "“X+ai”人工智能基础",
-      "credits": 2.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "AI工具应用",
-        "法律科技视野"
-      ],
-      "description": ""
+      "description": "LAWS5059。进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。"
     }
   ],
   "transfer_rules": {
-    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
-    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
-    "out_quota_rule": "各专业原则上不设转出人数比例上限",
-    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
-    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
-    "source_url": "https://jwc.suda.edu.cn",
-    "assessment_method": "王健法学院一般组织笔试/面试考查逻辑表达与法学基础素养（具体名额与科目以学院当年细则为准）",
-    "common_credit_substitutions": [
-      "思想道德与法治不可替代法理学/宪法学核心专业课",
-      "通识教育课直接置换"
-    ]
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法（2022年修订）》",
+    "out_quota_rule": "每个专业（招生专业类）允许申请转出人数原则上不设比例。",
+    "source_url": "https://sc.suda.edu.cn/_upload/article/files/72/33/b7ded4c14e2d953d74c183ed201f/d553db18-54cb-4664-8823-5ecf93a5639d.pdf",
+    "assessment_method": "以接收学院当年公布的转专业考核办法为准。",
+    "risk_notice": "转入法学专业学习的学生，应随一年级新生学习专业课程，毕业时间顺延。"
   },
-  "source_url": "https://law.suda.edu.cn",
-  "collected_at": "2026-12-26",
-  "confidence_status": "待核实",
+  "source_url": "https://law.suda.edu.cn/_upload/article/files/c9/9c/134c90c349c2b68322894c280d93/e3b3f0bc-e933-441f-aa65-48d56a4e8d72.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "已核实",
   "curriculum_highlights": [
-    "王健法学院设有“创新与知识产权保护”微专业及知识产权研究院，法学生可结合涉外法治与数字合规方向修读"
+    "转入法学专业学习的学生，应随一年级新生学习专业课程，毕业时间顺延。",
+    "专业选修分11个模块，共23学分。侵权责任法为选修，国际经济法为核心必修。",
+    "毕业实习须≥120学分。论文准入另可按学科基础和专业核心修读情况认定。"
+  ],
+  "has_detailed_dag": true,
+  "major_core_skills": [
+    "法律思维",
+    "民法",
+    "刑法",
+    "宪法",
+    "商法",
+    "行政法",
+    "诉讼法",
+    "国际经济法",
+    "知识产权法",
+    "法律写作"
   ]
 }

@@ -5,240 +5,61 @@
   "college_url": "https://future.suda.edu.cn",
   "degree": "工学学士",
   "duration_years": 4,
-  "total_credits_required": 156.0,
-  "credits_note": "主干课程核验自苏州大学本科招生网（zsb.suda.edu.cn）与未来科学与工程学院（future.suda.edu.cn）；对照现有ai_2025.json补齐了缺失的“随机过程”“神经网络原理”“专家系统/知识工程”及通识必修明细学分（原DAG sum仅129.5学分）。2025级完整PDF需authserver.suda.edu.cn核对。",
+  "total_credits_required": 159,
+  "credits_note": "2025级共159学分。按第七节ARIN2021计论文10学分，综合实践共17学分。第四节汇总作8学分。先修连线为学习建议，选修课及未列课程按个人执行方案核算。",
   "curriculum_requirements": {
-    "total_credits_required": 156.0,
+    "total_credits_required": 159,
     "general_elective_credits_min": 10.0,
-    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "general_elective_note": "通识选修与新生研讨合计10学分。自2026级起，《人工智能基础》必修2学分计入这10学分。",
     "culture_and_arts_credits_min": 2.0,
-    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
-    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
-    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），结合AI实验实训/工程研发/社会服务完成。",
-    "innovation_practice_credits_min": 2.0,
-    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
-    "english_and_pe_requirement": "大学英语实行分层教学（通常第1-3/4学期修读约6-8学分，达标者可按当学期通知关注免修）；体育Ⅰ-Ⅳ（第1-4学期，每学期1学分共4学分），须参加年度体测。",
+    "culture_and_arts_note": "通识选修中文学与艺术≥2学分。",
+    "freshman_seminar_requirement": "新生研讨课程≤4学分，最低开班人数10人。",
+    "labor_education_requirement": "专业劳动教育实践1学分，32学时及4周实践，第1学期开设，全学程教学。",
+    "english_and_pe_requirement": "第1至4学期大学英语共8学分，公共体育共4学分。第5、7学期健康标准测试各0学分。",
     "graduation_thesis_credits": 10.0,
+    "graduation_thesis_requirement": "进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。",
     "elective_selection_tips": [
-      "大一至大二每学期修1门通识选修（2学分），第5学期前务必修满“文学与艺术”>=2学分，避免大四实习/毕设期漏修",
-      "大一优先选修未来学院/计科院教授主讲的新生研讨课，方便大二提前进入课题组做科研训练",
-      "专业选修可按【大模型/NLP】【视觉与具身智能】【AI系统/算力优化】三方向成体系选课",
-      "高水平竞赛/论文/专利可按条例申请创新创业实践学分（最高10学分，未来学院已探索高水平双创成果替代毕设机制）"
+      "专业选修22.5学分，模块1、模块2中至少一个模块须修满12学分。"
     ]
   },
   "modules": [
     {
       "module_id": "general",
-      "name": "通识教育",
-      "required_credits": 42.0
+      "name": "通识选修与新生研讨",
+      "required_credits": 10
+    },
+    {
+      "module_id": "politics",
+      "name": "思政教育",
+      "required_credits": 18
+    },
+    {
+      "module_id": "special",
+      "name": "专项基础",
+      "required_credits": 19
     },
     {
       "module_id": "basic",
       "name": "学科基础",
-      "required_credits": 36.0
+      "required_credits": 44.5
     },
     {
       "module_id": "core",
       "name": "专业核心",
-      "required_credits": 42.0
+      "required_credits": 28
+    },
+    {
+      "module_id": "practice",
+      "name": "综合实践",
+      "required_credits": 17
     },
     {
       "module_id": "elective",
       "name": "专业选修",
-      "required_credits": 10.0
-    },
-    {
-      "module_id": "practice",
-      "name": "实践教学",
-      "required_credits": 26.0
+      "required_credits": 22.5
     }
   ],
   "courses": [
-    {
-      "course_id": "AIG01",
-      "name": "思想道德与法治",
-      "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "思想道德素养",
-        "法治意识",
-        "职业伦理"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG02",
-      "name": "军事理论与军事技能训练",
-      "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "国防观念",
-        "纪律协作"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG03",
-      "name": "大学英语（分层必修Ⅰ-Ⅱ，含学术英语）",
-      "credits": 6.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "英语听说读写",
-        "学术文献阅读",
-        "跨文化交际"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG04",
-      "name": "新生研讨课（人工智能与大模型前沿）",
-      "credits": 2.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
-      "course_type": "限选",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "小班研讨",
-        "文献查阅",
-        "导师对接"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG05",
-      "name": "中国近现代史纲要",
-      "credits": 3.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "历史思维",
-        "国情认知"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG06",
-      "name": "“X+ai”人工智能基础与大学生心理健康教育",
-      "credits": 3.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "AI通识",
-        "智能工具实操",
-        "心理调适"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG07",
-      "name": "通识核心选修·文学与艺术（美育限定）",
-      "credits": 2.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
-      "course_type": "限选",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "审美鉴赏",
-        "人文素养"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG08",
-      "name": "马克思主义基本原理",
-      "credits": 3.0,
-      "recommended_semester": 3,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "理论分析",
-        "辩证思维"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG09",
-      "name": "体育（Ⅰ-Ⅳ，第1-4学期各1学分）",
-      "credits": 4.0,
-      "recommended_semester": 3,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "体能锻炼",
-        "专项运动技能"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG10",
-      "name": "毛概（2学分）与习概含实践（3学分）",
-      "credits": 5.0,
-      "recommended_semester": 4,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "理论素养",
-        "政策理解",
-        "社会调查"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG11",
-      "name": "通识核心选修·跨学科拓展（含4学分经典导读/核心课）",
-      "credits": 6.0,
-      "recommended_semester": 4,
-      "module": "通识教育",
-      "course_type": "任选",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "批判性思维",
-        "跨学科视野"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AIG12",
-      "name": "形势与政策（贯通各学期）",
-      "credits": 2.0,
-      "recommended_semester": 6,
-      "module": "通识教育",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "时事分析",
-        "社会洞察"
-      ],
-      "description": ""
-    },
     {
       "course_id": "AI101",
       "name": "高等数学（上）",
@@ -247,12 +68,12 @@
       "module": "学科基础",
       "course_type": "必修",
       "prerequisites": [],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "微积分建模",
-        "极限与导数"
+        "微积分",
+        "极限"
       ],
-      "description": ""
+      "description": "沿用原图谱的修读建议，具体开课信息请核对执行方案。"
     },
     {
       "course_id": "AI102",
@@ -262,42 +83,184 @@
       "module": "学科基础",
       "course_type": "必修",
       "prerequisites": [],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
         "矩阵运算",
-        "特征值分解"
+        "线性变换"
       ],
-      "description": ""
+      "description": "沿用原图谱的修读建议，具体开课信息请核对执行方案。"
     },
     {
-      "course_id": "AI103",
-      "name": "程序设计基础（C/C++）",
+      "course_id": "AI104",
+      "name": "人工智能概论",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "人工智能"
+      ],
+      "description": "ARIN1003学期为规划建议，以执行方案为准。"
+    },
+    {
+      "course_id": "AI107",
+      "name": "Python 程序设计",
       "credits": 4.0,
       "recommended_semester": 1,
       "module": "学科基础",
       "course_type": "必修",
       "prerequisites": [],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "C/C++编程",
-        "基础算法思维"
+        "Python",
+        "程序设计"
       ],
       "description": ""
     },
     {
-      "course_id": "AI104",
-      "name": "人工智能导论",
-      "credits": 5.0,
+      "course_id": "AI107P",
+      "name": "Python 程序设计课程实践",
+      "credits": 2.0,
       "recommended_semester": 1,
-      "module": "专业核心",
+      "module": "学科基础",
       "course_type": "必修",
-      "prerequisites": [],
-      "is_core": true,
+      "prerequisites": [
+        "AI107"
+      ],
+      "is_core": false,
       "skills_gained": [
-        "AI全景认知",
-        "AI伦理"
+        "Python",
+        "调试"
       ],
       "description": ""
+    },
+    {
+      "course_id": "AI305",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "综合实践",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "劳动实践"
+      ],
+      "description": "全学程教学，32学时及4周实践。"
+    },
+    {
+      "course_id": "AIG01",
+      "name": "思想道德与法治",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "法治意识"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "AIG02",
+      "name": "军事技能",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "军事技能"
+      ],
+      "description": "00351003。入学后前两周。"
+    },
+    {
+      "course_id": "AIG031",
+      "name": "大学英语（一）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "AIG091",
+      "name": "公共体育（一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061001"
+    },
+    {
+      "course_id": "AIG121",
+      "name": "形势与政策（一）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021062"
+    },
+    {
+      "course_id": "AIG14",
+      "name": "“四史”课程（四选一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "限选",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史素养"
+      ],
+      "description": "00021053–00021056。中共党史、新中国史、改革开放史、社会主义发展史四选一。"
+    },
+    {
+      "course_id": "AIG20",
+      "name": "国家安全教育",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国家安全意识"
+      ],
+      "description": "00021068"
+    },
+    {
+      "course_id": "AIG21",
+      "name": "职业生涯规划指导（上）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361005"
     },
     {
       "course_id": "AI105",
@@ -309,12 +272,12 @@
       "prerequisites": [
         "AI101"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
         "多元微积分",
-        "梯度与级数"
+        "级数"
       ],
-      "description": ""
+      "description": "沿用原图谱的修读建议，具体开课信息请核对执行方案。"
     },
     {
       "course_id": "AI106",
@@ -326,35 +289,17 @@
       "prerequisites": [
         "AI102"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "数理逻辑",
-        "图论",
-        "组合数学"
+        "逻辑推理",
+        "图论"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "AI107",
-      "name": "Python程序设计",
-      "credits": 3.0,
-      "recommended_semester": 2,
-      "module": "学科基础",
-      "course_type": "必修",
-      "prerequisites": [
-        "AI103"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "Python工程",
-        "NumPy/Pandas"
-      ],
-      "description": ""
+      "description": "沿用原图谱的修读建议，具体开课信息请核对执行方案。"
     },
     {
       "course_id": "AI108",
-      "name": "大学物理（上/下）",
-      "credits": 5.0,
+      "name": "普通物理（二）（上）",
+      "credits": 4.0,
       "recommended_semester": 2,
       "module": "学科基础",
       "course_type": "必修",
@@ -363,144 +308,473 @@
       ],
       "is_core": false,
       "skills_gained": [
-        "力学电磁学",
-        "传感物理基础"
+        "物理建模"
+      ],
+      "description": "学期为规划建议，以执行方案为准。"
+    },
+    {
+      "course_id": "AI108P",
+      "name": "普通物理实验",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AI108"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "实验测量",
+        "误差分析"
+      ],
+      "description": "学期为规划建议，以执行方案为准。"
+    },
+    {
+      "course_id": "AI201",
+      "name": "数据结构",
+      "credits": 4.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AI107"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "数据结构",
+        "排序与查找",
+        "树与图"
       ],
       "description": ""
     },
     {
-      "course_id": "AI201",
-      "name": "数据结构与算法",
-      "credits": 5.0,
-      "recommended_semester": 3,
-      "module": "专业核心",
+      "course_id": "AI201P",
+      "name": "数据结构课程实践",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
       "course_type": "必修",
       "prerequisites": [
-        "AI103",
-        "AI106"
+        "AI201"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "树图算法",
-        "复杂度分析"
+        "算法实现"
       ],
       "description": ""
     },
     {
       "course_id": "AI202",
-      "name": "概率论与数理统计",
+      "name": "概率统计",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AI101"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "概率分布",
+        "统计推断"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "AIG032",
+      "name": "大学英语（二）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AIG031"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "AIG05",
+      "name": "中国近现代史纲要",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史分析"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "AIG06",
+      "name": "大学生心理健康教育",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "心理调适"
+      ],
+      "description": "00320001"
+    },
+    {
+      "course_id": "AIG092",
+      "name": "公共体育（二）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061002"
+    },
+    {
+      "course_id": "AIG122",
+      "name": "形势与政策（二）",
+      "credits": 0.5,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021063"
+    },
+    {
+      "course_id": "AIG15",
+      "name": "思想政治理论课实践（上）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021060。暑期2周。"
+    },
+    {
+      "course_id": "AI103",
+      "name": "C/C++语言程序设计",
+      "credits": 2.5,
+      "recommended_semester": 3,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AI107"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "C++",
+        "内存管理"
+      ],
+      "description": ""
+    },
+    {
+      "course_id": "AI109",
+      "name": "普通物理（二）（下）",
       "credits": 4.0,
       "recommended_semester": 3,
       "module": "学科基础",
       "course_type": "必修",
       "prerequisites": [
-        "AI105"
+        "AI108"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "贝叶斯推断",
-        "概率分布"
+        "电磁学",
+        "光学"
       ],
-      "description": ""
+      "description": "学期为规划建议，以执行方案为准。"
     },
     {
-      "course_id": "AI203",
-      "name": "最优化方法",
-      "credits": 4.0,
+      "course_id": "AI204",
+      "name": "人工智能硬件基础",
+      "credits": 3.5,
       "recommended_semester": 3,
       "module": "专业核心",
       "course_type": "必修",
       "prerequisites": [
-        "AI102",
-        "AI105"
+        "AI108"
       ],
       "is_core": true,
       "skills_gained": [
-        "凸优化",
-        "梯度下降"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AI204",
-      "name": "计算机组成与系统结构",
-      "credits": 3.0,
-      "recommended_semester": 3,
-      "module": "学科基础",
-      "course_type": "必修",
-      "prerequisites": [
-        "AI103"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "CPU/GPU体系",
-        "存储层次"
+        "人工智能硬件"
       ],
       "description": ""
     },
     {
       "course_id": "AI205",
       "name": "随机过程",
-      "credits": 3.0,
-      "recommended_semester": 4,
-      "module": "专业核心",
-      "course_type": "必修",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专业选修",
+      "course_type": "选修",
       "prerequisites": [
         "AI202"
       ],
+      "is_core": false,
+      "skills_gained": [
+        "随机过程"
+      ],
+      "description": "ARIN3001。专业选修模块1。"
+    },
+    {
+      "course_id": "AI209",
+      "name": "算法设计与分析",
+      "credits": 2.5,
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "AI201",
+        "AI106"
+      ],
       "is_core": true,
       "skills_gained": [
-        "马尔可夫链",
-        "泊松过程",
-        "扩散理论基础"
+        "算法设计",
+        "复杂度分析"
       ],
       "description": ""
     },
     {
+      "course_id": "AIG033",
+      "name": "大学英语（三）",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AIG032"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "AIG08",
+      "name": "马克思主义基本原理",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021033"
+    },
+    {
+      "course_id": "AIG093",
+      "name": "公共体育（三）",
+      "credits": 1.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061007"
+    },
+    {
+      "course_id": "AIG123",
+      "name": "形势与政策（三）",
+      "credits": 0.25,
+      "recommended_semester": 3,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021064"
+    },
+    {
+      "course_id": "AIG19",
+      "name": "军事理论",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国防知识"
+      ],
+      "description": "00351001"
+    },
+    {
       "course_id": "AI206",
       "name": "机器学习",
-      "credits": 4.0,
+      "credits": 3.0,
       "recommended_semester": 4,
       "module": "专业核心",
       "course_type": "必修",
       "prerequisites": [
         "AI102",
-        "AI107",
         "AI202",
-        "AI203"
+        "AI201"
       ],
       "is_core": true,
       "skills_gained": [
-        "监督/无监督学习",
-        "特征工程"
+        "机器学习",
+        "模型评估"
       ],
       "description": ""
     },
     {
-      "course_id": "AI207",
-      "name": "操作系统",
-      "credits": 4.0,
+      "course_id": "AIG034",
+      "name": "大学英语（四）",
+      "credits": 2.0,
       "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AIG033"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "AIG094",
+      "name": "公共体育（四）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061008"
+    },
+    {
+      "course_id": "AIG10",
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "AIG08"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021058"
+    },
+    {
+      "course_id": "AIG124",
+      "name": "形势与政策（四）",
+      "credits": 0.25,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021065"
+    },
+    {
+      "course_id": "AIG16",
+      "name": "思想政治理论课实践（下）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "AIG15"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021061。暑期2周。"
+    },
+    {
+      "course_id": "AIG22",
+      "name": "职业生涯规划指导（下）",
+      "credits": 0.5,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "AIG21"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361006"
+    },
+    {
+      "course_id": "AI203",
+      "name": "优化方法",
+      "credits": 3.5,
+      "recommended_semester": 5,
+      "module": "专业选修",
+      "course_type": "选修",
+      "prerequisites": [
+        "AI105",
+        "AI102"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "优化算法"
+      ],
+      "description": "DSBD9503。专业选修模块1。"
+    },
+    {
+      "course_id": "AI207",
+      "name": "操作系统原理",
+      "credits": 3.5,
+      "recommended_semester": 5,
       "module": "专业核心",
       "course_type": "必修",
       "prerequisites": [
-        "AI201",
-        "AI204"
+        "AI204",
+        "AI103"
       ],
       "is_core": true,
       "skills_gained": [
-        "Linux并发",
-        "内存调度"
+        "进程调度",
+        "内存管理"
       ],
       "description": ""
     },
     {
       "course_id": "AI208",
-      "name": "专家系统与知识表示",
-      "credits": 3.0,
-      "recommended_semester": 4,
+      "name": "知识表示与知识图谱",
+      "credits": 2.0,
+      "recommended_semester": 5,
       "module": "专业选修",
-      "course_type": "限选",
+      "course_type": "选修",
       "prerequisites": [
         "AI106",
         "AI201"
@@ -508,260 +782,225 @@
       "is_core": false,
       "skills_gained": [
         "知识图谱",
-        "符号推理"
+        "知识表示"
       ],
-      "description": ""
+      "description": "ARIN3003。专业选修模块2。"
     },
     {
-      "course_id": "AI209",
-      "name": "算法设计与分析",
-      "credits": 3.0,
-      "recommended_semester": 4,
-      "module": "专业核心",
-      "course_type": "必修",
-      "prerequisites": [
-        "AI201"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "动态规划",
-        "贪心回溯"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AI301",
-      "name": "神经网络原理与深度学习",
-      "credits": 4.0,
+      "course_id": "AI308",
+      "name": "计算机网络",
+      "credits": 2.5,
       "recommended_semester": 5,
       "module": "专业核心",
       "course_type": "必修",
       "prerequisites": [
-        "AI203",
-        "AI206"
+        "AI201",
+        "AI103"
       ],
       "is_core": true,
       "skills_gained": [
-        "PyTorch",
-        "CNN/Transformer"
+        "TCP/IP",
+        "网络编程"
       ],
-      "description": ""
+      "description": "ARIN3004"
     },
     {
-      "course_id": "AI302",
-      "name": "机器视觉与模式识别",
-      "credits": 4.0,
+      "course_id": "AIG125",
+      "name": "形势与政策（五）",
+      "credits": 0.25,
       "recommended_semester": 5,
-      "module": "专业核心",
+      "module": "思政教育",
       "course_type": "必修",
-      "prerequisites": [
-        "AI206"
-      ],
-      "is_core": true,
+      "prerequisites": [],
+      "is_core": false,
       "skills_gained": [
-        "OpenCV",
-        "检测分割",
-        "视觉表征"
+        "时事分析"
       ],
-      "description": ""
+      "description": "00021066"
+    },
+    {
+      "course_id": "AIG17",
+      "name": "健康标准测试（一）",
+      "credits": 0.0,
+      "recommended_semester": 5,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061011"
     },
     {
       "course_id": "AI303",
       "name": "自然语言处理",
-      "credits": 3.0,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "course_type": "必修",
-      "prerequisites": [
-        "AI206"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "文本建模",
-        "HuggingFace"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AI304",
-      "name": "数据库系统原理",
-      "credits": 3.0,
-      "recommended_semester": 5,
+      "credits": 2.5,
+      "recommended_semester": 6,
       "module": "专业选修",
-      "course_type": "任选",
+      "course_type": "选修",
       "prerequisites": [
+        "AI206",
         "AI201"
       ],
       "is_core": false,
       "skills_gained": [
-        "SQL",
-        "向量数据库衔接"
+        "自然语言处理"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "AI305",
-      "name": "专业劳动教育实践",
-      "credits": 1.0,
-      "recommended_semester": 5,
-      "module": "实践教学",
-      "course_type": "必修",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "AI安全伦理",
-        "工程实践"
-      ],
-      "description": ""
+      "description": "ARIN3007。专业选修模块2。"
     },
     {
       "course_id": "AI306",
       "name": "强化学习",
-      "credits": 3.0,
-      "recommended_semester": 6,
-      "module": "专业核心",
-      "course_type": "必修",
-      "prerequisites": [
-        "AI205",
-        "AI301"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "MDP建模",
-        "PPO/RLHF"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "AI307",
-      "name": "大模型、多模态与智能体技术",
-      "credits": 4.0,
+      "credits": 2.0,
       "recommended_semester": 6,
       "module": "专业选修",
-      "course_type": "限选",
+      "course_type": "选修",
       "prerequisites": [
-        "AI301",
-        "AI303"
+        "AI206",
+        "AI202"
       ],
       "is_core": false,
       "skills_gained": [
-        "LoRA微调",
-        "RAG/Agent"
+        "强化学习"
       ],
-      "description": ""
+      "description": "ARIN3008。专业选修模块1。"
+    },
+    {
+      "course_id": "AI309",
+      "name": "工程经济与伦理",
+      "credits": 1.0,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "工程伦理"
+      ],
+      "description": "ARIN2016"
     },
     {
       "course_id": "AI310",
-      "name": "“启明·启航”人工智能综合实训",
-      "credits": 5.0,
+      "name": "综合智能项目实践",
+      "credits": 2.0,
       "recommended_semester": 6,
-      "module": "实践教学",
-      "course_type": "实践",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
-        "AI301",
-        "AI302"
+        "AI206",
+        "AI209"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "企业真题研发",
-        "双导师交付"
+        "模型实现",
+        "项目协作"
       ],
       "description": ""
     },
     {
-      "course_id": "AI401",
-      "name": "创新创业实践（科研/竞赛/专利）",
-      "credits": 3.0,
-      "recommended_semester": 7,
-      "module": "实践教学",
-      "course_type": "实践",
-      "prerequisites": [
-        "AI206"
-      ],
-      "is_core": true,
+      "course_id": "AIG126",
+      "name": "形势与政策（六）",
+      "credits": 0.25,
+      "recommended_semester": 6,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
       "skills_gained": [
-        "高水平竞赛",
-        "开源转化"
+        "时事分析"
       ],
-      "description": ""
+      "description": "00021067"
+    },
+    {
+      "course_id": "AIG13",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "AIG10"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021059"
     },
     {
       "course_id": "AI402",
-      "name": "企业工程生产实习",
-      "credits": 7.0,
+      "name": "毕业实习",
+      "credits": 4.0,
       "recommended_semester": 7,
-      "module": "实践教学",
-      "course_type": "实践",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
         "AI310"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "长三角AI产教实习",
-        "工程规范"
+        "专业实践",
+        "团队协作"
       ],
-      "description": ""
+      "description": "8周。"
+    },
+    {
+      "course_id": "AIG18",
+      "name": "健康标准测试（二）",
+      "credits": 0.0,
+      "recommended_semester": 7,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061012"
     },
     {
       "course_id": "AI403",
-      "name": "毕业设计（论文）",
+      "name": "毕业论文（设计）",
       "credits": 10.0,
       "recommended_semester": 8,
-      "module": "实践教学",
-      "course_type": "实践",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
-        "AI310",
-        "AI402"
+        "AI310"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
         "独立研究",
-        "实验复现与答辩"
+        "论文写作",
+        "答辩"
       ],
-      "description": ""
+      "description": "ARIN2021。14周。进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。"
     }
   ],
   "transfer_rules": {
-    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
-    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
-    "out_quota_rule": "各专业原则上不设转出人数比例上限",
-    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
-    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
-    "source_url": "https://jwc.suda.edu.cn",
-    "assessment_method": "一般包含高等数学/程序设计或计算机综合笔试及综合面试（具体科目与名额以当年未来科学与工程学院公布的转专业细则为准）",
-    "common_credit_substitutions": [
-      "高等数学（上/下）⇄ 数学分析（需评估学分与难度差）",
-      "大学物理（上/下）⇄ 理工科同类物理课程",
-      "程序设计基础（C/C++）⇄ 高级语言程序设计",
-      "通识必修（思政、大学英语、体育）一般可直接互认"
-    ],
-    "competition_or_portfolio_bonus": "如有ACM/ICPC、数学建模、机器人或人工智能竞赛省奖及以上经历，在面试环节具备明显优势"
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法（2022年修订）》",
+    "out_quota_rule": "每个专业（招生专业类）允许申请转出人数原则上不设比例。",
+    "source_url": "https://sc.suda.edu.cn/_upload/article/files/72/33/b7ded4c14e2d953d74c183ed201f/d553db18-54cb-4664-8823-5ecf93a5639d.pdf",
+    "assessment_method": "以接收学院当年公布的转专业考核办法为准。",
+    "risk_notice": "转入条件、考核方式和课程认定以当年学院通知为准。"
   },
-  "source_url": "https://future.suda.edu.cn",
-  "collected_at": "2026-12-26",
-  "confidence_status": "待核实",
+  "source_url": "https://future.suda.edu.cn/_upload/article/files/e9/ce/d90d1de1443f949c2de91a6d27d4/b82966e1-9a1a-4a88-a6cf-07876a17e09f.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "已核实",
   "major_core_skills": [
-    "高等数学与线性代数",
-    "离散数学",
-    "概率论与随机过程",
-    "Python与C/C++编程",
+    "Python",
+    "C/C++",
     "数据结构与算法",
-    "操作系统",
-    "最优化方法",
+    "概率统计",
     "机器学习",
-    "神经网络原理与深度学习",
-    "计算机视觉",
+    "人工智能硬件",
+    "操作系统",
+    "计算机网络",
+    "知识图谱",
     "自然语言处理",
-    "强化学习",
-    "大语言模型与智能体",
-    "具身智能与ROS2",
-    "MLOps与算力优化",
-    "产教项目制研发"
+    "强化学习"
   ],
   "curriculum_highlights": [
-    "核验自zsb.suda.edu.cn官方主干课：含高数、离散、概率统计、随机过程、Python、数据结构、OS、算法、机器学习、神经网络原理、机器视觉、专家系统。",
-    "未来学院推行“AI+X”专业教育与“X+AI”通识教育双轨模式。",
-    "“启明·启航”项目制育人联合百度、华为、地平线、思必驰等头部企业双导师指导。",
-    "本表已修复旧版ai_2025.json缺失随机过程与26.5学分通识课的问题。"
-  ]
+    "专业选修22.5学分，模块1、模块2中至少一个模块须修满12学分。",
+    "随机过程、优化方法、强化学习属模块1。自然语言处理、知识表示与知识图谱属模块2。",
+    "毕业实习4学分，毕业论文（设计）10学分。"
+  ],
+  "has_detailed_dag": true
 }

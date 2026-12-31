@@ -104,7 +104,7 @@ workspace.useRemote = key => ({
   data: key === "majors-catalog" ? snapshot.majors_catalog : undefined,
 });
 
-// 1. Detailed graph, pending source (cs_2025, 4-year)
+// 1. A verified PDF and an unverified detailed graph must render different badges.
 const csGuide = await getMajorGuide("cs_2025", 1);
 let profile = { major: "cs_2025", grade: 1, goals: [], competition: false };
 let guideMode = false;
@@ -125,9 +125,14 @@ const draw = renderer(DynamicGuideBar, props);
 const tree = draw();
 const text = textOf(tree);
 assert.match(text, /1 秒学籍定位/);
-assert.match(text, /含先修图谱 · 来源待核实/);
-assert.doesNotMatch(text, /培养方案已核验/);
-assert.match(textOf(renderer(DynamicGuideBar, { ...props, initialGuide:{ ...csGuide, plan_verified:true } })()), /培养方案已核验/);
+assert.match(text, /培养方案已核验/);
+assert.doesNotMatch(text, /来源待核实/);
+const pendingGuide = await getMajorGuide("math_2025", 1);
+const pendingText = textOf(renderer(DynamicGuideBar, {
+  ...props, profile: { ...profile, major: "math_2025" }, initialGuide: pendingGuide,
+})());
+assert.match(pendingText, /含先修图谱 · 来源待核实/);
+assert.doesNotMatch(pendingText, /培养方案已核验/);
 assert.match(text, /本专业起手问题/);
 assert.match(text, /学校正式专业方向与培养方案课程/);
 assert.match(text, /研究兴趣与校内课题组/);
@@ -397,7 +402,8 @@ const creditNode = find(creditParent(), n => n.type?.name === "CreditChecklistAr
 const creditRender = renderer(creditNode.type, creditNode.props);
 let ccTree = creditRender();
 assert.match(textOf(ccTree), /仅凭年级与专业无法确认修读完成/);
-assert.match(textOf(ccTree), /含先修图谱 · 来源待核实/);
+assert.match(textOf(ccTree), /培养方案已核验/);
+assert.doesNotMatch(textOf(ccTree), /来源待核实/);
 const checkboxes = allNodes(ccTree, n => n.type === "input" && n.props.type === "checkbox");
 assert.ok(checkboxes.length >= 2);
 checkboxes[0].props.onChange();
@@ -1214,7 +1220,7 @@ const comp = {comp_id:"a",registration_window:"2026-12-12 至 2027-02-01"};
 const now = new Date("2026-12-30T00:00Z");
 const clash = (rows,events,grade="大二") => workloadClash(plan,3,rows,events,now,grade);
 const hit = clash([comp,comp],[red,red]);
-assert.deepEqual([hit.core,hit.competitions,hit.redlines,hit.month,hit.year],[3,1,1,1,2027]);
+assert.deepEqual([hit.core,hit.competitions,hit.redlines,hit.month,hit.year],[6,1,1,1,2027]);
 assert.match(hit.message,/下月负荷提示/);
 const calendar = snapshot.policies.campus_calendar.events;
 const january = snapshot.competitions.find(c=>c.frequency==="每年一届" && c.timeline_months.reg.includes(1));

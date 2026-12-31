@@ -5,51 +5,59 @@
   "college_url": "https://jdxy.suda.edu.cn",
   "degree": "工学学士",
   "duration_years": 4,
-  "total_credits_required": 162,
-  "credits_note": "苏州大学机电工程学院培养强调“厚基础、强实践、智能机电交叉”，涵盖图学、力学、机械设计制造与自动控制；具体2025执行学分以机电工程学院官网（jdxy.suda.edu.cn）及教务系统为准。",
+  "total_credits_required": 159,
+  "credits_note": "2025级共159学分。专业核心31学分，综合实践18学分，含生产实习1.5学分。先修连线为学习建议，选修课及未列课程按个人执行方案核算。",
   "curriculum_requirements": {
-    "total_credits_required": 162.0,
+    "total_credits_required": 159,
     "general_elective_credits_min": 10.0,
-    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "general_elective_note": "通识选修与新生研讨合计10学分。自2026级起，《人工智能基础》必修2学分计入这10学分。",
     "culture_and_arts_credits_min": 2.0,
-    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
-    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
-    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节），与金工实习/智能制造实践高度融合。",
-    "innovation_practice_credits_min": 2.0,
-    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
-    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期共6-8学分）；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
-    "graduation_thesis_credits": 10.0,
+    "culture_and_arts_note": "通识选修中文学与艺术≥2学分。",
+    "freshman_seminar_requirement": "新生研讨课程≤4学分，最低开班人数10人。",
+    "labor_education_requirement": "专业劳动教育实践1学分，32学时及4周实践，第1学期开设，全学程教学。",
+    "english_and_pe_requirement": "第1至4学期大学英语共8学分，公共体育共4学分。第5、7学期健康标准测试各0学分。",
+    "graduation_thesis_credits": 8.0,
+    "graduation_thesis_requirement": "进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。",
     "elective_selection_tips": [
-      "机械核心主线：工程图学 -> 理论力学/材料力学 -> 机械原理/机械设计 -> 制造技术基础 -> 控制工程与PLC/单片机",
-      "通识选修10学分须在第5学期前修满“文学与艺术/美育”>=2学分",
-      "机械创新设计大赛、RoboMaster机甲大师、智能车及“互联网+”是苏大机电学子高含金量竞赛出口"
+      "专业选修10学分。模块1（机器人设计）和模块2（现代设计与制造）须任选一个修完全部4门，共8学分。",
+      "剩余2学分可从其他模块任选。第7学期修工程测试技术和机械制造技术生产实习。"
     ]
   },
   "modules": [
     {
       "module_id": "general",
-      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含文学与艺术>=2学分）",
-      "required_credits": 40
+      "name": "通识选修与新生研讨",
+      "required_credits": 10
     },
     {
-      "module_id": "basic",
-      "name": "学科基础课程（高数、线代、大物上下、概率、图学、C语言、电工电子）",
-      "required_credits": 40
-    },
-    {
-      "module_id": "core",
-      "name": "专业核心课程（理论力学、材料力学、机械原理、机械设计、工程材料、制造技术、控制工程）",
-      "required_credits": 38
-    },
-    {
-      "module_id": "elective",
-      "name": "专业选修课程（液压气动、PLC、单片机、机器人、CAD/CAE/CAM、智能制造）",
+      "module_id": "politics",
+      "name": "思政教育",
       "required_credits": 18
     },
     {
-      "module_id": "practice",
-      "name": "实践教学与双创（金工实习、机械设计课设、劳育、双创、生产实习、毕设）",
+      "module_id": "special",
+      "name": "专项基础",
       "required_credits": 26
+    },
+    {
+      "module_id": "basic",
+      "name": "学科基础",
+      "required_credits": 46
+    },
+    {
+      "module_id": "core",
+      "name": "专业核心",
+      "required_credits": 31
+    },
+    {
+      "module_id": "practice",
+      "name": "综合实践",
+      "required_credits": 18
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修",
+      "required_credits": 10
     }
   ],
   "courses": [
@@ -59,13 +67,14 @@
       "credits": 5.0,
       "recommended_semester": 1,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "微积分基础",
-        "工程建模"
+        "微积分",
+        "极限"
       ],
-      "description": ""
+      "description": "沿用原图谱的修读建议，具体开课信息请核对执行方案。"
     },
     {
       "course_id": "ME102",
@@ -73,83 +82,170 @@
       "credits": 3.0,
       "recommended_semester": 1,
       "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "矩阵运算",
-        "有限元数学基础"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME103",
-      "name": "画法几何与工程制图（一）",
-      "credits": 3.5,
-      "recommended_semester": 1,
-      "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "三视图",
-        "AutoCAD",
-        "空间想象"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME104",
-      "name": "机械工程导论",
-      "credits": 1.5,
-      "recommended_semester": 1,
-      "module": "专业核心",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "装备制造全景",
-        "工程伦理"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME105",
-      "name": "大学英语（分层必修代表）",
-      "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "工程英语阅读"
+        "矩阵运算",
+        "线性变换"
       ],
-      "description": ""
+      "description": "沿用原图谱的修读建议，具体开课信息请核对执行方案。"
+    },
+    {
+      "course_id": "ME103",
+      "name": "机械制图（一）",
+      "credits": 2.5,
+      "recommended_semester": 1,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "机械制图"
+      ],
+      "description": "MCEN1017"
+    },
+    {
+      "course_id": "ME1051",
+      "name": "大学英语（一）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
     },
     {
       "course_id": "ME106",
       "name": "思想道德与法治",
       "credits": 3.0,
       "recommended_semester": 1,
-      "module": "通识教育",
+      "module": "思政教育",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "法治素养",
-        "工匠精神"
+        "法治意识"
       ],
       "description": ""
     },
     {
-      "course_id": "ME107",
-      "name": "新生研讨课（智能制造与机器人）",
-      "credits": 2.0,
+      "course_id": "ME305",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
       "recommended_semester": 1,
-      "module": "通识教育",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "创新研讨",
-        "导师对接"
+        "劳动实践"
       ],
-      "description": "计入10学分通选框架，不可缓考。"
+      "description": "MCEN1013。全学程教学，32学时及4周实践。"
+    },
+    {
+      "course_id": "MEG02",
+      "name": "军事技能",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "军事技能"
+      ],
+      "description": "00351003。入学后前两周。"
+    },
+    {
+      "course_id": "MEG091",
+      "name": "公共体育（一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061001"
+    },
+    {
+      "course_id": "MEG121",
+      "name": "形势与政策（一）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021062"
+    },
+    {
+      "course_id": "MEG14",
+      "name": "“四史”课程（四选一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "限选",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史素养"
+      ],
+      "description": "00021053–00021056。中共党史、新中国史、改革开放史、社会主义发展史四选一。"
+    },
+    {
+      "course_id": "MEG20",
+      "name": "国家安全教育",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国家安全意识"
+      ],
+      "description": "00021068"
+    },
+    {
+      "course_id": "MEG21",
+      "name": "职业生涯规划指导（上）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361005"
+    },
+    {
+      "course_id": "ME1052",
+      "name": "大学英语（二）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME1051"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
     },
     {
       "course_id": "ME108",
@@ -157,75 +253,147 @@
       "credits": 5.0,
       "recommended_semester": 2,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
         "ME101"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
         "多元微积分",
-        "微分方程"
+        "级数"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "ME109",
-      "name": "大学物理（上）",
-      "credits": 3.5,
-      "recommended_semester": 2,
-      "module": "学科基础",
-      "prerequisites": [
-        "ME101"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "刚体力学",
-        "热力学基础"
-      ],
-      "description": ""
+      "description": "沿用原图谱的修读建议，具体开课信息请核对执行方案。"
     },
     {
       "course_id": "ME110",
-      "name": "工程制图与三维建模（SolidWorks）",
-      "credits": 3.0,
+      "name": "机械制图（二）",
+      "credits": 2.0,
       "recommended_semester": 2,
-      "module": "学科基础",
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "ME103"
       ],
       "is_core": true,
       "skills_gained": [
-        "SolidWorks/CATIA",
-        "公差配合"
+        "工程图样"
       ],
-      "description": ""
+      "description": "MEAU3002"
     },
     {
       "course_id": "ME111",
-      "name": "程序设计基础（C/Python）",
-      "credits": 3.0,
+      "name": "程序设计及应用（C语言）",
+      "credits": 4.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "C语言",
+        "程序设计"
+      ],
+      "description": "00272005"
+    },
+    {
+      "course_id": "ME113",
+      "name": "化学应用基础",
+      "credits": 1.0,
       "recommended_semester": 2,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "控制编程",
-        "数据处理"
+        "化学基础"
+      ],
+      "description": "MCEN1010"
+    },
+    {
+      "course_id": "MEG05",
+      "name": "中国近现代史纲要",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史分析"
       ],
       "description": ""
     },
     {
-      "course_id": "ME112",
-      "name": "通识选修·文学与艺术（美育限定）",
+      "course_id": "MEG06",
+      "name": "大学生心理健康教育",
       "credits": 2.0,
       "recommended_semester": 2,
-      "module": "通识教育",
+      "module": "专项基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "工业美学认知",
-        "人文鉴赏"
+        "心理调适"
       ],
-      "description": "毕业硬性要求>=2学分。"
+      "description": "00320001"
+    },
+    {
+      "course_id": "MEG092",
+      "name": "公共体育（二）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061002"
+    },
+    {
+      "course_id": "MEG122",
+      "name": "形势与政策（二）",
+      "credits": 0.5,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021063"
+    },
+    {
+      "course_id": "MEG15",
+      "name": "思想政治理论课实践（上）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021060。暑期2周。"
+    },
+    {
+      "course_id": "ME1053",
+      "name": "大学英语（三）",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME1052"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
     },
     {
       "course_id": "ME201",
@@ -233,109 +401,163 @@
       "credits": 4.0,
       "recommended_semester": 3,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "ME108",
-        "ME109"
+        "ME108"
       ],
       "is_core": true,
       "skills_gained": [
-        "静力平衡",
-        "运动学与动力学"
+        "力学分析"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "ME202",
-      "name": "大学物理（下）",
-      "credits": 3.5,
-      "recommended_semester": 3,
-      "module": "学科基础",
-      "prerequisites": [
-        "ME109"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "电磁学",
-        "光学基础"
-      ],
-      "description": ""
+      "description": "MEAU3031"
     },
     {
       "course_id": "ME203",
-      "name": "电工电子技术（上）",
-      "credits": 3.5,
+      "name": "电工与电子技术（一）",
+      "credits": 2.5,
       "recommended_semester": 3,
       "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
         "ME108"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "电路分析",
-        "电机与拖动基础"
+        "电路分析"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "ME204",
-      "name": "工程材料及成形技术",
-      "credits": 3.0,
-      "recommended_semester": 3,
-      "module": "专业核心",
-      "prerequisites": [
-        "ME109"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "金属材料热处理",
-        "铸锻焊"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME205",
-      "name": "概率论与数理统计",
-      "credits": 3.0,
-      "recommended_semester": 3,
-      "module": "学科基础",
-      "prerequisites": [
-        "ME108"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "可靠性统计",
-        "质量控制"
-      ],
-      "description": ""
+      "description": "MEAU3062"
     },
     {
       "course_id": "ME206",
-      "name": "金工实习（制造工艺基础实训）",
-      "credits": 3.0,
+      "name": "工程训练（一）",
+      "credits": 1.0,
       "recommended_semester": 3,
-      "module": "实践教学",
+      "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
         "ME110"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "车铣刨磨",
-        "CNC/3D打印",
-        "安全规范"
+        "工程训练"
       ],
-      "description": ""
+      "description": "MEAU3058"
     },
     {
-      "course_id": "ME207",
-      "name": "习近平新时代中国特色社会主义思想概论",
-      "credits": 3.0,
+      "course_id": "ME213",
+      "name": "工程经济与管理基础",
+      "credits": 2.0,
       "recommended_semester": 3,
-      "module": "通识教育",
+      "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "理论素养",
-        "制造强国认知"
+        "工程管理"
+      ],
+      "description": "ELEA3044"
+    },
+    {
+      "course_id": "MEG08",
+      "name": "马克思主义基本原理",
+      "credits": 3.0,
+      "recommended_semester": 3,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021033"
+    },
+    {
+      "course_id": "MEG093",
+      "name": "公共体育（三）",
+      "credits": 1.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061007"
+    },
+    {
+      "course_id": "MEG123",
+      "name": "形势与政策（三）",
+      "credits": 0.25,
+      "recommended_semester": 3,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021064"
+    },
+    {
+      "course_id": "MEG19",
+      "name": "军事理论",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国防知识"
+      ],
+      "description": "00351001"
+    },
+    {
+      "course_id": "ME1054",
+      "name": "大学英语（四）",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME1053"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "ME204",
+      "name": "工程材料",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME113"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "材料性能"
+      ],
+      "description": "MEAU2012"
+    },
+    {
+      "course_id": "ME204P",
+      "name": "工程材料综合实验",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME204"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "材料测试"
       ],
       "description": ""
     },
@@ -345,314 +567,502 @@
       "credits": 4.0,
       "recommended_semester": 4,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "ME201"
       ],
       "is_core": true,
       "skills_gained": [
-        "拉压弯扭",
-        "应力应变与强度校核"
+        "强度分析"
       ],
-      "description": ""
+      "description": "MEAU3032"
     },
     {
       "course_id": "ME209",
       "name": "机械原理",
-      "credits": 4.0,
+      "credits": 3.0,
       "recommended_semester": 4,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "ME110",
-        "ME201"
+        "ME201",
+        "ME110"
       ],
       "is_core": true,
       "skills_gained": [
-        "连杆/凸轮/齿轮机构",
-        "运动仿真"
+        "机构分析"
       ],
-      "description": ""
+      "description": "MEAU3005"
+    },
+    {
+      "course_id": "ME211",
+      "name": "电工与电子技术（二）",
+      "credits": 2.5,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME203"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "电子技术"
+      ],
+      "description": "MEAU3063"
+    },
+    {
+      "course_id": "ME214",
+      "name": "工程训练（二）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME206"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "工程训练"
+      ],
+      "description": "MEAU3059"
+    },
+    {
+      "course_id": "ME215",
+      "name": "流体力学",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME201"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "流体力学"
+      ],
+      "description": "MEAU3064"
+    },
+    {
+      "course_id": "MEG094",
+      "name": "公共体育（四）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061008"
+    },
+    {
+      "course_id": "MEG10",
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "MEG08"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021058"
+    },
+    {
+      "course_id": "MEG124",
+      "name": "形势与政策（四）",
+      "credits": 0.25,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021065"
+    },
+    {
+      "course_id": "MEG16",
+      "name": "思想政治理论课实践（下）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "MEG15"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021061。暑期2周。"
+    },
+    {
+      "course_id": "MEG22",
+      "name": "职业生涯规划指导（下）",
+      "credits": 0.5,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "MEG21"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361006"
     },
     {
       "course_id": "ME210",
-      "name": "互换性与测量技术",
-      "credits": 2.5,
-      "recommended_semester": 4,
+      "name": "互换性与技术测量",
+      "credits": 2.0,
+      "recommended_semester": 5,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "ME110"
       ],
       "is_core": true,
       "skills_gained": [
-        "GD&T公差",
-        "精密检测"
+        "公差配合",
+        "技术测量"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "ME211",
-      "name": "电工电子技术（下）",
-      "credits": 3.0,
-      "recommended_semester": 4,
-      "module": "学科基础",
-      "prerequisites": [
-        "ME203"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "模数电路",
-        "传感器调理"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME212",
-      "name": "通识选修·跨学科拓展（补足10学分）",
-      "credits": 4.0,
-      "recommended_semester": 4,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "历史哲学",
-        "管理与法务"
-      ],
-      "description": "与新生研讨(2)+文学艺术(2)凑满10学分通选。"
+      "description": "MEAU3007"
     },
     {
       "course_id": "ME301",
       "name": "机械设计",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME209",
+        "ME208"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "机械设计"
+      ],
+      "description": "MEAU3006"
+    },
+    {
+      "course_id": "ME302",
+      "name": "机械制造技术",
       "credits": 4.0,
       "recommended_semester": 5,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "ME204",
-        "ME208",
+        "ME214"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "制造工艺"
+      ],
+      "description": "MCEN1005"
+    },
+    {
+      "course_id": "ME303",
+      "name": "控制工程基础",
+      "credits": 2.5,
+      "recommended_semester": 5,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME211",
+        "ME201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "控制工程"
+      ],
+      "description": "MEEN3001"
+    },
+    {
+      "course_id": "ME306",
+      "name": "机械设计课程设计",
+      "credits": 3.0,
+      "recommended_semester": 5,
+      "module": "综合实践",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME301"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "机械设计",
+        "工程制图"
+      ],
+      "description": "MEAU2014"
+    },
+    {
+      "course_id": "ME311",
+      "name": "热工基础",
+      "credits": 2.0,
+      "recommended_semester": 5,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME215"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "热工基础"
+      ],
+      "description": "MCEN1011"
+    },
+    {
+      "course_id": "ME314",
+      "name": "机械基础实验",
+      "credits": 1.5,
+      "recommended_semester": 5,
+      "module": "综合实践",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME209",
+        "ME208"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "机械实验"
+      ],
+      "description": "MEAU1016"
+    },
+    {
+      "course_id": "MEG125",
+      "name": "形势与政策（五）",
+      "credits": 0.25,
+      "recommended_semester": 5,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021066"
+    },
+    {
+      "course_id": "MEG17",
+      "name": "健康标准测试（一）",
+      "credits": 0.0,
+      "recommended_semester": 5,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061011"
+    },
+    {
+      "course_id": "ME207",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "MEG10"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021059"
+    },
+    {
+      "course_id": "ME304",
+      "name": "液压与气动原理",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "ME215",
         "ME209"
       ],
       "is_core": true,
       "skills_gained": [
-        "轴/轴承/齿轮/螺栓设计",
-        "疲劳强度"
+        "液压传动"
       ],
-      "description": ""
+      "description": "MCEN1012"
     },
     {
-      "course_id": "ME302",
-      "name": "机械制造技术基础",
-      "credits": 3.5,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "ME204",
-        "ME206",
-        "ME210"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "切削原理",
-        "工艺规程",
-        "夹具设计"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME303",
-      "name": "机械工程控制基础（自控原理）",
-      "credits": 3.5,
-      "recommended_semester": 5,
-      "module": "专业核心",
-      "prerequisites": [
-        "ME108",
-        "ME203"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "传递函数",
-        "PID",
-        "频域稳定性"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME304",
-      "name": "流体力学与液压气动技术",
-      "credits": 3.0,
-      "recommended_semester": 5,
-      "module": "专业选修",
-      "prerequisites": [
-        "ME201"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "液压回路",
-        "执行元件选型"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME305",
-      "name": "专业劳动教育实践",
-      "credits": 1.0,
-      "recommended_semester": 5,
-      "module": "实践教学",
-      "prerequisites": [
-        "ME206"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "工程劳育",
-        "制造安全"
-      ],
-      "description": "苏大必修：32课堂学时 + 4周专业实践。"
-    },
-    {
-      "course_id": "ME306",
-      "name": "机械设计综合课程设计",
-      "credits": 3.0,
+      "course_id": "ME312",
+      "name": "计算方法及应用",
+      "credits": 2.0,
       "recommended_semester": 6,
-      "module": "实践教学",
-      "prerequisites": [
-        "ME301"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "减速器全套设计",
-        "装配图与说明书"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "ME307",
-      "name": "微机原理与单片机应用",
-      "credits": 3.0,
-      "recommended_semester": 6,
-      "module": "专业选修",
+      "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
         "ME111",
-        "ME211"
+        "ME102"
       ],
       "is_core": false,
       "skills_gained": [
-        "STM32",
-        "机电控制"
+        "数值分析"
       ],
-      "description": ""
+      "description": "MCEN1016"
     },
     {
-      "course_id": "ME308",
-      "name": "电气控制与PLC技术",
-      "credits": 3.0,
+      "course_id": "ME313",
+      "name": "科研训练",
+      "credits": 1.0,
       "recommended_semester": 6,
-      "module": "专业选修",
+      "module": "学科基础",
+      "course_type": "必修",
       "prerequisites": [
-        "ME203"
+        "ME204"
       ],
       "is_core": false,
       "skills_gained": [
-        "梯形图",
-        "工业自动化产线"
+        "科研方法"
       ],
-      "description": ""
+      "description": "MEAU3035"
     },
     {
-      "course_id": "ME309",
-      "name": "有限元分析与CAE仿真（ANSYS）",
-      "credits": 2.5,
+      "course_id": "ME315",
+      "name": "机械制造技术课程设计",
+      "credits": 2.0,
       "recommended_semester": 6,
-      "module": "专业选修",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
-        "ME208",
-        "ME301"
+        "ME302",
+        "ME210"
       ],
       "is_core": false,
       "skills_gained": [
-        "结构静力/模态仿真",
-        "拓扑优化"
+        "工艺设计"
       ],
-      "description": ""
+      "description": "MEAU2022"
     },
     {
-      "course_id": "ME310",
-      "name": "工业机器人与智能制造系统",
-      "credits": 3.0,
+      "course_id": "ME316",
+      "name": "机械工程专业综合实验",
+      "credits": 1.0,
       "recommended_semester": 6,
-      "module": "专业选修",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
-        "ME209",
+        "ME314",
         "ME303"
       ],
       "is_core": false,
       "skills_gained": [
-        "运动学正逆解",
-        "数字孪生入门"
+        "综合实验"
       ],
-      "description": ""
+      "description": "MEAU1024"
     },
     {
-      "course_id": "ME401",
-      "name": "创新创业实践（双创学分）",
+      "course_id": "MEG126",
+      "name": "形势与政策（六）",
+      "credits": 0.25,
+      "recommended_semester": 6,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021067"
+    },
+    {
+      "course_id": "ME401T",
+      "name": "工程测试技术",
       "credits": 2.0,
       "recommended_semester": 7,
-      "module": "实践教学",
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "ME306"
+        "ME210",
+        "ME303"
       ],
       "is_core": true,
       "skills_gained": [
-        "机创/RM/专利转化"
+        "工程测试"
       ],
-      "description": ""
+      "description": "MCEN1009"
     },
     {
       "course_id": "ME402",
-      "name": "专业生产实习",
-      "credits": 4.0,
+      "name": "机械制造技术生产实习",
+      "credits": 1.5,
       "recommended_semester": 7,
-      "module": "实践教学",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
-        "ME302",
-        "ME306"
+        "ME315"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "工厂工艺与设备运维"
+        "生产实习"
       ],
-      "description": ""
+      "description": "MCEN1018"
+    },
+    {
+      "course_id": "MEG18",
+      "name": "健康标准测试（二）",
+      "credits": 0.0,
+      "recommended_semester": 7,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061012"
     },
     {
       "course_id": "ME403",
-      "name": "毕业设计（论文）",
-      "credits": 10.0,
+      "name": "毕业论文（设计）",
+      "credits": 8.0,
       "recommended_semester": 8,
-      "module": "实践教学",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
-        "ME301",
-        "ME303",
-        "ME306"
+        "ME315",
+        "ME316"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "装备研制/仿真验证",
-        "工程答辩"
+        "独立研究",
+        "论文写作",
+        "答辩"
       ],
-      "description": ""
+      "description": "MCEN1019。14周。进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。"
     }
   ],
   "transfer_rules": {
-    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
-    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
-    "out_quota_rule": "各专业原则上不设转出人数比例上限",
-    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
-    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
-    "source_url": "https://jwc.suda.edu.cn",
-    "assessment_method": "机电工程学院一般考察高等数学、工程制图/物理基础与综合面试（具体以当年细则为准）",
-    "common_credit_substitutions": [
-      "高等数学（上/下）、大学物理 ⇄ 理工科同类课程",
-      "通识必修直接置换"
-    ],
-    "competition_or_portfolio_bonus": "全国大学生机械创新设计大赛、RoboMaster、智能汽车竞赛经历极具优势"
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法（2022年修订）》",
+    "out_quota_rule": "每个专业（招生专业类）允许申请转出人数原则上不设比例。",
+    "source_url": "https://sc.suda.edu.cn/_upload/article/files/72/33/b7ded4c14e2d953d74c183ed201f/d553db18-54cb-4664-8823-5ecf93a5639d.pdf",
+    "assessment_method": "以接收学院当年公布的转专业考核办法为准。",
+    "risk_notice": "转入条件、考核方式和课程认定以当年学院通知为准。"
   },
-  "source_url": "https://jdxy.suda.edu.cn",
-  "collected_at": "2026-12-19",
-  "confidence_status": "待核实"
+  "source_url": "https://jdxy.suda.edu.cn/_upload/article/files/3e/ce/83a970de47bca19a65ebec38ad8f/000b1107-ff8f-43d4-9fa3-c469f87c7de6.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "已核实",
+  "has_detailed_dag": true,
+  "major_core_skills": [
+    "机械制图",
+    "理论力学",
+    "机械原理",
+    "机械设计",
+    "机械制造技术",
+    "控制工程",
+    "工程测试技术"
+  ],
+  "curriculum_highlights": [
+    "专业选修10学分。模块1（机器人设计）和模块2（现代设计与制造）须任选一个修完全部4门，共8学分。",
+    "剩余2学分可从其他模块任选。第7学期修工程测试技术和机械制造技术生产实习。"
+  ]
 }

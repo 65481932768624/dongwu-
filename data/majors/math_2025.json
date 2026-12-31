@@ -6,7 +6,7 @@
   "degree": "理学学士",
   "duration_years": 4,
   "total_credits_required": 150,
-  "credits_note": "苏州大学数学科学学院基础数学与计算应用实力突出；本次升级补齐大学物理、拓扑/微分几何拆分、通识10学分（含文学与艺术>=2）、新生研讨、劳动教育与双创节点，具体以教务系统执行方案为准。",
+  "credits_note": "2025级数学科学学院PDF返回HTTP 403，待核实。公开2022级基地、师范均为160学分。旧表150学分和课程仅供参考，不能据此审核毕业。",
   "curriculum_requirements": {
     "total_credits_required": 150.0,
     "general_elective_credits_min": 10.0,
@@ -583,7 +583,10 @@
       "高等数学（上/下）通常无法完全等效替代数学分析（一/二/三），转入学生多需补修数分/高代核心课"
     ]
   },
-  "source_url": "https://math.suda.edu.cn",
-  "collected_at": "2026-12-19",
-  "confidence_status": "待核实"
+  "source_url": "https://math.suda.edu.cn/_upload/article/files/7f/22/4ddde27b410f8a44a9c6caf1ee63/1b805f29-7fa9-43b9-8220-7bd7cc66d38d.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "待核实",
+  "curriculum_highlights": [
+    "2022级基地和师范均为160学分，课程结构不同。2025级请核对校内执行方案。"
+  ]
 }

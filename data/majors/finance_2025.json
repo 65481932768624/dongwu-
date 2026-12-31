@@ -6,7 +6,7 @@
   "degree": "经济学学士",
   "duration_years": 4,
   "total_credits_required": 148,
-  "credits_note": "苏州大学金融学系省重点建设学科；修正旧版将《微积分（上/下）》合并在第1学期的问题，现已拆分为S1/S2，并补齐通识10学分（含文学与艺术>=2）、新生研讨、劳动教育与双创实践节点，具体以教务系统执行方案为准。",
+  "credits_note": "商学院2025级未单设普通单学位金融学或会计学。金融学（中外合作办学 FIAI）5年159学分，“金融+计算机”双学士学位172学分，“会计学+人工智能”双学士学位169学分。双学位均为4年，按表格合计，正文均误作170学分。原148学分和课程仅为旧版兼容数据，不适用于上述项目。",
   "curriculum_requirements": {
     "total_credits_required": 148.0,
     "general_elective_credits_min": 10.0,
@@ -599,7 +599,11 @@
       "通识类课程直接互认"
     ]
   },
-  "source_url": "https://sxy.suda.edu.cn",
-  "collected_at": "2026-12-19",
-  "confidence_status": "待核实"
+  "source_url": "https://sxy.suda.edu.cn/_upload/article/files/f2/ec/23acf41044faafa8c442a3145d1d/fd76ecef-be54-4b96-abee-f41ab17270e5.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "待核实",
+  "curriculum_highlights": [
+    "2025级未设普通单学位金融学。FIAI为5年159学分，金融+计算机双学士学位为4年172学分。",
+    "FIAI和双学位项目的毕设学分门槛分别为120和127学分，请先核对具体项目。"
+  ]
 }

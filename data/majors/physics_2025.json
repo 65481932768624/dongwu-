@@ -5,342 +5,613 @@
   "college_url": "https://physics.suda.edu.cn",
   "degree": "理学学士",
   "duration_years": 4,
-  "total_credits_required": 152,
-  "credits_note": "苏州大学物理科学与技术学院源自1914年东吴大学物理系，物理学为国家级一流本科专业建设点；核心主线为“普物五大模块+数理方法+四大力学+固体物理+近代物理实验”。",
+  "total_credits_required": 159,
+  "credits_note": "2025级共159学分。普通型和国际型均为159学分。课程按普通型列示。先修连线为学习建议，选修课及未列课程按个人执行方案核算。",
   "curriculum_requirements": {
-    "total_credits_required": 152.0,
+    "total_credits_required": 159,
     "general_elective_credits_min": 10.0,
-    "general_elective_note": "通识教育选修课与新生研讨课程合计通常须修满 10 学分（具体因年级培养方案微调，以教务系统个人培养方案为准）",
+    "general_elective_note": "通识选修与新生研讨合计10学分。自2026级起，《人工智能基础》必修2学分计入这10学分。",
     "culture_and_arts_credits_min": 2.0,
-    "culture_and_arts_note": "非艺术类专业须在通识选修“文学与艺术”/美育类模块至少修满 2 学分（如《吴文化史经典导读》《中国园林文化与艺术》《杜诗导读》《影视中的戏曲艺术》等）",
-    "freshman_seminar_requirement": "面向大一开设，单门通常 2 学分（约 36 学时），与通识选修合计计入 10 学分框架（新生研讨课上限一般不超过 4 学分；最低开班 10 人；不可申请缓考），建议优先选 1 门本学科教授主讲班以提前认识科研导师",
-    "labor_education_requirement": "专业劳动教育实践 1 学分（32课堂学时 + 4周专业实践教学环节）。",
-    "innovation_practice_credits_min": 2.0,
-    "innovation_practice_note": "依据《苏州大学本科生创新创业学分认定管理条例》，经认定最高可获 10 学分并可按规定折抵四类选修课",
-    "english_and_pe_requirement": "大学英语分层教学（第1-3/4学期共6-8学分）；体育Ⅰ-Ⅳ（共4学分）及年度体测。",
-    "graduation_thesis_credits": 8.0,
+    "culture_and_arts_note": "通识选修中文学与艺术≥2学分。",
+    "freshman_seminar_requirement": "新生研讨课程≤4学分，最低开班人数10人。",
+    "labor_education_requirement": "专业劳动教育实践1学分，32学时及4周实践，第1学期开设，全学程教学。",
+    "english_and_pe_requirement": "第1至4学期大学英语共8学分，公共体育共4学分。第5、7学期健康标准测试各0学分。",
+    "graduation_thesis_credits": 10.0,
+    "graduation_thesis_requirement": "进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。",
     "elective_selection_tips": [
-      "物理学严密遵循“微积分/线代 -> 普物(力/热/电磁/光/原子) -> 数理方法 -> 四大力学(理论力学/电动力学/热统/量子力学)”递进顺序",
-      "通识选修10学分须在第5学期前修满“文学与艺术/美育”>=2学分",
-      "师范方向学生需另行修读教师教育与教学实习模块；非师范科研方向推荐早进凝聚态/软物质/声光/量子课题组"
+      "专业选修26学分，含本硕贯通模块和新加坡国立大学“3+1+1”联合培养课程。"
     ]
   },
   "modules": [
     {
       "module_id": "general",
-      "name": "通识教育课程（思政、外语、体育、新生研讨及10学分通选含文学与艺术>=2学分）",
-      "required_credits": 40
+      "name": "通识选修与新生研讨",
+      "required_credits": 10
+    },
+    {
+      "module_id": "politics",
+      "name": "思政教育",
+      "required_credits": 18
+    },
+    {
+      "module_id": "special",
+      "name": "专项基础",
+      "required_credits": 26
     },
     {
       "module_id": "basic",
-      "name": "学科基础课程（高数/数分、线代、编程、普通物理力/热/电磁/光/原子）",
-      "required_credits": 42
+      "name": "学科基础",
+      "required_credits": 19
     },
     {
       "module_id": "core",
-      "name": "专业核心课程（数理方法、四大力学、固体物理、普通/近代物理实验）",
-      "required_credits": 36
-    },
-    {
-      "module_id": "elective",
-      "name": "专业选修课程（计算物理、半导体物理、光学前沿、AI+物理、凝聚态导论）",
-      "required_credits": 16
+      "name": "专业核心",
+      "required_credits": 47
     },
     {
       "module_id": "practice",
-      "name": "实践教学与双创（普物/近代物理实验、劳育、双创、实习、毕业论文）",
-      "required_credits": 18
+      "name": "综合实践",
+      "required_credits": 13
+    },
+    {
+      "module_id": "elective",
+      "name": "专业选修",
+      "required_credits": 26
     }
   ],
   "courses": [
     {
       "course_id": "PHY101",
-      "name": "高等数学（上）/ 数学分析基础",
+      "name": "高等数学（一）上",
       "credits": 5.0,
       "recommended_semester": 1,
       "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "微积分建模",
-        "物理推导"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY102",
-      "name": "线性代数与解析几何",
-      "credits": 3.5,
-      "recommended_semester": 1,
-      "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "矩阵与本征值",
-        "空间几何"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY103",
-      "name": "力学",
-      "credits": 4.0,
-      "recommended_semester": 1,
-      "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "牛顿/拉格朗日直觉",
-        "守恒定律"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY104",
-      "name": "大学英语（分层必修代表）",
-      "credits": 3.0,
-      "recommended_semester": 1,
-      "module": "通识教育",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "科技英语阅读"
+        "微积分"
       ],
-      "description": ""
+      "description": "00071012"
+    },
+    {
+      "course_id": "PHY102",
+      "name": "线性代数",
+      "credits": 3.0,
+      "recommended_semester": 1,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "矩阵运算",
+        "线性变换"
+      ],
+      "description": "00071004"
+    },
+    {
+      "course_id": "PHY1041",
+      "name": "大学英语（一）",
+      "credits": 2.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
     },
     {
       "course_id": "PHY105",
       "name": "思想道德与法治",
       "credits": 3.0,
       "recommended_semester": 1,
-      "module": "通识教育",
+      "module": "思政教育",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "法治素养",
-        "学术规范"
+        "法治意识"
       ],
       "description": ""
     },
     {
-      "course_id": "PHY106",
-      "name": "新生研讨课（现代物理前沿探索）",
-      "credits": 2.0,
+      "course_id": "PHY113",
+      "name": "计算机信息技术（计算思维）",
+      "credits": 3.0,
       "recommended_semester": 1,
-      "module": "通识教育",
+      "module": "专项基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "前沿导读",
-        "导师对接"
+        "计算思维"
       ],
-      "description": "计入10学分通选框架，不可缓考。"
+      "description": "00272004"
     },
     {
-      "course_id": "PHY107",
-      "name": "高等数学（下）",
-      "credits": 5.0,
-      "recommended_semester": 2,
+      "course_id": "PHY114",
+      "name": "普通化学",
+      "credits": 3.0,
+      "recommended_semester": 1,
       "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "化学基础"
+      ],
+      "description": "00091001"
+    },
+    {
+      "course_id": "PHY305",
+      "name": "专业劳动教育实践",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "综合实践",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "劳动实践"
+      ],
+      "description": "PHYS2068。全学程教学，32学时及4周实践。"
+    },
+    {
+      "course_id": "PHYG02",
+      "name": "军事技能",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "军事技能"
+      ],
+      "description": "00351003。入学后前两周。"
+    },
+    {
+      "course_id": "PHYG091",
+      "name": "公共体育（一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061001"
+    },
+    {
+      "course_id": "PHYG121",
+      "name": "形势与政策（一）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021062"
+    },
+    {
+      "course_id": "PHYG14",
+      "name": "“四史”课程（四选一）",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "思政教育",
+      "course_type": "限选",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史素养"
+      ],
+      "description": "00021053–00021056。中共党史、新中国史、改革开放史、社会主义发展史四选一。"
+    },
+    {
+      "course_id": "PHYG20",
+      "name": "国家安全教育",
+      "credits": 1.0,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国家安全意识"
+      ],
+      "description": "00021068"
+    },
+    {
+      "course_id": "PHYG21",
+      "name": "职业生涯规划指导（上）",
+      "credits": 0.5,
+      "recommended_semester": 1,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361005"
+    },
+    {
+      "course_id": "PHY103",
+      "name": "力学",
+      "credits": 4.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY101"
       ],
       "is_core": true,
       "skills_gained": [
-        "多元微积分",
-        "矢量分析",
-        "场论"
+        "力学建模"
+      ],
+      "description": "PHYS1001"
+    },
+    {
+      "course_id": "PHY1042",
+      "name": "大学英语（二）",
+      "credits": 2.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY1041"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "PHY107",
+      "name": "高等数学（一）下",
+      "credits": 5.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY101"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "多元微积分"
+      ],
+      "description": "00071013"
+    },
+    {
+      "course_id": "PHY110",
+      "name": "程序设计及应用（Python）",
+      "credits": 4.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY113"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "Python"
+      ],
+      "description": "00272006"
+    },
+    {
+      "course_id": "PHY111",
+      "name": "普通物理实验（一）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": true,
+      "skills_gained": [
+        "物理实验",
+        "误差分析"
+      ],
+      "description": "PHYS1028"
+    },
+    {
+      "course_id": "PHY205",
+      "name": "概率统计",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "学科基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY101"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "概率统计"
+      ],
+      "description": "00071005"
+    },
+    {
+      "course_id": "PHYG05",
+      "name": "中国近现代史纲要",
+      "credits": 3.0,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "历史分析"
       ],
       "description": ""
     },
     {
-      "course_id": "PHY108",
-      "name": "热学",
-      "credits": 3.0,
+      "course_id": "PHYG06",
+      "name": "大学生心理健康教育",
+      "credits": 2.0,
       "recommended_semester": 2,
-      "module": "学科基础",
-      "prerequisites": [
-        "PHY103"
-      ],
-      "is_core": true,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
       "skills_gained": [
-        "分子动理论",
-        "热力学基础"
+        "心理调适"
       ],
-      "description": ""
+      "description": "00320001"
+    },
+    {
+      "course_id": "PHYG092",
+      "name": "公共体育（二）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061002"
+    },
+    {
+      "course_id": "PHYG122",
+      "name": "形势与政策（二）",
+      "credits": 0.5,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021063"
+    },
+    {
+      "course_id": "PHYG15",
+      "name": "思想政治理论课实践（上）",
+      "credits": 1.0,
+      "recommended_semester": 2,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021060。暑期2周。"
+    },
+    {
+      "course_id": "PHY1043",
+      "name": "大学英语（三）",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY1042"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
     },
     {
       "course_id": "PHY109",
       "name": "电磁学",
       "credits": 4.0,
-      "recommended_semester": 2,
-      "module": "学科基础",
+      "recommended_semester": 3,
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "PHY101",
+        "PHY107",
         "PHY103"
       ],
       "is_core": true,
       "skills_gained": [
-        "静电场/磁场",
-        "麦克斯韦方程组入门"
+        "电磁场"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY110",
-      "name": "程序设计基础（Python/C++）",
-      "credits": 3.0,
-      "recommended_semester": 2,
-      "module": "学科基础",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "数值计算",
-        "实验数据拟合"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY111",
-      "name": "普通物理实验（一）",
-      "credits": 2.0,
-      "recommended_semester": 2,
-      "module": "实践教学",
-      "prerequisites": [
-        "PHY103"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "误差理论",
-        "力学热学实验"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY112",
-      "name": "通识选修·文学与艺术（美育限定）",
-      "credits": 2.0,
-      "recommended_semester": 2,
-      "module": "通识教育",
-      "prerequisites": [],
-      "is_core": false,
-      "skills_gained": [
-        "科学美学",
-        "人文鉴赏"
-      ],
-      "description": "毕业硬性要求>=2学分。"
+      "description": "PHYS1003"
     },
     {
       "course_id": "PHY201",
       "name": "数学物理方法",
-      "credits": 4.5,
+      "credits": 4.0,
       "recommended_semester": 3,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY102",
         "PHY107"
       ],
       "is_core": true,
       "skills_gained": [
-        "复变/留数",
-        "偏微分方程",
-        "格林函数"
+        "数学物理方法"
       ],
-      "description": ""
+      "description": "PHYS2002"
     },
     {
       "course_id": "PHY202",
       "name": "光学",
-      "credits": 3.5,
-      "recommended_semester": 3,
-      "module": "学科基础",
-      "prerequisites": [
-        "PHY109"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "干涉衍射偏振",
-        "几何/波动光学"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY203",
-      "name": "理论力学",
-      "credits": 3.5,
+      "credits": 4.0,
       "recommended_semester": 3,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "PHY103",
-        "PHY107"
+        "PHY103"
       ],
       "is_core": true,
       "skills_gained": [
-        "分析力学",
-        "哈密顿正则方程"
+        "几何光学",
+        "波动光学"
       ],
-      "description": ""
+      "description": "PHYS1004"
     },
     {
       "course_id": "PHY204",
       "name": "普通物理实验（二）",
-      "credits": 2.0,
+      "credits": 1.0,
       "recommended_semester": 3,
-      "module": "实践教学",
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY111"
       ],
       "is_core": true,
       "skills_gained": [
-        "电磁与光学测量"
+        "物理实验"
       ],
-      "description": ""
+      "description": "PHYS1029"
     },
     {
-      "course_id": "PHY205",
-      "name": "概率论与数理统计",
-      "credits": 2.5,
-      "recommended_semester": 3,
-      "module": "学科基础",
-      "prerequisites": [
-        "PHY107"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "统计物理前置"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY206",
-      "name": "习近平新时代中国特色社会主义思想概论",
+      "course_id": "PHYG08",
+      "name": "马克思主义基本原理",
       "credits": 3.0,
       "recommended_semester": 3,
-      "module": "通识教育",
+      "module": "思政教育",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "理论素养",
-        "科学精神"
+        "理论分析"
       ],
-      "description": ""
+      "description": "00021033"
+    },
+    {
+      "course_id": "PHYG093",
+      "name": "公共体育（三）",
+      "credits": 1.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "体育锻炼"
+      ],
+      "description": "00061007"
+    },
+    {
+      "course_id": "PHYG123",
+      "name": "形势与政策（三）",
+      "credits": 0.25,
+      "recommended_semester": 3,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021064"
+    },
+    {
+      "course_id": "PHYG19",
+      "name": "军事理论",
+      "credits": 2.0,
+      "recommended_semester": 3,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "国防知识"
+      ],
+      "description": "00351001"
+    },
+    {
+      "course_id": "PHY1044",
+      "name": "大学英语（四）",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY1043"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "英语沟通"
+      ],
+      "description": "进阶Ⅰ级或Ⅱ级，第1至4学期共8学分。"
+    },
+    {
+      "course_id": "PHY108",
+      "name": "热学",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY103"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "热学"
+      ],
+      "description": "PHYS1002"
+    },
+    {
+      "course_id": "PHY203",
+      "name": "理论力学",
+      "credits": 3.0,
+      "recommended_semester": 4,
+      "module": "专业核心",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHY103",
+        "PHY201"
+      ],
+      "is_core": true,
+      "skills_gained": [
+        "分析力学"
+      ],
+      "description": "PHYS3013"
     },
     {
       "course_id": "PHY207",
       "name": "原子物理学",
-      "credits": 3.5,
+      "credits": 3.0,
       "recommended_semester": 4,
-      "module": "学科基础",
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY109",
         "PHY202"
       ],
       "is_core": true,
       "skills_gained": [
-        "原子结构",
-        "光谱与自旋"
+        "原子结构"
       ],
-      "description": ""
+      "description": "PHYS2030"
     },
     {
       "course_id": "PHY208",
@@ -348,53 +619,116 @@
       "credits": 4.0,
       "recommended_semester": 4,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY109",
         "PHY201"
       ],
       "is_core": true,
       "skills_gained": [
-        "电磁辐射",
-        "狭义相对论电动力学"
+        "电动力学"
       ],
-      "description": ""
+      "description": "PHYS3003"
     },
     {
-      "course_id": "PHY209",
-      "name": "模拟与数字电子线路基础",
-      "credits": 3.0,
+      "course_id": "PHY211",
+      "name": "普通物理实验（三）",
+      "credits": 1.0,
       "recommended_semester": 4,
-      "module": "学科基础",
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "PHY109"
+        "PHY204"
       ],
-      "is_core": false,
+      "is_core": true,
       "skills_gained": [
-        "实验信号调理",
-        "仪表原理"
+        "物理实验"
       ],
-      "description": ""
+      "description": "PHYS1030"
     },
     {
-      "course_id": "PHY210",
-      "name": "通识选修·跨学科拓展（补足10学分）",
-      "credits": 4.0,
+      "course_id": "PHYG094",
+      "name": "公共体育（四）",
+      "credits": 1.0,
       "recommended_semester": 4,
-      "module": "通识教育",
+      "module": "专项基础",
+      "course_type": "必修",
       "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "历史哲学",
-        "科技视野"
+        "体育锻炼"
       ],
-      "description": "与新生研讨(2)+文学艺术(2)凑满10学分通选。"
+      "description": "00061008"
+    },
+    {
+      "course_id": "PHYG10",
+      "name": "毛泽东思想和中国特色社会主义理论体系概论",
+      "credits": 2.0,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHYG08"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021058"
+    },
+    {
+      "course_id": "PHYG124",
+      "name": "形势与政策（四）",
+      "credits": 0.25,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021065"
+    },
+    {
+      "course_id": "PHYG16",
+      "name": "思想政治理论课实践（下）",
+      "credits": 1.0,
+      "recommended_semester": 4,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHYG15"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "社会实践"
+      ],
+      "description": "00021061。暑期2周。"
+    },
+    {
+      "course_id": "PHYG22",
+      "name": "职业生涯规划指导（下）",
+      "credits": 0.5,
+      "recommended_semester": 4,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHYG21"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "职业规划"
+      ],
+      "description": "00361006"
     },
     {
       "course_id": "PHY301",
       "name": "量子力学",
-      "credits": 4.5,
+      "credits": 4.0,
       "recommended_semester": 5,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY201",
         "PHY203",
@@ -402,11 +736,9 @@
       ],
       "is_core": true,
       "skills_gained": [
-        "薛定谔方程",
-        "表象理论",
-        "微扰论"
+        "量子力学"
       ],
-      "description": ""
+      "description": "PHYS3004"
     },
     {
       "course_id": "PHY302",
@@ -414,195 +746,197 @@
       "credits": 4.0,
       "recommended_semester": 5,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY108",
-        "PHY205",
-        "PHY207"
+        "PHY205"
       ],
       "is_core": true,
       "skills_gained": [
-        "系综理论",
-        "玻色/费米统计"
+        "统计物理"
       ],
-      "description": ""
+      "description": "PHYS3002"
+    },
+    {
+      "course_id": "PHYG125",
+      "name": "形势与政策（五）",
+      "credits": 0.25,
+      "recommended_semester": 5,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [
+        "时事分析"
+      ],
+      "description": "00021066"
+    },
+    {
+      "course_id": "PHYG17",
+      "name": "健康标准测试（一）",
+      "credits": 0.0,
+      "recommended_semester": 5,
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061011"
+    },
+    {
+      "course_id": "PHY206",
+      "name": "习近平新时代中国特色社会主义思想概论",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [
+        "PHYG10"
+      ],
+      "is_core": false,
+      "skills_gained": [
+        "理论分析"
+      ],
+      "description": "00021059"
     },
     {
       "course_id": "PHY303",
-      "name": "计算物理与科学仿真",
-      "credits": 3.0,
-      "recommended_semester": 5,
-      "module": "专业选修",
+      "name": "计算物理",
+      "credits": 2.0,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY110",
         "PHY201"
       ],
-      "is_core": false,
+      "is_core": true,
       "skills_gained": [
-        "蒙特卡洛",
-        "有限差分/MD"
+        "数值计算"
       ],
-      "description": ""
+      "description": "PHYS2050"
     },
     {
       "course_id": "PHY304",
-      "name": "近代物理实验（一）",
-      "credits": 2.5,
-      "recommended_semester": 5,
-      "module": "实践教学",
+      "name": "近代物理实验",
+      "credits": 1.0,
+      "recommended_semester": 6,
+      "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
-        "PHY204",
+        "PHY211",
         "PHY207"
       ],
       "is_core": true,
       "skills_gained": [
-        "核物理/光谱/真空技术"
+        "实验设计",
+        "数据处理"
       ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY305",
-      "name": "专业劳动教育实践",
-      "credits": 1.0,
-      "recommended_semester": 5,
-      "module": "实践教学",
-      "prerequisites": [],
-      "is_core": true,
-      "skills_gained": [
-        "实验安全",
-        "实践育人"
-      ],
-      "description": "苏大必修：32课堂学时 + 4周专业实践。"
+      "description": "PHYS2004"
     },
     {
       "course_id": "PHY306",
-      "name": "固体物理学",
+      "name": "固体物理（一）",
       "credits": 4.0,
       "recommended_semester": 6,
       "module": "专业核心",
+      "course_type": "必修",
       "prerequisites": [
         "PHY301",
         "PHY302"
       ],
       "is_core": true,
       "skills_gained": [
-        "晶体结构",
-        "能带论",
-        "声子"
+        "固体物理"
       ],
-      "description": ""
+      "description": "PHYS3005"
     },
     {
-      "course_id": "PHY307",
-      "name": "半导体物理与器件",
-      "credits": 3.0,
+      "course_id": "PHYG126",
+      "name": "形势与政策（六）",
+      "credits": 0.25,
       "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "PHY301",
-        "PHY306"
-      ],
+      "module": "思政教育",
+      "course_type": "必修",
+      "prerequisites": [],
       "is_core": false,
       "skills_gained": [
-        "载流子输运",
-        "PN结与MOS"
+        "时事分析"
       ],
-      "description": ""
+      "description": "00021067"
     },
     {
-      "course_id": "PHY308",
-      "name": "人工智能与物理科学计算",
-      "credits": 2.5,
-      "recommended_semester": 6,
-      "module": "专业选修",
-      "prerequisites": [
-        "PHY110",
-        "PHY303"
-      ],
-      "is_core": false,
-      "skills_gained": [
-        "PINN",
-        "AI辅助数据建模"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY309",
-      "name": "近代物理实验（二）",
-      "credits": 2.5,
-      "recommended_semester": 6,
-      "module": "实践教学",
-      "prerequisites": [
-        "PHY304"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "低温/凝聚态/激光实验"
-      ],
-      "description": ""
-    },
-    {
-      "course_id": "PHY401",
-      "name": "创新创业实践（双创学分）",
-      "credits": 2.0,
+      "course_id": "PHYG18",
+      "name": "健康标准测试（二）",
+      "credits": 0.0,
       "recommended_semester": 7,
-      "module": "实践教学",
-      "prerequisites": [
-        "PHY304"
-      ],
-      "is_core": true,
-      "skills_gained": [
-        "CUPT/物理实验竞赛/论文"
-      ],
-      "description": ""
+      "module": "专项基础",
+      "course_type": "必修",
+      "prerequisites": [],
+      "is_core": false,
+      "skills_gained": [],
+      "description": "00061012"
     },
     {
       "course_id": "PHY402",
-      "name": "科研训练与专业实习",
-      "credits": 4.0,
-      "recommended_semester": 7,
-      "module": "实践教学",
+      "name": "毕业实习",
+      "credits": 2.0,
+      "recommended_semester": 8,
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
-        "PHY309"
+        "PHY304"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "课题组轮转/企事业实践"
+        "专业实践",
+        "团队协作"
       ],
-      "description": ""
+      "description": "PHYS2010"
     },
     {
       "course_id": "PHY403",
-      "name": "毕业论文",
-      "credits": 8.0,
+      "name": "毕业论文（设计）",
+      "credits": 10.0,
       "recommended_semester": 8,
-      "module": "实践教学",
+      "module": "综合实践",
+      "course_type": "必修",
       "prerequisites": [
         "PHY301",
-        "PHY306"
+        "PHY304"
       ],
-      "is_core": true,
+      "is_core": false,
       "skills_gained": [
-        "理论推导/实验研究",
-        "论文答辩"
+        "独立研究",
+        "论文写作",
+        "答辩"
       ],
-      "description": ""
+      "description": "PHYS2062。14周。进入毕业论文（设计）须获得≥120学分，或修完全部学科基础课程和专业核心课程。"
     }
   ],
   "transfer_rules": {
-    "policy_name": "《苏州大学全日制本科生转专业工作实施办法》",
-    "base_gpa_requirement": "已开课学期全部应修课程成绩合格（百分制>=60分即绩点>=1.0，等级制>=D级），无挂科、弃考、缺考标注；全校不设统一高GPA硬杠，但热门接收学院按绩点与考核成绩择优录取",
-    "out_quota_rule": "各专业原则上不设转出人数比例上限",
-    "special_circumstances": "以专业特长申请转专业者需提交论文、竞赛获奖或专利等证明，经专家委员会审核与面试认定",
-    "risk_notice": "转专业后可能面临部分已修学分无法对应置换、需补修低年级专业基础课及延长学年风险",
-    "source_url": "https://jwc.suda.edu.cn",
-    "assessment_method": "物理科学与技术学院一般考核高等数学、普通物理及综合面试（具体以当年学院细则为准）",
-    "common_credit_substitutions": [
-      "高等数学（上/下）⇄ 数学分析（需评估学分差）",
-      "大学物理 ⇄ 力学/电磁学部分置换"
-    ],
-    "competition_or_portfolio_bonus": "全国大学生物理学术竞赛（CUPT）、全国大学生物理实验竞赛获奖者面试优势明显"
+    "policy_name": "《苏州大学全日制本科生转专业工作实施办法（2022年修订）》",
+    "out_quota_rule": "每个专业（招生专业类）允许申请转出人数原则上不设比例。",
+    "source_url": "https://sc.suda.edu.cn/_upload/article/files/72/33/b7ded4c14e2d953d74c183ed201f/d553db18-54cb-4664-8823-5ecf93a5639d.pdf",
+    "assessment_method": "以接收学院当年公布的转专业考核办法为准。",
+    "risk_notice": "转入条件、考核方式和课程认定以当年学院通知为准。"
   },
-  "source_url": "https://physics.suda.edu.cn",
-  "collected_at": "2026-12-19",
-  "confidence_status": "待核实"
+  "source_url": "https://physics.suda.edu.cn/_upload/article/files/41/ca/69dc8a1c4440b26d3dc10f04d8d9/36ccae16-9641-4db8-960f-3f7e2b847329.pdf",
+  "collected_at": "2026-12-31",
+  "confidence_status": "已核实",
+  "has_detailed_dag": true,
+  "major_core_skills": [
+    "物理实验",
+    "理论力学",
+    "电动力学",
+    "热力学与统计物理",
+    "量子力学",
+    "固体物理",
+    "计算物理"
+  ],
+  "curriculum_highlights": [
+    "普通型专业核心47学分，含计算物理、固体物理（一）和三学期普通物理实验。",
+    "专业选修26学分，含本硕贯通模块和新加坡国立大学“3+1+1”联合培养课程。",
+    "本硕贯通模块包括《群论及其在物理学中的应用》（19210003）。"
+  ]
 }
