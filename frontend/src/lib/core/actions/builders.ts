@@ -11,7 +11,7 @@ import type {
 } from "@/types/api";
 import { moduleCredits, orderCourses, planVerification } from "../../academicCredits";
 import { safeStudentText } from "../../privacy";
-import { campusCalendarIcs, shanghaiDate } from "../calendarIcs";
+import { calendarUrl, campusCalendarIcs, reminderEvent, shanghaiDate } from "../calendarIcs";
 import type { EvidenceItem } from "../groundingCritic";
 import { rebalancePlanMinutes, type PlanTaskInput } from "./planMath";
 import {
@@ -22,48 +22,48 @@ import {
 } from "./validators";
 
 const GRADE_LABELS = ["大一", "大二", "大三", "大四", "大五"];
-const EXACT_ISO_DATE = /\b(20\d{2})-(\d{2})-(\d{2})\b/;
 const CREDIT_INTENT_RE = /培养方案|学分|先修|选课|必修|专业课|补修|转专业|毕业要求|挂科|绩点|gpa/i;
 const PLAN_INTENT_RE = /计划|安排|每周|时间分配|任务|怎么学|路线|步骤|规划|推进/;
 
-export function competitionToCalendarEvent(comp: CompetitionItem, now = new Date()): CalendarEvent & {
-  event_kind: "deadline" | "prep_reminder";
+type CompetitionReminder = CalendarEvent & {
+  event_kind: "deadline" | "registration_start" | "reference" | "prep_reminder";
   reference_year: number;
-} {
+};
+
+export function competitionToCalendarEvent(comp: CompetitionItem, now = new Date()): CompetitionReminder | null {
   const today = shanghaiDate(now);
   const timeline = comp.timeline_months ?? {};
-  const months = [
-    ...(timeline.reg ?? []),
-    ...(timeline.prep ?? []),
-    ...(timeline.prelim ?? []),
-  ].filter((m) => Number.isInteger(m) && m >= 1 && m <= 12);
-  let month = months[0] ?? 3;
-  const windowText = comp.registration_window || comp.typical_schedule || `${month}月筹备`;
-  const exactMatch = windowText.match(EXACT_ISO_DATE);
-  let occurrenceDate: string | undefined;
-  if (exactMatch) {
-    const candMonth = Number(exactMatch[2]);
-    if (candMonth >= 1 && candMonth <= 12) {
-      occurrenceDate = exactMatch[0];
-      month = candMonth;
-    }
-  }
-  const targetYear = occurrenceDate ? Number(occurrenceDate.slice(0, 4)) : today.year + Number(month < today.month);
-  const sourceUrl = comp.official_url || comp.source_url || "";
-  const isExact = Boolean(occurrenceDate);
-  const prefix = isExact ? "报名截止提醒" : `${targetYear}年${month}月筹备提醒（仅有月份，以当年正式通知为准）`;
+  const months = ["reg", "prep", "prelim", "final"].flatMap(k => timeline[k] ?? [])
+    .filter(m => Number.isInteger(m) && m >= 1 && m <= 12);
+  const windowText = comp.registration_window || comp.typical_schedule || "";
+  const dates: string[] = windowText.match(/(?<!\d)20\d{2}-\d{2}-\d{2}(?!\d)/g) ?? [];
+  const occurrenceDate = dates.at(-1);
+  const date = occurrenceDate && new Date(occurrenceDate + "T00:00:00Z");
+  if (dates.some(d => {
+    const parsed = new Date(d + "T00:00:00Z");
+    return !Number.isFinite(+parsed) || parsed.toISOString().slice(0, 10) !== d;
+  }) || (occurrenceDate && occurrenceDate < dates[0])) return null;
+  const month = date ? date.getUTCMonth() + 1 : months[0] ?? Number(windowText.match(/(?<!\d)(0?[1-9]|1[0-2])\s*月/)?.[1]);
+  if (!month) return null;
+  const targetYear = date ? date.getUTCFullYear() : today.year + Number(month < today.month || (month === today.month && today.day > 1));
+  const sourceUrl = calendarUrl(comp.official_url || comp.source_url || "");
+  const kind = !date ? "prep_reminder"
+    : dates.length === 1 && /启动|开始|开放|起报|日起|start/i.test(windowText) ? "registration_start"
+    : dates.length > 1 || /截止|截至|结束|deadline/i.test(windowText) ? "deadline" : "reference";
+  const label = { deadline: "参考截止", registration_start: "报名启动", reference: "报名参考日", prep_reminder: "筹备提醒" }[kind];
+  const prefix = date ? label : `${targetYear}年${month}月筹备提醒（仅有月份，以当年正式通知为准）`;
   const checklist = [
     `竞赛等级：${comp.tier || "T1"}${comp.in_84_whitelist ? "（全国84项白名单）" : ""}`,
     `参考来源：${sourceUrl || "请核对竞赛官网及苏大教务处/学院通知"}`,
     "以当年正式通知为准确认报名截止日期与校内选拔节点。",
   ];
-  return {
+  const event: CompetitionReminder = {
     event_id: `comp_${comp.comp_id}_${month}`,
     month,
     occurrence_date: occurrenceDate,
-    period_label: `${targetYear}年 · ${windowText}`,
+    period_label: `${targetYear}年 · ${windowText || month + '月筹备'}`,
     category: "竞赛大创",
-    title: `${comp.name}（${isExact ? "截止日" : "筹备提醒"}）`,
+    title: `${comp.name}（${label}）`,
     action_summary: `${prefix} · ${comp.suda_prep_tips || comp.prep_strategy || "提前组队并核对往届赛题。"}`.slice(0, 200),
     target_grades: comp.suitable_grades?.length ? comp.suitable_grades : ["全体本科生"],
     urgency: "重点提前筹备",
@@ -73,9 +73,10 @@ export function competitionToCalendarEvent(comp: CompetitionItem, now = new Date
     confidence_status: comp.confidence_status || "待核实",
     stale_warning: Boolean(comp.stale_warning),
     checklist_items: checklist,
-    event_kind: isExact ? "deadline" : "prep_reminder",
+    event_kind: kind,
     reference_year: targetYear,
   };
+  return occurrenceDate ? event : reminderEvent(event, now);
 }
 
 export function buildOutreachEmailProposal(
@@ -274,14 +275,18 @@ export function buildWeeklyPlanProposal(
   majorName: string,
   catalogVersion: string,
   requestedCount?: number,
+  remaining?: { minutes: number | null; titles: string[] },
 ): ActionProposal {
-  const hours = memory.weekly_hours_num;
-  const totalMinutes = typeof hours === "number" && Number.isInteger(hours) && hours >= 1 && hours <= 84 ? hours * 60 : null;
+  const hours = remaining ? null : memory.weekly_hours_num;
+  const totalMinutes = remaining ? remaining.minutes : typeof hours === "number" && Number.isInteger(hours) && hours >= 1 && hours <= 84 ? hours * 60 : null;
   const grade = memory.grade && memory.grade >= 1 && memory.grade <= 5 ? memory.grade : 1;
   const gradeLabel = GRADE_LABELS[grade - 1] ?? "大一";
-  const count = requestedCount && requestedCount >= 1 && requestedCount <= 5 ? requestedCount : 3;
+  const count = remaining ? remaining.titles.length : requestedCount && requestedCount >= 1 && requestedCount <= 5 ? requestedCount : 3;
 
-  const seed: PlanTaskInput[] = [];
+  const seed: PlanTaskInput[] = remaining ? remaining.titles.map((title, i) => ({
+    task_id: "wk_" + (i + 1), title, category: "清单重排", minutes: null,
+    deliverable: "记录本次进展与下一步", evidence_id: "", weight: count - i,
+  })) : [];
   for (let i = 0; i < Math.min(evidence.length, count); i++) {
     const e = evidence[i];
     if (e.entity_type === "lab") {
@@ -356,8 +361,9 @@ export function buildWeeklyPlanProposal(
     });
   }
   const allocated = rebalancePlanMinutes(seed.slice(0, count), totalMinutes);
-  const summary =
-    totalMinutes !== null
+  const summary = remaining && totalMinutes !== null
+    ? `按清单顺序优先安排 ${count} 项未完成任务，共 ${totalMinutes} 分钟。`
+    : totalMinutes !== null
       ? `按每周 ${hours} 小时（严格合计 ${totalMinutes} 分钟）确定性拆解 ${allocated.length} 项任务，调整单项自动重算守恒。`
       : `已生成 ${allocated.length} 项本周任务草案（未提供每周时长预算，时长留空待你设定后自动核算）。`;
 
@@ -509,7 +515,7 @@ export function buildTurnActionProposals(params: {
     for (const e of calEvidence.slice(0, 4)) {
       const ev = calById.get(e.entity_id);
       if (ev) {
-        icsEvents.push({ ...ev, event_kind: ev.occurrence_date ? "deadline" : "prep_reminder" });
+        icsEvents.push(reminderEvent({ ...ev, event_kind: ev.occurrence_date ? "reference" : "prep_reminder" }, now));
         icsEids.push(e.eid);
         icsEntities.push(e.entity_id);
       }
@@ -517,7 +523,9 @@ export function buildTurnActionProposals(params: {
     for (const e of compEvidence.slice(0, 4)) {
       const comp = compById.get(e.entity_id);
       if (comp) {
-        icsEvents.push(competitionToCalendarEvent(comp, now));
+        const event = competitionToCalendarEvent(comp, now);
+        if (!event) continue;
+        icsEvents.push(reminderEvent(event, now));
         icsEids.push(e.eid);
         icsEntities.push(e.entity_id);
       }
@@ -531,7 +539,7 @@ export function buildTurnActionProposals(params: {
         title: "导出竞赛与学业日程提醒 (.ics)",
         summary: hasApprox
           ? `已生成 ${icsEvents.length} 条 RFC 5545 日程提醒（含仅有月份的筹备提醒，具体日期以当年正式通知为准）。`
-          : `已生成 ${icsEvents.length} 条精确截止日程 (.ics)，请以当年正式通知核对。`,
+          : `已生成 ${icsEvents.length} 条参考日程 (.ics)，请以当年正式通知核对。`,
         entity_ids: icsEntities,
         evidence_ids: icsEids,
         catalog_version: catalogVersion,
@@ -542,13 +550,13 @@ export function buildTurnActionProposals(params: {
             title: ev.title,
             month: ev.month,
             occurrence_date: ev.occurrence_date ?? null,
-            event_kind: ev.event_kind ?? (ev.occurrence_date ? "deadline" : "prep_reminder"),
+            event_kind: ev.event_kind ?? (ev.occurrence_date ? "reference" : "prep_reminder"),
             period_label: ev.period_label,
             source_url: ev.source_url,
           })),
           ics_content: icsText,
           filename: "东吴学途_竞赛与日程提醒.ics",
-          date_accuracy_note: "精确日期标为截止事件，仅有月份的事项按该月 1 日生成筹备提醒；均请以当年正式通知为准。",
+          date_accuracy_note: "报名启动与参考截止分别标注，仅有月份时按每月 1 日提醒。下年度日期仅供筹备，请核对当年正式通知。",
         },
         requires_confirmation: true,
       });
@@ -590,9 +598,9 @@ export function buildTurnActionProposals(params: {
     if (e.entity_type === "competition") pushShortcut("competitions", e.entity_id, `查看竞赛详情 · ${e.title.slice(0, 16)}`, e.eid);
     else if (e.entity_type === "policy") {
       const card = policyCards[policyCursor++];
-      const tab = card?.policy_tab || "";
+      const tab = card?.policy_target_tab || card?.policy_tab || "";
       const pview = card?.policy_view || POLICY_VIEW_BY_TAB[tab] || "";
-      if (pview && tab) pushShortcut(pview, tab, `直达政策专题 · ${e.title.slice(0, 16)}`, e.eid, card?.policy_section_id || "");
+      if (pview && tab) pushShortcut(pview, pview === "courses" ? "credits" : tab, `直达政策专题 · ${e.title.slice(0, 16)}`, e.eid, card?.policy_section_id || "");
     } else if (e.entity_type === "direction") pushShortcut("directions", e.entity_id, `查看方向百科 · ${e.title.slice(0, 16)}`, e.eid);
     else if (e.entity_type === "outlet") pushShortcut("outlets", e.entity_id, `查看岗位画像 · ${e.title.slice(0, 16)}`, e.eid);
     else if (e.entity_type === "company") pushShortcut("companies", e.entity_id, `查看企业详情 · ${e.title.slice(0, 16)}`, e.eid);

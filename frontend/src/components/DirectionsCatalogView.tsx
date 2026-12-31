@@ -5,6 +5,7 @@ import { ChevronRight, Search, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { DirectionDetailResponse, DirectionWhatToLearn } from "@/types/api";
+import type { AdvisorContext, AskAdvisor } from "@/types/navigation";
 import { directionQuestion, ResourceButton, Tier, type ResourceTarget } from "./shared/NavigationUI";
 import { rankDirectionsForMajor } from "@/lib/matching";
 import { ScenarioFilters, matchesScenario } from "./ScenarioFilters";
@@ -19,9 +20,9 @@ const learning: [keyof DirectionWhatToLearn, string][] = [
 export function DirectionsCatalogView({ profile, initialId, onContext, onOpen, onAsk, compare }: {
   profile: Profile;
   initialId?: string;
-  onContext: (title: string) => void;
+  onContext: AdvisorContext;
   onOpen: (target: ResourceTarget) => void;
-  onAsk: (message: string) => void;
+  onAsk: AskAdvisor;
   compare: CompareState;
 }) {
   const [prioritize, setPrioritize] = useState(false);
@@ -40,7 +41,8 @@ export function DirectionsCatalogView({ profile, initialId, onContext, onOpen, o
   const detail = useRemote(row?.direction_id ?? "", () => api.getDirectionDetail(row!.direction_id), Boolean(row));
   const target = detail.data?.direction.direction_id === row?.direction_id ? detail.data : undefined;
   const title = row?.name;
-  useEffect(() => { if (title) onContext(title); }, [onContext, title]);
+  const candidateId = row && "cand_dir_" + row.direction_id;
+  useEffect(() => { onContext(title ?? "", candidateId); }, [onContext, title, candidateId]);
 
   return <>
     <PageHeading title="全景方向与技能" description="按兴趣跨专业探索课内基础、课外技能和可以动手做的项目。" 
@@ -90,7 +92,7 @@ function DirectionDetails({ compare, detail, onOpen, onAsk }: {
   compare: CompareState;
   detail: DirectionDetailResponse;
   onOpen: (target: ResourceTarget) => void;
-  onAsk: (message: string) => void;
+  onAsk: AskAdvisor;
 }) {
   const { direction, matched_labs: labs, matched_competitions: competitions, matched_outlets: outlets } = detail;
   return <article className="divide-y divide-stone">
@@ -109,7 +111,7 @@ function DirectionDetails({ compare, detail, onOpen, onAsk }: {
       <div className="flex flex-wrap gap-2">
         <BookmarkButton item={{ type: "direction", id: direction.direction_id, title: direction.name, subtitle: direction.domain_group }} />
         <CompareButton compare={compare} item={directionCompare(direction)} />
-        <button type="button" className="studio-primary" onClick={() => onAsk(directionQuestion(direction.name))}>
+        <button type="button" className="studio-primary" onClick={() => onAsk(directionQuestion(direction.name), "cand_dir_" + direction.direction_id)}>
         <Sparkles size={16} /> 围绕此方向向 AI 参谋继续提问
       </button></div>
     </header>

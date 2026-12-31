@@ -186,8 +186,10 @@ def build_tool_shortcut_proposal(
         if e.entity_type == "competition":
             add_shortcut("competitions", e.entity_id, f"查看竞赛详情 · {e.title[:16]}", e.eid)
         elif e.entity_type == "policy":
-            tab = str(row.get("policy_tab") or "")
+            tab = str(row.get("policy_target_tab") or row.get("policy_tab") or "")
             pview = str(row.get("policy_view") or POLICY_VIEW_BY_TAB.get(tab, ""))
+            if pview == "courses":
+                tab = "credits"
             if pview and tab:
                 add_shortcut(pview, tab, f"直达政策专题 · {e.title[:16]}", e.eid, str(row.get("policy_section_id") or ""))
         elif e.entity_type == "direction":

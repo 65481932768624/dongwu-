@@ -39,7 +39,7 @@ export function foldIcsLine(line: string) {
 export function calendarOccurrence(event: CalendarEvent, now: Date) {
   const today = shanghaiDate(now);
   if (!Number.isInteger(event.month) || event.month < 1 || event.month > 12) return null;
-  const monthAnchor = new Date(Date.UTC(today.year + Number(event.month < today.month), event.month - 1, 1));
+  const monthAnchor = new Date(Date.UTC(today.year, event.month - 1, 1));
   const occurrence = event.occurrence_date ? new Date(event.occurrence_date + "T00:00:00Z") : monthAnchor;
   if (
     !Number.isFinite(+occurrence) ||
@@ -48,11 +48,37 @@ export function calendarOccurrence(event: CalendarEvent, now: Date) {
   ) {
     return null;
   }
+  const todayMs = Date.UTC(today.year, today.month - 1, today.day);
+  const rolled = +occurrence < todayMs;
+  if (rolled) {
+    const past = event.month < today.month || (event.month === today.month && occurrence.getUTCDate() < today.day);
+    occurrence.setUTCFullYear(today.year + Number(past));
+    if (occurrence.getUTCMonth() + 1 !== event.month) return null;
+  }
   return {
+    rolled,
     year: occurrence.getUTCFullYear(),
     date: utcStamp(occurrence).slice(0, 8),
-    daysAway: (+occurrence - Date.UTC(today.year, today.month - 1, today.day)) / dayMs,
+    daysAway: (+occurrence - todayMs) / dayMs,
     timestamp: +occurrence,
+  };
+}
+
+export function calendarUrl(value: string) {
+  if (typeof value !== "string" || /[\u0000-\u001f\u007f]/.test(value)) return "";
+  const safe = safeSourceUrl(value.trim()).url;
+  return safe ? new URL(safe).href : "";
+}
+
+export function reminderEvent<T extends CalendarEvent>(event: T, now: Date): T {
+  const occurrence = calendarOccurrence(event, now);
+  const title = occurrence?.rolled && !event.title.endsWith("（下年度参考）") ? event.title + "（下年度参考）" : event.title;
+  return {
+    ...event, title, source_url: calendarUrl(event.source_url),
+    ...(event.occurrence_date && occurrence?.rolled && {
+      occurrence_date: new Date(occurrence.timestamp).toISOString().slice(0, 10),
+      period_label: new Date(occurrence.timestamp).toISOString().slice(0, 10) + "（参考原日期 " + event.occurrence_date + "）",
+    }),
   };
 }
 
@@ -77,13 +103,14 @@ export function campusCalendarIcs(events: CalendarEvent[], now = new Date()) {
     "PRODID:-//SooPath Advisor//Campus Calendar 8.0//ZH",
     "CALSCALE:GREGORIAN",
   ];
-  for (const event of events) {
+  for (const row of events) {
+    const event = reminderEvent(row, now);
     const occurrence = calendarOccurrence(event, now);
     if (!occurrence || !event.event_id.trim() || /[\u0000-\u001f\u007f]/.test(event.event_id)) return null;
     const uid = encodeURIComponent(event.event_id) + "-" + occurrence.year + "@soopath.local";
     if (seen.has(uid)) return null;
     seen.add(uid);
-    const url = safeSourceUrl(event.source_url).url;
+    const url = event.source_url;
     const details = [event.period_label, event.action_summary, ...(event.checklist_items ?? [])];
     if ([event.title, ...details].some((value) => !value.trim() || invalidCalendarText.test(value))) return null;
     const dateNote = event.occurrence_date
@@ -100,7 +127,7 @@ export function campusCalendarIcs(events: CalendarEvent[], now = new Date()) {
       "STATUS:TENTATIVE",
       "TRANSP:TRANSPARENT",
     );
-    if (url) lines.push("URL:" + new URL(url).href);
+    if (url) lines.push("URL:" + url);
     if (event.prep_lead_days && Number.isInteger(event.prep_lead_days) && event.prep_lead_days > 0) {
       // 09:00 in Shanghai is 01:00 UTC for these planning dates.
       const alarm = new Date(occurrence.timestamp - event.prep_lead_days * dayMs + 3_600_000);

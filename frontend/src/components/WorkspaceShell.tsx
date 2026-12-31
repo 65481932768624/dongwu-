@@ -6,6 +6,7 @@ import {
   Bookmark, BookOpenCheck, Gauge, ChevronDown, ChevronRight, CircleHelp, FlaskConical, GitFork, GraduationCap,
   BriefcaseBusiness, Compass, Gamepad2, Landmark, MessageSquare, Search, ShieldCheck, Sparkles, Trophy, X,
 } from "lucide-react";
+import { WEEKLY_PLAN_STORAGE_KEY, normalizeWeeklyPlan } from "@/lib/core/weeklyPlanStore";
 import { accounting } from "@/lib/academicCredits";
 import { api } from "@/lib/api";
 import { sanitizeCorrection } from "@/lib/privacy";
@@ -18,7 +19,7 @@ import {
   sanitizeProfile, useAchievements, useManualCredits, useRemote, useStoredState, type BookmarkItem, type Profile,
 } from "@/lib/workspace";
 import type { PolicyTab } from "@/types/api";
-import type { ChatPrompt, ResourceTarget } from "@/types/navigation";
+import { entityQuestion, type ChatPrompt, type ResourceTarget } from "@/types/navigation";
 import { ConversationalHubView } from "./ConversationalHubView";
 import { AdvisorChatDrawer } from "./AdvisorChatDrawer";
 import { CourseDagView } from "./CourseDagView";
@@ -66,6 +67,8 @@ export function WorkspaceShell() {
   const profileSession = useRef(0);
   const [completedMap, setCompletedMap, ready] = useStoredState<Record<string, string[]>>("soopath-completed-courses", {});
   const [bookmarks, setBookmarks, bookmarksReady] = useStoredState<BookmarkItem[]>("soopath-bookmarks", [], sanitizeBookmarks);
+  const [weekly] = useStoredState(WEEKLY_PLAN_STORAGE_KEY, null, normalizeWeeklyPlan);
+  const listCount = bookmarks.length + (weekly?.tasks.length ?? 0);
   const [manualCredits, setManualCredits, creditsReady] = useManualCredits();
   const achievements = useAchievements();
   const compare = { outlets: useComparePool(), directions: useComparePool(), labs: useComparePool(), competitions: useComparePool() };
@@ -100,6 +103,12 @@ export function WorkspaceShell() {
   const [prompt, setPrompt] = useState<ChatPrompt>();
   const [target, setTarget] = useState<ResourceTarget>();
   const [context, setContext] = useState("");
+  const [matchedCompetitions, setMatchedCompetitions] = useState<string[]>([]);
+  const [pageCandidate, setPageCandidate] = useState<string>();
+  const setAdvisorContext = useCallback((title: string, candidateId?: string) => {
+    setContext(title);
+    setPageCandidate(candidateId);
+  }, []);
   const [correction, setCorrection] = useState<CorrectionTarget>();
   const catalog = useRemote("majors-catalog", () => api.getMajorsCatalog());
   const profileMajor = catalog.data?.majors.find((row) => row.major_id === profile.major);
@@ -110,7 +119,11 @@ export function WorkspaceShell() {
   const completedCourses = majorPlan.data?.courses.filter((item) => completed.includes(item.course_id)) ?? [];
   const manual = manualCredits[profile.major] ?? emptyManualCredits;
   const totals = majorPlan.data ? accounting(majorPlan.data, completed, manual) : undefined;
-  const studyPlan = { profile, majorName: profileMajorName, completedCount: totals?.courses.length ?? completed.length, totalCredits: totals?.total ?? 0 };
+  const studyPlan = {
+    weekly, profile, majorName: profileMajorName,
+    completedCount: totals?.courses.length ?? completed.length, totalCredits: totals?.total ?? 0,
+    onReplan: (text: string) => { setListOpen(false); ask(text, true); },
+  };
   const skills = Array.from(new Set(completedCourses.flatMap((item) => item.skills_gained)));
   const profileContext = String(profile.major) + "-" + profile.grade;
   const targetId = target && (target.view === view || (view === "career" && careerTargets.has(target.view))) ? target.id : undefined;
@@ -188,6 +201,7 @@ export function WorkspaceShell() {
   function applyProfile(next: Profile) {
     if (next.major !== profile.major) {
       setPrompt(undefined);
+      setMatchedCompetitions([]);
       next = { ...next, interviewContext: undefined, direction: undefined };
     }
     profileSession.current += 1;
@@ -201,15 +215,19 @@ export function WorkspaceShell() {
   }
 
   function navigate(next: View, resource?: ResourceTarget) {
-    setContext("");
+    setAdvisorContext("");
     setTarget(resource);
     setNavigationVersion((previous) => previous + 1);
     setView(next);
     if (next !== view) window.scrollTo(0, 0);
   }
 
-  function ask(text: string, send = false) {
-    setPrompt({ text, send });
+  function askEntity(text: string, candidateId?: string) {
+    ask(text, true, candidateId);
+  }
+
+  function ask(text: string, send = false, candidateId?: string) {
+    setPrompt({ text, send, candidateId });
     navigate("chat");
   }
 
@@ -234,6 +252,7 @@ export function WorkspaceShell() {
   }
 
   function questionAboutPage() {
+    if (pageCandidate) return entityQuestion(context, pageCandidate);
     const title = context || (view === "courses" ? (courseMajor?.major_name ?? profileMajorName) + "培养方案"
       : navigation.find((item) => item.id === view)?.title);
     return title ? "关于「" + title + "」，我想了解" : "";
@@ -281,8 +300,8 @@ export function WorkspaceShell() {
           <button type="button" aria-pressed={counselor} onClick={() => { setTourOpen(false); setCounselor(true); }}>辅导员脱敏看板</button>
         </div>
         {!counselor && <button type="button" className="studio-button whitespace-nowrap tabular-nums" aria-haspopup="dialog"
-          onClick={() => setListOpen(true)}><Bookmark size={16} className="text-dongwu" /> 我的清单（{bookmarks.length}）</button>}
-        {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap" onClick={() => ask(questionAboutPage())}>
+          onClick={() => setListOpen(true)}><Bookmark size={16} className="text-dongwu" /> 我的清单（{listCount}）</button>}
+        {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap" onClick={() => ask(questionAboutPage(), false, pageCandidate)}>
           <Sparkles size={16} className="text-dongwu" /> 去问 AI 参谋
         </button>}
         {!counselor && view !== "chat" && <button type="button" className="studio-button whitespace-nowrap"
@@ -315,7 +334,7 @@ export function WorkspaceShell() {
       <main className="workspace-main" id="workspace-main" tabIndex={-1}>
         <ConversationalHubView key={profileSession.current} profileSession={profileSession} defaultMode="chat" agentEnabled
           profile={profile} active={!counselor && view === "chat"} prompt={prompt}
-          completedCourseIds={completed}
+          completedCourseIds={completed} onMatchedCompetitions={setMatchedCompetitions}
           completedCourseNames={completedCourses.map((item) => item.name)}
           onToggleCompletedCourse={(courseId, majorId) => {
             if (majorId !== profile.major) return;
@@ -336,14 +355,14 @@ export function WorkspaceShell() {
           onOpen={openResource} onPersona={syncPersona} onAsk={(text) => ask(text, true)} />
         {counselor ? <div className="v10-view-stage" key="counselor"><CounselorDashboardView /></div> : <>
           {view === "career" && <div className="v10-view-stage space-y-4" key={"career-" + navigationVersion}><CareerAndSkillsHubView profile={profile} majorName={profileMajorName} courses={completedCourses} target={target}
-            onContext={setContext} onOpen={openResource} onAsk={(text) => ask(text, true)} /></div>}
+            onContext={setAdvisorContext} onOpen={openResource} onAsk={askEntity} /></div>}
           {view === "toolbox" && <div className="v10-view-stage space-y-4" key={"toolbox-" + navigationVersion}>
             {majorPlan.error && <Failure message={majorPlan.error} retry={majorPlan.retry} />}
-            <GrowthToolboxView {...studyPlan} plan={majorPlan.data} courses={completedCourses}
+            <GrowthToolboxView {...studyPlan} matchedCompetitions={matchedCompetitions} plan={majorPlan.data} courses={completedCourses}
               initialTab={target?.view === "toolbox" ? target.id : undefined}
               onJump={jumpBookmark} onOpen={openResource} onAdvisor={() => navigate("chat")} />
           </div>}
-          {view === "courses" && <div className="v10-view-stage space-y-4" key={"courses-" + navigationVersion}>{ready && creditsReady ? <CourseDagView profile={courseProfile} completed={completedMap[courseProfile.major] ?? []} onToggle={toggleCourse}
+          {view === "courses" && <div className="v10-view-stage space-y-4" key={"courses-" + navigationVersion}>{ready && creditsReady ? <CourseDagView onAsk={askEntity} onContext={setAdvisorContext} profile={courseProfile} completed={completedMap[courseProfile.major] ?? []} onToggle={toggleCourse}
             onOpen={openResource} focusCredits={targetId === "credits"} focusSectionId={policySectionId} onMajor={(major) => { changeMajor(major); setTarget(undefined); }}
             onSetCompleted={(ids) => setCompletedMap((previous) => ({ ...previous, [courseProfile.major]: ids }))}
             manual={manualCredits[courseProfile.major] ?? emptyManualCredits}
@@ -351,9 +370,9 @@ export function WorkspaceShell() {
             : <Loading label="正在恢复本地选课进度…" />}</div>}
           {view === "labs" && <div className="v10-view-stage space-y-4" key={"labs-" + profileContext + navigationVersion}><ResearchLabsView profile={profile} skills={skills}
             courses={completedCourses.map((item) => item.name)} initialId={targetId}
-            initialMode={target?.view === "labs" && "mode" in target ? target.mode : undefined} onContext={setContext}
+            initialMode={target?.view === "labs" && "mode" in target ? target.mode : undefined} onContext={setAdvisorContext} onAsk={askEntity}
             profileMajorName={profileMajorName} profileCollege={profileMajor?.college} profileReady={profileDataReady} profileError={majorPlan.error} retryProfile={majorPlan.retry} /></div>}
-          {view === "competitions" && <div className="v10-view-stage space-y-4" key={"comp-" + navigationVersion}><CompetitionsView profile={profile} initialId={targetId} onContext={setContext} /></div>}
+          {view === "competitions" && <div className="v10-view-stage space-y-4" key={"comp-" + navigationVersion}><CompetitionsView profile={profile} initialId={targetId} onContext={setAdvisorContext} onAsk={askEntity} /></div>}
           {(view === "grad_paths" || view === "public_party" || view === "awards_academies") &&
             <div className="v10-view-stage space-y-4" key={view + navigationVersion}><PoliciesHubView section={view}
               initialTab={targetId as PolicyTab | undefined} initialSectionId={policySectionId} grade={profile.grade}
@@ -383,7 +402,7 @@ export function WorkspaceShell() {
         setAdvisorOpen(false); setPrompt({ text: "", interview: true }); navigate("chat");
       }} />}
     <Modal open={listOpen} onClose={() => setListOpen(false)} label="我的学途清单" drawer>
-      <div className="section-bar"><h2 className="section-title">我的清单（{bookmarks.length}）</h2>
+      <div className="section-bar"><h2 className="section-title">我的清单（{listCount}）</h2>
         <button type="button" className="studio-button" aria-label="关闭我的清单" onClick={() => setListOpen(false)}><X size={17} /></button></div>
       <div className="min-h-0 overflow-auto">
         {majorPlan.loading && <div className="px-4 pt-4"><Loading label="正在汇总课程进度…" /></div>}

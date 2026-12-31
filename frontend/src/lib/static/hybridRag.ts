@@ -433,9 +433,17 @@ export async function executeTool(call: RoutedToolCall, data: AdvisorCatalog, as
     if (a.target_transfer_major_id && target.major_id === a.target_transfer_major_id) targetTransferMajorId = target.major_id;
     const item = { ...plan, target_transfer_major_id: targetTransferMajorId, stage_courses: courses, core_skills: plan.major_core_skills, transfer_rules: target.transfer_rules,
       source_url:target.source_url, collected_at:target.collected_at, confidence_status:target.confidence_status };
-    emit({ item, id: plan.major_id, title: plan.major_name, snippet: target !== plan && target.transfer_rules ?
+    let courseFocus = "";
+    if (exactId && courses[0]) {
+      const names = new Map(plan.courses.map(c => [c.course_id, c.name]));
+      const prior = courses[0].prerequisites.map(id => names.get(id)).filter(Boolean);
+      const downstream = plan.courses.filter(c => c.prerequisites.includes(exactId)).map(c => c.name);
+      courseFocus = "「" + courses[0].name + "」 · 先修课：" + (prior.join("、") || "目录未列出") +
+        " · 直接依赖本课的后续课程：" + (downstream.join("、") || "目录未列出");
+    }
+    emit({ item, id: plan.major_id, title: plan.major_name, snippet: courseFocus || (target !== plan && target.transfer_rules ?
       "转入"+target.major_name+"，"+target.transfer_rules.assessment_method : "培养方案参考 " + plan.total_credits_required +
-      " 学分，" + courses.slice(0,5).map(c => c.name).join("、") });
+      " 学分，" + courses.slice(0,5).map(c => c.name).join("、")) });
   } else if (kind === "lab") {
     const labs = await loadLabs();
     const specified = new Set(labs.filter(r=>query.split(" ").includes(r.lab_id) || r.lab_name === query).map(r=>r.lab_id));

@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Copy, FlaskConical, Mail, Search } from "lucide-react";
+import { entityQuestion, type AdvisorContext, type AskAdvisor } from "@/types/navigation";
 import { api } from "@/lib/api";
 import { grades, requestError, safeStudentText, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { CollegeDirectoryEntry, EmailDraftResponse, LabItem, LabMode, LabOutreachCoach } from "@/types/api";
@@ -19,6 +20,7 @@ const campuses = ["天赐庄校区", "独墅湖校区", "阳澄湖校区", "未�
 const quickSkills = ["Python", "深度学习", "C/C++", "单片机", "STM32", "FPGA", "Unity", "图形学", "ROS", "量化", "法条", "材料", "生物医药"];
 
 interface LabProfile {
+  onAsk?: AskAdvisor;
   profile: Profile;
   profileMajorName: string;
   profileCollege?: string;
@@ -29,8 +31,8 @@ interface LabProfile {
   retryProfile: () => void;
 }
 
-export function ResearchLabsView({ profile, profileMajorName, profileCollege, skills, courses, profileReady, profileError, retryProfile, initialId, initialMode = "all", onContext }:
-  LabProfile & { initialId?: string; initialMode?: LabMode; onContext: (title: string) => void }) {
+export function ResearchLabsView({ profile, profileMajorName, profileCollege, skills, courses, profileReady, profileError, retryProfile, initialId, initialMode = "all", onContext, onAsk }:
+  LabProfile & { initialId?: string; initialMode?: LabMode; onContext: AdvisorContext }) {
   const [mode, setMode] = useState<LabMode>(initialMode);
   const [custom, setCustom] = useState<string[]>([]);
   const [hidden, setHidden] = useState<string[]>([]);
@@ -104,7 +106,7 @@ export function ResearchLabsView({ profile, profileMajorName, profileCollege, sk
   }, [selected, lab?.lab_id, selectedIndex]);
   const collegeInfo = experiences.data?.college_directory_and_campuses.find((item) => item.college === lab?.college);
   const context = lab ? `${lab.advisor_name}老师 · ${lab.lab_name}` : "全校科研课题组";
-  useEffect(() => onContext(context), [context, onContext]);
+  useEffect(() => onContext(context, lab && "cand_lab_" + lab.lab_id), [context, lab?.lab_id, onContext]);
   return <>
     <PageHeading title="全校科研课题组" description="按研究方向和硬技能跨学院查找导师，核对进组要求与公开联系渠道。"
       aside={directory.data && <span className="studio-tag studio-tag-lake">{colleges.length} 个学院/学部 · {directory.data.length} 个课题组与导师</span>} />
@@ -186,7 +188,7 @@ export function ResearchLabsView({ profile, profileMajorName, profileCollege, sk
           <span className="col-span-3 text-ink-secondary" role="status">当前展示 {start + 1}–{start + pageRows.length} / 共 {rows.length} 条</span>
         </div>}
       </nav>
-      <LabDetails key={lab.lab_id} lab={lab} collegeInfo={collegeInfo} coach={experiences.data?.lab_outreach_coach} profile={profile} profileMajorName={profileMajorName} profileCollege={profileCollege} skills={activeSkills} courses={courses}
+      <LabDetails onAsk={onAsk} key={lab.lab_id} lab={lab} collegeInfo={collegeInfo} coach={experiences.data?.lab_outreach_coach} profile={profile} profileMajorName={profileMajorName} profileCollege={profileCollege} skills={activeSkills} courses={courses}
         profileReady={profileReady} profileError={profileError} retryProfile={retryProfile} />
     </div>}
     {experiences.error && <Failure message={experiences.error} retry={experiences.retry} />}
@@ -203,7 +205,7 @@ function outreachDomain(lab: LabItem) {
   return "理工算法硬件";
 }
 
-function LabDetails({ lab, profile, profileMajorName, profileCollege, skills, courses, profileReady, profileError, retryProfile, collegeInfo, coach }:
+function LabDetails({ onAsk, lab, profile, profileMajorName, profileCollege, skills, courses, profileReady, profileError, retryProfile, collegeInfo, coach }:
   LabProfile & { lab: LabItem; collegeInfo?: CollegeDirectoryEntry; coach?: LabOutreachCoach }) {
   const compare = useCompare("labs");
   const { unlockBadge } = useContext(AchievementContext);
@@ -255,7 +257,10 @@ function LabDetails({ lab, profile, profileMajorName, profileCollege, skills, co
     <header className="space-y-3 p-5 lg:p-6">
       <p className="inline-flex items-center gap-2 text-xs font-medium text-lake"><FlaskConical size={15} /> {safeText([lab.college, lab.department].filter(Boolean).join(" · "))}</p>
       <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold">{safeText(lab.lab_name)}</h2>
-        <div className="flex flex-wrap gap-2"><BookmarkButton item={{ type: "lab", id: lab.lab_id, title: lab.lab_name, subtitle: lab.college }} />
+        <div className="flex flex-wrap gap-2">
+          {onAsk && <button type="button" className="studio-button" onClick={() =>
+            onAsk(entityQuestion(lab.lab_name, "cand_lab_" + lab.lab_id), "cand_lab_" + lab.lab_id)}>问参谋 · 进组与联系导师</button>}
+          <BookmarkButton item={{ type: "lab", id: lab.lab_id, title: lab.lab_name, subtitle: lab.college }} />
           <CompareButton item={labCompare(lab)} compare={compare} label="课题组" /></div></div>
       <Tags items={[lab.campus || "校区待核实", ...(lab.secondary_campuses ?? [])]} color="lake" />
       <p className="text-sm text-ink-secondary">{safeText(lab.advisor_name)} · {safeText(lab.advisor_title)}</p>

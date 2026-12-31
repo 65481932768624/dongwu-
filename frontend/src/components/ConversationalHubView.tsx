@@ -94,7 +94,7 @@ function profileKeyFor(profile: Profile) {
 
 export function ConversationalHubView({ profile, profileSession, active, prompt, onOpen, onProfile, onGuideProfile, onPersona, onDiagnosis, onReading,
   defaultMode = "interview", agentEnabled = false, interviewLabel = "引导式诊断访谈（推荐）",
-  completedCourseIds, completedCourseNames, onToggleCompletedCourse }: {
+  completedCourseIds, completedCourseNames, onToggleCompletedCourse, onMatchedCompetitions }: {
   defaultMode?: "interview" | "chat";
   agentEnabled?: boolean;
   profile: Profile;
@@ -108,6 +108,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   onReading?: (reading: boolean) => void;
   interviewLabel?: string;
   profileSession?: RefObject<number>;
+  onMatchedCompetitions?: (ids: string[]) => void;
   completedCourseIds?: string[];
   completedCourseNames?: string[];
   onToggleCompletedCourse?: (courseId: string, majorId?: string) => void;
@@ -133,10 +134,15 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
   const [sessionTurns, setTurns] = useState<Turn[]>([]);
   const currentProfileKey = profileKeyFor(profile);
   const turns = sessionTurns.filter(turn => turn.profileKey === currentProfileKey);
+  const latestMatches = turns.findLast(t => t.agent?.recommended_competitions?.length)?.agent?.recommended_competitions;
+  useEffect(() => {
+    onMatchedCompetitions?.(latestMatches?.map(c => c.comp_id) ?? []);
+  }, [latestMatches, onMatchedCompetitions]);
   const reportSeed = useRef<{ key: string; memory: SessionMemoryState } | null>(null);
   useEffect(() => { onReading?.(active); }, [active, onReading]);
   const [draft, setDraft] = useState("");
-  const [queue, setQueue] = useState("");
+  const [queue, setQueue] = useState<ChatPrompt>();
+  const draftCandidate = useRef<string>();
   const [busy, setBusy] = useState(false);
   const [redacted, setRedacted] = useState(false);
   const chatRequest = useRef<AbortController | null>(null);
@@ -243,7 +249,8 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
           routingEpoch.current = 0;
           setMemoryOverride(null);
           chatRequest.current?.abort();
-          setTurns([]); setBusy(false); setQueue(""); setDraft("");
+          draftCandidate.current = undefined;
+          setTurns([]); setBusy(false); setQueue(undefined); setDraft("");
           reportSeed.current = answer.completed ? { key: profileKeyFor(updated), memory: reportMemory(answer) } : null;
         }
         onProfile(updated);
@@ -277,7 +284,8 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     requestVersion.current++;
     chatRequest.current?.abort(); interviewRequest.current?.abort();
     reportSeed.current = null; setMemoryOverride(null);
-    setTurns([]); setDraft(""); setQueue(""); setRedacted(false);
+    draftCandidate.current = undefined;
+    setTurns([]); setDraft(""); setQueue(undefined); setRedacted(false);
     setBusy(false); setInterviewBusy(false); setMode("chat");
   }
 
@@ -306,6 +314,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
     const cleaned = advisorText(input);
     const question = cleaned.slice(0, 1200);
     const prior = (fromReport ? [] : retry ? turns.slice(0, -1) : turns).filter(t => t.answer || t.error);
+    draftCandidate.current = undefined;
     setRedacted(cleaned !== input); setDraft("");
     setTurns([...prior, { question, profileKey }]); setBusy(true);
     try {
@@ -366,16 +375,17 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
 
   useEffect(() => {
     if (!prompt) return;
+    draftCandidate.current = prompt.candidateId;
     if (prompt.interview) { setMode("interview"); return; }
     setMode("chat");
-    if (prompt.send) setQueue(prompt.text);
+    if (prompt.send) setQueue(prompt);
     else { setDraft(prompt.text); requestAnimationFrame(() => composer.current?.focus()); }
   }, [prompt]);
 
   useEffect(() => {
     if (!active || !queue) return;
-    setQueue("");
-    void send(queue);
+    setQueue(undefined);
+    void send(queue.text, { selectedCandidateId: queue.candidateId });
     // The queue represents a single navigation action.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, queue]);
@@ -409,7 +419,7 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void send(draft);
+    void send(draft, { selectedCandidateId: draftCandidate.current });
   }
 
   return <div hidden={!active} className={active ? "hub-layout v10-view-stage" : "hub-layout"}>
@@ -434,7 +444,8 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         {(interview?.completed || intake.step > 1 || interviewBusy) && <button className="studio-button" type="button" onClick={() => {
           requestVersion.current += 1; reportSeed.current = null; routingEpoch.current = 0; setMemoryOverride(null);
           chatRequest.current?.abort(); interviewRequest.current?.abort();
-          setBusy(false); setInterviewBusy(false); setDraft(""); setQueue(""); setRedacted(false);
+          draftCandidate.current = undefined;
+          setBusy(false); setInterviewBusy(false); setDraft(""); setQueue(undefined); setRedacted(false);
           setVisited(1); setUpdates([]); drafts.current = {};
           setIntake(openingIntake); setInterview(undefined); setStepReplies({}); setSupplement(""); setInterviewError(""); setInterviewRedacted(false); setTurns([]);
           onProfile({ ...latestProfile.current, interviewContext: undefined });
@@ -606,12 +617,17 @@ export function ConversationalHubView({ profile, profileSession, active, prompt,
         {(!agentEnabled || !turns.length) && <ContextQuestions profile={profile} busy={busy} last={turns.at(-1)?.answer} onAsk={(text) => void send(text)} />}
         <label htmlFor="advisor-message" className="sr-only">向东吴学途参谋提问</label>
         <textarea id="advisor-message" className="studio-input advisor-input" ref={composer} value={draft}
-          onChange={(event) => setDraft(event.target.value)} rows={3} maxLength={1200}
+          onChange={(event) => {
+            const text = event.target.value;
+            setDraft(text);
+            const name = prompt?.text.match(/「([^」]+)」/)?.[1];
+            if (!text.trim() || (name && !text.includes(name))) draftCandidate.current = undefined;
+          }} rows={3} maxLength={1200}
           placeholder={mode === "interview" && interview?.completed ? "继续追问你的报告，例如这个学期先做哪个项目？" : "例如，我喜欢做游戏，但没学过编程，可以从哪里开始？"}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault();
-              void send(draft);
+              void send(draft, { selectedCandidateId: draftCandidate.current });
             }
           }} />
         <div className="flex flex-wrap items-center justify-between gap-3">

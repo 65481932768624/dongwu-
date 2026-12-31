@@ -10,7 +10,7 @@ import type { ManualCredits } from "@/lib/workspace";
 import { api } from "@/lib/api";
 import { explainOutletSkillMatches } from "@/lib/matching";
 import { grades, safeText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
-import type { ResourceTarget } from "@/types/navigation";
+import { entityQuestion, type AdvisorContext, type AskAdvisor, type ResourceTarget } from "@/types/navigation";
 import type { CourseNodeStatus, CourseTreeNode, PoliciesBundle } from "@/types/api";
 import { openPolicySection, RecordFields } from "./PoliciesHubView";
 import { AchievementContext, BulletList, DataNote, Empty, Failure, Loading, MajorPicker, MajorSelect, Meter, PageHeading, Source, Tags } from "./WorkspaceUI";
@@ -91,7 +91,8 @@ function follow(start: string, links: Map<string, string[]>) {
   return visited;
 }
 
-export function CourseDagView({ profile, completed, onToggle, onMajor, onOpen, focusCredits, focusSectionId, onSetCompleted, manual, onManual }: {
+export function CourseDagView({ profile, completed, onToggle, onMajor, onOpen, focusCredits, focusSectionId, onSetCompleted, manual, onManual, onAsk, onContext }: {
+  onAsk?: AskAdvisor; onContext?: AdvisorContext;
   profile: Profile; completed: string[]; onToggle: (id: string) => void; onSetCompleted: (ids: string[]) => void;
   manual: ManualCredits; onManual: (next: ManualCredits) => void; onMajor: (id: string) => void;
   onOpen: (target: ResourceTarget) => void; focusCredits?: boolean; focusSectionId?: string;
@@ -103,12 +104,13 @@ export function CourseDagView({ profile, completed, onToggle, onMajor, onOpen, f
       <h2 className="section-title">全校 {catalog.data?.colleges.length ?? 29} 学院 · {catalog.data?.total ?? 143} 个专业</h2>
       <MajorPicker label="当前培养方案专业" value={profile.major} onChange={onMajor} />
     </section>
-    <MajorCurriculum key={profile.major + "-" + profile.grade} profile={profile} completed={completed} onToggle={onToggle}
+    <MajorCurriculum onAsk={onAsk} onContext={onContext} key={profile.major + "-" + profile.grade} profile={profile} completed={completed} onToggle={onToggle}
       onOpen={onOpen} focusCredits={focusCredits} focusSectionId={focusSectionId} onSetCompleted={onSetCompleted} manual={manual} onManual={onManual} />
   </>;
 }
 
-function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, focusSectionId, onSetCompleted, manual, onManual }: {
+function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, focusSectionId, onSetCompleted, manual, onManual, onAsk, onContext }: {
+  onAsk?: AskAdvisor; onContext?: AdvisorContext;
   profile: Profile; completed: string[]; onToggle: (id: string) => void; onSetCompleted: (ids: string[]) => void;
   manual: ManualCredits; onManual: (next: ManualCredits) => void; onOpen: (target: ResourceTarget) => void; focusCredits?: boolean; focusSectionId?: string;
 }) {
@@ -144,6 +146,14 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
   const detailed = data?.has_detailed_dag;
   const layout = useMemo(() => layoutCourses(tab === "graph" && detailed ? courses ?? [] : []), [courses, tab, detailed]);
   const selectedCourse = courses?.find((course) => course.course_id === selected);
+  useEffect(() => {
+    onContext?.(selectedCourse?.name ?? "", selectedCourse && "cand_course_" + selectedCourse.course_id);
+  }, [onContext, selectedCourse?.name, selectedCourse?.course_id]);
+  function askButton(course: { course_id: string; name: string }) {
+    const id = "cand_course_" + course.course_id;
+    return onAsk && <button type="button" className="text-link text-xs" onClick={() =>
+      onAsk(entityQuestion(course.name, id), id)}>问参谋 · 先修与后续课程</button>;
+  }
   const names = new Map(courses?.map((course) => [course.course_id, course.name]));
   const prerequisiteLinks = new Map(courses?.map((course) => [course.course_id, course.prerequisites]));
   const successorLinks = new Map<string, string[]>();
@@ -322,7 +332,7 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
           <thead><tr>{["已修", "课程", "学期", "培养模块", "类型", "学分", "习得技能"].map((label) => <th key={label}>{label}</th>)}</tr></thead>
           <tbody>{visible.map((row) => <tr key={row.course_id}>
             <td><input type="checkbox" checked={completed.includes(row.course_id)} aria-label={`标记已修 ${row.name}`} onChange={() => onToggle(row.course_id)} /></td>
-            <th scope="row">{row.name}</th><td>{row.recommended_semester}</td><td>{row.module}</td>
+            <th scope="row">{row.name}<div>{askButton(row)}</div></th><td>{row.recommended_semester}</td><td>{row.module}</td>
             <td><span className="studio-tag studio-tag-neutral whitespace-nowrap">{getCourseType(row)}</span></td><td>{row.credits}</td><td><Tags items={row.skills_gained} color="lake" /></td>
           </tr>)}</tbody>
         </table></div>
@@ -353,6 +363,7 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
               <span className="font-semibold text-ink">{selectedCourse.name}</span>
               <span>先修课程 {selectedCourse.prerequisites.map((id) => names.get(id) ?? id).join("、") || "无"}</span>
               <span>后续依赖 {descendants.size - 1} 门</span>
+              {askButton(selectedCourse)}
               <button type="button" className="text-link" onClick={() => setSelected("")}>清除高亮</button>
             </> : <><Mouse size={14} /> 选择一门课程，查看前置依赖及后续解锁路径。</>}
             {(academic.loading || academic.error) && <span className="ml-auto text-ginkgo">{academic.loading ? "正在重算学分与解锁链…" : "学分与解锁统计尚未更新"}</span>}

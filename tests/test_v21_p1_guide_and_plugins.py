@@ -900,6 +900,8 @@ for (const s of [s1, s2]) {
 
         # Proxy core sync across worker & both platform bundles
         core_bytes = (PROXY / "agent_proxy_core.mjs").read_bytes()
+        index = (ROOT / "frontend/src/lib/static/courseIndex.json").read_bytes().strip()
+        self.assertIn(b"const COURSE_INDEX = " + index + b";", core_bytes)
         for rel in (
             "cloudflare-worker.js",
             "aliyun-fc/.bundle/agent_proxy_core.mjs",
@@ -934,7 +936,8 @@ const tc = require(path.join(proxyDir, "tencent-scf/.bundle/index.js"));
 const body = JSON.stringify({
   message: "我想学3DGS",
   guide_mode: true,
-  completed_course_ids: ["CS101", "MATH101"],
+  memory: { major_id: "cs_2025" },
+  completed_course_ids: ["CS101", "MATH101", "made_up"],
   controlled_candidates: [
     { candidate_id: "cand_dir_cv", kind: "direction", scope: "research_interest", label: "计算机视觉 13800001234", entity_id: "cv" },
   ],
@@ -952,7 +955,7 @@ const body = JSON.stringify({
   const r2 = await tc.main_handler({
     httpMethod: "POST", path: "/v1/agent/plan",
     headers: { origin: site, "content-type": "application/json" },
-    body, requestContext: { sourceIp: "127.0.0.2" },
+    body: JSON.stringify({...JSON.parse(body), message:"苏大征兵政策有哪些？"}), requestContext: { sourceIp: "127.0.0.2" },
   }, {});
   assert.equal(r2.statusCode, 200, r2.body);
 })().catch(e => { console.error(e); process.exitCode = 1; });
@@ -973,10 +976,173 @@ const body = JSON.stringify({
         self.assertEqual(len(server.calls), 2)
         forwarded = json.loads(server.calls[0][1]["messages"][1]["content"])
         self.assertTrue(forwarded["guide_mode"])
-        self.assertEqual(forwarded["completed_course_ids"], ["CS101", "MATH101"])
+        self.assertEqual(forwarded["completed_course_ids"], ["CS101"])
+        self.assertNotIn("completed_course_ids", json.loads(server.calls[1][1]["messages"][1]["content"]))
         self.assertEqual(forwarded["controlled_candidates"][0]["candidate_id"], "cand_dir_cv")
         self.assertNotIn("13800001234", json.dumps(forwarded, ensure_ascii=False))
         self.assertIn("[已脱敏手机号]", forwarded["controlled_candidates"][0]["label"])
+
+
+    def test_wave4a_minutes_payload_and_remaining_plan(self):
+        req = dict(major_id="cs_2025", grade=2, completed_course_ids=["CS101", "CS101", "MATH101", "invalid"])
+        cases = [("每周6小时，给我3个任务，3DGS课题组", False, False),
+                 ("培养方案有哪些先修课？", False, True), ("想转专业到法学", False, True),
+                 ("苏大征兵入伍政策", True, False), ("苏大奖学金申请条件", False, False),
+                 ("给我推荐3DGS课题组", True, True)]
+        incorrect = {"reply": "按每周6小时安排：\n1. 100分钟 [E1]\n2. 120分钟 [E1]\n3. 140分钟 [E1]"}
+        for message, guide, share in cases:
+            with patch.object(self.runtime.client, "mode", "local_gguf"), patch.object(
+                self.runtime.client, "complete", new=AsyncMock(side_effect=[{}, incorrect])) as calls:
+                result = asyncio.run(self.runtime.turn(AgentTurnRequest(**req, guide_mode=guide, message=message), self.data))
+            self.assertEqual([c.args[0] for c in calls.await_args_list], ["plan", "synthesize"], message)
+            for call in calls.await_args_list:
+                payload = call.args[1]
+                if share:
+                    self.assertEqual(payload["completed_course_ids"], ["CS101"])
+                else:
+                    self.assertNotIn("completed_course_ids", payload)
+            if message == cases[0][0]:
+                tasks = next(p.preview["tasks"] for p in result.action_proposals if p.kind == "weekly_plan")
+                self.assertEqual(sum(t["minutes"] for t in tasks), 360)
+                self.assertEqual(len(tasks), 3)
+                for i, t in enumerate(tasks, 1):
+                    self.assertIn(f"{i}. {t['minutes']}分钟", result.reply)
+                    self.assertIn(t["title"], result.reply)
+        replan = self.run_node(r"""
+const {agentTurn} = require("./src/lib/static/staticAgentRuntime");
+const {weeklyReplanPrompt} = require("./src/lib/core/weeklyPlanStore");
+for (const [message, guide_mode, share] of fixture.cases) {
+  const seen = [];
+  const out = await agentTurn({...fixture.req, message, guide_mode}, {
+    mode:"local_gguf", model:"mock", async request(stage, body) {
+      seen.push([stage,body]); return stage === "plan" ? {} : fixture.incorrect;
+    }
+  });
+  assert.deepEqual(seen.map(([stage]) => stage), ["plan","synthesize"], message);
+  for (const [,body] of seen) assert.deepEqual(body.completed_course_ids, share ? ["CS101"] : undefined);
+  if (message === fixture.cases[0][0]) {
+    const weekly = out.action_proposals.find(p => p.kind === "weekly_plan").preview;
+    assert.deepEqual(weekly.tasks.map(t => t.minutes), fixture.minutes);
+    weekly.tasks.forEach((t,i) => {
+      assert.ok(out.reply.includes((i + 1) + ". " + t.minutes + "分钟"));
+      assert.ok(out.reply.includes(t.title));
+    });
+  }
+}
+const prompt = weeklyReplanPrompt({total_minutes:360, completed_task_ids:["a"], tasks:[
+  {task_id:"a",title:"已做部分",minutes:151}, {task_id:"b",title:"整理实验记录",minutes:120},
+  {task_id:"c",title:"完成课程练习",minutes:89}
+]});
+const follow = await agentTurn({...fixture.req, message:prompt, session_memory:{weekly_hours_num:6}});
+const plan = follow.action_proposals.find(p => p.kind === "weekly_plan").preview;
+assert.equal(plan.total_minutes,209);
+assert.deepEqual(plan.tasks.map(t => t.title), ["整理实验记录","完成课程练习"]);
+assert.equal(plan.allocated_minutes,209);
+console.log(JSON.stringify({prompt, reply:follow.reply}));
+""", dict(cases=cases, req=req, minutes=[t["minutes"] for t in tasks], incorrect=incorrect))
+        actual = json.loads(replan)
+        result = asyncio.run(self.runtime.turn(AgentTurnRequest(**req, message=actual["prompt"],
+            session_memory={"weekly_hours_num": 6}), self.data))
+        self.assertEqual(result.action_proposals[0].preview["allocated_minutes"], 209)
+        self.assertEqual(result.reply, actual["reply"])
+
+    def test_wave4a_full_catalog_pins_outside_guide(self):
+        guide = get_major_guide("cs_2025", 2, self.data)
+        candidates = {c.candidate_id for c in guide.controlled_candidates}
+        cases = []
+        for prefix, rows, field, response in [
+            ("lab", self.data.labs, "lab_id", "recommended_labs"),
+            ("comp", self.data.competitions, "comp_id", "recommended_competitions"),
+            ("dir", self.data.directions.directions, "direction_id", "recommended_directions"),
+            ("course", self.data.majors["cs_2025"].courses, "course_id", "cs_2025"),
+            ("course", self.data.majors["law_2025"].courses, "course_id", "law_2025"),
+        ]:
+            key = f"cand_{prefix}_"
+            eid = next(getattr(x, field) for x in reversed(rows) if key + getattr(x, field) not in candidates)
+            req = dict(message="请核对我选中的条目", major_id="cs_2025", grade=2, selected_candidate_id=key+eid)
+            r = asyncio.run(self.runtime.turn(AgentTurnRequest(**req), self.data))
+            if prefix == "course":
+                self.assertEqual(r.updated_memory.major_id, response)
+                self.assertIn("先修课", r.reply)
+                self.assertIn("直接依赖本课的后续课程", r.reply)
+                self.assertTrue(any(s.arguments_preview.get("entity_id") == eid and s.hit_count for s in r.tool_trace))
+            else:
+                self.assertEqual([getattr(item, field) for item in getattr(r, response)], [eid])
+            cases.append([req, eid, field, response])
+            req_bad = dict(req, selected_candidate_id=key+"invented")
+            bad = asyncio.run(self.runtime.turn(AgentTurnRequest(**req_bad), self.data))
+            self.assertFalse(any(s.summary == "按已选目录条目检索" for s in bad.tool_trace))
+        self.run_node(r"""
+const {agentTurn} = require("./src/lib/static/staticAgentRuntime");
+const index = require("./src/lib/static/courseIndex.json");
+for (const [mid,plan] of Object.entries(snapshot.major_plans)) {
+  const [prefix,group] = index.majors[mid];
+  assert.deepEqual(index.suffixes[group].split(" ").map(s=>prefix+s),plan.courses.map(c=>c.course_id).sort());
+}
+for (const [req,id,field,response] of fixture) {
+  const r = await agentTurn(req);
+  if (field === "course_id") {
+    assert.equal(r.updated_memory.major_id,response);
+    assert.match(r.reply,/先修课.*直接依赖本课的后续课程/);
+    assert.ok(r.tool_trace.some(t=>t.arguments_preview.entity_id===id && t.hit_count));
+  } else assert.deepEqual(r[response].map(x=>x[field]),[id]);
+  const bad = await agentTurn({...req,selected_candidate_id:req.selected_candidate_id+"invented"});
+  assert.ok(!bad.tool_trace.some(t=>t.summary==="按已选目录条目检索"));
+}
+""", cases)
+
+    def test_wave4a_calendar_and_policy_targets(self):
+        from types import SimpleNamespace
+        from backend.app.engines.agent_tools.actions import competition_to_calendar_event, build_tool_shortcut_proposal
+        now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        comp = {"comp_id": "demo", "name": "示例竞赛"}
+        windows = ["2026-03-01 至 2026-04-15", "报名启动：2026-03-01", "2026-03-01截止", "日期待定"]
+        events = [competition_to_calendar_event(dict(comp, registration_window=w), now) for w in windows]
+        self.assertEqual(events[0]["occurrence_date"], "2026-04-15")
+        self.assertEqual(events[1]["event_kind"], "registration_start")
+        self.assertEqual(events[2]["event_kind"], "deadline")
+        self.assertIsNone(events[3])
+        campus = dict(month=12, event_id="demo", title="选课", action_summary="核对选课", period_label="12月",
+                      source_url="https://example.org/\r\nATTENDEE:bad")
+        dec = datetime(2026, 12, 30, tzinfo=timezone.utc)
+        text = build_ics_content([campus], dec)
+        self.assertIn("DTSTART;VALUE=DATE:20271201", text)
+        self.assertIn("（下年度参考）", text)
+        self.assertNotIn("ATTENDEE", text)
+        self.assertNotIn("URL:", text)
+        cleaned = build_ics_content([dict(campus, source_url="HTTPS://EXAMPLE.ORG:443/a b?phone=13800001234")], dec)
+        self.assertIn("URL:https://example.org/a%20b\r\n", cleaned)
+        targets = []
+        for row in policy_index(self.data.policies):
+            if row["policy_tab"] not in ("curriculum_credit_rules", "exams"):
+                continue
+            ev = SimpleNamespace(entity_type="policy", title=row["title"], eid="E1")
+            prop = build_tool_shortcut_proposal([ev], [row], [], [], None, False, self.data, "6")
+            s = prop.preview["shortcuts"][0]
+            self.assertEqual(s["entity_id"], "credits" if row["policy_view"] == "courses" else row["policy_target_tab"])
+            targets.append([{k: row[k] for k in ("title","policy_tab","policy_target_tab","policy_view","policy_section_id")}, s])
+        self.assertEqual(len(targets), 45)
+        self.run_node(r"""
+const {competitionToCalendarEvent,buildTurnActionProposals} = require("./src/lib/core/actionProposals");
+const {campusCalendarIcs} = require("./src/lib/core/calendarIcs");
+const {policyTarget} = require("./src/components/advisor/AdvisorReplySection");
+for (const [i,registration_window] of fixture.windows.entries()) {
+  const e = competitionToCalendarEvent({comp_id:"demo",name:"示例竞赛",registration_window}, new Date("2026-01-01"));
+  const py = fixture.events[i];
+  assert.deepEqual(e && [e.title,e.occurrence_date,e.event_kind],py && [py.title,py.occurrence_date,py.event_kind]);
+}
+const text = campusCalendarIcs([fixture.campus],new Date("2026-12-30"));
+assert.equal(text,fixture.text);
+for (const [card,expected] of fixture.targets) {
+  const proposals = buildTurnActionProposals({req:{message:"政策"}, memory:{}, labs:[], competitions:[], calendarEvents:[],
+    policyCards:[card],evidence:[{entity_type:"policy",title:card.title,eid:"E1"}],catalogVersion:"6",
+    catalogSets:{majors:[],labs:[],competitions:[],directions:[],outlets:[],companies:[],playbooks:[]}});
+  const actual = proposals.find(p=>p.kind==="tool_shortcut").preview.shortcuts[0];
+  const target = policyTarget(card);
+  assert.deepEqual(actual,expected);
+  assert.deepEqual([actual.view,actual.entity_id,actual.section_id || ""],[target.view,target.id,target.sectionId || ""]);
+}
+""", dict(windows=windows, events=events, campus=campus, text=text, targets=targets))
 
 
 if __name__ == "__main__":

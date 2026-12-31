@@ -13,7 +13,7 @@ interface IcsPreviewEvent {
   title: string;
   month: number;
   occurrence_date: string | null;
-  event_kind: "deadline" | "prep_reminder";
+  event_kind: "deadline" | "registration_start" | "reference" | "prep_reminder";
   period_label: string;
   source_url: string;
 }
@@ -24,7 +24,7 @@ export function CompetitionIcsArtifactCard({ proposal }: { proposal: ActionPropo
   const filename = asString(preview.filename, "东吴学途_竞赛与日程提醒.ics");
   const dateNote = asString(
     preview.date_accuracy_note,
-    "精确日期标为截止事件，仅有月份的事项按该月 1 日生成筹备提醒；均请以当年正式通知为准。",
+    "报名启动与参考截止分别标注，仅有月份时按每月 1 日提醒。下年度日期仅供筹备，请核对当年正式通知。",
   );
   const [status, setStatus] = useState<{ kind: "idle" | "saved" | "error"; message: string }>({
     kind: "idle",
@@ -92,7 +92,7 @@ export function CompetitionIcsArtifactCard({ proposal }: { proposal: ActionPropo
             <li key={ev.event_id} className="artifact-ics-row">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className={`studio-tag studio-tag-${ev.event_kind === "deadline" ? "dongwu" : "ginkgo"}`}>
-                  {ev.event_kind === "deadline" ? "精确截止日" : "月份筹备提醒"}
+                  {{ deadline: "参考截止", registration_start: "报名启动", reference: "参考日期", prep_reminder: "月份筹备提醒" }[ev.event_kind]}
                 </span>
                 <strong className="text-sm text-ink">{safeText(ev.title)}</strong>
               </div>

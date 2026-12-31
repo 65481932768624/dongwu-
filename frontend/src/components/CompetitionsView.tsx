@@ -2,6 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from "react";
 import { ChevronDown, ListFilter, Search } from "lucide-react";
+import { entityQuestion, type AdvisorContext, type AskAdvisor } from "@/types/navigation";
 import { api } from "@/lib/api";
 import { safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { CompetitionItem, CompetitionTier } from "@/types/api";
@@ -19,7 +20,7 @@ const tracks = ["算法与程序设计", "硬件电路与智能车", "机器人�
 const quickFilters = ["西门子杯", "电赛", "智能车", "中国机器人大赛", "码蹄杯", "百度之星", "嵌入式", "集创赛", "工训赛", "信息安全", "CCF CSP", "数学建模", "挑战杯", "国创赛", "师范教学", "医学技能", "天梯赛", "广告艺术"]
   .map((label) => [label, { "CCF CSP": "CSP", 师范教学: "师范", 医学技能: "医学技术技能" }[label] ?? label] as const);
 
-export function CompetitionsView({ profile, initialId, onContext }: { profile: Profile; initialId?: string; onContext: (title: string) => void }) {
+export function CompetitionsView({ profile, initialId, onContext, onAsk }: { profile: Profile; initialId?: string; onContext: AdvisorContext; onAsk?: AskAdvisor }) {
   const [view, setView] = useState<"list" | "gantt">(initialId === "gantt" ? "gantt" : "list");
   const [focused, setFocused] = useState(initialId);
   const compare = useCompare("competitions");
@@ -93,7 +94,7 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
     {result.data && !result.data.length && <Empty>没有符合条件的赛事，请调整分档、专业或关键词。</Empty>}
     {view === "gantt" && result.data && <CompetitionGantt items={result.data} onSelect={(id) => { setFocused(id); setView("list"); }} />}
     {view === "list" && Boolean(result.data?.length) && <div className="studio-panel divide-y divide-stone">
-      {result.data?.map((item) => <CompetitionRow item={item} key={item.comp_id} initialOpen={item.comp_id === focused} onContext={onContext} />)}
+      {result.data?.map((item) => <CompetitionRow onAsk={onAsk} item={item} key={item.comp_id} initialOpen={item.comp_id === focused} onContext={onContext} />)}
     </div>}
     <details className="studio-panel" id="competition-whitelist" open>
       <summary className="section-bar cursor-pointer">
@@ -107,7 +108,7 @@ export function CompetitionsView({ profile, initialId, onContext }: { profile: P
   </>;
 }
 
-function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionItem; initialOpen: boolean; onContext: (title: string) => void }) {
+function CompetitionRow({ item, initialOpen, onContext, onAsk }: { item: CompetitionItem; initialOpen: boolean; onContext: AdvisorContext; onAsk?: AskAdvisor }) {
   const row = useRef<HTMLElement>(null);
   const compare = useCompare("competitions");
   const { unlockBadge } = useContext(AchievementContext);
@@ -115,13 +116,13 @@ function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionIte
   useEffect(() => { if ((expanded || initialOpen) && item.tier === "T0") unlockBadge("t0_hunter"); }, [expanded, initialOpen, item.tier, unlockBadge]);
   useEffect(() => {
     if (!initialOpen) return;
-    onContext(item.name);
+    onContext(item.name, "cand_comp_" + item.comp_id);
     row.current?.scrollIntoView({ block: "start" });
-  }, [initialOpen, item.name, onContext]);
+  }, [initialOpen, item.name, item.comp_id, onContext]);
   return <article className="competition-row" ref={row}>
     <details open={initialOpen || undefined} onToggle={(event) => {
       setExpanded(event.currentTarget.open);
-      if (event.currentTarget.open) onContext(item.name);
+      if (event.currentTarget.open) onContext(item.name, "cand_comp_" + item.comp_id);
     }}>
     <summary className="cursor-pointer px-4 py-4 lg:px-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -168,6 +169,8 @@ function CompetitionRow({ item, initialOpen, onContext }: { item: CompetitionIte
     </div>
     </details>
     <div className="flex flex-wrap gap-2 px-4 pb-3 lg:px-5">
+      {onAsk && <button type="button" className="studio-button" onClick={() =>
+        onAsk(entityQuestion(item.name, "cand_comp_" + item.comp_id), "cand_comp_" + item.comp_id)}>问参谋 · 备赛与日程</button>}
       <BookmarkButton item={{ type: "competition", id: item.comp_id, title: item.name, tier: item.tier, subtitle: item.tier }} />
       <CompareButton item={competitionCompare(item)} compare={compare} label="竞赛" />
     </div>

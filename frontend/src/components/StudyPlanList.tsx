@@ -1,10 +1,14 @@
 "use client";
 
-import { useContext } from "react";
+import { useContext, useState } from "react";
+import { weeklyProgress, weeklyReplanPrompt, type SavedWeeklyActionPlan } from "@/lib/core/weeklyPlanStore";
+import { updateSavedWeeklyPlan } from "@/lib/state/weeklyPlan";
 import { BookmarkContext, Empty } from "./WorkspaceUI";
 import { bookmarkKey, bookmarkLabels, buildStudyPlanMarkdown, goalLabels, grades, safeStudentText, type BookmarkItem, type Profile } from "@/lib/workspace";
 
 export interface StudyPlanProps {
+  weekly?: SavedWeeklyActionPlan | null;
+  onReplan?: (prompt: string) => void;
   profile: Profile;
   majorName: string;
   completedCount: number;
@@ -12,10 +16,51 @@ export interface StudyPlanProps {
   onJump: (item: BookmarkItem) => void;
 }
 
-export function StudyPlanList({ profile, majorName, completedCount, totalCredits, onJump, drawer }: StudyPlanProps & { drawer?: boolean }) {
+export function WeeklyChecklist({ plan, onReplan }: { plan: SavedWeeklyActionPlan; onReplan?: StudyPlanProps["onReplan"] }) {
+  const [error, setError] = useState("");
+  const { label, fraction, pending, remaining } = weeklyProgress(plan);
+  function update(taskId: string | null) {
+    if (taskId === null && !window.confirm("清空本周计划和打卡进度？收藏条目将保留。")) return;
+    try {
+      setError(updateSavedWeeklyPlan(plan, taskId) ? "" : "计划已变更，请核对最新清单后重试。");
+    } catch {
+      setError("本地存储不可用，进度未保存。请稍后重试。");
+    }
+  }
+  return <section className="space-y-3 rounded-panel border border-stone p-4" aria-label="本周行动计划（执行打卡）">
+    <h3 className="section-title">本周行动计划（执行打卡）</h3>
+    <p className="text-sm font-semibold">{safeStudentText(plan.title)}</p>
+    <div className="space-y-1 text-xs text-pine">
+      <p className="tabular-nums" aria-live="polite">{label}</p>
+      <progress className="block h-2 w-full accent-pine" aria-label="本周行动进度" value={fraction} max={1} />
+    </div>
+    <ul className="divide-y divide-stone">{plan.tasks.map(task => {
+      const done = plan.completed_task_ids.includes(task.task_id);
+      return <li key={task.task_id}>
+        <label className="flex cursor-pointer items-start gap-2 py-2 text-sm">
+          <input type="checkbox" className="mt-1 accent-pine" checked={done} onChange={() => update(task.task_id)} />
+          <span className="min-w-0 flex-1">
+            <span className={done ? "text-ink-muted line-through" : "text-ink"}>{safeStudentText(task.title)}</span>
+            {task.deliverable && <span className="mt-1 block text-xs text-ink-muted">{safeStudentText(task.deliverable)}</span>}
+          </span>
+          <span className="shrink-0 text-xs tabular-nums">{task.minutes === null ? "待分配" : task.minutes + " 分钟"}</span>
+        </label>
+      </li>;
+    })}</ul>
+    <div className="flex flex-wrap gap-2">
+      {onReplan && <button className="studio-primary text-xs" type="button" disabled={!pending.length || remaining === 0}
+        onClick={() => onReplan(weeklyReplanPrompt(plan))}>带回对话按剩余时间重排</button>}
+      <button className="studio-button text-xs" type="button" onClick={() => update(null)}>清空本周计划</button>
+    </div>
+    {!!pending.length && remaining === 0 && <p className="text-xs text-ink-muted">本周时间已用完，请先调整任务预算。</p>}
+    {error && <p className="text-xs text-dongwu" role="alert">{error}</p>}
+  </section>;
+}
+
+export function StudyPlanList({ weekly, onReplan, profile, majorName, completedCount, totalCredits, onJump, drawer }: StudyPlanProps & { drawer?: boolean }) {
   const { bookmarks, onToggleBookmark } = useContext(BookmarkContext);
   const exportPlan = () => {
-    const url = URL.createObjectURL(new Blob([buildStudyPlanMarkdown(profile, majorName, bookmarks, completedCount, totalCredits)],
+    const url = URL.createObjectURL(new Blob([buildStudyPlanMarkdown(profile, majorName, bookmarks, completedCount, totalCredits, weekly)],
       { type: "text/markdown;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
@@ -35,7 +80,8 @@ export function StudyPlanList({ profile, majorName, completedCount, totalCredits
       <button type="button" className="studio-primary" onClick={exportPlan}>{drawer ? "下载规划书 (.md)" : "下载 Markdown 规划书"}</button>
       <button type="button" className="studio-button" onClick={() => window.print()}>{drawer ? "打印 / 导出 PDF" : "打印 / 保存 PDF"}</button>
     </div>
-    {!bookmarks.length && <Empty>收藏岗位、方向、课题组、竞赛或政策后，可在这里集中查看。</Empty>}
+    {weekly && <WeeklyChecklist plan={weekly} onReplan={onReplan} />}
+    {!weekly && !bookmarks.length && <Empty>收藏岗位、方向、课题组、竞赛或政策后，可在这里集中查看。</Empty>}
     {Object.entries(bookmarkLabels).map(([type, label]) => {
       const rows = bookmarks.filter((item) => item.type === type);
       return rows.length ? <section key={type} className="space-y-1">
@@ -55,7 +101,7 @@ function planGoals(profile: Profile) {
   return [...profile.goals.map((goal) => goalLabels[goal]), ...(profile.competition ? ["竞赛冲刺"] : [])].join("、") || "探索中";
 }
 
-export function PrintStudyPlan({ profile, majorName, completedCount, totalCredits }: Omit<StudyPlanProps, "onJump">) {
+export function PrintStudyPlan({ weekly, profile, majorName, completedCount, totalCredits }: Omit<StudyPlanProps, "onJump">) {
   const { bookmarks } = useContext(BookmarkContext);
   const profileSkills = (profile.knownSkills ?? []).slice(0, 8).map((skill) => safeStudentText(skill));
   return <article className="study-plan-print">
@@ -78,6 +124,12 @@ export function PrintStudyPlan({ profile, majorName, completedCount, totalCredit
         {rows.length > 3 && <p>另有 {rows.length - 3} 项见 Markdown 清单</p>}
       </section>;
     })}</div>
-    <section className="print-plan-notes"><h2>本周首要行动与完成时间</h2><div /><div /></section>
+    {weekly ? <section className="print-plan-notes">
+      <h2>本周行动计划 · {safeStudentText(weekly.title)}</h2>
+      <p>{weeklyProgress(weekly).label}</p>
+      <ul>{weekly.tasks.map(task => <li key={task.task_id}>
+        {weekly.completed_task_ids.includes(task.task_id) ? "☑ 已完成" : "☐ 待完成"} · {safeStudentText(task.title)} · {task.minutes === null ? "时长待分配" : task.minutes + " 分钟"}
+      </li>)}</ul>
+    </section> : <section className="print-plan-notes"><h2>本周首要行动与完成时间</h2><div /><div /></section>}
   </article>;
 }

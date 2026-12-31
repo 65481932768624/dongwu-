@@ -1047,5 +1047,196 @@ assert.ok(!calls[1].message.includes("未来校区"));
         )
 
 
+    def test_wave4a_saved_plan_drawer_and_print(self):
+        self.run_ui(r"""
+const {api} = require("./src/lib/api");
+const workspace = require("./src/lib/workspace");
+workspace.useRemote = () => ({});
+api.prefetchIdle = () => {};
+global.window.localStorage.removeItem = key => records.delete(key);
+const {WorkspaceShell} = require("./src/components/WorkspaceShell");
+const {StudyPlanList, WeeklyChecklist, PrintStudyPlan} = require("./src/components/StudyPlanList");
+const {ConversationalHubView} = require("./src/components/ConversationalHubView");
+const {WeeklyPlanArtifactCard} = require("./src/components/advisor/artifacts/WeeklyPlanCard");
+const {WEEKLY_PLAN_STORAGE_KEY:key, normalizeWeeklyPlan} = require("./src/lib/core/weeklyPlanStore");
+const {agentTurn} = require("./src/lib/static/staticAgentRuntime");
+const shell = renderer(WorkspaceShell);
+const button = (tree,pattern) => find(tree,n=>n.type==="button" && pattern.test(textOf(n)));
+assert.ok(button(shell(),/我的清单（0）/));
+const answer = await agentTurn({message:"每周6小时，给我3个任务，3DGS课题组",major_id:"cs_2025",grade:2});
+const proposal = answer.action_proposals.find(p=>p.kind==="weekly_plan");
+const card = renderer(WeeklyPlanArtifactCard,{proposal,majorId:"cs_2025"});
+button(card(),/确认保存到个人行动清单/).props.onClick();
+const saved = () => JSON.parse(records.get(key));
+assert.deepEqual(saved().completed_task_ids,[]);
+button(shell(),/我的清单（3）/).props.onClick();
+const list = () => renderer(StudyPlanList,find(shell(),n=>n.type===StudyPlanList).props)();
+const check = () => renderer(WeeklyChecklist,find(list(),n=>n.type===WeeklyChecklist).props)();
+const first = saved().tasks[0];
+const toggle = () => find(check(),n=>n.type==="input").props.onChange();
+toggle();
+assert.deepEqual(saved().completed_task_ids,[first.task_id]);
+assert.match(textOf(check()),new RegExp("已完成 "+first.minutes+" / 360 分钟"));
+assert.equal(find(check(),n=>n.type==="progress").props.value,first.minutes/360);
+assert.equal(find(check(),n=>n.type==="input").props.checked,true);
+const print = renderer(PrintStudyPlan,find(shell(),n=>n.type===PrintStudyPlan).props)();
+assert.ok(textOf(print).includes(first.title) && textOf(print).includes("☑ 已完成"));
+const md = workspace.buildStudyPlanMarkdown({major:"cs_2025",grade:2,goals:[]},"计科",[],0,0,saved());
+assert.ok(md.includes("- [x] "+first.title));
+assert.ok(md.includes("- [ ] "+saved().tasks[1].title));
+button(check(),/带回对话按剩余时间重排/).props.onClick();
+const prompt = find(shell(),n=>n.type===ConversationalHubView).props.prompt;
+assert.ok(prompt.send && prompt.text.includes("剩余 "+(360-first.minutes)+" 分钟"));
+assert.ok(!prompt.text.includes(first.title));
+for (const task of saved().tasks.slice(1)) assert.ok(prompt.text.includes(task.title));
+assert.deepEqual(normalizeWeeklyPlan({...saved(),completed_task_ids:["bogus",first.task_id,first.task_id]}).completed_task_ids,[first.task_id]);
+assert.equal(normalizeWeeklyPlan({...saved(),total_minutes:361}),null);
+assert.deepEqual(normalizeWeeklyPlan({...saved(),completed_task_ids:undefined}).completed_task_ids,[]);
+toggle();
+assert.deepEqual(saved().completed_task_ids,[]);
+window.confirm = () => false;
+button(check(),/清空本周计划/).props.onClick();
+assert.ok(records.has(key));
+window.confirm = () => true;
+button(check(),/清空本周计划/).props.onClick();
+assert.ok(!records.has(key));
+assert.ok(button(shell(),/我的清单（0）/));
+""")
+
+    def test_wave4a_navigation_queue_and_id_only_planner(self):
+        self.run_ui(r"""
+const {api} = require("./src/lib/api");
+const {agentClient} = require("./src/lib/adapter/agentClient");
+const {saveSessionLlmConfig,localAgentUrl} = require("./src/lib/llmClient");
+const {ConversationalHubView} = require("./src/components/ConversationalHubView");
+const {entityQuestion} = require("./src/types/navigation");
+const files = global.fetch;
+const plans = [];
+global.fetch = async (url,init) => {
+  if (!url.includes("/chat/completions")) return files(url,init);
+  const body = JSON.parse(init.body);
+  const data = JSON.parse(body.messages[1].content);
+  if (!data.evidence) plans.push([body,data]);
+  return Response.json({choices:[{message:{content:JSON.stringify(data.evidence ? {reply:"请参考 [E1]。"} : {})}}]});
+};
+for (const agentMode of ["local_gguf","direct_api"]) {
+  saveSessionLlmConfig({agentMode, enabled:true, model:"mock", baseUrl:agentMode==="direct_api"?"https://model.test/v1":localAgentUrl,apiKey:"stub"});
+  await agentClient({major_id:"cs_2025",grade:2,guide_mode:true,message:"推荐3DGS课题组"});
+  const [body,data] = plans.at(-1);
+  const system = body.messages[0].content;
+  assert.match(system,/recommended_candidates.*controlled_candidates.*candidate_id.*严禁编造/);
+  const schema = body.response_format.json_schema?.schema ?? JSON.parse(system.slice(system.indexOf('{"type":"object"')));
+  const items = schema.properties.recommended_candidates.items;
+  assert.deepEqual(items.properties.candidate_id.enum,data.controlled_candidates.map(c=>c.candidate_id));
+  assert.deepEqual(Object.keys(items.properties),["candidate_id"]);
+  assert.equal(items.additionalProperties,false);
+}
+assert.equal(plans.length,2);
+require("./src/lib/workspace").useRemote = () => ({});
+const props = {active:true,agentEnabled:true,defaultMode:"chat",profile:{major:"cs_2025",grade:2,goals:[]},onOpen(){},onProfile(){}};
+const requests = [];
+api.agentTurn = async req => { requests.push(req); throw Error("test"); };
+const draw = renderer(ConversationalHubView,props);
+for (const [id,pattern] of [["cand_lab_abc",/邮件/],["cand_course_CS101",/先修/],["cand_comp_demo",/ICS/],["cand_dir_test",/方向/]]) {
+  props.prompt = {text:entityQuestion("测试",id),send:true,candidateId:id};
+  draw(); draw(); await tick(); draw();
+  assert.equal(requests.at(-1).selected_candidate_id,id);
+  assert.match(requests.at(-1).message,pattern);
+}
+assert.equal(requests.length,4);
+""")
+
+    def test_wave4a_entity_buttons_and_bookmarked_warning(self):
+        self.run_ui(r"""
+const workspace = require("./src/lib/workspace");
+const {ResearchLabsView} = require("./src/components/ResearchLabsView");
+const {CompetitionsView} = require("./src/components/CompetitionsView");
+const {CourseDagView} = require("./src/components/CourseDagView");
+const {WorkloadWarning} = require("./src/components/WorkloadWarning");
+const {BookmarkContext} = require("./src/components/WorkspaceUI");
+const {staticWorkflowApi} = require("./src/lib/static/academicAndPlannerApi");
+const profile = {major:"cs_2025",grade:2,goals:[],competition:false};
+const calls = [];
+const props = {profile,onContext(){},onAsk:(text,id)=>calls.push([text,id])};
+function detail(component, props, name) {
+  const child = find(renderer(component,props)(), n=>n.type?.name===name);
+  assert.ok(child,name);
+  return renderer(child.type,child.props);
+}
+const click = (tree,re) => find(tree,n=>n.type==="button" && re.test(textOf(n))).props.onClick();
+const lab = snapshot.labs.at(-1), competition = snapshot.competitions.at(-1);
+workspace.useRemote = key => ({data:key==="labs-directory"?[lab]:undefined});
+const labs = detail(ResearchLabsView,{...props,skills:[],courses:[],profileReady:true,profileMajorName:"计科",retryProfile(){}},"LabDetails");
+click(labs(),/问参谋/);
+workspace.useRemote = () => ({data:[competition]});
+click(detail(CompetitionsView,props,"CompetitionRow")(),/问参谋/);
+const plan = snapshot.major_plans[profile.major];
+const evaluation = await staticWorkflowApi.evaluateAcademic({major_id:profile.major,current_semester:3,completed_course_ids:[]});
+let count = 0;
+workspace.useRemote = key => ({data:key==="majors-catalog"?snapshot.majors_catalog:
+  key===profile.major?(count++%2===0?plan:[]):key.startsWith("{")?evaluation:undefined});
+const courses = detail(CourseDagView,{...props,completed:[],manual:workspace.emptyManualCredits},"MajorCurriculum");
+click(courses(),/分学期课程清单/);
+click(courses(),/问参谋/);
+assert.equal(calls[0][1],"cand_lab_"+lab.lab_id);
+assert.match(calls[0][0],/技能缺口.*邮件/);
+assert.equal(calls[1][1],"cand_comp_"+competition.comp_id);
+assert.match(calls[1][0],/每周.*ICS/);
+assert.ok(plan.courses.some(c=>calls[2][1]==="cand_course_"+c.course_id && calls[2][0].includes(c.name)));
+assert.match(calls[2][0],/先修.*后续/);
+const {DirectionsCatalogView} = require("./src/components/DirectionsCatalogView");
+const dir = snapshot.directions.directions.at(-1);
+let context;
+workspace.useRemote = key => ({data:key.startsWith("[")?{...snapshot.directions,directions:[dir]}:undefined});
+renderer(DirectionsCatalogView,{...props,onContext:(...args)=>{context=args;}})();
+assert.deepEqual(context,[dir.name,"cand_dir_"+dir.direction_id]);
+const {CareerAndSkillsHubView} = require("./src/components/CareerAndSkillsHubView");
+const hub = renderer(CareerAndSkillsHubView,{...props,target:{view:"directions",id:dir.direction_id},
+  onContext:(...args)=>{context=args;}});
+click(hub(),/工作岗位与 AI/);
+assert.deepEqual(context,[""]);
+
+const month = require("./src/lib/core/calendarIcs").shanghaiDate(new Date()).month;
+workspace.useRemote = key => ({data:key==="workload-competitions"?[{comp_id:"a",timeline_months:{reg:[month]}}]:
+  key==="workload-calendar"?{campus_calendar:{events:[{event_id:"red",urgency:"红线必办",month,target_grades:["大二"]}]}}:undefined});
+const warning = renderer(WorkloadWarning,{majorId:profile.major,grade:2,plan});
+assert.equal(warning(),null);
+BookmarkContext._currentValue.bookmarks = [{type:"competition",id:"a"}];
+assert.match(textOf(warning()),/本月负荷提示/);
+""")
+
+    def test_wave4a_workload_overlap_and_hygiene(self):
+        self.run_ui(r"""
+const {workloadClash} = require("./src/lib/core/workloadClash");
+const plan = snapshot.major_plans.cs_2025;
+const red = {event_id:"exam",month:1,urgency:"红线必办",target_grades:["大二"]};
+const comp = {comp_id:"a",registration_window:"2026-12-12 至 2027-02-01"};
+const now = new Date("2026-12-30T00:00Z");
+const clash = (rows,events,grade="大二") => workloadClash(plan,3,rows,events,now,grade);
+const hit = clash([comp,comp],[red,red]);
+assert.deepEqual([hit.core,hit.competitions,hit.redlines,hit.month,hit.year],[3,1,1,1,2027]);
+assert.match(hit.message,/下月负荷提示/);
+const calendar = snapshot.policies.campus_calendar.events;
+const january = snapshot.competitions.find(c=>c.frequency==="每年一届" && c.timeline_months.reg.includes(1));
+assert.equal(clash([january],calendar).redlines,2);
+assert.equal(clash([comp],[red],"大三"),null);
+assert.equal(clash([comp],[{...red,urgency:"常规关注"}]),null);
+assert.equal(clash([{comp_id:"b",timeline_months:{prep:[12]}}],[red]),null);
+assert.equal(clash([{comp_id:"b",timeline_months:{reg:[1]},frequency:"偶数年"}],[red]),null);
+assert.equal(clash([{comp_id:"b",registration_window:"待定"}],[red]),null);
+assert.equal(workloadClash({courses:[]},3,[comp],[red],now),null);
+assert.ok(clash([{comp_id:"b",registration_window:"12 月—次年 2 月"}],[red]));
+assert.match(clash([{comp_id:"b",timeline_months:{reg:[12]}}],[{...red,month:12}]).message,/本月负荷提示/);
+const {AdvisorWelcomeSection} = require("./src/components/advisor/AdvisorReplySection");
+assert.doesNotMatch(textOf(renderer(AdvisorWelcomeSection)()),/校招面试|模拟题/);
+""")
+        workflow = (ROOT / ".github/workflows/deploy-pages.yml").read_text("utf8")
+        clean = workflow.index("rm -f frontend/out/demo-snapshot.json")
+        self.assertLess(workflow.index("npm run build"), clean)
+        self.assertLess(clean, workflow.index("actions/upload-pages-artifact"))
+        self.assertTrue((ROOT / "frontend/public/demo-snapshot.json").is_file())
+        self.assertFalse((ROOT / "frontend/src/components/PlannerView.tsx").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

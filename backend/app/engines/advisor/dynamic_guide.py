@@ -87,6 +87,35 @@ def _direction_resource_ids(direction, data: DataSnapshot) -> tuple[set[str], se
     return lab_ids, comp_ids
 
 
+def resolve_catalog_candidate(candidate_id: str, guide: MajorGuideResponse, data: DataSnapshot):
+    """Resolve an explicit navigation ID independently of the ranked chip limit."""
+    for candidate in guide.controlled_candidates:
+        if candidate.candidate_id == candidate_id:
+            return candidate, guide
+    for prefix, kind, rows, key, title in (
+        ("cand_lab_", "lab", data.labs, "lab_id", "lab_name"),
+        ("cand_comp_", "competition", data.competitions, "comp_id", "name"),
+        ("cand_dir_", "direction", data.directions.directions, "direction_id", "name"),
+    ):
+        if candidate_id.startswith(prefix):
+            entity_id = candidate_id[len(prefix):]
+            row = next((r for r in rows if getattr(r, key) == entity_id), None)
+            if row:
+                return ControlledCandidate(candidate_id=candidate_id, kind=kind, entity_id=entity_id,
+                                           label=getattr(row, title)[:96]), guide
+    if candidate_id.startswith("cand_course_"):
+        course_id = candidate_id.removeprefix("cand_course_")
+        for plan in data.majors.values():
+            course = next((c for c in plan.courses if c.course_id == course_id), None)
+            if course:
+                if plan.major_id != guide.major_id:
+                    guide = get_major_guide(plan.major_id, guide.grade, data)
+                return ControlledCandidate(candidate_id=candidate_id, kind="course", entity_id=course_id,
+                                           label=course.name[:96], semester=course.recommended_semester,
+                                           scope="official_major_track"), guide
+    return None, guide
+
+
 def get_major_guide(major_id: str, grade: int | None, data: DataSnapshot) -> MajorGuideResponse:
     g = _clamp_grade(grade)
     grade_label = GRADE_LABELS[g - 1]

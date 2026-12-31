@@ -32,6 +32,8 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run build
+      - name: Exclude the local test snapshot from Pages
+        run: rm -f frontend/out/demo-snapshot.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/out

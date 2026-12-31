@@ -202,6 +202,24 @@ def build_credit_checklist_proposal(
     )
 
 
+def remaining_weekly_plan(message: str, memory, data: DataSnapshot):
+    """Recognize only the checklist follow-up, after the normal input guardrail."""
+    header, *rows = message.strip().splitlines()
+    match = re.fullmatch(r"本周(?:剩余 (\d{1,4}) 分钟|预算待定)[，,]请只重排以下 ([1-5]) 个未完成任务[，,]保留任务名称并按优先级分配时间。", header)
+    if not match or len(rows) != int(match[2]):
+        return None
+    minutes = int(match[1]) if match[1] else None
+    if minutes is not None and not 1 <= minutes <= 84 * 60:
+        return None
+    titles = []
+    for i, row in enumerate(rows, 1):
+        if not row.startswith(f"{i}. ") or not 1 <= len(row[3:].strip()) <= 200:
+            return None
+        titles.append(row[3:].strip())
+    return build_weekly_plan_proposal(memory, None, data, data.majors_catalog.version or "6.0",
+                                      remaining=(minutes, titles))
+
+
 def build_weekly_plan_proposal(
     memory,
     bundle,
@@ -209,6 +227,7 @@ def build_weekly_plan_proposal(
     catalog_version: str,
     *,
     requested_count: int | None = None,
+    remaining: tuple[int | None, list[str]] | None = None,
 ) -> ActionProposal:
     weekly_hours = memory.weekly_hours_num
     total_minutes = weekly_hours * 60 if isinstance(weekly_hours, int) and 1 <= weekly_hours <= 84 else None
@@ -218,6 +237,15 @@ def build_weekly_plan_proposal(
     task_count = requested_count if isinstance(requested_count, int) and 1 <= requested_count <= 5 else 3
 
     seed_tasks: list[dict[str, Any]] = []
+    if remaining:
+        total_minutes, titles = remaining
+        weekly_hours = None  # A one-off remainder must not change the student's normal weekly budget.
+        task_count = len(titles)
+        seed_tasks = [
+            dict(task_id=f"wk_{i + 1}", title=title, category="清单重排", deliverable="记录本次进展与下一步",
+                 evidence_id="", weight=task_count - i)
+            for i, title in enumerate(titles)
+        ]
     evidence = list(bundle.evidence) if bundle else []
     for idx, e in enumerate(evidence[:task_count]):
         if e.entity_type == "lab":
@@ -293,6 +321,8 @@ def build_weekly_plan_proposal(
         if total_minutes is not None
         else f"已生成 {len(allocated)} 项本周任务草案（未提供每周时长预算，时长留空待你设定后自动核算）。"
     )
+    if remaining and total_minutes is not None:
+        summary = f"按清单顺序优先安排 {task_count} 项未完成任务，共 {total_minutes} 分钟。"
     return ActionProposal(
         proposal_id=f"act_plan_{memory.major_id or 'general'}_{total_minutes or 'open'}",
         kind="weekly_plan",

@@ -7,6 +7,7 @@ from time import monotonic, perf_counter
 
 from ..core.agent_schemas import AgentTurnRequest, AgentTurnResponse, GroundingAudit, ToolTraceStep
 from ..data.rag_store import BGE
+from ..engines.agent_tools.actions.plan_academic import remaining_weekly_plan
 from ..engines.agent_tools.grounding_critic import CatalogEntityIndex, GroundingCritic
 from ..engines.agent_tools.registry import ToolRegistry, add_row
 from ..engines.rag.hybrid_index import HybridIndex
@@ -23,7 +24,6 @@ from .turn_orchestration import (
     cited_sources,
     finalize_interview_synthesis,
     interview_evidence,
-    matches_budget,
     parse_and_reconcile_plan,
     parse_synthesis_output,
     prepare_interview_synthesis,
@@ -103,6 +103,10 @@ class AgentRuntime:
         verdict = critic.verify_claim(req.message, registry)
         if verdict:
             return finish(*verdict)
+
+        if not req.selected_candidate_id and (replan := remaining_weekly_plan(req.message, memory, data)):
+            step("planner", "按清单剩余分钟重排")
+            return finish("call_tools", action_plan(replan.preview), action_proposals=[replan])
 
         routed, requested, major_guide, payload, selected = build_turn_context(req, clean, memory, relation, refs, data)
 
@@ -275,7 +279,7 @@ class AgentRuntime:
 
 __all__ = [
     "RESULTS", "REFUSAL", "HARD_FILTERS",
-    "cited_sources", "response_fields", "valid_vector", "matches_budget",
+    "cited_sources", "response_fields", "valid_vector",
     "action_plan", "balanced", "interview_evidence", "prompt_evidence",
     "AgentRuntime",
 ]

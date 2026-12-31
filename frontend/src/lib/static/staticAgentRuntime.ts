@@ -7,9 +7,11 @@ import type {
   ToolTraceStep,
 } from "@/types/api";
 import { staticWorkflowApi } from "./academicAndPlannerApi";
+import { buildWeeklyPlanProposal } from "../core/actionProposals";
+import { parseWeeklyReplan } from "../core/weeklyPlanStore";
 import { cleanPayload } from "../privacy";
 import { buildInterviewStepCatalog, loadMajorPlan } from "./chunks";
-import { getMajorGuide, resolveDynamicChips } from "./dynamicGuide";
+import { getMajorGuide, resolveCatalogCandidate, resolveDynamicChips } from "./dynamicGuide";
 import { executeTool, fallbackCalls, toolKinds, validateCall, type RoutedToolCall, type ToolCall, type ToolName } from "./hybridRag";
 import { loadRagChunks } from "./ragChunks";
 import {
@@ -93,10 +95,21 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   const verdict = await verifyClaim(msg, data);
   if (verdict) return { ...out, ...verdict, reply: prefix + verdict.reply };
 
-  let majorGuide = req.selected_candidate_id
-    ? await getMajorGuide(req.major_id || m.major_id, req.grade ?? m.grade ?? 1)
+  const remaining = !req.selected_candidate_id && parseWeeklyReplan(msg);
+  if (remaining) {
+    const name = data.majors_catalog.majors.find(r => r.major_id === m.major_id)?.major_name ?? "";
+    const replan = buildWeeklyPlanProposal(m, [], name, data.majors_catalog.version || "6.0", undefined, remaining);
+    step("planner", "按清单剩余分钟重排");
+    out.action_proposals = [replan];
+    enforceBudgetedTaskPlan(out, prefix, replan.preview);
+    return out;
+  }
+
+  const selection = req.selected_candidate_id
+    ? await resolveCatalogCandidate(req.selected_candidate_id, await getMajorGuide(req.major_id || m.major_id, req.grade ?? m.grade ?? 1), data)
     : undefined;
-  const selected = majorGuide?.controlled_candidates.find(c => c.candidate_id === req.selected_candidate_id);
+  const selected = selection?.selected;
+  let majorGuide = selection?.guide;
   if (selected && majorGuide) {
     m.major_id = majorGuide.major_id;
     m.grade = majorGuide.grade;
@@ -116,9 +129,22 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     weekly_hours_num: m.weekly_hours_num,
     requested_task_count: countFor(msg, /任务|行动|小目标|件事儿?|事情|步/),
     referenced_entities: refs,
-    completed_course_ids: req.completed_course_ids ?? [],
     guide_mode: Boolean(req.guide_mode),
   };
+  let majorPlan: MajorPlan | undefined;
+  if (req.completed_course_ids?.length) {
+    if (data.majors_catalog.majors.some(r => r.major_id === m.major_id)) {
+      majorPlan = await loadMajorPlan(m.major_id).catch(() => undefined);
+    }
+    const valid = new Set(majorPlan?.courses.map(c => c.course_id));
+    req.completed_course_ids = Array.from(new Set(req.completed_course_ids.filter(id => valid.has(id))));
+    const academic = /培养方案|学分|先修|选课|课程|专业课|必修|补修|转专业|转到|转入|毕业要求|挂科|绩点|gpa|学业规划|辅修|已修/i.test(msg);
+    const policy = /参军|服兵役|兵役|征兵|入伍|退役|奖学|国奖|助学|资助/.test(msg);
+    const majorTurn = selected?.kind === "course" || categories(routed).includes("major") || refs.some(r => r.entity_type === "major");
+    if (req.completed_course_ids.length && !policy && (academic || req.guide_mode || majorTurn)) {
+      payload.completed_course_ids = req.completed_course_ids;
+    }
+  }
   if (majorGuide) {
     payload.controlled_candidates = majorGuide.controlled_candidates.slice(0, 20).map((c) => ({
       candidate_id: c.candidate_id, kind: c.kind, scope: c.scope, label: c.label, entity_id: c.entity_id,
@@ -227,9 +253,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     const dynChips = guideForChips && (req.guide_mode || proposedCandidates)
       ? resolveDynamicChips(guideForChips, proposedCandidates, new Set(), m.excluded_terms ?? []).chips
       : [];
-    const majorPlan = (req.guide_mode || req.completed_course_ids?.length) && m.major_id
-      ? await loadMajorPlan(m.major_id).catch(() => undefined)
-      : undefined;
+    if (!majorPlan && req.guide_mode && m.major_id) majorPlan = await loadMajorPlan(m.major_id).catch(() => undefined);
     const clarifyProposals = (req.guide_mode || req.completed_course_ids?.length)
       ? buildStaticActionProposals({ req, memory: m, data, evidence: [], out, calendarEvents: [], majorPlan })
       : [];
@@ -341,9 +365,6 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   });
   step("critic", "已反查本轮证据", { latency_ms: criticLatencyMs, status: fallback ? "fallback" : issuesCount ? "repaired" : "ok" });
   const count = typeof payload.requested_task_count === "number" ? payload.requested_task_count : undefined;
-  if (count && evidence.length) {
-    enforceBudgetedTaskPlan(out, evidence, prefix, generated, fallback, count, m.weekly_hours_num);
-  }
 
   // S5. Dynamic ID-only chips, catalog-verified Action-Proposals & optional refinement card.
   const guideForChips = majorGuide ?? (m.major_id && proposedCandidates ? await getMajorGuide(m.major_id, m.grade ?? req.grade ?? 1).catch(() => undefined) : undefined);
@@ -351,7 +372,6 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
     ? resolveDynamicChips(guideForChips, proposedCandidates, new Set(evidence.map((e) => e.eid)),
         m.excluded_terms ?? [], 4, new Map(evidence.map((e) => [e.eid, e.entity_id]))).chips
     : [];
-  let majorPlan: MajorPlan | undefined;
   const needsMajorPlan = Boolean(
     m.major_id &&
       (evidence.some((e) => e.entity_type === "major") ||
@@ -359,7 +379,7 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
         req.guide_mode ||
         /培养方案|学分|先修|选课|必修|专业课|补修|转专业|毕业要求|挂科|绩点|gpa/i.test(req.message)),
   );
-  if (needsMajorPlan && data.majors_catalog.majors.some((r) => r.major_id === m.major_id)) {
+  if (!majorPlan && needsMajorPlan && data.majors_catalog.majors.some((r) => r.major_id === m.major_id)) {
     majorPlan = await loadMajorPlan(m.major_id).catch(() => undefined);
   }
   const targetId = results.find(result => result?.targetTransferMajorId)?.targetTransferMajorId;
@@ -372,6 +392,10 @@ export async function agentTurn(input: AgentTurnRequest, driver?: AgentDriver, s
   out.action_proposals = buildStaticActionProposals({
     req, memory: m, data, evidence, out, calendarEvents, majorPlan, transferDiff, requestedCount: count,
   });
+  const weekly = out.action_proposals.find(p => p.kind === "weekly_plan");
+  if (weekly && (count || (m.weekly_hours_num && /周计划|本周任务|周安排|学习计划|时间分配/.test(msg)))) {
+    enforceBudgetedTaskPlan(out, prefix, weekly.preview);
+  }
   out.top_three_actions = out.decision_tradeoffs.slice(0, 3).map((c) => c.upside);
   out.understood_signals = Array.from(new Set([...(m.active_interests || []), ...(m.active_query_terms || [])]));
   out.excluded_notes = m.excluded_preferences;

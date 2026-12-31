@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import { grades, undergraduateYears, useInterviewMastery, useRemote, useStoredState, useUnlockedEndings, type Profile } from "@/lib/workspace";
 import type { CourseItem, MajorPlan } from "@/types/api";
 import type { ResourceTarget } from "@/types/navigation";
+import { WorkloadWarning } from "./WorkloadWarning";
 import { StudyPlanList, type StudyPlanProps } from "./StudyPlanList";
 import { AchievementContext, BookmarkContext, Empty, Failure, Loading, PageHeading } from "./WorkspaceUI";
 
@@ -27,7 +28,8 @@ const benchmarks = {
 };
 type ReferenceGoal = keyof typeof benchmarks;
 
-export function GrowthToolboxView({ plan, courses, initialTab, onOpen, onAdvisor, ...studyPlan }: StudyPlanProps & {
+export function GrowthToolboxView({ plan, courses, initialTab, onOpen, onAdvisor, matchedCompetitions = [], ...studyPlan }: StudyPlanProps & {
+  matchedCompetitions?: string[];
   plan?: MajorPlan; courses: CourseItem[]; initialTab?: ToolboxTab; onOpen: (target: ResourceTarget) => void; onAdvisor: () => void;
 }) {
   const [tab, setTab] = useState<ToolboxTab>(initialTab ?? "radar");
@@ -35,6 +37,10 @@ export function GrowthToolboxView({ plan, courses, initialTab, onOpen, onAdvisor
     <PageHeading title="成长驾驶舱与工具箱" description="盘点能力、试算绩点、跟踪学校日程，整理可带走的学途规划。" />
     <nav className="section-tabs studio-panel" aria-label="成长工具">{toolboxTabs.map(([id, label]) =>
       <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
+    <WorkloadWarning plan={plan} majorId={studyPlan.profile.major} grade={studyPlan.profile.grade}
+      competitionIds={matchedCompetitions.concat(
+        studyPlan.weekly?.major_id === studyPlan.profile.major ? studyPlan.weekly.competition_ids ?? [] : [],
+      )} />
     <div className={tab === "radar" ? "v10-tab-stage space-y-4" : "space-y-4"} hidden={tab !== "radar"}>
       {tab === "radar" && <ProgressOverview totalCredits={studyPlan.totalCredits} requiredCredits={plan?.total_credits_required} />}
       {tab === "radar" && <AbilityRadar profile={studyPlan.profile} courses={courses} plan={plan} onOpen={onOpen} />}

@@ -113,6 +113,7 @@ export function ActionArtifactCards({
             case "weekly_plan":
               return (
                 <WeeklyPlanArtifactCard
+                  competitionIds={answer?.recommended_competitions?.map(c => c.comp_id)}
                   key={proposal.proposal_id}
                   proposal={proposal}
                   majorId={profile.major}

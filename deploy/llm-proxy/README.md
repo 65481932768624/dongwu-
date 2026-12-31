@@ -67,6 +67,8 @@ $env:BUDGET_DB_TOKEN = [System.Net.NetworkCredential]::new('', (Read-Host '预�
 
 ## 3. 选择部署平台
 
+培养方案课程 ID 变更后，在仓库根目录运行 `node scripts/build_course_index.mjs`，从静态培养方案分片同步浏览器课程索引和代理中的专业课程白名单。然后运行 `node deploy/llm-proxy/build.mjs` 更新三个部署目标。
+
 部署 CLI 仅在运维机使用。以下命令均从仓库根目录开始，使用前面配置的部署环境变量。`build.mjs` 只将入口、共享模块、Node 适配器和 CommonJS 启动文件及其模块声明放进各自的 `.bundle`。从仓库根目录执行 `node deploy/llm-proxy/build.mjs` 一次重建两套函数包及 Worker，执行 `python -m unittest tests.test_v21_p0_core` 校验包入口和字节一致性。每次更改代码后重新打包，不要上传整个仓库或带有凭据的文件。不要在代理前叠加通配符 CORS，确保 OPTIONS 能到达函数。
 
 ### 阿里云 FC 3.0

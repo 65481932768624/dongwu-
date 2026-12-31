@@ -447,6 +447,38 @@ export function buildMajorGuideFromCatalog(
   };
 }
 
+export type CatalogSelection = Pick<ControlledCandidate, "kind" | "entity_id" | "label" | "semester">;
+
+export async function resolveCatalogCandidate(id: string, guide: MajorGuideResponse, data: AdvisorCatalog):
+  Promise<{ selected?: CatalogSelection; guide: MajorGuideResponse }> {
+  const selected = guide.controlled_candidates.find(c => c.candidate_id === id);
+  if (selected) return { selected, guide };
+  if (id.startsWith("cand_lab_")) {
+    const row = (await loadLabs()).find(r => "cand_lab_" + r.lab_id === id);
+    if (row) return { guide, selected: { kind: "lab", entity_id: row.lab_id, label: row.lab_name } };
+  } else if (id.startsWith("cand_comp_")) {
+    const row = (await loadCompetitions()).find(r => "cand_comp_" + r.comp_id === id);
+    if (row) return { guide, selected: { kind: "competition", entity_id: row.comp_id, label: row.name } };
+  } else if (id.startsWith("cand_dir_")) {
+    const row = data.directions.directions.find(r => "cand_dir_" + r.direction_id === id);
+    if (row) return { guide, selected: { kind: "direction", entity_id: row.direction_id, label: row.name } };
+  } else if (id.startsWith("cand_course_")) {
+    const cid = id.slice("cand_course_".length);
+    // Find the owning plan without fetching all 143 chunks. Verify again in that plan.
+    const { majors, suffixes } = (await import("./courseIndex.json")).default;
+    const owner = Object.entries(majors).find(([, [prefix, group]]) =>
+      typeof prefix === "string" && cid.startsWith(prefix) && suffixes[Number(group)].split(" ").includes(cid.slice(prefix.length)))?.[0];
+    if (owner && data.majors_catalog.majors.some(m => m.major_id === owner)) {
+      const row = (await loadMajorPlan(owner)).courses.find(c => c.course_id === cid);
+      if (row) return {
+        guide: owner === guide.major_id ? guide : await getMajorGuide(owner, guide.grade),
+        selected: { kind: "course", entity_id: row.course_id, label: row.name, semester: row.recommended_semester },
+      };
+    }
+  }
+  return { guide };
+}
+
 export async function getMajorGuide(majorId: string, grade = 1): Promise<MajorGuideResponse> {
   const [boot, advisorChunk, directionsChunk, labs, competitions] = await Promise.all([
     loadBootstrap(),

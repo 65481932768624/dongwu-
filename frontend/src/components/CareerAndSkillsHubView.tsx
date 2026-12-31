@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { CourseItem } from "@/types/api";
 import type { Profile } from "@/lib/workspace";
-import type { ResourceTarget } from "@/types/navigation";
+import type { AdvisorContext, AskAdvisor, ResourceTarget } from "@/types/navigation";
 import { CareerRoadmapsView } from "./CareerRoadmapsView";
 import { useCompare } from "./CompareTray";
 import { DirectionsCatalogView } from "./DirectionsCatalogView";
@@ -19,8 +19,8 @@ const careerTabs = [
 ] as const;
 
 export function CareerAndSkillsHubView({ profile, majorName, courses, target, onContext, onOpen, onAsk }: {
-  profile: Profile; majorName: string; courses: CourseItem[]; target?: ResourceTarget; onContext: (text: string) => void;
-  onOpen: (target: ResourceTarget) => void; onAsk: (text: string) => void;
+  profile: Profile; majorName: string; courses: CourseItem[]; target?: ResourceTarget; onContext: AdvisorContext;
+  onOpen: (target: ResourceTarget) => void; onAsk: AskAdvisor;
 }) {
   const [tab, setTab] = useState(() => careerTabs.find(([id]) => target?.view === id)?.[0] ?? "outlets");
   const comparedOutlets = useCompare("outlets");
@@ -32,7 +32,7 @@ export function CareerAndSkillsHubView({ profile, majorName, courses, target, on
   return <>
     <PageHeading title="工作岗位与能力库" description="对照真实岗位要求制定四年路线，也可以从跨专业兴趣开始探索。" />
     <nav className="section-tabs studio-panel" aria-label="岗位与技能视图">
-      {careerTabs.map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
+      {careerTabs.map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => { if (id !== tab) { onContext(""); setTab(id); } }}>{label}</button>)}
     </nav>
     <div className="v10-tab-stage space-y-4" key={"career-tab-" + tab}>
       {tab === "outlets" && <CareerRoadmapsView key={profile.major} profile={profile} majorName={majorName} courses={courses} compare={comparedOutlets}

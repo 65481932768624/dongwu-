@@ -25,6 +25,7 @@ class ArchitectureBoundariesTest(unittest.TestCase):
         _, ts_layers = collect_frontend_graph()
 
         expected_backend = {
+            "app.engines.agent_tools.actions": "L2_ENGINES",  # actions/__init__.py
             "app.engines.agent_tools.actions.plan_academic": "L2_ENGINES",
             "app.engines.agent_tools.actions.outreach_calendar": "L2_ENGINES",
             "app.engines.agent_tools.actions.shortcuts": "L2_ENGINES",
@@ -35,6 +36,9 @@ class ArchitectureBoundariesTest(unittest.TestCase):
             self.assertEqual(py_layers.get(mod), layer, f"Backend module {mod} misclassified")
 
         expected_frontend = {
+            "lib/core/weeklyPlanStore": "L1_CORE",
+            "lib/core/workloadClash": "L1_CORE",
+            "components/advisor/artifacts/shared": "L5_UI",
             "lib/core/actions/planMath": "L1_CORE",
             "lib/core/actions/validators": "L1_CORE",
             "lib/core/actions/builders": "L1_CORE",

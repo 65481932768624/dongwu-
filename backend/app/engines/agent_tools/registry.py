@@ -136,6 +136,8 @@ def describe(kind, r):
     if kind == "grad":
         return " · ".join([r["college"], r["degree_type"], *r["preliminary_subjects"]])
     if kind == "major":
+        if r.get("course_focus"):
+            return r["course_focus"]
         if r.get("transfer_target") and r["transfer_rules"]:
             return f"转入{r['transfer_target']}，" + r["transfer_rules"]["assessment_method"]
         return f"培养方案参考 {r['total_credits_required']:g} 学分，" + "、".join(c["name"] for c in r["stage_courses"][:5])
@@ -232,6 +234,13 @@ class ToolRegistry:
             for row in candidates.values():
                 row["stage_courses"] = [c for c in row["stage_courses"] if c["course_id"] == exact_id]
             candidates = {i: r for i, r in candidates.items() if r["stage_courses"]}
+            for row in candidates.values():
+                selected = row["stage_courses"][0]
+                names = {c["course_id"]: c["name"] for c in row["courses"]}
+                prior = [names[p] for p in selected["prerequisites"] if p in names]
+                downstream = [c["name"] for c in row["courses"] if exact_id in c["prerequisites"]]
+                row["course_focus"] = (f"「{selected['name']}」 · 先修课：{'、'.join(prior) or '目录未列出'}"
+                                       f" · 直接依赖本课的后续课程：{'、'.join(downstream) or '目录未列出'}")
         elif exact_id:
             candidates = {i: r for i, r in candidates.items() if i == exact_id}
         texts = {i: (r[title], self.search_texts[i] if kind == "lab" else describe(kind, r)) for i, r in candidates.items()}

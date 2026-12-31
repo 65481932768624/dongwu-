@@ -1,3 +1,4 @@
+import { weeklyProgress, type SavedWeeklyActionPlan } from "./weeklyPlanStore";
 import type { CompetitionTier, GoalType, PlannerResponse } from "@/types/api";
 import { redactActiveStudent, safeStudentText } from "../privacy";
 
@@ -122,7 +123,7 @@ export interface ManualCredits {
 }
 export const emptyManualCredits: ManualCredits = { generalElective: 0, cultureArt: 0, innovation: 0 };
 
-export function buildStudyPlanMarkdown(profile: Profile, activeMajorName: string, bookmarks: BookmarkItem[], completedCount: number, totalCredits: number) {
+export function buildStudyPlanMarkdown(profile: Profile, activeMajorName: string, bookmarks: BookmarkItem[], completedCount: number, totalCredits: number, weekly?: SavedWeeklyActionPlan | null) {
   const { direction, knownSkills, priorAchievements, interviewContext } = sanitizeProfile(profile);
   const escape = (value: string) => safeStudentText(redactActiveStudent(value)).replace(/[\r\n]+/g, " ").replace(/[<>&]/g, (character) =>
     ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[character] ?? character)).replace(/[\\`*_{}\[\]]/g, "\\$&");
@@ -138,6 +139,15 @@ export function buildStudyPlanMarkdown(profile: Profile, activeMajorName: string
   }
   const context = (interviewContext ?? "").split(/\r?\n/).map(escape).filter(Boolean);
   if (context.length) lines.push("## 访谈概况", "", ...context.map((value) => "- " + value), "");
+  if (weekly) {
+    lines.push("## 本周行动计划（执行打卡）", "", escape(weekly.title), "", weeklyProgress(weekly).label, "");
+    for (const task of weekly.tasks) {
+      const status = weekly.completed_task_ids.includes(task.task_id) ? "x" : " ";
+      const minutes = task.minutes === null ? "待分配" : task.minutes + " 分钟";
+      lines.push(`- [${status}] ${escape(task.title)}（${minutes}）` + (task.deliverable ? " · " + escape(task.deliverable) : ""));
+    }
+    lines.push("");
+  }
   const safeBookmarks = sanitizeBookmarks(bookmarks);
   lines.push("## 我的学途清单", "");
   if (!safeBookmarks.length) lines.push("暂未收藏条目。", "");

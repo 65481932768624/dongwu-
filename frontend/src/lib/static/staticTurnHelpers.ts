@@ -3,7 +3,6 @@ import type {
   AgentTurnRequest,
   AgentTurnResponse,
   CalendarEvent,
-  ControlledCandidate,
   DecisionTradeoff,
   FollowUpCard,
   GoalType,
@@ -11,7 +10,9 @@ import type {
   SessionMemoryState,
   ToolTraceStep,
   TransferDiffResult,
+  WeeklyPlanTaskAllocation,
 } from "@/types/api";
+import type { CatalogSelection } from "./dynamicGuide";
 import type { AdvisorCatalog } from "@/types/advisorCatalog";
 import { buildTurnActionProposals } from "../core/actionProposals";
 import { approvedBridges } from "../core/conceptSynonyms";
@@ -135,7 +136,7 @@ export function boundedTerms(values: string[] = [], limit = 12): string[] {
   return Array.from(clean.values()).slice(-limit);
 }
 
-export function controlledCalls(candidate: ControlledCandidate, majorId: string, data: AdvisorCatalog): RoutedToolCall[] {
+export function controlledCalls(candidate: CatalogSelection, majorId: string, data: AdvisorCatalog): RoutedToolCall[] {
   if (candidate.kind === "course") {
     return [{ name: "query_major_plan", arguments: { major_id: majorId, current_semester: candidate.semester ?? undefined } }];
   }
@@ -397,38 +398,17 @@ export function reconcileStaticCalls(
   }
 }
 
-export function enforceBudgetedTaskPlan(
-  out: AgentTurnResponse,
-  evidence: EvidenceItem[],
-  prefix: string,
-  generated: boolean,
-  fallback: boolean,
-  count: number,
-  hours: number | null | undefined,
-): void {
-  const lines = out.reply.split(/(?:^|\n)\s*(?:任务)?[一二三四五1-5][.:、：)）]/).slice(1);
-  const minutes = lines.reduce((sum, line) => {
-    const matched = line.match(/(\d+(?:\.\d+)?)\s*(小时|分钟)/);
-    return matched ? sum + Number(matched[1]) * (matched[2] === "小时" ? 60 : 1) : NaN;
-  }, 0);
-  if (!generated || fallback || lines.length !== count ||
-      (hours && (minutes !== hours * 60 || !new RegExp("(?<!\\d)" + hours + "\\s*小时").test(out.reply)))) {
-    const tasks = [
-      ADVICE[evidence[0].entity_type][1],
-      evidence[0].entity_type === "company"
-        ? "对照岗位要求改一版简历，标出能证明每项技能的经历"
-        : "把要补的技能和已有作品逐项对照，选出一个缺口",
-      "围绕缺口完成一个小练习，保存一份可展示的成果",
-      "请同学试用并记录反馈",
-      "复盘本周成果，列出下周优先项",
-    ];
-    const budget = hours ? "（" + (hours % count === 0 ? hours / count + "小时" : Math.floor(hours * 60 / count) + "分钟") + "）" : "";
-    out.reply = prefix + (hours ? "按每周" + hours + "小时安排：" : "这周可以这样安排：") + tasks.slice(0, count).map((task, i) => {
-      const e = evidence[i % evidence.length];
-      return "\n" + (i + 1) + ". " + e.title + " [" + e.eid + "]" + budget + "，" + (e.entity_type === evidence[0].entity_type ? task : ADVICE[e.entity_type][1]) + "。";
-    }).join("");
-    out.backend_mode = out.model_used = "offline_hybrid";
-  }
+export function enforceBudgetedTaskPlan(out: AgentTurnResponse, prefix: string, preview: ActionProposal["preview"]): void {
+  const hours = preview.weekly_hours;
+  const tasks = preview.tasks as WeeklyPlanTaskAllocation[];
+  out.reply = prefix + (hours ? "按每周" + hours + "小时安排：" : "这周可以这样安排：") + tasks.map((task, i) => {
+    const minutes = task.minutes;
+    let budget = minutes !== null ? minutes + "分钟" : "";
+    if (minutes && minutes % 60 === 0) budget += "（" + minutes / 60 + "小时）";
+    const source = task.evidence_id ? " [" + task.evidence_id + "]" : "";
+    return "\n" + (i + 1) + ". " + budget + " " + task.title + source + "，产出：" + task.deliverable + "。";
+  }).join("");
+  out.backend_mode = out.model_used = "offline_hybrid";
   out.decision_tradeoffs = [];
 }
 

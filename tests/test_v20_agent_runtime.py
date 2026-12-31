@@ -63,12 +63,16 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(turn_relation(req),"refinement")
         tasks = self.turn(q,target_slot="weekly_hours",history=prior,session_memory=memory)
         self.assertIn("12小时",tasks["reply"])
-        self.assertEqual(tasks["reply"].count("6小时"),2)
+        # The primary lab task carries more weight than the second task.
+        minutes = [411, 309]
+        for value in minutes:
+            self.assertIn(f"{value}分钟", tasks["reply"])
         with patch.object(self.runtime.client,"mode","local_gguf"), patch.object(
                 self.runtime.client,"complete",new=AsyncMock(side_effect=[
                     {}, {"reply":"每周12小时\n1. 阅读9小时 [E1]\n2. 实验8小时 [E2]"}])):
             fixed = self.turn(q, history=prior, session_memory=memory)
-            self.assertEqual(fixed["reply"].count("6小时"),2)
+            for value in minutes:
+                self.assertIn(f"{value}分钟", fixed["reply"])
         with patch.object(self.runtime.client,"mode","local_gguf"), patch.object(
                 self.runtime.client,"complete",new=AsyncMock(side_effect=[{},{"reply":"先看技能 [E1]"}])) as model:
             second = self.turn("第二个课题组需要什么技能？",history=prior,session_memory=memory)

@@ -8,11 +8,11 @@ from ..core.agent_schemas import AgentTurnRequest
 from ..core.catalog_schemas import CitedSource
 from ..core.guardrail import SALARY_REDACTION
 from ..data.rag_store import DIM
-from ..engines.advisor.dynamic_guide import get_major_guide, resolve_dynamic_chips
+from ..engines.advisor.dynamic_guide import get_major_guide, resolve_catalog_candidate, resolve_dynamic_chips
 from ..engines.advisor.interview_engine import policy_appendix
 from ..engines.agent_tools.action_builder import build_action_proposals
 from ..engines.agent_tools.fallback_router import (
-    ADVICE, OPTIONS, TOPICS, can_ask, card, categories, clarify_reply, count_for, exact_hours,
+    OPTIONS, TOPICS, can_ask, card, categories, clarify_reply, count_for, exact_hours,
     fallback_tool_plan, merge_memory, positive_text, references, route_message, summarize,
     tool_allowed, turn_relation,
 )
@@ -69,29 +69,17 @@ def valid_vector(value):
             all(type(v) in (float, int) and -1000 < v < 1000 and math.isfinite(v) for v in value))
 
 
-def matches_budget(reply, count, hours):
-    tasks = re.split(r"(?:^|\n)\s*(?:任务)?[一二三四五1-5][.:、：)）]", reply)[1:]
-    if len(tasks) != count:
-        return False
-    if not hours:
-        return True
-    durations = [re.search(r"(\d+(?:\.\d+)?)\s*(小时|分钟)", t) for t in tasks]
-    return bool(re.search(fr"(?<!\d){hours}\s*小时", reply) and all(durations) and
-                sum(float(m[1]) * (60 if m[2] == "小时" else 1) for m in durations) == hours * 60)
-
-
-def action_plan(evidence, count, hours):
-    tasks = [ADVICE[evidence[0].entity_type][1], "把要补的技能和已有作品逐项对照，选出一个缺口",
-             "围绕缺口完成一个小练习，保存一份可展示的成果", "请同学试用并记录反馈", "复盘本周成果，列出下周优先项"]
-    if evidence[0].entity_type == "company":
-        tasks[1] = "对照岗位要求改一版简历，标出能证明每项技能的经历"
+def action_plan(preview):
+    """The artifact is the only source of task order, titles and minutes."""
+    hours = preview["weekly_hours"]
     lines = [f"按每周{hours}小时安排：" if hours else "这周可以这样安排："]
-    for i, task in enumerate(tasks[:count]):
-        e = evidence[i % len(evidence)]
-        if i and e.entity_type != evidence[0].entity_type:
-            task = ADVICE[e.entity_type][1]
-        budget = (f"（{hours // count}小时）" if hours % count == 0 else f"（{hours * 60 // count}分钟）") if hours else ""
-        lines.append(f"{i+1}. {e.title} [{e.eid}]{budget}，{task}。")
+    for i, task in enumerate(preview["tasks"], 1):
+        minutes = task["minutes"]
+        budget = f"{minutes}分钟" if minutes is not None else ""
+        if minutes and minutes % 60 == 0:
+            budget += f"（{minutes // 60}小时）"
+        source = f" [{task['evidence_id']}]" if task["evidence_id"] else ""
+        lines.append(f"{i}. {budget} {task['title']}{source}，产出：{task['deliverable']}。")
     return "\n".join(lines)
 
 
@@ -250,7 +238,7 @@ def build_turn_context(req, clean, memory, relation, refs, data):
     selected = None
     if req.selected_candidate_id:
         guide = get_major_guide(req.major_id or memory.major_id, req.grade or memory.grade, data)
-        selected = next((c for c in guide.controlled_candidates if c.candidate_id == req.selected_candidate_id), None)
+        selected, guide = resolve_catalog_candidate(req.selected_candidate_id, guide, data)
         if selected:
             major_guide = guide
             memory.major_id, memory.grade = guide.major_id, guide.grade
@@ -272,9 +260,19 @@ def build_turn_context(req, clean, memory, relation, refs, data):
         weekly_hours_num=memory.weekly_hours_num,
         requested_task_count=count_for(req.message, "任务|行动|小目标|件事儿?|事情|步"),
         referenced_entities=refs,
-        completed_course_ids=req.completed_course_ids,
         guide_mode=req.guide_mode,
     )
+    # Keep the local checklist useful, but send only catalog IDs needed for this turn.
+    plan = data.majors.get(memory.major_id)
+    valid_ids = {c.course_id for c in plan.courses} if plan else set()
+    req.completed_course_ids = [cid for cid in dict.fromkeys(req.completed_course_ids) if cid in valid_ids]
+    academic = re.search(r"培养方案|学分|先修|选课|课程|专业课|必修|补修|转专业|转到|转入|毕业要求|挂科|绩点|gpa|学业规划|辅修|已修", req.message, re.I)
+    policy = re.search(r"参军|服兵役|兵役|征兵|入伍|退役|奖学|国奖|助学|资助", req.message)
+    major_turn = (selected and selected.kind == "course") or "major" in categories(routed) or any(
+        ref["entity_type"] == "major" for ref in refs
+    )
+    if req.completed_course_ids and not policy and (academic or req.guide_mode or major_turn):
+        payload["completed_course_ids"] = req.completed_course_ids
     if major_guide:
         payload["controlled_candidates"] = [
             {
@@ -481,13 +479,14 @@ def audit_and_finalize_turn(reply, cards, bundle, req, memory, data, critic, qua
             for i, c in enumerate(cards)
         ]
 
+    action_proposals = build_action_proposals(req, memory, bundle, data, requested_count=count)
+    weekly = next((p.preview for p in action_proposals if p.kind == "weekly_plan"), None)
     budget_repaired = False
-    if count and bundle.evidence:
-        if not generated or audit.status == "fallback_evidence" or not matches_budget(reply, count, hours):
-            reply = action_plan(bundle.evidence, count, hours)
-            fell_back = True
-            budget_repaired = True
-        cards = []
+    if weekly and (count or (hours and re.search(r"周计划|本周任务|周安排|学习计划|时间分配", req.message))):
+        canonical = action_plan(weekly)
+        budget_repaired = reply != canonical
+        fell_back = fell_back or budget_repaired
+        reply, cards = canonical, []
 
     next_slot = next((k for k in ("weekly_hours", "academic_pace") if can_ask(memory, k)), "")
     follow_up = []
@@ -511,5 +510,4 @@ def audit_and_finalize_turn(reply, cards, bundle, req, memory, data, critic, qua
         guide_for_chips, proposed_candidates, bundle.whitelist_delta.eids, memory.excluded_terms,
         evidence_entities={e.eid: e.entity_id for e in bundle.evidence},
     )[0] if guide_for_chips else []
-    action_proposals = build_action_proposals(req, memory, bundle, data, requested_count=count)
     return reply, cards, audit, fell_back, budget_repaired, follow_up, dyn_chips, action_proposals

@@ -3,20 +3,13 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, Check, Clock, RotateCw } from "lucide-react";
 import { rebalancePlanMinutes } from "@/lib/core/actionProposals";
+import { WorkloadWarning } from "../../WorkloadWarning";
 import { safeText } from "@/lib/workspace";
 import type { ActionProposal, WeeklyPlanTaskAllocation } from "@/types/api";
 import { CopyInlineButton, asArray, asNumber, asString } from "./shared";
 
-export const WEEKLY_PLAN_STORAGE_KEY = "soopath-weekly-action-plan";
-
-interface SavedWeeklyActionPlan {
-  saved_at: string;
-  proposal_id: string;
-  title: string;
-  major_id: string;
-  total_minutes: number | null;
-  tasks: WeeklyPlanTaskAllocation[];
-}
+import { readSavedWeeklyPlan, writeSavedWeeklyPlan, type ExistingPlan } from "@/lib/state/weeklyPlan";
+export { WEEKLY_PLAN_STORAGE_KEY } from "@/lib/core/weeklyPlanStore";
 
 export function formatWeeklyPlanMarkdown(
   title: string,
@@ -26,7 +19,7 @@ export function formatWeeklyPlanMarkdown(
   const sum = tasks.reduce((acc, item) => acc + (item.minutes ?? 0), 0);
   const budgetLine =
     totalMinutes !== null
-      ? `**每周总预算**：${(totalMinutes / 60).toFixed(1).replace(/\.0$/, "")} 小时（严格合计 ${sum} / ${totalMinutes} 分钟）`
+      ? `**每周总预算**：${totalMinutes} 分钟（严格合计 ${sum} / ${totalMinutes} 分钟）`
       : "**每周总预算**：待自行设定";
   const rows = tasks.map((task, idx) => {
     const mins = task.minutes !== null ? `${task.minutes} 分钟` : "待分配";
@@ -44,41 +37,14 @@ export function formatWeeklyPlanMarkdown(
   ].join("\n");
 }
 
-type ExistingPlan =
-  | { kind: "valid"; existingRaw: string; title: string; savedAt: string }
-  | { kind: "corrupt"; existingRaw: string };
-
-function readSavedWeeklyPlan(): ExistingPlan | { kind: "empty" } | { kind: "unreadable" } {
-  let existingRaw: string | null;
-  try {
-    existingRaw = window.localStorage.getItem(WEEKLY_PLAN_STORAGE_KEY);
-  } catch {
-    return { kind: "unreadable" };
-  }
-  if (existingRaw === null) return { kind: "empty" };
-  try {
-    const plan = JSON.parse(existingRaw);
-    if (Array.isArray(plan?.tasks) && typeof plan.title === "string" && plan.title.trim() &&
-        typeof plan.saved_at === "string" && Number.isFinite(Date.parse(plan.saved_at))) {
-      return { kind: "valid", existingRaw, title: plan.title, savedAt: plan.saved_at };
-    }
-  } catch {
-    // A malformed record still belongs to the user and requires confirmation.
-  }
-  return { kind: "corrupt", existingRaw };
-}
-
-function writeSavedWeeklyPlan(plan: SavedWeeklyActionPlan): void {
-  window.localStorage.setItem(WEEKLY_PLAN_STORAGE_KEY, JSON.stringify(plan));
-  window.dispatchEvent(new CustomEvent("soopath-storage", { detail: WEEKLY_PLAN_STORAGE_KEY }));
-}
-
 export function WeeklyPlanArtifactCard({
   proposal,
   majorId,
+  competitionIds = [],
 }: {
   proposal: ActionProposal;
   majorId: string;
+  competitionIds?: string[];
 }) {
   const preview = proposal.preview ?? {};
   const initialTotal = asNumber(preview.total_minutes);
@@ -107,8 +73,8 @@ export function WeeklyPlanArtifactCard({
   });
 
   const allocatedSum = tasks.reduce((sum, item) => sum + (item.minutes ?? 0), 0);
-  const hoursLabel =
-    totalMinutes !== null ? `${(totalMinutes / 60).toFixed(1).replace(/\.0$/, "")} 小时 = ${totalMinutes} 分钟` : "待设定预算";
+  const hoursLabel = totalMinutes === null ? "待设定预算" : totalMinutes % 60 === 0
+    ? `${totalMinutes / 60} 小时 = ${totalMinutes} 分钟` : `${totalMinutes} 分钟`;
 
   function applyBudgetHours(hours: number) {
     const clamped = Math.max(1, Math.min(84, Math.round(hours)));
@@ -156,6 +122,8 @@ export function WeeklyPlanArtifactCard({
         title: proposal.title,
         major_id: asString(proposal.parameters?.major_id, majorId),
         total_minutes: totalMinutes,
+        completed_task_ids: [],
+        competition_ids: competitionIds,
         tasks,
       });
       setConfirmOverwrite(null);
@@ -187,6 +155,8 @@ export function WeeklyPlanArtifactCard({
         </div>
       </header>
       <p className="artifact-summary">{safeText(proposal.summary)}</p>
+      <WorkloadWarning majorId={asString(proposal.parameters?.major_id, majorId)}
+        grade={asNumber(proposal.parameters?.grade) ?? 0} competitionIds={competitionIds} />
 
       {totalMinutes === null ? (
         <div className="artifact-budget-picker">
@@ -280,8 +250,8 @@ export function WeeklyPlanArtifactCard({
             <AlertTriangle size={14} className="mr-1 inline text-ginkgo" aria-hidden="true" />
             {confirmOverwrite.changed && <strong>原计划已变更，请重新确认。</strong>}
             {confirmOverwrite.kind === "valid" ? (
-              <>检测到个人行动清单中已有旧计划「{safeText(confirmOverwrite.title)}」（保存于{" "}
-                {safeText(confirmOverwrite.savedAt.slice(0, 16).replace("T", " "))}），确认覆盖为当前计划吗？</>
+              <>检测到个人行动清单中已有旧计划「{safeText(confirmOverwrite.plan.title)}」（保存于{" "}
+                {safeText(confirmOverwrite.plan.saved_at.slice(0, 16).replace("T", " "))}），确认覆盖为当前计划吗？</>
             ) : "已存计划格式异常或缺少信息，无法预览。确认覆盖为当前计划吗？"}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
