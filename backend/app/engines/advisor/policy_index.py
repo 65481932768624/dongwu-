@@ -18,11 +18,13 @@ PROFILE_INTRO_PATTERN = r"(?:^|[，,。；;])(?:我(?:是|读|学|来自)|本人
 POLICY_TERMS = {
     "military_service": ("二等功", "当兵", "入伍", "参军", "应征", "征兵", "兵役", "退役", "退伍", "士兵专项", "退役金",
                          "女兵", "家庭优待金", "直招军官", "直招军士", "人武部", "武装部"),
-    "all_advancement": ("升学", "全政策", "二次选拔", "书院", "敬文", "唐文治", "转专业", "辅修", "双学位", "微专业", "分流",
-                        "拔尖", "卓越班", "英才班", "毕业", "结业", "肄业", "学士学位", "学业预警", "退学", "缓退",
-                        "补考", "重修", "四六级", "cet-4", "cet-6"),
-    "postgrad_recommendation": ("推免", "保研", "研支团", "支教团", "行政保研", "辅导员专项", "国优计划", "直博", "硕博连读",
-                                "夏令营", "预推免", "九推"),
+    "all_advancement": ("升学", "全政策", "二次选拔", "书院", "敬文", "唐文治", "转专业", "辅修", "双学位", "微专业", "双千", "分流",
+                        "拔尖", "卓越班", "英才班", "毕业", "结业", "肄业", "学士学位", "学业预警", "学业警示", "退学", "缓退", "试读",
+                        "补考", "重修", "四六级", "cet-4", "cet-6", "教资", "法考", "cpa", "软考", "执业药师", "普通话",
+                        "aigc", "查重", "学位法", "学术不端", "预警期刊", "carsi", "图书馆", "心理", "心理中心", "12356", "校医院",
+                        "数智学工", "智慧学工", "云中苏大", "网上事务中心", "成绩单", "自助机", "webvpn", "实验安全"),
+    "postgrad_recommendation": ("推免", "保研", "500分制", "发展素质", "研支团", "支教团", "行政保研", "辅导员专项", "国优计划", "直博", "硕博连读",
+                                "夏令营", "预推免", "九推", "首修"),
     "exams": ("考研", "初试", "复试", "学硕", "专硕", "跨考", "退役", "退伍", "士兵专项", "少数民族骨干", "调剂", "国家线",
               "考公", "公务员", "省考", "国考", "选调", "军队文职", "文职招考", "西部计划", "三支一扶", "乡村振兴计划",
               "苏北计划", "基层服务", "事业单位"),
@@ -136,6 +138,10 @@ def locate_policy_source(value):
 
 def policy_destination(tab, section_id="", *, title=""):
     original_tab = tab
+    # Extended bundles have sources but no standalone legacy DOM anchors.
+    if section_id in {"transfer_minor_honors", "academic_rules_and_portals",
+                      "certs_and_academic_integrity", "baoyan_rules_and_campus_support"}:
+        section_id = ""
     if tab == "exams":
         if re.search(r"西部计划|三支一扶|军队文职|基层|特岗教师|国央企", title):
             tab = "grassroots"
@@ -274,6 +280,18 @@ def policy_index(policies: PoliciesBundle) -> list[dict]:
             walk(section, tab, section_id, section_id=section_id, extended=True, parent_source=source)
     for section_id, section in policies.military_service.get("detailed_summary", {}).items():
         walk(section, "military_service", section_id, section_id=section_id, parent_source=policies.military_service)
+    # v24.0 expanded campus knowledge bases (indexed concisely to keep BM25 within gzip budget)
+    for bundle_attr, tab_name in (
+        ("transfer_minor_honors", "all_advancement"),
+        ("academic_rules_and_portals", "all_advancement"),
+        ("certs_and_academic_integrity", "all_advancement"),
+        ("baoyan_rules_and_campus_support", "postgrad_recommendation"),
+    ):
+        bundle = getattr(policies, bundle_attr, None)
+        if not isinstance(bundle, dict) or not bundle:
+            continue
+        root_source = locate_policy_source(bundle) or bundle
+        walk(bundle, tab_name, bundle_attr, section_id=bundle_attr, extended=True, parent_source=root_source)
     return entries
 
 

@@ -1,5 +1,6 @@
 import type { AgentEvidenceItem, AgentStreamRequest, RedlineAudit, RedlineNotice } from "@/types/agentStream";
 import { cleanPayload, normalizedText, redactActiveStudent, safeSourceUrl, safeStudentText } from "../privacy";
+import { confirmedAttachment } from "./attachmentSummary";
 import { guaranteeClaims } from "./policyClaims";
 
 const policyNote = "请注意，本轮政策依据不足以保证推免或免修结果，具体条件和审批结果请以学院当年正式通知为准。";
@@ -35,7 +36,7 @@ function scrub(value: string) {
 export function cleanAgentData<T>(value: T): T {
   return JSON.parse(JSON.stringify(value, (key, item) => {
     if (key && (!/^[A-Za-z_][A-Za-z_0-9]{0,79}$|^\d+$/.test(key) ||
-        /system|password|secret|api_?key|token|salary|wage|^pay$|^(__proto__|constructor|prototype)$/i.test(key))) return;
+        /^(?:system(?:_?prompt)?|password|passwd|secret(?:_?key)?|api_?key|(?:access|auth|refresh)_?token|token|salary|wage|pay|__proto__|constructor|prototype)$/i.test(key))) return;
     if (typeof item === "number" && Math.abs(item) >= 10_000_000) return "[已脱敏编号]";
     if (typeof item !== "string") return item;
     const text = scrub(item);
@@ -45,7 +46,12 @@ export function cleanAgentData<T>(value: T): T {
 
 export function cleanStreamRequest(req: AgentStreamRequest): AgentStreamRequest {
   const cleaned = cleanAgentData({
-    ...req, history: req.history.filter(m => m.role === "user" || m.role === "assistant").slice(-24), artifacts: req.artifacts.slice(-12),
+    major_id: req.major_id, grade: req.grade, message: req.message, model_name: req.model_name,
+    pinned_entities: req.pinned_entities?.slice(0, 5).map(({ entity_type, entity_id, title }) => ({ entity_type, entity_id, title })),
+    active_skill_id: req.active_skill_id, collaboration_mode: req.collaboration_mode,
+    clarification_round: req.clarification_round, resolved_clarification_fields: req.resolved_clarification_fields?.slice(0, 16),
+    attachment_summary: confirmedAttachment(req.attachment_summary),
+    history: req.history.filter(m => m.role === "user" || m.role === "assistant").slice(-24), artifacts: req.artifacts.slice(-12),
     completed_course_ids: req.completed_course_ids.slice(0, 120), goals: req.goals.slice(0, 9), known_skills: req.known_skills.slice(0, 24),
   });
   cleaned.history = cleaned.history.map(({ role, content }) => ({ role, content: Array.from(content).slice(0, 2400).join("") }));
@@ -61,6 +67,10 @@ export function auditRedlines(text: string, evidence: AgentEvidenceItem[], { fin
     .map(r => r.snippet + "\n" + (r.official_policy_text ?? ""));
   const emails = evidence.map(r => publicLabEmail(r).toLowerCase());
   let value = text.replace(invisible, "").replace(/＠/g, "@");
+  value = value.replace(/(?:保研|推免|录取|上岸)(?:成功|通过)?(?:的)?(?:概?率|概率|几率|可能性|把握)\s*(?:为|约|是|高达|达到|[:：])*\s*(?:\d+(?:\.\d+)?\s*[%％]?|百分之[一二三四五六七八九十百]+|[一二三四五六七八九十]成)|\d+(?:\.\d+)?\s*[%％]\s*(?:的)?(?:概率|几率|把握)(?:获得|能|可以)?(?:保研|推免|录取|上岸)/g, () => {
+    notice("UNVERIFIED_PROBABILITY", "已移除未经核实的个人结果预测。");
+    return "无法据此预测个人结果";
+  });
   let marker = "\ue000";
   while (value.includes(marker)) marker += "\ue001";
   const saved: string[] = [];

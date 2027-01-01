@@ -180,7 +180,9 @@ class DataLoader:
             (labs_raw, comps_raw, catalog_raw, outlets_raw, advancement, scholarships, entrepreneurship,
              directions_raw, all_advancement, party_youth_league, study_abroad, credit_rules,
              financial_aid, campus_calendar, taxonomy, military_service, policy_decoders, experiences_raw,
-             graduate_raw, companies_raw, playbooks_raw) = (
+             graduate_raw, companies_raw, playbooks_raw,
+             transfer_minor_honors, academic_rules_and_portals,
+             certs_and_academic_integrity, baoyan_rules_and_campus_support) = (
                 loaded.get(path) for path in catalog_paths
             )
 
@@ -384,6 +386,10 @@ class DataLoader:
                 "curriculum_credit_rules": credit_rules, "financial_aid": financial_aid,
                 "campus_calendar": campus_calendar, "military_service": military_service,
                 "policy_decoders": policy_decoders,
+                "transfer_minor_honors": transfer_minor_honors,
+                "academic_rules_and_portals": academic_rules_and_portals,
+                "certs_and_academic_integrity": certs_and_academic_integrity,
+                "baoyan_rules_and_campus_support": baoyan_rules_and_campus_support,
             }
             scholarships_root = scholarships if isinstance(scholarships, dict) else {}
             policies = PoliciesBundle(

@@ -26,6 +26,7 @@ _PAY = re.compile(
     r"(?:大约|大概|约|为|是|可达|在|每月|每年|每天|[\s:：])*(?:[¥￥$]\s*)?\d[\d,.]*(?:\s*[kKwW千万元块])?"
     r"(?:\s*[-~至到–—]\s*\d[\d,.]*\s*[kKwW千万元块]?)?(?:元|人民币)?(?:[/每](?:小时|月|年|天))?"
 )
+_PROBABILITY = re.compile(r"(?:保研|推免|录取|上岸)(?:成功|通过)?(?:的)?(?:概?率|概率|几率|可能性|把握)\s*(?:为|约|是|高达|达到|[:：])*\s*(?:\d+(?:\.\d+)?\s*[%％]?|百分之[一二三四五六七八九十百]+|[一二三四五六七八九十]成)|\d+(?:\.\d+)?\s*[%％]\s*(?:的)?(?:概率|几率|把握)(?:获得|能|可以)?(?:保研|推免|录取|上岸)")
 _ABSOLUTE = re.compile(
     r"(?:自动|直接|保证|保底|包|必定|一定|肯定|无条件|必然|百分百|100%)"
     r"(?:就能|能|可以|获得|获取|拿到|享有|被|成功|通过|可|会|你|给你)*(?:保研|推免|保送|免修|免考)"
@@ -108,6 +109,9 @@ def audit_redlines(text: str, evidence: list[dict], guardrail: Guardrail, *, fin
         return ""
 
     cleaned = _CITE.sub(citation, INVISIBLE.sub("", text).replace("＠", "@"))
+    cleaned, predictions = _PROBABILITY.subn("无法据此预测个人结果", cleaned)
+    if predictions:
+        notice("UNVERIFIED_PROBABILITY", "已移除未经核实的个人结果预测。")
     cleaned = _URL.sub(url, cleaned)
     cleaned = EMAIL.sub(email, cleaned)
     cleaned = _AID.sub(aid, cleaned)
@@ -153,7 +157,10 @@ def clean_input(value, guardrail, aliases=(), depth=0):
     if isinstance(value, dict):
         return {k: clean_input(v, guardrail, aliases, depth+1) for k, v in value.items()
                 if re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,79}", k)
-                and not re.search(r"system|password|secret|api_?key|token|salary|wage|^pay$", k, re.I)}
+                and not re.fullmatch(
+                    r"(?:system(?:_?prompt)?|password|passwd|secret(?:_?key)?|api_?key|"
+                    r"(?:access|auth|refresh)_?token|token|salary|wage|pay|__proto__|constructor|prototype)",
+                    k, re.I)}
     if isinstance(value, (int, float)) and abs(value) >= 10_000_000:
         return "[已脱敏编号]"
     return value

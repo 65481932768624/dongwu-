@@ -1,0 +1,526 @@
+{
+  "policy_id": "academic_rules_and_portals_suda",
+  "title": "苏州大学本科教务铁律避坑、数智学工入口与多校区官方办事地图",
+  "university": "苏州大学",
+  "version": "1.0",
+  "collected_at": "2026-12-31",
+  "source_url": "https://jwc.suda.edu.cn",
+  "confidence_status": "已核实",
+  "scope_note": "覆盖2022–2026公开官方文件，避免与curriculum_credit_rules_suda.json重复。具体以当年教务处/学工处正式文件为准。不含个人联系方式及非公开内网班车时刻。",
+  "recommended_entry_count": {
+    "academic_rules_and_pitfalls": 18,
+    "digital_platforms_and_portals": 14,
+    "campus_service_map": 6,
+    "total": 38
+  },
+  "terminology_corrections": [
+    {
+      "misconception": "敬贤图书馆",
+      "official_term": "敬文图书馆",
+      "note": "位于天赐庄校区东区，以文科馆藏为主；独墅湖校区为炳麟图书馆。",
+      "source_url": "https://library.suda.edu.cn",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "misconception": "黄牌/红牌学业预警",
+      "official_term": "学业警示 / 缓退试读",
+      "note": "苏大正式学籍文件未使用卡片式称谓，统一为学业警示（1学年）与缓退试读（1学年）。",
+      "source_url": "https://jwc.suda.edu.cn/_upload/article/files/12/d7/6fb2682a4a9987886ddd05bd6d06/770d8329-dcf6-45dd-8ebd-eee96a709f6a.pdf",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "misconception": "智慧苏大APP",
+      "official_term": "云中苏大APP",
+      "note": "苏州大学官方一站式移动端应用，集成智慧学工、课表、校园卡与场馆预约。",
+      "source_url": "https://www.suda.edu.cn",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "misconception": "挂科统一参加免费补考",
+      "official_term": "取消传统统一补考，须重修",
+      "note": "2014级及以后逐步淡化/取消传统统一补考；不及格须重修，缓考仅限考核前获批情形，重修不可补考。",
+      "source_url": "https://jwc.suda.edu.cn",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    }
+  ],
+  "academic_rules": {
+    "course_selection": {
+      "portal_url": "http://xk.suda.edu.cn",
+      "policy_ref": "苏大教〔2024〕30号",
+      "stages": [
+        "预选/普选（上学期6月或12月，唯一班必修批量预置）",
+        "重修与冲突/免听申请阶段",
+        "正选确认与补退选（开学初前两周）"
+      ],
+      "recommended_credits_per_semester": {
+        "min": 20,
+        "max": 30,
+        "exemptions": [
+          "毕业班",
+          "辅修专业",
+          "微专业"
+        ]
+      },
+      "pitfalls": [
+        "高并发时段系统排队切勿反复刷新",
+        "马工程与原创性教材须在第一轮选定“是”，否则须自购",
+        "已选必修体育课勿轻易退选防容量饱和无法选回",
+        "体育保健班须符合医疗条件（残疾/畸形/重大疾病/术后/意外），前三类开学两周内申请",
+        "休学仅期中考试周前可退课；故意不选课不参加任何教学活动可启动退学程序"
+      ],
+      "source_url": "https://jwc.suda.edu.cn/_upload/article/files/f8/e7/baea238e4e52a1da27dfe8c1cde7/33c2df47-a4da-4e81-9dc3-ab57fc663818.pdf",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    },
+    "grading_and_gpa": {
+      "scale": "4.0抛物线绩点制",
+      "formula": "4 - 3 * ((100 - X) ** 2) / 1600  (60 <= X <= 100; X < 60 => 0)",
+      "gpa_rounding_note": "常规保留小数点后1位（四舍五入）；评优/转专业/推免细则以学院当年要求为准",
+      "five_level_courses_excluded_from_gpa": [
+        "公共体育类",
+        "思想政治类",
+        "军事类",
+        "职业生涯规划类",
+        "全校性公共选修类"
+      ],
+      "five_level_mapping": {
+        "A": "90-100",
+        "B": "80-89",
+        "C": "70-79",
+        "D": "60-69（合格线）",
+        "F": "<60（不合格）"
+      },
+      "lookup_table": {
+        "100": 4.0,
+        "95": 3.95,
+        "90": 3.81,
+        "85": 3.58,
+        "80": 3.25,
+        "75": 2.83,
+        "70": 2.31,
+        "65": 1.7,
+        "60": 1.0,
+        "<60": 0.0
+      },
+      "source_url": "https://jwc.suda.edu.cn/_upload/article/files/12/d7/6fb2682a4a9987886ddd05bd6d06/770d8329-dcf6-45dd-8ebd-eee96a709f6a.pdf",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    },
+    "deferred_exam_and_retake": {
+      "deferred_exam_personal_reason_rule": {
+        "effective_cohort": 2024,
+        "max_courses_per_semester": 2,
+        "score_discount_ratio": 0.9,
+        "absent_penalty": "未参加获批缓考按0分计",
+        "forbidden_courses": [
+          "全校性公共选修课程"
+        ],
+        "typical_timing": "下学期开学初两周内"
+      },
+      "retake_rules": {
+        "effective_cohort": 2022,
+        "core_and_english_ge_70_max_attempts": 1,
+        "core_lt_70_attempts": "不限次数",
+        "other_passed_max_attempts": 1,
+        "failed_rule": "必修不及格须重修，不可补考、不可免修",
+        "gpa_vs_first_attempt": "GPA/毕业档案通常记最高有效成绩；评奖、评优、转专业、推免一律以首次考试成绩（首修成绩）为准"
+      },
+      "course_substitution_rule": "绩点≥1.0课程重修原则上不得替代；原学位课取消方可由学院审核以新学位课替代",
+      "source_url": "https://fyxy.suda.edu.cn/_upload/article/files/28/fc/8f36938641a3a6c29a19cf3b78ab/7399e9f8-5fd7-4e30-89aa-0f59cbd45579.pdf",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    },
+    "academic_status_and_degree_redlines": {
+      "academic_warning": {
+        "single_semester_failed_required_credits": 20,
+        "cumulative_failed_required_credits": 40,
+        "duration": "1学年",
+        "probation_name": "缓退试读",
+        "probation_max_count": 1,
+        "probation_duration": "1学年",
+        "dismissal_trigger": "缓退试读期满仍触发警示条件则退学（不得申请复学）"
+      },
+      "suspension_and_duration": {
+        "standard_suspension_unit": "1学年（期末考试周后不受理当学期休学）",
+        "max_suspension_semesters": 4,
+        "resume_deadline": "期满学期开学2周内",
+        "four_year_elastic_years": "3-6年",
+        "five_year_elastic_years": "4-7年",
+        "military_service": "不计入学习年限",
+        "entrepreneurship_extension": "原则上顺延2年"
+      },
+      "degree_awarding_redlines": {
+        "policy_ref": "苏大教〔2022〕106号",
+        "core_courses_min_gpa": 2.3,
+        "college_english_min_gpa_non_lang": 2.3,
+        "thesis_or_graduation_exam_min_gpa": 2.3,
+        "fitness_test_graduation_min_score": 50,
+        "discipline_rule": "警告/严重警告/记过/留校察看等处分毕业前未解除不得授予学士学位"
+      },
+      "source_url": "https://sxy.suda.edu.cn/_upload/article/files/e4/84/f062aa6d4588846a3a3e2fa2be3a/2382a2fd-8123-48ad-91f6-aa98c501c5f3.pdf",
+      "confidence_status": "已核实",
+      "collected_at": "2026-12-31"
+    }
+  },
+  "digital_platforms": [
+    {
+      "id": "smart_xgb",
+      "name": "苏州大学智慧学工系统",
+      "url": "http://xg.sams.suda.edu.cn",
+      "owner": "党委学生工作部（处）",
+      "scenarios": [
+        "GPA/成绩核对",
+        "五育综合测评",
+        "校设/捐赠奖学金",
+        "评优表彰"
+      ],
+      "auth": "统一身份认证",
+      "confidence_status": "已核实",
+      "source_url": "http://xg.sams.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "xgb_web",
+      "name": "党委学生工作部（处）官网",
+      "url": "https://xgb.suda.edu.cn",
+      "owner": "党委学生工作部（处）",
+      "scenarios": [
+        "奖助公示",
+        "资助政策",
+        "临时困难补助表格"
+      ],
+      "auth": "公开",
+      "confidence_status": "已核实",
+      "source_url": "https://xgb.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "jwc_web",
+      "name": "教务处（教务部）官网",
+      "url": "https://jwc.suda.edu.cn",
+      "owner": "教务处",
+      "scenarios": [
+        "学籍学位规章",
+        "学习指南",
+        "选课转专业通知"
+      ],
+      "auth": "公开（部分汇总页校外403）",
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "xk_sys",
+      "name": "本科生选课系统（学生园地）",
+      "url": "http://xk.suda.edu.cn",
+      "owner": "教务处",
+      "scenarios": [
+        "预选/正选/补退选",
+        "教材预订",
+        "重修与体育选课",
+        "课表查询"
+      ],
+      "auth": "学号+密码",
+      "confidence_status": "已核实",
+      "source_url": "http://xk.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "jwyy_sys",
+      "name": "教务网上预约系统",
+      "url": "http://jwyy.suda.edu.cn",
+      "owner": "教务处",
+      "scenarios": [
+        "电子在读证明下载",
+        "中英文成绩单/排名/预毕业证明二维码预约"
+      ],
+      "auth": "统一身份认证",
+      "confidence_status": "已核实",
+      "source_url": "http://jwyy.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "aff_portal",
+      "name": "师生网上事务中心",
+      "url": "http://aff.suda.edu.cn",
+      "owner": "信息化建设管理处",
+      "scenarios": [
+        "请假",
+        "缓考/免考",
+        "转专业",
+        "创新创业学分认定（6/12月）",
+        "迎新离校"
+      ],
+      "auth": "统一身份认证",
+      "confidence_status": "已核实",
+      "source_url": "http://aff.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "sso_auth",
+      "name": "统一身份认证与用户中心",
+      "url": "https://auth.suda.edu.cn",
+      "alt_urls": [
+        "https://ids.suda.edu.cn",
+        "https://u.suda.edu.cn"
+      ],
+      "owner": "信息化建设管理处",
+      "scenarios": [
+        "单点登录",
+        "网关与密码管理"
+      ],
+      "auth": "统一身份认证",
+      "confidence_status": "已核实",
+      "source_url": "https://auth.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "web_vpn",
+      "name": "校外访问 WebVPN",
+      "url": "https://wvpn.suda.edu.cn",
+      "owner": "信息化建设管理处",
+      "scenarios": [
+        "校外访问教务/数据库/内网"
+      ],
+      "auth": "统一身份认证+短信二次认证",
+      "service_hotline": "0512-65880000",
+      "confidence_status": "已核实",
+      "source_url": "https://wvpn.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "suda_disk",
+      "name": "校园文档云",
+      "url": "https://disk.suda.edu.cn",
+      "owner": "信息化建设管理处",
+      "scenarios": [
+        "私有云盘文档备份与协作"
+      ],
+      "auth": "统一身份认证",
+      "confidence_status": "待核实",
+      "verification_note": "已核实（本科生配额待校内核实）",
+      "source_url": "https://disk.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "library",
+      "name": "苏州大学图书馆",
+      "url": "https://library.suda.edu.cn",
+      "owner": "图书馆",
+      "scenarios": [
+        "馆藏检索",
+        "电子资源",
+        "扫码选座",
+        "论文提交"
+      ],
+      "quota_note": "基地班50册/90天，其他本科生30册/90天，可续借1次",
+      "confidence_status": "已核实",
+      "source_url": "https://library.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "lab_safety",
+      "name": "实验室与设备管理处（安全准入）",
+      "url": "https://labcenter.suda.edu.cn",
+      "owner": "实验室与设备管理处",
+      "scenarios": [
+        "安全制度",
+        "经快速导航进入安全教育与考试系统"
+      ],
+      "auth": "统一身份认证",
+      "confidence_status": "待核实",
+      "verification_note": "已核实（具体考试子系统直链待校内复核）",
+      "source_url": "https://labcenter.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "cxcy",
+      "name": "创新创业学院",
+      "url": "https://cxcy.suda.edu.cn",
+      "owner": "创新创业学院",
+      "scenarios": [
+        "大创项目",
+        "双创竞赛与申报入口"
+      ],
+      "auth": "公开+单点登录入口",
+      "confidence_status": "已核实",
+      "source_url": "https://cxcy.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "finance_pay",
+      "name": "财务处网上缴费平台",
+      "url": "https://pay.suda.edu.cn",
+      "owner": "财务处",
+      "scenarios": [
+        "学杂费与证照相关线上缴费"
+      ],
+      "auth": "统一身份认证",
+      "confidence_status": "已核实",
+      "source_url": "https://pay.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "id": "welcome",
+      "name": "迎新网",
+      "url": "http://welcome.suda.edu.cn",
+      "owner": "校迎新协同部门",
+      "scenarios": [
+        "新生报到",
+        "绿色通道",
+        "宿舍查询"
+      ],
+      "auth": "新生账号",
+      "confidence_status": "已核实",
+      "source_url": "http://welcome.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    }
+  ],
+  "mobile_app": {
+    "name": "云中苏大",
+    "capabilities": [
+      "智慧学工",
+      "课表与成绩",
+      "苏大通一卡通",
+      "体育场馆个人预约",
+      "校园报修",
+      "请假审批"
+    ],
+    "confidence_status": "已核实",
+    "source_url": "https://jwc.suda.edu.cn",
+    "collected_at": "2026-12-31"
+  },
+  "campuses": [
+    {
+      "campus_id": "tiancizhuang_main",
+      "name": "天赐庄校区（本部）",
+      "address": "苏州市姑苏区干将东路333号",
+      "representative_colleges": [
+        "王健法学院",
+        "数学科学学院",
+        "物理科学与技术学院",
+        "光电科学与工程学院",
+        "计算机科学与技术学院（软件学院）",
+        "电子信息学院",
+        "外国语学院",
+        "红十字国际学院"
+      ],
+      "library": "本部图书馆（理科、语言类为主，自修室7:30-22:00扫码派位）",
+      "transit": "轨交1号线相门站/东环路站",
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "campus_id": "tiancizhuang_east",
+      "name": "天赐庄校区（东区）",
+      "address": "苏州市姑苏区东环路/干将东路沿线",
+      "representative_colleges": [
+        "东吴商学院（财经学院）",
+        "师范学院",
+        "能源学院",
+        "体育学院"
+      ],
+      "library": "敬文图书馆（文科类为主；4楼411室为档案馆，周三下午不办业务）",
+      "transcript_kiosk": "凌云楼（4楼/405室参考）",
+      "campus_card_office": "东校区教育超市北",
+      "transit": "轨交1号线东环路站/相门站",
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "campus_id": "tiancizhuang_north",
+      "name": "天赐庄校区（北区）",
+      "address": "苏州市姑苏区北环/干将东路组团",
+      "representative_colleges": [
+        "纺织与服装工程学院"
+      ],
+      "transcript_kiosk": "北区紫卿书院一楼（主要支持中英文成绩单）",
+      "transit": "邻近市区公交及骑行接驳",
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "campus_id": "dushuhu",
+      "name": "独墅湖校区（一期/二期）",
+      "address": "苏州市工业园区仁爱路199号",
+      "representative_colleges": [
+        "医学部及各附属医院临床医学院",
+        "材料与化学化工学部",
+        "纳米科学技术学院",
+        "金螳螂建筑学院",
+        "艺术学院",
+        "音乐学院",
+        "传媒学院",
+        "苏州大学文学院",
+        "社会学院",
+        "政治与公共管理学院",
+        "马克思主义学院",
+        "教育学院",
+        "巴斯德学院",
+        "唐文治书院"
+      ],
+      "library": "炳麟图书馆（人文艺术/古籍特藏及化学化工/生物医学为主，6楼古籍中心，7:30-22:00扫码派位）",
+      "transcript_kiosk": "二期文科综合楼一楼",
+      "campus_card_office": "独墅湖一期304号楼5楼",
+      "transit": "轨交2号线松涛街站/月亮湾站及8号线相关站点",
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "campus_id": "yangchenghu",
+      "name": "阳澄湖校区",
+      "address": "苏州市相城区济学路8号",
+      "representative_colleges": [
+        "机电工程学院",
+        "轨道交通学院",
+        "沙钢钢铁学院"
+      ],
+      "library": "阳澄湖校区图书馆（工科类为主，7:30-22:00扫码派位）",
+      "transcript_kiosk": "行政楼南楼一楼（主要支持中英文成绩单）",
+      "campus_card_office": "行政楼401房间",
+      "transit": "临近轨交2号线（如阳澄湖中路站需公交接驳）",
+      "confidence_status": "已核实",
+      "source_url": "https://jwc.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    },
+    {
+      "campus_id": "future",
+      "name": "未来校区",
+      "address": "苏州市吴江区久泳西路1号",
+      "url": "https://wlxq.suda.edu.cn",
+      "representative_colleges": [
+        "未来科学与工程学院（江苏省人工智能学院）"
+      ],
+      "library": "未来校区现代化图书阅览与科创学习空间",
+      "transcript_kiosk": "未来校区教学中心2楼",
+      "campus_card_office": "未来校区教学中心627办公室",
+      "transit": "789路公交专线（吴江汽车站直达）；可关注葑门首末站定制班线；自驾G1521常嘉高速周庄出口",
+      "confidence_status": "已核实",
+      "source_url": "https://wlxq.suda.edu.cn",
+      "collected_at": "2026-12-31"
+    }
+  ],
+  "inter_campus_shuttle_note": "校际班车实时时刻表仅限校内统一身份认证登录综合服务中心/后勤部门内网查询，严禁对外编造发车时刻。",
+  "ai_competition_hook_2026": {
+    "event": "苏州大学学生校园人工智能应用大赛（2026年12月发布）",
+    "theme": "智汇学工·创享未来",
+    "target_scenarios": [
+      "辅导员事务辅助",
+      "奖助政策咨询",
+      "学生成长陪伴",
+      "思政教育"
+    ],
+    "source_url": "https://xgb.suda.edu.cn",
+    "confidence_status": "待核实",
+    "verification_note": "已核实（具体赛事公告直链待校内归档）",
+    "collected_at": "2026-12-31"
+  }
+}

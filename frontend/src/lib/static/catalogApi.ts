@@ -293,7 +293,15 @@ export const staticCatalogApi = {
   },
 
   async getPolicies() {
-    return loadPolicies();
+    const policies = await loadPolicies();
+    const metadata = { ...policies.metadata };
+    const extended_metadata = { ...policies.extended_metadata };
+    for (const key of ["transfer_minor_honors", "academic_rules_and_portals", "certs_and_academic_integrity",
+      "baoyan_rules_and_campus_support"] as const) {
+      if (metadata[key]) extended_metadata[key] = metadata[key];
+      delete metadata[key];
+    }
+    return { ...policies, metadata, extended_metadata };
   },
 
   async listDirections(params?: { domain_group?: string; q?: string }) {

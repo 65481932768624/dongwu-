@@ -1,7 +1,7 @@
 import type { AgentBackendMode } from "./agent";
 export type { AgentBackendMode };
 
-export type AgentArtifactKind = "weekly_plan" | "outreach_email" | "academic_checklist" | "gpa_diagnostic";
+export type AgentArtifactKind = "weekly_plan" | "outreach_email" | "academic_checklist" | "gpa_diagnostic" | "decision_matrix";
 export interface AgentArtifact {
   artifact_id: string;
   kind: AgentArtifactKind;
@@ -94,7 +94,60 @@ export interface AgentHistoryMessage {
   role: "user" | "assistant";
   content: string;
 }
+export type AcademicSkillId = "baoyan_checkup" | "lab_outreach" | "transfer_eval" | "credit_audit" |
+  "competition_gantt" | "research_onboarding" | "public_sector" | "decision_compare";
+export interface PinnedEntityRef {
+  entity_type: "lab" | "major" | "competition" | "policy" | "artifact";
+  entity_id: string;
+  title: string;
+}
+export interface LocalAttachmentSummary {
+  doc_type: "transcript" | "resume";
+  course_count: number;
+  matched_course_ids: string[];
+  estimated_credits: number | null;
+  estimated_gpa: number | null;
+  skills: string[];
+  project_domains: string[];
+  redacted_count: number;
+  confirmed_by_user: boolean;
+}
+export interface ClarificationRequest {
+  clarification_id: string;
+  round: number;
+  max_rounds: 2;
+  title: string;
+  reason: string;
+  questions: { id: string; question: string; multi_select: boolean; allow_skip: true; options: string[] }[];
+}
+export interface AgentHandoff {
+  role: "scout" | "strategist" | "critic";
+  label: string;
+  state: "started" | "completed" | "skipped";
+  summary: string;
+}
+export interface CriticReview {
+  status: "passed" | "caution" | "revised" | "skipped";
+  deterministic_checks: string[];
+  notes: string[];
+  latency_ms: number;
+}
+export interface AgentStreamDone {
+  waiting_for_input?: boolean;
+  suggested_followups: string[];
+}
+export interface DecisionCriterion { key: string; label: string; weight: number }
+export interface DecisionOption {
+  name: string; tagline: string; fit_for: string; scores: Record<string, number>;
+  pros: string[]; cons: string[]; risks: string[]; evidence_ids: string[];
+}
 export interface AgentStreamRequest {
+  pinned_entities?: PinnedEntityRef[];
+  active_skill_id?: AcademicSkillId | null;
+  collaboration_mode?: "fast" | "deep_multi_agent";
+  attachment_summary?: LocalAttachmentSummary | null;
+  clarification_round?: number;
+  resolved_clarification_fields?: string[];
   major_id: string;
   grade: number;
   goals: string[];
@@ -106,8 +159,8 @@ export interface AgentStreamRequest {
   model_name?: string | null;
 }
 export interface AgentStreamEvent {
-  type: "status" | "tool_call" | "tool_result" | "artifact_upsert" | "text_delta" | "guardrail_notice" | "done" | "error";
-  payload: Record<string, unknown>;
+  type: "status" | "tool_call" | "tool_result" | "artifact_upsert" | "text_delta" | "guardrail_notice" | "clarification_request" | "agent_handoff" | "critic_review" | "done" | "error";
+  payload: Record<string, unknown> & Partial<AgentStreamDone>;
 }
 export interface AgentChatTurn extends AgentHistoryMessage {
   id: number;
@@ -120,6 +173,17 @@ export interface AgentChatTurn extends AgentHistoryMessage {
   stopped?: boolean;
   redaction?: OutboundRedactionInfo;
   audit?: RedlineAudit;
+  // Replayable routing state only. Attachments are never part of a turn.
+  context?: Pick<AgentStreamRequest, "active_skill_id" | "pinned_entities" | "collaboration_mode" |
+    "clarification_round" | "resolved_clarification_fields">;
+  priorVersions?: Partial<Record<AgentArtifactKind, number>>;
+  clarification?: ClarificationRequest;
+  waitingForInput?: boolean;
+  clarificationSummary?: string;
+  handoffs?: AgentHandoff[];
+  criticReview?: CriticReview;
+  crisisLevel?: "L1" | "L2" | "L3";
+  feedback?: "helpful" | "improve";
 }
 export interface StoredAgentSession {
   id: string;

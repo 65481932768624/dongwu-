@@ -1,0 +1,307 @@
+{
+  "version": "1.0",
+  "title": "苏州大学本科生考证语言规划、科研成果认定与AI学术诚信规范",
+  "institution": "苏州大学",
+  "collected_at": "2026-12-31",
+  "scope_legend": {
+    "suda_verified": "苏州大学校级/职能部门公开文件已证实",
+    "suda_college_sample": "苏州大学特定二级学院公开细则样本（不可泛化为全校统一死规）",
+    "national_law_or_exam": "国家法律法规或教育部/司法部/CCF/中注协/药监局等权威机构规范",
+    "peer_university_norm": "国内双一流高校公开标杆或学术界通行规范"
+  },
+  "cross_file_dedup_note": "与 advancement_policies.json (v9.0) 及 study_abroad_suda.json (v9.0) 互补，不重复推免比例、考研408科目、选调硬杠及海外申研地区细节。",
+  "language_and_certificates": {
+    "cet_layered_rules": [
+      {
+        "scene": "全国报名资格",
+        "requirement": "仅限全日制普通/成人本专科在校生及在籍研究生；CET-4≥425方可报CET-6；同次不可兼报。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://cet.neea.edu.cn/xhtml1/report/16123/180-1.htm",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "scene": "苏大全日制普通本科生学士学位授予",
+        "requirement": "未将四六级作为硬性学位门槛；非外语类专业须公共外语类课程平均学分绩点≥2.3。",
+        "scope_level": "suda_verified",
+        "confidence_status": "已核实",
+        "source_url": "https://sxy.suda.edu.cn/_upload/article/files/e4/84/f062aa6d4588846a3a3e2fa2be3a/2382a2fd-8123-48ad-91f6-aa98c501c5f3.pdf",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "scene": "苏大成教/自考本科生学位外语替代（勿与全日制混淆）",
+        "requirement": "非英语专业可选自考外语≥70分、CET-4/6≥425分或PETS-3笔试含听力≥60分等。",
+        "scope_level": "suda_verified",
+        "confidence_status": "已核实",
+        "source_url": "https://jxjy.suda.edu.cn/da/31/c12454a711217/page.htm",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "scene": "外校夏令营与选调生隐性线",
+        "requirement": "425为基本报名底线；480-500为常见双一流/985线；500-550+或雅思6.5+/托福95+为顶尖项目安全线（以目标校当年公告为准）。",
+        "scope_level": "peer_university_norm",
+        "confidence_status": "已核实",
+        "verification_note": "通行规范已核实",
+        "source_url": "https://cet.neea.edu.cn/xhtml1/report/16123/180-1.htm",
+        "collected_at": "2026-12-31"
+      }
+    ],
+    "certificates_matrix": [
+      {
+        "id": "ntce",
+        "name": "中小学教师资格证（NTCE）",
+        "recommended_grade": "大三起",
+        "eligibility": "全日制普通本科三年级及以上（或毕业前两年内）及在籍研究生；中小学文化课认定须本科+。",
+        "validity_or_pitfall": "笔试单科2年有效，面试合格证明3年有效，需配普通话证认定。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://zwfw.moe.gov.cn/jybqjd/text/context.3.html",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "psc",
+        "name": "普通话水平测试（PSC）",
+        "recommended_grade": "大一–大三",
+        "eligibility": "在校生均可报名。",
+        "validity_or_pitfall": "语文教资须二甲（≥87分），其他学科通常二乙（≥80分）；教育部令第51号下长期有效。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://www.jszg.edu.cn/pages/html/102/a21104.html",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "fakao",
+        "name": "国家统一法律职业资格考试（法考）",
+        "recommended_grade": "大四应届窗口",
+        "eligibility": "全日制应届本科凭承诺书报考；新人新办法须为法学类本科并获学位或法硕/法学硕+。",
+        "validity_or_pitfall": "须按期取得毕业证与学位证，否则成绩无效或撤销资格。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://www.moj.gov.cn/pub/sfbgw/zwxxgk/fdzdgknr/fdzdgknrtzwj/202506/t20250605_520493.html",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "cpa",
+        "name": "注册会计师（CPA）",
+        "recommended_grade": "大四毕业学年春季",
+        "eligibility": "不限专业，高等专科以上毕业学历（含应届生）或相关中级职称可报专业阶段。",
+        "validity_or_pitfall": "应届生须在暑期通过学信网毕业证编号校验后方可参加考试。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://www.cicpa.org.cn/xxfb/tzgg/202503/W020250303518850852485.pdf",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "ccf_csp",
+        "name": "CCF CSP 软件能力认证",
+        "recommended_grade": "大一–大三",
+        "eligibility": "无专业/年级/学历硬门槛，cspro.org实名注册。",
+        "validity_or_pitfall": "高校保研机试与IT校招高认可。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://www.cspro.org/",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "ruankao",
+        "name": "软考（初/中/高级）",
+        "recommended_grade": "大二–大四",
+        "eligibility": "无学历、资历、年龄限制，同次限报一种资格。",
+        "validity_or_pitfall": "兼职业资格与职称资格。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://www.ruankao.org.cn/",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "ncre_2",
+        "name": "全国计算机等级考试二级（NCRE）",
+        "recommended_grade": "大一–大二",
+        "eligibility": "不限年龄职业学历，同次最多3科。",
+        "validity_or_pitfall": "更适合非CS专业办公/入门证明。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://ncre.neea.edu.cn/xhtml1/folder/1507/909-1.htm",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "medical_nurse",
+        "name": "护士执业资格考试",
+        "recommended_grade": "应届毕业学年",
+        "eligibility": "普通全日制3年以上护理/助产课程并完成≥8个月临床实习。",
+        "validity_or_pitfall": "须留存教学/综合医院盖章实习证明。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://www.sz.gov.cn/ztfw/ylws/wyw_183957/ywzsk_184570/content/mpost_9942640.html",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "medical_pharmacist",
+        "name": "执业药师职业资格考试",
+        "recommended_grade": "本科毕业工作满2年后",
+        "eligibility": "药学/中药学类本科须在药学岗位工作满2年，相关专业须满3年。",
+        "validity_or_pitfall": "应届本科生不可直接报考；医疗诊疗/护理/高校科研不计入药学岗位年限。",
+        "scope_level": "national_law_or_exam",
+        "confidence_status": "已核实",
+        "source_url": "https://www.nmpa.gov.cn/xxgk/fgwj/gzwj/gzwjyp/20190320161601446.html?type=pc&m=",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "id": "intl_lang_validity",
+        "name": "雅思 / 托福 / GRE 有效期规划",
+        "recommended_grade": "大三上–大三下出分（GRE可提前）",
+        "eligibility": "无学历年级硬限制。",
+        "validity_or_pitfall": "雅思2年、托福2年、GRE5年（均自考试当天起算），切忌过早考雅思托福导致申研过期。",
+        "scope_level": "peer_university_norm",
+        "confidence_status": "已核实",
+        "verification_note": "通行规范已核实",
+        "source_url": "https://library.suda.edu.cn/sjkjs/listm.htm",
+        "collected_at": "2026-12-31"
+      }
+    ]
+  },
+  "research_and_library": {
+    "ip_and_patent_office_url": "https://indt.suda.edu.cn/32441/list.htm",
+    "innovation_credit_policy_url": "https://sc.suda.edu.cn/_upload/article/files/42/0f/18be7dde4dccb6a479114e3edb87/39ea21d2-14b4-4b90-9a07-9eef6952f595.pdf",
+    "tuimian_research_sample_url": "https://nano.suda.edu.cn/48/cb/c5816a673995/page.htm",
+    "replace_thesis_sample_url": "https://future.suda.edu.cn/f2/ab/c30836a717483/page.htm",
+    "ccf_directory_url": "https://www.ccf.org.cn/Academic_Evaluation/By_category/2023-03-08/787209.shtml",
+    "journal_warning_rules": "中科院《国际期刊预警名单》自2024年起取消高中低分级，动态调整，不应跨年度简单合并使用；警惕论文工厂、引用操纵与高APC低声誉期刊。",
+    "library_databases": {
+      "overview_url": "https://library.suda.edu.cn/sjkjs/listm.htm",
+      "ai_tools_url": "https://library.suda.edu.cn/AIzj/listm.htm",
+      "carsi_access_url": "https://library.suda.edu.cn/ac/26/c4153a44070/pagem.htm",
+      "cn_dbs": [
+        "中国知网（CNKI/CNKI AI）",
+        "万方数据（含AI增强检索）",
+        "维普中文期刊",
+        "苏州大学博硕士学位论文数据库",
+        "吴文化数据库",
+        "古籍资源数据库"
+      ],
+      "en_dbs": [
+        "Web of Science (SCI & SSCI)",
+        "IEEE/IEE Electronic Library (IEL)",
+        "ScienceDirect (Elsevier)",
+        "SpringerLink",
+        "Wiley",
+        "ACS"
+      ],
+      "off_campus_primary": "CARSI联邦认证（免VPN，机构选Soochow University，用统一身份认证登录）",
+      "off_campus_backup": "校园网官方VPN",
+      "reference_managers": [
+        "EndNote",
+        "NoteExpress",
+        "Zotero（开源通行推荐）"
+      ]
+    }
+  },
+  "ai_and_academic_integrity": {
+    "national_law": {
+      "name": "《中华人民共和国学位法》",
+      "effective_date": "2025-01-01",
+      "key_clause": "明确将“人工智能代写”纳入学术不端行为，已获学位者查实可依法撤销学位。",
+      "scope_level": "national_law_or_exam",
+      "confidence_status": "已核实",
+      "source_url": "https://www.tsinghua.edu.cn/info/1662/111388.htm",
+      "collected_at": "2026-12-31"
+    },
+    "suda_thresholds": [
+      {
+        "target": "本科毕业设计（论文）常规答辩",
+        "metric": "总文字复制比",
+        "threshold": "≤ 25%",
+        "scope_level": "suda_verified",
+        "confidence_status": "已核实",
+        "source_url": "https://lswhxy.suda.edu.cn/_upload/article/files/54/2d/ca4a98b54cc098cfa1488083152f/6acb5bfd-c6d4-43da-9ab5-81c10c6af06c.pdf",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "target": "校级优秀本科毕业设计（论文）",
+        "metric": "总文字复制比",
+        "threshold": "≤ 15%",
+        "scope_level": "suda_verified",
+        "confidence_status": "已核实",
+        "source_url": "https://lswhxy.suda.edu.cn/_upload/article/files/54/2d/ca4a98b54cc098cfa1488083152f/6acb5bfd-c6d4-43da-9ab5-81c10c6af06c.pdf",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "target": "研究生学位论文盲审/答辩（学院样本）",
+        "metric": "去除本人已发表文献复制比",
+        "threshold": "≤ 15%",
+        "scope_level": "suda_college_sample",
+        "confidence_status": "已核实",
+        "verification_note": "学院样本已核实",
+        "source_url": "https://energy.suda.edu.cn/8b/35/c10427a690997/page.htm",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "target": "光电学院创新成果替代毕业论文报告（学院样本）",
+        "metric": "文字复制比 & AIGC检测",
+        "threshold": "文字复制比 ≤ 15% 且 AIGC ≤ 40%",
+        "scope_level": "suda_college_sample",
+        "confidence_status": "待核实",
+        "verification_note": "学院样本已核实（全校统一值待核实）",
+        "source_url": "https://oese.suda.edu.cn/benke/ed/b8/c14887a716216/page.htm",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "target": "全校本科AIGC统一数值红线",
+        "metric": "AIGC疑似生成比例",
+        "threshold": "公开检索未见教务处全校统一死规，须以当年学院教务科通知为准",
+        "scope_level": "suda_verified",
+        "confidence_status": "未检索到",
+        "verification_note": "未检索到全校统一公开值",
+        "source_url": "https://library.suda.edu.cn/sjkjs/listm.htm",
+        "collected_at": "2026-12-31"
+      }
+    ],
+    "peer_university_benchmarks": [
+      {
+        "university": "复旦大学",
+        "policy_name": "关于在本科毕业论文（设计）中使用AI工具的规定（试行）",
+        "summary": "有限开放4项辅助；六个禁止（含禁生成正文致谢、禁润色与翻译、禁评审用AI、涉密禁传）；须强制披露且AI不得列为作者。",
+        "scope_level": "peer_university_norm",
+        "confidence_status": "已核实",
+        "verification_note": "通行规范已核实",
+        "source_url": "https://library.suda.edu.cn/sjkjs/listm.htm",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "university": "南京大学",
+        "policy_name": "关于本科生规范使用生成式人工智能工具的指导意见（试行）",
+        "summary": "查重+AIGC双轨制，官方系统检测，终稿须附《AI使用备案表》或《未使用承诺书》。",
+        "scope_level": "peer_university_norm",
+        "confidence_status": "已核实",
+        "verification_note": "通行规范已核实",
+        "source_url": "https://jw.nju.edu.cn/83/e9/c26263a754665/page.htm",
+        "collected_at": "2026-12-31"
+      },
+      {
+        "university": "北京大学",
+        "policy_name": "AI科研诚信治理研究框架",
+        "summary": "按开放/有限/不可三档划分选题至评审7大环节边界。",
+        "scope_level": "peer_university_norm",
+        "confidence_status": "已核实",
+        "verification_note": "通行规范已核实",
+        "source_url": "http://scielab.pku.edu.cn/aigc/guidelines/overview.html",
+        "collected_at": "2026-12-31"
+      }
+    ],
+    "ten_actionable_rules": [
+      "绝不让AI代写论文正文、致谢与核心结论（《学位法》法定学术不端）。",
+      "严禁AI伪造或篡改原始实验数据、统计数字与结果图片。",
+      "课程作业与毕设开工前先向导师/任课教师确认AI允许边界。",
+      "绝不直接复制AI生成的参考文献、DOI或法条，须在苏大图书馆逐条核验。",
+      "涉密课题、未发表实验数据与个人隐私严禁上传公网大模型。",
+      "AI辅助编程/Debug须逐行理解并能应对现场答辩追问修改。",
+      "利用Git或文档版本历史保留初稿、修改与Prompt使用日志。",
+      "按要求如实披露AI工具名称、版本、用途与对应章节，AI不得列为作者。",
+      "远离来源不明的免费查重与“降AI改写”平台，防论文泄露与洗稿风险。",
+      "以学校官方管理系统为最终检测标尺，定稿前预留1–2周人工通读修订。"
+    ]
+  },
+  "policy_id": "certs_and_academic_integrity_suda",
+  "source_url": "https://library.suda.edu.cn/sjkjs/listm.htm",
+  "confidence_status": "已核实"
+}

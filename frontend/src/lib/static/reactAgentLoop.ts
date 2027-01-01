@@ -1,23 +1,16 @@
 import type { AgentArtifact, AgentBackendMode, AgentStreamEvent, AgentStreamRequest, AgentToolStep } from "@/types/agentStream";
 import { auditRedlines, cleanAgentData, cleanStreamRequest } from "../core/redlineGuardrail";
 import { V22_OPENAI_TOOLS, V22_TOOL_NAMES } from "../core/toolSchemas";
+import { detectCrisisLevel, crisisEvents, SUPPORT_REPLY } from "../core/crisisGuardrail";
+import { academicSkill } from "../core/academicSkills";
+import { buildDynamicFollowups } from "../core/followupBuilder";
+import { criticReview } from "./criticReview";
 import { loadMajorPlan } from "./chunks";
 import { StaticV22Dispatcher } from "./staticToolExecutor";
 
+import type { CompletionChunk, CompletionMessage, NativeCall, StreamCompletionFn } from "./completionTypes";
+export type { CompletionChunk, CompletionInput, CompletionMessage, NativeCall, StreamCompletionFn } from "./completionTypes";
 type Fields = Record<string, unknown>;
-export type NativeCall = { id: string; type: "function"; function: { name: string; arguments: string } };
-export type CompletionMessage = { role: "user" | "assistant" | "tool"; content: string; tool_calls?: NativeCall[]; tool_call_id?: string };
-export type CompletionChunk = { type: "text_delta"; delta: string } |
-  { type: "message_done"; content?: string; tool_calls?: NativeCall[]; model?: string };
-export interface CompletionInput {
-  messages: CompletionMessage[];
-  tools: typeof V22_OPENAI_TOOLS;
-  student_context: Fields;
-  artifacts: Fields[];
-  model: string;
-  signal?: AbortSignal;
-}
-export type StreamCompletionFn = (input: CompletionInput) => AsyncIterable<CompletionChunk>;
 interface LoopOptions { mode: AgentBackendMode; model: string; streamCompletion?: StreamCompletionFn; signal?: AbortSignal }
 const event = (type: AgentStreamEvent["type"], payload: Fields): AgentStreamEvent => ({ type, payload });
 
@@ -27,6 +20,7 @@ function canvasContext(artifact: AgentArtifact) {
     weekly_plan: ["weekly_hours", "focus_summary", "tasks"],
     outreach_email: ["lab_id", "lab_name", "advisor_name", "subject", "body", "prep_checklist"],
     academic_checklist: ["major_id", "current_semester", "advisor_notes", "priority_actions", "target_transfer_major_id"],
+    decision_matrix: ["decision_question", "criteria", "options", "recommendation_summary"],
     gpa_diagnostic: ["inputs", "gpa_projection", "advisor_notes", "priority_actions"],
   };
   return { kind, title, summary, version, revision_note, data: Object.fromEntries(keys[kind].filter(k => k in data).map(k => [k, data[k]])) };
@@ -44,7 +38,15 @@ async function optionalContext<T>(load: Promise<T>) {
 async function studentContext(req: AgentStreamRequest) {
   const { major_id, grade, goals, known_skills, completed_course_ids } = req;
   const plan = major_id ? await optionalContext(loadMajorPlan(major_id)) : undefined;
-  return { major_id, grade, goals, known_skills, major_name: plan?.major_name ?? "", college: plan?.college ?? "",
+  const skill = academicSkill(req.active_skill_id);
+  const summary = req.attachment_summary;
+  const valid = new Set(plan?.courses.map(c => c.course_id));
+  return { major_id, grade, goals, known_skills,
+    ...(skill && { active_skill_id: skill.id, skill_instruction: skill.instruction }),
+    ...(req.clarification_round && { clarification_round: req.clarification_round }),
+    ...(req.resolved_clarification_fields?.length && { resolved_clarification_fields: req.resolved_clarification_fields }),
+    ...(summary?.confirmed_by_user && { attachment_summary: { ...summary,
+      matched_course_ids: summary.matched_course_ids.filter(k => valid.has(k)) } }), major_name: plan?.major_name ?? "", college: plan?.college ?? "",
     completed_course_names: plan?.courses.filter(c => completed_course_ids.includes(c.course_id)).map(c => c.name) ?? [] };
 }
 
@@ -79,6 +81,11 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
   const { streamCompletion, signal } = options;
   signal?.throwIfAborted();
   yield event("status", { stage: "S0", message: "正在整理问题和已有画布" });
+  const level = detectCrisisLevel(request.message);
+  if (level === "L3") {
+    for (const item of crisisEvents()) yield item;
+    return;
+  }
   const req = cleanStreamRequest(request);
   const dispatcher = new StaticV22Dispatcher(req);
   const recipient = optionalContext(dispatcher.verifyPreviousRecipient());
@@ -87,11 +94,29 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
   let mode: AgentBackendMode = streamCompletion ? options.mode : "offline_hybrid";
   let model = "", reply = "";
   const safe = (value: string) => auditRedlines(value, dispatcher.evidence, { final: false }).text;
-  if (refuse(request.message) || refuse(req.message)) {
+  const generated = new Map<string, AgentArtifact>();
+  const refused = refuse(request.message) || refuse(req.message);
+  const deep = !refused && req.collaboration_mode === "deep_multi_agent";
+  const deadline = performance.now() + 45000;
+  let partial = false;
+  const brief: Fields = {};
+  if (!refused && (deep || req.pinned_entities?.length)) Object.assign(brief, await dispatcher.scout(deep));
+  signal?.throwIfAborted();
+  if (deep) {
+    brief.collaboration_mode = "deep_multi_agent";
+    yield event("agent_handoff", { role: "scout", label: "校本侦察员", state: "completed",
+      summary: "已查到 " + dispatcher.evidence.length + " 条校本证据。" });
+    yield event("agent_handoff", { role: "strategist", label: "学业参谋长", state: "started", summary: "结合证据与可用时间拟定方案。" });
+  }
+  if (level === "L2") {
+    brief.support_context = SUPPORT_REPLY + "只建议低负担的补救动作，暂停冲刺计划。";
+    yield event("text_delta", { delta: SUPPORT_REPLY + "\n\n" });
+  }
+  if (refused) {
     reply = "我不能提供私人联系方式或商业报酬信息。可以帮你核对学院公开渠道、岗位能力要求和准备路径。";
     yield event("text_delta", { delta: reply });
   } else if (mode !== "offline_hybrid" && streamCompletion) {
-    const student = await studentContext(req);
+    const student = { ...await studentContext(req), ...brief };
     // A fourth completion may summarize, but can never dispatch a fourth round of tools.
     for (let index = 0; index <= 3; index++) {
       signal?.throwIfAborted();
@@ -100,9 +125,12 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
       let pending = "", raw = "";
       let final: Extract<CompletionChunk, { type: "message_done" }> | undefined;
       try {
+        const budget = deep ? AbortSignal.timeout(Math.max(0, Math.floor(deadline - performance.now()))) : undefined;
+        const turnSignal = budget && signal ? AbortSignal.any([budget, signal]) : budget ?? signal;
+        turnSignal?.throwIfAborted();
         for await (const chunk of streamCompletion({
           messages: messages.slice(), tools, student_context: student,
-          artifacts: Array.from(dispatcher.artifacts.values(), canvasContext), model: req.model_name || options.model, signal,
+          artifacts: Array.from(dispatcher.artifacts.values(), canvasContext), model: req.model_name || options.model, signal: turnSignal,
         })) {
           signal?.throwIfAborted();
           if (chunk.type === "message_done") { final = chunk; continue; }
@@ -120,13 +148,14 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
       } catch (error) {
         signal?.throwIfAborted();
         if (error instanceof Error && error.name === "AbortError") throw error;
-        if (!raw.trim() && !reply.trim()) {
+        if (!raw.trim() && !reply.trim() && !steps.length) {
           const reason = error instanceof Error && /[\u4e00-\u9fff]/.test(error.message)
             ? error.message : "连接模型服务失败。";
           yield event("error", { message: `${reason} 已自动切回离线检索兜底。`, partial: false });
           mode = "offline_hybrid";
           break;
         }
+        partial = true;
         reply += raw;
         if (pending) yield event("text_delta", { delta: safe(pending) });
         yield event("error", { message: "回答中途连接中断，已保留收到的内容。", partial: true });
@@ -135,10 +164,10 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
       model = cleanAgentData(final.model || options.model);
       const content = final.content || raw;
       const tail = content.startsWith(raw) ? pending + content.slice(raw.length) : content;
-      if (tail) yield event("text_delta", { delta: safe(tail) });
-      reply += content;
       const calls = final.tool_calls ?? [];
       if (!calls.length || !tools.length) {
+        if (tail) yield event("text_delta", { delta: safe(tail) });
+        reply += content;
         if (!reply.trim()) {
           reply = "本轮尚未生成正文，请根据已有查证结果或画布继续提问。";
           yield event("error", { message: reply, partial: false });
@@ -146,7 +175,8 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
         }
         break;
       }
-      const accepted: NativeCall[] = [], results: CompletionMessage[] = [];
+      if (raw.length > pending.length) reply += raw.slice(0, raw.length - pending.length);
+      const parsedBatch: Array<{ id: string; name: (typeof V22_TOOL_NAMES)[number]; args: Fields }> = [];
       for (let pos = 0; pos < Math.min(8, calls.length); pos++) {
         const call = calls[pos];
         signal?.throwIfAborted();
@@ -160,14 +190,25 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
           yield event("error", { message: "未执行未知工具或格式错误的调用。" });
           continue;
         }
-        const clean = cleanAgentData(args);
+        parsedBatch.push({ id, name, args });
+      }
+      // Exclusive pre-check: evaluate request_student_clarification before any side-effecting tool in the batch.
+      const orderedBatch = [
+        ...parsedBatch.filter(c => c.name === "request_student_clarification"),
+        ...parsedBatch.filter(c => c.name !== "request_student_clarification"),
+      ];
+      const accepted: NativeCall[] = [], results: CompletionMessage[] = [];
+      for (const { id, name, args } of orderedBatch) {
+        signal?.throwIfAborted();
+        const clean = name === "request_student_clarification" ? {} : cleanAgentData(args);
         const step = { tool_call_id: id, tool_name: name, step_index: steps.length + 1 };
-        yield event("tool_call", { ...step, arguments: clean });
+        yield event("tool_call", { ...step, arguments: name === "build_decision_matrix" ? {} : clean });
         const start = performance.now();
         let result: Fields, artifact: AgentArtifact | undefined;
         try {
           // Local catalog matching can use the original surname. Only cleaned fields leave the browser.
-          ({ result, artifact } = await dispatcher.execute(name, args));
+          if (level === "L2" && name === "upsert_weekly_plan") result = { error: "请暂停排期，先提供低负担支持。" };
+          else ({ result, artifact } = await dispatcher.execute(name, args));
         } catch {
           result = { error: "参数无效，请核对专业、筛选条件或产物内容后重试。" };
         }
@@ -176,7 +217,22 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
           hit_count: Number(result.hit_count ?? Boolean(artifact)), status: result.error ? "error" : "ok" };
         steps.push(completed);
         yield event("tool_result", { ...completed, result });
-        if (artifact) yield event("artifact_upsert", { artifact });
+        if (name === "request_student_clarification" && !result.error) {
+          if (deep) {
+            yield event("agent_handoff", { role: "strategist", label: "学业参谋长", state: "completed",
+              summary: "已识别关键缺失条件，等待你补充后继续。" });
+          }
+          const { clarification_id, round, max_rounds, title, reason, questions } = result;
+          yield event("clarification_request", { clarification_id, round, max_rounds, title, reason, questions });
+          yield event("done", { reply: level === "L2" ? SUPPORT_REPLY : "", backend_mode: mode, model_used: model,
+            tool_steps: steps, cited_sources: [], evidence: dispatcher.evidence, artifacts: Array.from(dispatcher.artifacts.values()),
+            status: "waiting_for_input", waiting_for_input: true, suggested_followups: [] });
+          return;
+        }
+        if (artifact) {
+          generated.set(artifact.kind, artifact);
+          yield event("artifact_upsert", { artifact });
+        }
         accepted.push({ id, type: "function", function: { name, arguments: JSON.stringify(clean) } });
         results.push({ role: "tool", tool_call_id: id, content: resultText(result) });
       }
@@ -194,12 +250,27 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
   await recipient;
   signal?.throwIfAborted();
   const { evidence } = dispatcher;
+  if (level === "L2") reply = SUPPORT_REPLY + "\n\n" + reply;
   const { text, audit } = auditRedlines(reply, evidence);
   if (audit.notices.length || text !== reply)
     yield event("guardrail_notice", { notices: audit.notices, ...(text !== reply && { corrected_reply: text }) });
+  if (deep) {
+    yield event("agent_handoff", { role: "strategist", label: "学业参谋长", state: "completed",
+      summary: `已完成正文回复与 ${generated.size} 项画布更新。` });
+    yield event("agent_handoff", { role: "critic", label: "审校与可行性官", state: "started", summary: "检查可行性和合规风险。" });
+    const review = await criticReview(req, Array.from(dispatcher.artifacts.values()), evidence, text, audit, deadline,
+      req.model_name || options.model, partial || mode === "offline_hybrid" ? undefined : streamCompletion, signal);
+    signal?.throwIfAborted();
+    yield event("critic_review", { ...review });
+    const criticState = review.status === "skipped" ? "skipped" : "completed";
+    yield event("agent_handoff", { role: "critic", label: "审校与可行性官", state: criticState,
+      summary: criticState === "skipped" ? "已完成规则核验（语义复核未完成）。" : `核验完成（${review.deterministic_checks.length} 项规则）。` });
+  }
+  const suggested = level === "L2" ? ["帮我写一句向辅导员求助的话。", "先核对最紧急的一项补修期限。", "哪些安排可以先暂停？"]
+    : buildDynamicFollowups(steps.filter(s => s.status === "ok").map(s => s.tool_name), Array.from(generated.values()), evidence, req.active_skill_id, req.message);
   const cited_sources = evidence.filter(e => text.includes(`[${e.eid}]`)).map(e =>
     ({ eid: e.eid, title: e.title, url: e.source_url, status: e.confidence_status, collected_at: e.collected_at }));
   yield event("done", { reply: text, backend_mode: mode, model_used: model, cited_sources, evidence,
     artifacts: Array.from(dispatcher.artifacts.values()), tool_steps: steps, redline_audit: audit,
-    suggested_followups: ["帮我安排下周的学习任务", "需要哪些先修知识？"] });
+    waiting_for_input: false, suggested_followups: suggested });
 }

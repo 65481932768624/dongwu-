@@ -193,7 +193,7 @@ def inverted(texts, docs, fields):
             for term in group:
                 if not quota or len(selected) == limit:
                     break
-                if term in selected or counts[term] > len(docs) * .35:
+                if term in selected or counts[term] > len(docs) * .35 or (term.isdigit() and 8 <= len(term) <= 12):
                     continue
                 if counts[term] < 2 and not (term.isascii() or term in buckets[0] or term in buckets[2]):
                     continue

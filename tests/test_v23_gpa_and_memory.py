@@ -38,7 +38,7 @@ class GpaEligibilityBackendTests(unittest.TestCase):
         self.assertIsNone(suda_score_from_gpa(4.05))
 
     def test_projection_and_four_tracks(self):
-        self.assertEqual(len(V22_OPENAI_TOOLS), 9)
+        self.assertEqual(len(V22_OPENAI_TOOLS), 11)
         self.assertIn("evaluate_gpa_and_eligibility", V22_TOOL_NAMES)
         self.assertIn("evaluate_gpa_and_eligibility", V22_ARTIFACT_TOOLS)
 

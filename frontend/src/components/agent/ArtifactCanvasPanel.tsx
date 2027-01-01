@@ -3,10 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Calendar,
-  Check,
   CheckCircle2,
   Compass,
-  Copy,
   ExternalLink,
   FilePlus2,
   HelpCircle,
@@ -22,23 +20,29 @@ import type { EligibilityTrackDiagnosis, GpaProjection } from "@/lib/core/gpaEli
 import { safeSourceUrl } from "@/lib/privacy";
 import type { AgentSession } from "@/lib/state/useAgentSession";
 import { AgentMarkdown } from "./AgentMarkdown";
+import { CopyButton, exportFile, ReportActions } from "./ArtifactActions";
+import { ArtifactDiffView } from "./ArtifactDiffView";
+import { DecisionMatrixPanel } from "./DecisionMatrixPanel";
 
 const titles: Record<AgentArtifactKind, string> = {
   weekly_plan: "周计划",
   outreach_email: "套磁信",
   academic_checklist: "学分单",
   gpa_diagnostic: "GPA与资格",
+  decision_matrix: "方案权衡",
 };
 const fullTitles: Record<AgentArtifactKind, string> = {
   weekly_plan: "周行动计划",
   outreach_email: "导师套磁信",
   academic_checklist: "学分核对单",
+  decision_matrix: "多方案加权决策矩阵",
   gpa_diagnostic: "GPA 冲刺与四轨资格诊断",
 };
 const prompts: Record<AgentArtifactKind, string> = {
   weekly_plan: "请根据我们聊到的目标制定每周 6 小时的行动计划，放进任务画布。",
   outreach_email: "请根据对话中的研究方向查证合适的苏大课题组，为我起草一封导师套磁信。缺少经历时留空让我补充。",
   academic_checklist: "请核对我的培养方案和已修课，生成学分核对单，标注先修缺口。",
+  decision_matrix: "请比较备选方案并生成加权决策矩阵。",
   gpa_diagnostic: "请用苏大 4.0 绩点公式帮我测算 GPA 冲刺目标并诊断推免、奖学金、转专业与选调四轨资格，生成诊断画布。",
 };
 
@@ -52,28 +56,6 @@ interface CanvasProps {
 }
 type PanelProps = { item: AgentArtifact; session: AgentSession; readOnly: boolean };
 const strings = (value: unknown): string[] => Array.isArray(value) ? value.filter(v => typeof v === "string") : [];
-
-function CopyButton({ value, label }: { value: string; label: string }) {
-  const [state, setState] = useState("");
-  async function copy() {
-    try { await navigator.clipboard.writeText(value); setState("已复制"); }
-    catch { setState("请手动复制"); }
-  }
-  useEffect(() => {
-    if (!state) return;
-    const timeout = setTimeout(() => setState(""), 2200);
-    return () => clearTimeout(timeout);
-  }, [state]);
-  return <button type="button" onClick={copy}>{state === "已复制" ? <Check size={14} /> : <Copy size={14} />}{state || label}</button>;
-}
-
-function exportFile(value: string, name: string, type: string) {
-  const anchor = document.createElement("a");
-  anchor.href = URL.createObjectURL(new Blob([value], { type: type + ";charset=utf-8" }));
-  anchor.download = name;
-  anchor.click();
-  setTimeout(() => URL.revokeObjectURL(anchor.href), 1000);
-}
 
 function buildGpaMarkdown(item: AgentArtifact): string {
   const proj = item.data.gpa_projection as GpaProjection | undefined;
@@ -313,6 +295,9 @@ export function ArtifactCanvasPanel(props: CanvasProps) {
   const last = stack.at(-1);
   const item = stack.find(a => a.version === selectedVersions[kind]) ?? last;
   const readOnly = item !== last;
+  const [diff, setDiff] = useState(false);
+  const canDiff = !!item && stack.some(a => a.artifact_id === item.artifact_id && a.version === item.version - 1);
+  useEffect(() => { setDiff(false); }, [kind, item?.version, canvasOpen, session.currentSessionId]);
   const close = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -322,7 +307,7 @@ export function ArtifactCanvasPanel(props: CanvasProps) {
     const canvas = close.current?.closest("aside");
     function keyboard(e: KeyboardEvent) {
       if (document.querySelector("dialog[open]")) return;
-      if (e.key === "Escape") setCanvasOpen(false);
+      if (e.key === "Escape" && !e.defaultPrevented) session.setRightRailMode("closed");
       if (!mobile?.matches || e.key !== "Tab" || !canvas) return;
       const controls = Array.from(canvas.querySelectorAll<HTMLElement>("button, input, select, textarea, a[href], summary"))
         .filter(el => !el.matches(":disabled") && el.getClientRects().length);
@@ -340,7 +325,7 @@ export function ArtifactCanvasPanel(props: CanvasProps) {
 
   if (!canvasOpen) return null;
   return <>
-    <button type="button" aria-label="收起任务画布" className="aw-scrim" onClick={() => setCanvasOpen(false)} />
+    <button type="button" aria-label="收起任务画布" className="aw-scrim" onClick={() => session.setRightRailMode("closed")} />
     <aside className="aw-rail aw-canvas" aria-label="任务画布">
       <div className="aw-tabs">
         {artifactKinds.map(k => (
@@ -351,20 +336,24 @@ export function ArtifactCanvasPanel(props: CanvasProps) {
         <button type="button" className="aw-icon-btn" title="返回学业快照" aria-label="返回学业快照" onClick={() => setCanvasOpen(false)}>
           <Compass size={15} />
         </button>
-        <button type="button" ref={close} className="aw-icon-btn" aria-label="关闭任务画布" onClick={() => session.setRightRailMode?.("closed") ?? setCanvasOpen(false)}>
+        <button type="button" ref={close} className="aw-icon-btn" aria-label="关闭任务画布" onClick={() => session.setRightRailMode("closed")}>
           <X size={16} />
         </button>
       </div>
       {item && (
         <div className="aw-version-bar">
-          <span className="aw-ver-badge">v{item.version}</span>
+          <span className="aw-ver-badge">草稿 v{item.version}</span>
           <select className="aw-version" aria-label="选择版本" value={item.version}
             onChange={e => session.selectVersion(kind, Number(e.target.value))}>
             {stack.map(a => <option value={a.version} key={a.version}>v{a.version} · {a.revision_note || (a.version === 1 ? "初稿" : "修订稿")}</option>)}
           </select>
+          {canDiff && <button type="button" className="aw-diff-toggle" aria-pressed={diff} onClick={() => setDiff(!diff)}>
+            {diff ? "返回草稿" : "对比上一版 Diff"}
+          </button>}
+          <ReportActions session={session} />
         </div>
       )}
-      <div className="aw-sheet" key={kind + item?.version}>
+      <div className="aw-sheet" key={session.currentSessionId + kind + item?.version}>
         {session.storageWarning && <small role="alert">本机存储不可用，请及时复制或导出。</small>}
         {readOnly && <small className="aw-readonly-tip">正在回看历史版本。切回最新版可继续编辑与修订。</small>}
         {!item ? (
@@ -376,8 +365,10 @@ export function ArtifactCanvasPanel(props: CanvasProps) {
               <Sparkles size={14} />立即生成{fullTitles[kind]}
             </button>
           </div>
-        ) : kind === "weekly_plan" ? <WeeklyPlan {...{ item, readOnly, session }} />
+        ) : diff && canDiff ? <ArtifactDiffView stack={stack} version={item.version} />
+          : kind === "weekly_plan" ? <WeeklyPlan {...{ item, readOnly, session }} />
           : kind === "outreach_email" ? <Outreach {...{ item, readOnly, session }} />
+          : kind === "decision_matrix" ? <DecisionMatrixPanel {...{ item, readOnly, session }} />
           : kind === "gpa_diagnostic" ? <GpaDiagnostic {...{ item, readOnly, session }} />
           : <Academic {...props} item={item} readOnly={readOnly} />}
       </div>

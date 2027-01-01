@@ -52,10 +52,27 @@ export const V22_OPENAI_TOOLS = [
     focus_tracks: { type: "array", items: choice("postgrad", "scholarship", "transfer", "xuandiao"), maxItems: 4 },
     advisor_notes: text, priority_actions: texts, revision_note: text,
   }, ["advisor_notes", "priority_actions"]),
+  tool("request_student_clarification", "关键条件缺失且猜测会影响规划时，提出可跳过的单选或多选问题。禁止索取隐私。", {
+    title: text, reason: text,
+    questions: { type: "array", minItems: 1, maxItems: 3, items: object({
+      id: text, question: text, multi_select: { type: "boolean" }, options: { ...texts, minItems: 2, maxItems: 6 },
+    }, ["id", "question", "multi_select", "options"]) },
+  }, ["title", "reason", "questions"]),
+  tool("build_decision_matrix", "比较多个方案，生成可调权重的决策矩阵草稿。只引用本轮证据，不估计录取概率。", {
+    title: text, decision_question: text,
+    criteria: { type: "array", minItems: 2, maxItems: 6,
+      items: object({ key: text, label: text, weight: integer(5) }, ["key", "label", "weight"]) },
+    options: { type: "array", minItems: 2, maxItems: 4, items: object({
+      name: text, tagline: text, fit_for: text, scores: { type: "object", additionalProperties: integer(5) },
+      pros: texts, cons: texts, risks: texts, evidence_ids: texts,
+    }, ["name", "tagline", "fit_for", "scores", "pros", "cons", "risks", "evidence_ids"]) },
+    recommendation_summary: text, revision_note: text,
+  }, ["title", "decision_question", "criteria", "options", "recommendation_summary"]),
 ];
 export const V22_TOOL_NAMES = V22_OPENAI_TOOLS.map(t => t.function.name);
 export const V22_READ_TOOLS = new Set(V22_TOOL_NAMES.slice(0, 5));
-export const V22_ARTIFACT_TOOLS = new Set(V22_TOOL_NAMES.slice(5));
+export const V22_ARTIFACT_TOOLS = new Set(V22_TOOL_NAMES.slice(5).filter(n => n !== "request_student_clarification"));
+export const CLARIFICATION_SKIP_LABEL = "暂不提供 / 按常规估算";
 export const V22_TOOL_LABELS: Record<string, string> = {
   search_suda_labs: "查阅苏大课题组目录",
   query_major_plan: "核对培养方案",
@@ -66,4 +83,6 @@ export const V22_TOOL_LABELS: Record<string, string> = {
   draft_outreach_email: "起草导师套磁信",
   build_academic_checklist: "核算学分与先修缺口",
   evaluate_gpa_and_eligibility: "测算 GPA 与四轨资格",
+  request_student_clarification: "确认规划条件",
+  build_decision_matrix: "比较方案与权重",
 };

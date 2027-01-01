@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import Annotated, Any, Literal, Optional
-from pydantic import BaseModel, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 from .catalog_schemas import (
     ActionRoadmapItem, CareerPlaybookItem, ChatMessage, CitedSource,
     CompetitionItem, DirectionItem, GoalType, GraduateProgramItem,
@@ -243,7 +243,7 @@ class AgentTurnResponse(BaseModel):
     action_roadmap: list[ActionRoadmapItem] = Field(default_factory=list)
 
 
-AgentArtifactKind = Literal["weekly_plan", "outreach_email", "academic_checklist", "gpa_diagnostic"]
+AgentArtifactKind = Literal["weekly_plan", "outreach_email", "academic_checklist", "gpa_diagnostic", "decision_matrix"]
 
 
 class AgentArtifact(BaseModel):
@@ -278,7 +278,65 @@ class AgentHistoryMessage(ChatMessage):
     content: str = Field(max_length=4000)
 
 
+AcademicSkillId = Literal[
+    "baoyan_checkup", "lab_outreach", "transfer_eval", "credit_audit",
+    "competition_gantt", "research_onboarding", "public_sector", "decision_compare",
+]
+ClarificationField = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
+
+
+class PinnedEntityRef(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    entity_type: Literal["lab", "major", "competition", "policy", "artifact"]
+    entity_id: str = Field(min_length=1, max_length=128)
+    title: str = Field(min_length=1, max_length=200)
+
+
+class LocalAttachmentSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    doc_type: Literal["transcript", "resume"]
+    course_count: int = Field(ge=0, le=2000)
+    matched_course_ids: list[Annotated[str, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")]] = Field(max_length=512)
+    estimated_credits: float | None = Field(ge=0, le=2000)
+    estimated_gpa: float | None = Field(ge=0, le=4)
+    skills: list[str] = Field(max_length=32)
+    project_domains: list[str] = Field(max_length=32)
+    redacted_count: int = Field(ge=0, le=204800)
+    confirmed_by_user: bool
+
+    @field_validator("matched_course_ids")
+    @classmethod
+    def safe_course_ids(cls, values):
+        import re
+        if any(re.search(r"\d{8}", v) for v in values):
+            raise ValueError("课程标识无效")
+        return values
+
+    @field_validator("confirmed_by_user")
+    @classmethod
+    def confirmed(cls, value):
+        if not value:
+            raise ValueError("请先确认本地脱敏预览")
+        return value
+
+    @field_validator("skills", "project_domains")
+    @classmethod
+    def known_tags(cls, values, info):
+        tags = ("Python Java JavaScript TypeScript C C++ C# Go Rust SQL MATLAB R Git Linux React Vue Node.js PyTorch TensorFlow Docker Excel SPSS"
+                if info.field_name == "skills" else
+                "人工智能 机器学习 深度学习 计算机视觉 自然语言处理 数据分析 软件开发 前端开发 后端开发 数学建模 机器人 嵌入式 生物医药 金融 科研 竞赛")
+        if not set(values).issubset(tags.split()):
+            raise ValueError("仅允许本地解析器的标准标签")
+        return values
+
+
 class AgentStreamRequest(BaseModel):
+    pinned_entities: list[PinnedEntityRef] = Field(default_factory=list, max_length=5)
+    active_skill_id: AcademicSkillId | None = None
+    collaboration_mode: Literal["fast", "deep_multi_agent"] = "fast"
+    attachment_summary: LocalAttachmentSummary | None = None
+    clarification_round: int = Field(default=0, ge=0, le=2)
+    resolved_clarification_fields: list[ClarificationField] = Field(default_factory=list, max_length=16)
     major_id: str = Field(default="", max_length=96)
     grade: int = Field(default=1, ge=1, le=5)
     goals: list[str] = Field(default_factory=list, max_length=9)
@@ -292,5 +350,12 @@ class AgentStreamRequest(BaseModel):
 
 class AgentStreamEvent(BaseModel):
     type: Literal["status", "tool_call", "tool_result", "artifact_upsert", "text_delta",
-                  "guardrail_notice", "done", "error"]
-    payload: dict[str, Any] = Field(default_factory=dict)
+                  "guardrail_notice", "clarification_request", "agent_handoff", "critic_review", "done", "error"]
+    payload: dict[str, Any] = Field(default_factory=dict, validate_default=True)
+
+    @field_validator("payload")
+    @classmethod
+    def done_defaults(cls, value, info):
+        if info.data.get("type") == "done":
+            return {"waiting_for_input": False, **value}
+        return value

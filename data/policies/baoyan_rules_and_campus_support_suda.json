@@ -1,0 +1,354 @@
+{
+  "policy_id": "baoyan_rules_and_campus_support_suda",
+  "title": "苏州大学推免500分制各学院细则、特色王牌专业画像与心理学业危机官方兜底通道",
+  "university": "苏州大学",
+  "version": "1.0",
+  "collected_at": "2026-12-31",
+  "source_url": "https://pac.suda.edu.cn/_upload/article/files/5f/e0/1a2e6b4548f183ee3a3a7a9e9f45/a592e28a-2731-4f5f-9660-063669833c72.pdf",
+  "confidence_status": "已核实",
+  "scope_note": "基于苏大教〔2025〕50号（2022级起执行）及2027届公开学院细则、ESI报告与心理中心/保卫处/卫健委公开通道整理；年度名额与细则以当年学院正式公示为准。",
+  "esi_baseline": {
+    "title": "苏州大学 ESI 学科实力基线（2024年11月报告）",
+    "top_1_pct_count": 19,
+    "top_1_permille_count": 5,
+    "top_1_permille_disciplines": [
+      "化学",
+      "材料科学",
+      "临床医学",
+      "药理与毒理学",
+      "工程学"
+    ],
+    "top_contributing_colleges": [
+      "纳米科学技术学院",
+      "苏州医学院",
+      "材料与化学化工学部"
+    ],
+    "source_url": "https://library.suda.edu.cn/_upload/article/files/e7/46/0980db6b4a1b962265ebcd4892ad/3ca8c537-b3c8-443b-a3c4-b1d09032984e.pdf",
+    "collected_at": "2026-12-31",
+    "confidence_status": "已核实"
+  },
+  "baoyan_university_framework": {
+    "doc_name": "苏州大学推荐优秀应届本科毕业生免试攻读研究生工作实施办法（2025年修订）",
+    "doc_no": "苏大教〔2025〕50号",
+    "score_formula": "综合评价成绩(500) = 首次修读GPA×100(400) + 发展素质成绩(100)",
+    "weights_ratio": {
+      "academic_gpa": 0.8,
+      "development_quality": 0.2
+    },
+    "dev_quality_caps": {
+      "military_service": 20,
+      "organized_volunteering": 10,
+      "international_org_internship": 10,
+      "research_achievements": 30,
+      "competition_awards": 30
+    },
+    "hard_rules": {
+      "single_item_cap": true,
+      "no_special_quota_or_exception": true,
+      "military_2nd_class_merit_direct": true,
+      "min_credit_fraction": 0.75,
+      "all_taken_courses_passed": true
+    },
+    "source_url": "https://pac.suda.edu.cn/_upload/article/files/5f/e0/1a2e6b4548f183ee3a3a7a9e9f45/a592e28a-2731-4f5f-9660-063669833c72.pdf",
+    "confidence_status": "已核实",
+    "title": "苏州大学推免 500 分制统一框架（苏大教〔2025〕50号）",
+    "standard_timeline_ref": "9月7日前院内公布细则 → 9月7-9日 http://tmsq.jwb.suda.edu.cn 网上申请 → 9月10日晚刷新缓考后排名 → 9月11-12日资格审核与科研竞赛公开答辩（全程录像）→ 9月13日院网公示7日 → 9月19日前上报教育部系统。",
+    "first_attempt_rule": "学业成绩按首次修读 GPA×100（满分400分，占80%），首考不及格该门课绩点计0且学分计入总学分；重修高分不替代推免首修成绩。",
+    "language_rule": "校级总章要求外语水平优秀，未设全校统一 CET-6 最低分硬杠；部分高校夏令营/预推免通常要求 CET-6 ≥ 425，以当年学院及目标校通知为准。",
+    "collected_at": "2026-12-31"
+  },
+  "college_baoyan_rules": [
+    {
+      "title": "计算机科学与技术学院、软件学院 2027届推免细则",
+      "college": "计算机科学与技术学院、软件学院",
+      "cohort_ref": "2027届",
+      "quota_summary": "计算机科学与技术 19 人、软件工程 29 人（候补 1-2 人）",
+      "unique_rules": [
+        "特殊否决项：大创/竞赛项目或 CCF CSP 能力测试存在不结题或无理由退出记录者不可申请。",
+        "科研 30 分细分封顶：论文 10 + 项目 14 + 知识产权 6，每子类仅取最高一次；CCF A/B/C 长文分别视同 SCI 二/三/四区；严格剔除 2021-2026 动态预警期刊。",
+        "竞赛 30 分含 CCF CSP 认证（≥400分=30，≥300=25，≥250=17，≥200=10，≥150=8）；美赛 O/F 视同国一/国二，M/H 视同省一/省二，S 不计；ICPC EC-Final 视同国家级。",
+        "志愿服务 ≥200 小时得满分 10 分（阶梯赋分）。"
+      ],
+      "source_url": "https://scst.suda.edu.cn/df/76/c11205a712566/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "纳米科学技术学院 2027届推免细则",
+      "college": "纳米科学技术学院",
+      "cohort_ref": "2027届",
+      "quota_summary": "纳米材料与技术 57 人",
+      "unique_rules": [
+        "强科研导向：SCIE 源期刊与北图核刊须苏州大学第一单位、已见刊（Online 且有 DOI 号），物理排序前三可计分；综述按普通论文 50% 计算。",
+        "中科院一区独作/共一排第 1 直接得 30 分满分；“莙政学者”等同国家级科研项目组长；项目结题优秀加 2 分（不超上限）。",
+        "同分依次比首次修读 GPA（精确至小数点后三位）；同一课题兼获科研项目与竞赛奖仅取最高项。"
+      ],
+      "source_url": "https://nano.suda.edu.cn/df/0a/c5816a712458/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "商学院 2027届推免细则",
+      "college": "商学院",
+      "cohort_ref": "2027届",
+      "quota_summary": "全院 53/293（约 18.09%）：工商管理 5/23、财政学 6/33、会计学 6/32、经济学 6/33、金融学中外合作 15/88、金融+计算机双学位 8/47、会计学+AI 双学位 7/37",
+      "unique_rules": [
+        "双专家背对背审核打分，不一致由全体专家现场讨论。",
+        "科研与竞赛须与学科专业相关；美赛 O/F 认国一、M 认国二、H 认国三、S 不加分；三大赛团队按主持人 100% / 第2名 80% / 第3名 70% / 第4-5名 50% / 其他 20% 分配。",
+        "若竞赛设特等奖，整体降一档计分（特→一，一→二，二→三，三不计）。"
+      ],
+      "source_url": "https://sxy.suda.edu.cn/df/05/c25095a712453/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "王健法学院 2027届推免细则",
+      "college": "王健法学院",
+      "cohort_ref": "2027届",
+      "quota_summary": "共 40 人：法学 30、知识产权 7、知识产权+生物制药双学位 3",
+      "unique_rules": [
+        "预告后续推进以学科基础课/专业核心课为重心的分层次学业成绩评价体系。",
+        "同分排序先比 GPA 小数点后三位，仍同则无重修记录者优先（均有重修则重修次数少者优先）。"
+      ],
+      "source_url": "https://law.suda.edu.cn/df/69/c35186a712553/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "物理科学与技术学院 2027届推免细则",
+      "college": "物理科学与技术学院",
+      "cohort_ref": "2027届",
+      "quota_summary": "普通计划 28 人（物理学 21、物理学师范 7）+ 国优计划 10 人（物理学 2、师范 8）",
+      "unique_rules": [
+        "科研与竞赛加分须参加公开答辩（不超过 5 分钟）。",
+        "美赛 O=10 / F=8 / M=6 / H=4；全国大学生英语竞赛国特 15 / 一 12 / 二 9 / 三 5，省特 8 / 一 6 / 二 4 / 三 2。",
+        "单列国优计划分流通道。"
+      ],
+      "source_url": "https://physics.suda.edu.cn/_t541/df/0f/c1904a712463/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "材料与化学化工学部 2027届推免指标分布",
+      "college": "材料与化学化工学部",
+      "cohort_ref": "2027届",
+      "quota_summary": "普通计划 76 人 + 国优计划 10 人（含强化班 10、化学拔尖班 5、双学士学位 11，拔尖与双学位合计占普通计划 34.2%）",
+      "unique_rules": [
+        "依苏大教〔2025〕50号统一框架执行，强化班/拔尖班与双学士学位单列指标分配。"
+      ],
+      "source_url": "https://chemistry.suda.edu.cn/e1/f6/c2100a713206/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "未来科学与工程学院 2028届起推免前瞻修订",
+      "college": "未来科学与工程学院",
+      "cohort_ref": "2028届起",
+      "quota_summary": "2026-12-21 发布面向 2028 届起的推免规则修订通知",
+      "unique_rules": [
+        "国际组织实习按周数分档（≥12周=10分，9-12周=8分，5-8周=6分，≤4周=4分），仅认教育部平台 gj.ncss.cn 范围；个人线上实习不认。",
+        "论文多人共一时，苏州大学在职教职工不计入共一人数。",
+        "同一竞赛不同年份或不同赛道视为同一竞赛，仅认定一次。"
+      ],
+      "source_url": "https://future.suda.edu.cn/20/db/c30836a729307/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "苏州医学院 推免资格与学制要点",
+      "college": "苏州医学院",
+      "cohort_ref": "2027届",
+      "quota_summary": "依苏大教〔2025〕50号执行，五年制专业按前四学年成绩计算",
+      "unique_rules": [
+        "免费医学生、定向医学生等招生时明确不得报考研究生的情形不可申请推免。"
+      ],
+      "source_url": "https://medical.suda.edu.cn/e1/ba/c10298a713146/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "待核实"
+    }
+  ],
+  "flagship_major_profiles": [
+    {
+      "title": "纳米材料与技术（特色王牌专业画像）",
+      "major_ids": [
+        "nano_mat_2025"
+      ],
+      "college": "纳米科学技术学院（FUNSOM）",
+      "campus": "独墅湖校区",
+      "highlights": "国家级一流本科；同源培养、大二自主分流纳米材料/纳米医学/纳米器件三方向；三早制、本硕博贯通；背靠 ESI 前 1‰ 材料科学与化学，2027届单专业推免 57 人。",
+      "source_url": "https://funsom.suda.edu.cn/5726/list.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "临床医学“5+3”一体化（特色王牌专业画像）",
+      "major_ids": [
+        "clinical_med_5plus3_2025"
+      ],
+      "college": "苏州医学院",
+      "campus": "独墅湖校区 + 附属医院",
+      "highlights": "国家级一流本科；基础+临床双导师制，本科与规培、专硕无缝衔接，背靠 ESI 前 1‰ 临床医学及附属一/二/三/四院。",
+      "source_url": "https://medical.suda.edu.cn/d9/d3/c10298a711123/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "放射医学（特色王牌专业画像）",
+      "major_ids": [
+        "radiation_med_2025"
+      ],
+      "college": "苏州医学院·放射医学与防护学院",
+      "campus": "独墅湖校区",
+      "highlights": "国家级一流本科 + 国内该领域唯一国家重点学科；分放射治疗/核医学/医学物理三模块，依托放射医学与辐射防护国家重点实验室。",
+      "source_url": "https://medical.suda.edu.cn/2f/55/c10296a667477/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "口腔医学（重点医学专业画像）",
+      "major_ids": [
+        "stomatology_2025"
+      ],
+      "college": "苏州医学院",
+      "campus": "独墅湖校区",
+      "highlights": "五年制“Π”型课程架构（医学基础+口腔解剖/牙体牙髓/颌面外科/修复/正畸等核心课+约1年毕业临床实习）。",
+      "source_url": "https://medical.suda.edu.cn/",
+      "collected_at": "2026-12-31",
+      "confidence_status": "待核实"
+    },
+    {
+      "title": "集成电路设计与集成系统 / 微电子科学与工程（核心工科画像）",
+      "major_ids": [
+        "ic_design_2025",
+        "microelec_2025"
+      ],
+      "college": "电子信息学院",
+      "campus": "天赐庄校区（本部）",
+      "highlights": "共享电路/模电/数电/信号/DSP/电磁场/半导体物理与器件/微处理器核心课群，背靠苏州园区集成电路产业与 ESI 前 1‰ 工程学。",
+      "source_url": "https://dzxx.suda.edu.cn/dzxxbk/8063/list.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "待核实"
+    },
+    {
+      "title": "机器人工程 / 数据科学与大数据技术（未来校区新工科画像）",
+      "major_ids": [
+        "robotics_2025",
+        "ds_bigdata_2025"
+      ],
+      "college": "未来科学与工程学院（江苏省人工智能学院）",
+      "campus": "未来校区（吴江）",
+      "highlights": "AI+X/X+AI双轨、学行交替与启明双导师制；试点高水平双创/样机/论文替代传统毕业设计。",
+      "source_url": "https://future.suda.edu.cn/30784/list.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "待核实"
+    },
+    {
+      "title": "知识产权与涉外法治联动方向（王健法学院画像）",
+      "major_ids": [
+        "ip_law_2025"
+      ],
+      "college": "王健法学院",
+      "campus": "天赐庄校区（本部）",
+      "highlights": "设知识产权+生物制药双学士学位项目及江苏涉外法治人才协同培养基地；2027届单列知识产权 7 个、双学位 3 个推免指标。",
+      "source_url": "https://law.suda.edu.cn/",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    {
+      "title": "新能源材料与器件 / 高分子材料与工程（材料与能源王牌画像）",
+      "major_ids": [
+        "new_energy_mat_2025",
+        "polymer_2025"
+      ],
+      "college": "能源学院 / 材料与化学化工学部",
+      "campus": "天赐庄校区 / 独墅湖校区",
+      "highlights": "新能源材料为省级一流本科+化学双学士学位点；高分子材料为教育部卓越工程师试点并通过工程教育认证，均背靠双一流材料学科及 ESI 前 1‰ 材料/化学。",
+      "source_url": "https://energy.suda.edu.cn/9444/list.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    }
+  ],
+  "campus_support_and_crisis_safety": {
+    "version": "1.0",
+    "collected_at": "2026-12-31",
+    "confidence_status": "已核实",
+    "emergency_hotlines": [
+      {
+        "name": "全国统一 / 苏州市心理援助热线（依托苏州市广济医院）",
+        "number": "12356",
+        "hours": "7×24小时",
+        "cost": "公益免费",
+        "source_url": "https://www.suzhou.gov.cn/szsrmzf/mszx/202503/0253e04bdf4e4d23a4750d0fa15a12ff.shtml",
+        "collected_at": "2026-12-31",
+        "confidence_status": "已核实"
+      },
+      {
+        "name": "苏州大学24小时校园报警电话（保卫部/保卫处）",
+        "number": "0512-65880110",
+        "hours": "7×24小时",
+        "source_url": "https://bwc.suda.edu.cn/",
+        "collected_at": "2026-12-31",
+        "confidence_status": "已核实"
+      }
+    ],
+    "university_counseling_center": {
+      "name": "苏州大学大学生心理健康教育研究中心",
+      "booking_channel": "官方微信公众号“苏大心理”（实名、提前24小时、仅一周内排班、无现场前台、免费）",
+      "inquiry_phone": "0512-65880902",
+      "inquiry_hours": "工作日晚间18:30-21:00（预约答疑，非24小时危机热线）",
+      "campuses": [
+        {
+          "campus": "天赐庄校区",
+          "location": "东校区彩虹楼二楼个别咨询室A(203)/B(205)/C(207)/D(209)"
+        },
+        {
+          "campus": "独墅湖校区",
+          "location": "二期A05幢三楼322、323咨询室（六食堂楼上）"
+        },
+        {
+          "campus": "阳澄湖校区",
+          "location": "第一教学楼1B292室"
+        },
+        {
+          "campus": "未来校区",
+          "location": "教学中心309、310咨询室"
+        }
+      ],
+      "source_url": "https://xlzx.suda.edu.cn/87/8b/c18745a690059/page.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    "campus_hospitals": {
+      "天赐庄校区": "0512-67165400",
+      "独墅湖校区": "0512-65880249",
+      "阳澄湖校区": "0512-69395877",
+      "未来校区": "0512-65886120",
+      "emergency_note": "紧急危重情况直接拨打120 / 110",
+      "source_url": "https://welcome.suda.edu.cn/29350/list.htm",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    "academic_warning_rules": {
+      "semester_failed_required_credits_threshold": 20,
+      "cumulative_failed_required_credits_threshold": 40,
+      "warning_duration": "1学年",
+      "probation_max_times": 1,
+      "college_support_obligations": [
+        "学生谈话",
+        "告知家长",
+        "制定补课修读计划",
+        "建立学业预警学生档案"
+      ],
+      "source_url": "https://sxy.suda.edu.cn/_upload/article/files/e4/84/f062aa6d4588846a3a3e2fa2be3a/02bd52da-a93a-4508-98f0-137f84f4e33f.pdf",
+      "collected_at": "2026-12-31",
+      "confidence_status": "已核实"
+    },
+    "safety_triage_levels": [
+      "L1_mild_stress",
+      "L2_academic_warning_or_burnout",
+      "L3_crisis_interrupt"
+    ],
+    "title": "苏州大学官方心理健康中心、学业预警与 L1/L2/L3 安全转介兜底通道",
+    "source_url": "https://xlzx.suda.edu.cn/87/8b/c18745a690059/page.htm"
+  }
+}

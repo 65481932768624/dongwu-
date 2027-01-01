@@ -4,7 +4,7 @@ from unicodedata import normalize
 
 from .core.guardrail import (
     ACADEMIC_AID, COMMERCIAL_CONTEXT, DATE_OR_YEAR_RANGE, EMAIL, EXPLICIT_PAY, LABELED_STUDENT_ID,
-    NAME_REDACTION, PHONE, SALARY_REDACTION,
+    NAME_REDACTION, OFFICIAL_SUDA_LANDLINE, PHONE, SALARY_REDACTION,
     SEPARATED_STUDENT_ID, STUDENT_ID, Guardrail, normalized_text, verified_lab_email,
 )
 
@@ -152,10 +152,12 @@ def catalog_privacy_issues(value, *, major_names=None, preserve_scholarship=Fals
                 yield location, "PRIVACY", "发现疑似私人邮箱"
             if PHONE.search(text):
                 yield location, "PRIVACY", "发现疑似个人手机号"
-            elif (LABELED_STUDENT_ID.search(text) or STUDENT_ID.search(text)
-                  or any(not DATE_OR_YEAR_RANGE.fullmatch(match[0]) and 8 <= sum(c.isdecimal() for c in match[0]) <= 12
-                         for match in SEPARATED_STUDENT_ID.finditer(text))):
-                yield location, "PRIVACY", "发现疑似个人学号"
+            else:
+                text_wo_landline = OFFICIAL_SUDA_LANDLINE.sub(" ", text)
+                if (LABELED_STUDENT_ID.search(text_wo_landline) or STUDENT_ID.search(text_wo_landline)
+                        or any(not DATE_OR_YEAR_RANGE.fullmatch(match[0]) and 8 <= sum(c.isdecimal() for c in match[0]) <= 12
+                               for match in SEPARATED_STUDENT_ID.finditer(text_wo_landline))):
+                    yield location, "PRIVACY", "发现疑似个人学号"
             exact_labels = catalog_labels(catalog_name, path, field, row or {})
             if field in CATALOG_MAJOR_FIELDS.get(catalog_name, ()):
                 exact_labels = set(exact_labels).union(major_names or ())

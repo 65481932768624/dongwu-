@@ -1,0 +1,75 @@
+你是 SooPath Advisor（东吴学途参谋）项目的资深前端架构师与 UI 工程师。Wave 4A（61 JSON 校本知识库 + RAG 索引）与 Wave 4B（Backend/Proxy/Frontend L0-L3 11工具契约、三角色多智能体协同、本地断连安全降级与纯函数引擎层）已全部完成并通过测试。
+
+请严格阅读 `docs/20-v24-nextgen-agent-blueprint.md` 与 `docs/reviews/coder_v24_wave4b.md`，完成 **Wave 4C（Frontend L4_STATE + L5_UI + 烟雨东吴 2.0 延续美学与动效）** 全部开发工作！
+
+### 绝对红线（不可违背）
+1. **严禁修改受保护基线**：`backend/app/llm/provider.py`、`frontend/public/data-chunks/bootstrap.json`。
+2. **严格遵守六层单向架构（`scripts/check_architecture.py`）**：
+   - `L4_STATE`（`useAgentSession.ts` 等）与 `L5_UI`（`components/`、`app/`）**严禁直接导入 `L2_STATIC`**（只能通过 `L3_ADAPTER` `lib/api` 或 `L1_CORE` 纯函数交互）！
+3. **美学红线**：严格延续「烟雨东吴 2.0」江南宣纸矿石视觉（宣纸底色 `#F7F3EA` / 朱砂 `#B83B2A` / 黛青 `#1E3A5F` / 泥金 `#B68D40` / 松青 `#2D6A4F`、`var(--jn-serif)` 衬线标题、克制留白与 60fps 微动效）。**绝不使用廉价紫蓝赛博霓虹、过度发光或厚重黑盒样式**。
+4. **合规与安全红线**：
+   - 浏览器本地附件解析器必须展示清晰的「原件不出浏览器 · 仅确认后的脱敏摘要入模」预览与确认门禁，未确认绝不发送；
+   - 5 类画布产物均维持明确草稿态（套磁信绝不代发、决策矩阵绝不输出虚假保研/录取概率）；
+   - 心理危机熔断回复在对话流中以温润醒目的守护卡片突出展示 `12356`、`0512-65880110`、「苏大心理」预约渠道。
+
+---
+
+### Wave 4C 精确实现清单
+
+#### 1. `L4_STATE` 升级（`frontend/src/lib/state/useAgentSession.ts`）
+- 扩展状态与交互闭环：
+  - **澄清状态机（ADR-03）**：消费 `clarification_request` SSE 事件并记录待回答卡片；暴露 `submitClarificationAnswers(turnId, answers, skippedIds)`，将用户的单选/多选/自定义/跳过结果拼装为清晰结构化消息、递增 `clarification_round`（上限 2）、累计 `resolved_clarification_fields` 后继续会话；新对话时清空澄清状态。
+  - **多智能体协同开关**：管理 `collaborationMode: "fast" | "deep_multi_agent"`，消费 `agent_handoff` 与 `critic_review` 事件并挂在当前助手回复对象上。
+  - **`@` 精准实体引用与 `/` 技能挂载**：管理 `pinnedEntities`（上限 5 项，支持增删与发送后自动清理或保留选项）与 `activeSkillId`（选择 `/` 技能后挂载徽章，发送时传入 `AgentStreamRequest`）。
+  - **本地脱敏附件门禁（ADR-05）**：管理 `pendingAttachment: { summary: LocalAttachmentSummary; previewNotes: string[]; matchedCourseNames: string[]; confirmed: boolean } | null`；提供确认开关、一键同步识别出的已修课程到 `completedCourseIds`、以及发送后清理（绝不写入 `localStorage`！）。
+  - **ChatGPT 级对话工程操作**：
+    - `editAndResendTurn(turnId, nextText)`：编辑前先将修改前对话归档为一条历史会话备份，再截断后续轮次并以新内容重发（方便平行探索不同学时/目标分支）；
+    - `regenerateTurn(assistantTurnId)`：用上一条用户消息重新生成本轮回答；
+    - 保留 5 类画布（含 `decision_matrix`）完整版本栈与 `localStorage` 持久化。
+
+#### 2. `L5_UI` 核心新组件与工作台升级
+1. **本地断连无感降级提示条（`AgentWorkspaceShell.tsx`）**：
+   - 订阅 `lib/adapter/backendFallback.ts` 的状态：当本地开发模式 8000 后端不可达并自动切至静态分片时，在顶栏下方呈现一条精致温和的宣纸泥金提示条：「未检测到本地后端（8000 端口），已自动无缝切换至内置校本静态知识库 · [重试连接] [收起]」；点击 7 大侧栏知识库视图零报错流畅可用！
+2. **流内交互式澄清卡片（新建 `frontend/src/components/agent/ClarificationCard.tsx`）**：
+   - 对标 Antigravity `ask_question`：宣纸边框 + 朱砂/黛青选中态，渲染 1–3 道单选/多选问题卡片 + 每题「暂不提供 / 按常规估算」跳过选项 + 可选补充框（≤200字）+ 「确认并继续分析」按钮；提交后折叠为已确认摘要胶囊，防止二次重复提交。
+3. **`@` 实体精准引用 & `/` 8 大学业技能浮层 + 本地脱敏附件栏（新建 `frontend/src/components/agent/ComposerMentionsPopover.tsx` 并集成至 `AgentChatWorkbench.tsx`）**：
+   - 输入框工具条新增轻巧入口按钮：`@ 引用`、`/ 技能`、`📎 成绩单/简历（本地脱敏）`、以及二态胶囊 `极速参谋` / `深度协同（三角色）`；
+   - 输入 `@` 自动弹出模糊搜索浮层（覆盖当前画布 + 校本课题组/专业/竞赛/政策，经 `api` 查证、不直连 `L2_STATIC`）；输入 `/` 弹出 8 大苏大学业技能列表；
+   - 点击 `📎` 打开「浏览器端零外泄解析」抽屉/弹层（支持选 `.csv/.tsv/.txt/.md` 文件或直接粘贴教务成绩表/简历文本），实时展示解析出的课程数/估算 GPA/已擦除隐私项数量，勾选「确认仅发送上述脱敏摘要」后挂载到输入框上方。
+4. **多智能体角色接力与审校官卡片（升级 `frontend/src/components/agent/ToolStepTimeline.tsx`）**：
+   - 在 `deep_multi_agent` 模式下清晰呈现三角色接力轨迹：`校本侦察员 Scout → 学业参谋长 Strategist → 审校官 Critic`；
+   - 渲染可折叠的 **审校官复核卡片（`CriticReviewCard`）**，区分「确定性硬校验已通过」「审校提示/风险补漏」与「语义复核超时降级（诚实标注未完成语义复核）」。
+5. **对话消息工程操作栏（升级 `AgentChatWorkbench.tsx`）**：
+   - 用户消息支持「编辑重发」；助手回复底部提供「一键复制 Markdown」「重新生成」；动态展示每轮上下文相关的 3 条追问胶囊。
+6. **第 5 类画布 + Diff 对比 + 一键导出总报告（新建 `DecisionMatrixPanel.tsx` & `ArtifactDiffView.tsx`，升级 `ArtifactCanvasPanel.tsx` & `RightSnapshotPanel.tsx`）**：
+   - **`DecisionMatrixPanel.tsx`**：展示 2–4 个方案对比卡片与维度评分表，**支持用户直接在画布拖动各维度权重滑块（1–5）实时重算加权总分与推荐排序**，并支持「按当前首选方案生成周行动计划」联动；
+   - **`ArtifactDiffView.tsx`**：当当前画布存在 `v2+` 版本时，版本栏出现「对比上一版 Diff」按钮，点击展示清晰松青绿（新增/提升）与朱砂红（移除/下调）的结构化版本变更对比；
+   - **整包学业规划总报告导出**：画布栏与快照面板新增「导出总报告」，支持下载整合全部画布与溯源来源的 Markdown，或打开干净的打印/另存 PDF 预览窗口；
+   - `RightSnapshotPanel.tsx` 工坊快捷入口同步涵盖 5 类交付物。
+7. **「烟雨东吴 2.0」样式延展（`frontend/src/app/styles/agent-v22.css`）**：
+   - 为澄清卡、浮层、脱敏附件卡、协同开关、三角色接力、决策矩阵权重滑块、Diff 对比、顶部降级条编写统一宣纸矿石视觉样式，适配 1440×900 桌面与 ≤980px 移动端无溢出、无遮挡（确保 `苏小吴` 桌宠依然丝滑避让）。
+
+---
+
+### 验收门禁（全部必须绿灯）
+1. `.\.venv\Scripts\python.exe scripts/check_architecture.py` -> **0 cycles, 0 boundary violations**
+2. `npm --prefix frontend run typecheck` -> **0 errors**
+3. 双模式前端构建均通过：
+   - `STATIC_EXPORT=1 NEXT_PUBLIC_STATIC_DEMO=1 npm --prefix frontend run build`
+   - 常规 `npm --prefix frontend run build`
+4. `.\.venv\Scripts\python.exe -m unittest tests/test_v24_nextgen_agent.py tests/test_v23_gpa_and_memory.py tests/test_v22_true_agent.py tests/test_v22_frontend_agent.py` -> 全绿
+5. `git diff --stat -- backend/app/llm/provider.py frontend/public/data-chunks/bootstrap.json` -> 为空
+
+完成后请输出清晰改动清单与各门禁实测结果。
+
+---
+### Wave 4B 已冻结可直连导出清单（务必精准复用，严禁重复造轮子）
+- 澄清选择卡：SSE 事件 `clarification_request`、`done.waiting_for_input`
+- 技能与实体引用：`ACADEMIC_SKILLS`（lib/core/academicSkills）、请求字段 `active_skill_id` / `pinned_entities`
+- 深度协同时间线：请求字段 `collaboration_mode`、SSE 事件 `agent_handoff` / `critic_review`
+- 本地脱敏附件：`parseLocalAttachment` / `parseLocalAttachmentFile`（lib/core/localAttachmentParser），用户勾选确认后仅提交摘要 DTO `attachment_summary`
+- 决策矩阵权重重排：`rankDecisionOptions`（lib/core/artifactStore 或对应模块，按 Wave 4B 实际导出为准）
+- 画布版本对比：`diffArtifacts` / `diffArtifactVersions`（lib/core/artifactDiff）
+- 学业总报告导出：`buildFullAcademicReportMarkdown` / `buildFullAcademicReportPrintHtml`（lib/core/artifactStore）
+- 本地断连降级状态条：`subscribeBackendFallback` / `retryBackendConnection`（lib/adapter/backendFallback）
+- 请在编码前先读取 docs/reviews/coder_v24_wave4b.md 与 rontend/src/types/agentStream.ts 确认精确签名。

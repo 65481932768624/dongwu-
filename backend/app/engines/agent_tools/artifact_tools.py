@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from math import isfinite
+import re
 
 from ...core.agent_schemas import AgentArtifact
 from ...core.catalog_schemas import AcademicEvaluateRequest
@@ -216,3 +217,64 @@ def execute_evaluate_gpa_and_eligibility(args, existing_artifacts, evidence, maj
     title = f"{major_name} GPA 与资格诊断" if major_name else "苏大 GPA 冲刺与四轨资格诊断"
     return _artifact("gpa_diagnostic", existing_artifacts, title, summary,
                      args.get("revision_note", ""), payload, evidence, guardrail)
+
+
+def execute_build_decision_matrix(args, existing_artifacts, evidence, guardrail) -> AgentArtifact:
+    """Weight 1–5 ratings on a 100 point scale. Ties preserve submission order."""
+    def text(value):
+        if not isinstance(value, str):
+            raise ValueError("Expected matrix text")
+        value, audit = audit_redlines(value, evidence, guardrail)
+        if audit.status == "warning" or re.search(
+                r"(?:\d+\s*[%％]|百分之[一二三四五六七八九十百]+|保证|一定).{0,6}(?:录取|保研|推免|上岸)", value):
+            return "以学院当年正式通知为准"
+        value = value.strip()
+        if not value:
+            raise ValueError("Empty matrix field")
+        return value
+
+    def rating(value):
+        if type(value) is not int or not 1 <= value <= 5:
+            raise ValueError("Invalid rating")
+        return value
+
+    raw, choices = args.get("criteria"), args.get("options")
+    if not (isinstance(raw, list) and 2 <= len(raw) <= 6 and isinstance(choices, list)
+            and 2 <= len(choices) <= 4 and all(isinstance(c, dict) for c in raw + choices)):
+        raise ValueError("Invalid matrix size")
+    criteria = [{"key": text(c["key"]), "label": text(c["label"]), "weight": rating(c["weight"])} for c in raw]
+    weights = {c["key"]: c["weight"] for c in criteria}
+    if len(weights) != len(raw) or any(not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_]{0,63}", k)
+                                      or re.search(r"\d{8}", k) or k in ("__proto__", "prototype", "constructor") for k in weights):
+        raise ValueError("Invalid or duplicate criterion")
+    total = sum(weights.values())
+    valid = {e["eid"] for i, e in enumerate(evidence, 1) if e.get("eid") == f"E{i}"}
+    options, cited = [], set()
+    for row in choices:
+        scores, ids = row["scores"], row["evidence_ids"]
+        if not isinstance(scores, dict) or scores.keys() != weights.keys() or not isinstance(ids, list):
+            raise ValueError("Missing score or evidence list")
+        points = sum(weight * rating(scores[k]) for k, weight in weights.items())
+        option = {k: text(row[k]) for k in ("name", "tagline", "fit_for")}
+        for k in ("pros", "cons", "risks"):
+            if not isinstance(row[k], list):
+                raise ValueError("Invalid matrix list")
+            option[k] = [text(v) for v in row[k]]
+        refs = list(dict.fromkeys(
+            norm for e in ids if isinstance(e, str)
+            and (norm := e.strip().strip("[]").upper()) in valid
+        ))
+        cited.update(refs)
+        option.update(scores=dict(scores), evidence_ids=refs, weighted_score=round(points * 20 / total, 2))
+        options.append(option)
+    if len({o["name"] for o in options}) != len(options):
+        raise ValueError("Duplicate option")
+    options.sort(key=lambda o: -o["weighted_score"])
+    for rank, option in enumerate(options, 1):
+        option["rank"] = rank
+    summary = text(args["recommendation_summary"])
+    data = dict(decision_question=text(args["decision_question"]), criteria=criteria, options=options,
+                recommendation_summary=summary, requires_confirmation=True)
+    return _artifact("decision_matrix", existing_artifacts, text(args["title"]), summary,
+                     text(args["revision_note"]) if args.get("revision_note") else "", data,
+                     [e for e in evidence if e.get("eid") in cited], guardrail)

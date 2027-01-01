@@ -105,7 +105,10 @@ class DeepSeekStreamClient:
         model = model_name if model_name in allowed else self.model
         turns = [m for m in messages if m["role"] in ("user", "assistant", "tool")]
         body = {"stream": True, "model": model, "messages": turns}
-        if tools:
+        if student_context.get("review_only") is True:
+            if not proxy:
+                body["max_tokens"] = 384
+        elif tools:
             body["tools"] = tools
         if proxy:
             url = self.base.removesuffix("/v1") + "/v1/agent/chat"

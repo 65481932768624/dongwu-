@@ -434,11 +434,11 @@ assert.deepEqual(result.reply.split("\n").slice(1).map(s=>s.match(/（(\d+)小�
     def test_index_and_static_budget(self):
         docs = json.loads((OUT / "rag_meta.json").read_text("utf8"))
         self.assertEqual(docs["counts"], dict(lab=1105, outlet=306, company=235, grad=227, competition=175,
-                                            major=143, policy=258, calendar=100, direction=60, playbook=6))
-        self.assertEqual(len(docs["docs"]), 2615)
+                                            major=143, policy=338, calendar=100, direction=60, playbook=6))
+        self.assertEqual(len(docs["docs"]), 2695)
         self.assertGreaterEqual(len(self.data.intent_taxonomy["colloquial_synonyms"]), 770)
         self.assertIn(docs["vector_mode"], ("deterministic_concept_512", "bge_small_zh_v1.5"))
-        self.assertEqual((OUT / "rag_vectors_i8.bin").stat().st_size, 16+2615*516)
+        self.assertEqual((OUT / "rag_vectors_i8.bin").stat().st_size, 16+2695*516)
         self.assertLess((OUT / "rag_vectors_i8.bin").stat().st_size, 1_450_000)
         self.assertLess(len(gzip.compress((OUT/"rag_bm25_index.json").read_bytes())), 200000)
         public = ROOT / "frontend/public/data-chunks"
@@ -487,7 +487,7 @@ assert.deepEqual(result.reply.split("\n").slice(1).map(s=>s.match(/（(\d+)小�
 
     def test_recall_and_status(self):
         status = self.client.get("/api/v1/advisor/agent-status").json()
-        self.assertEqual(status["document_count"],2615)
+        self.assertEqual(status["document_count"],2695)
         self.assertEqual(status["backend_mode"],"offline_hybrid")
         self.assertNotIn("api_key",str(status))
         for q in ("深度学习", "Agent"):

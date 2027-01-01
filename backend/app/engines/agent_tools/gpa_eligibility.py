@@ -171,7 +171,7 @@ def evaluate_gpa_and_eligibility(args: dict[str, Any], grade: int, duration_year
             unknown.append("确认已修满毕业要求总学分的 75% 及核心必修课")
         tracks.append(_track_result(
             "postgrad", "普通推免保研诊断", met, unmet, unknown,
-            "推免名额与外语/重修门槛由各学院按当年细则执行，需结合正式通知核验。", edge=edge,
+            "苏大教〔2025〕50号实行500分制，首修 GPA×100 占 400 分/80%，发展素质占 100 分/20%，严禁破格。评奖、推免和转专业看首修成绩，重修不替代首次修读成绩。普通本科生学位外语看公共外语课平均绩点 ≥ 2.3，四六级不是学位硬门槛。推免名额与外语要求以学院当年细则为准。", edge=edge,
         ))
 
     if "scholarship" in focus_tracks:
@@ -216,7 +216,7 @@ def evaluate_gpa_and_eligibility(args: dict[str, Any], grade: int, duration_year
             unknown.append("累计认证志愿时长（常规基准 36 小时）与体测/德育等级")
         tracks.append(_track_result(
             "scholarship", "国家奖学金与校奖资格", met, unmet, unknown,
-            "国家奖学金与国家励志奖学金同学年互斥不可兼得，具体评审口径以校学工部当年通知为准。", edge=edge,
+            "评奖、推免和转专业看首修成绩，重修不替代首次修读成绩。普通本科生学位外语看公共外语课平均绩点 ≥ 2.3，四六级不是学位硬门槛。国家奖学金与国家励志奖学金同学年互斥不可兼得，具体评审口径以校学工部当年通知为准。", edge=edge,
         ))
 
     if "transfer" in focus_tracks:
@@ -243,7 +243,7 @@ def evaluate_gpa_and_eligibility(args: dict[str, Any], grade: int, duration_year
             unknown.append("目标学院的绩点排名与加试要求（建议同步生成学分核对单测算补修课）")
         tracks.append(_track_result(
             "transfer", "校内转专业快测", met, unmet, unknown,
-            "转专业考核方式、名额与是否需降级补修由转入学院当年方案确定。", edge=edge,
+            "评奖、推免和转专业看首修成绩，重修不替代首次修读成绩。普通本科生学位外语看公共外语课平均绩点 ≥ 2.3，四六级不是学位硬门槛。转专业考核方式、名额与是否需降级补修由转入学院当年方案确定。", edge=edge,
         ))
 
     if "xuandiao" in focus_tracks:

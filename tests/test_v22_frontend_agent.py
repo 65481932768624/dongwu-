@@ -109,7 +109,7 @@ assert.equal(store.saveArtifactsToStorage(history),false);
         self.node(r"""
 global.fetch = async()=>{throw Error("no catalog")};
 const events = await run(async function*({tools}) {
-  assert.equal(tools.length,9);
+  assert.equal(tools.length,11);
   yield delta("用2周学3章，每天45分钟。联系13800");
   yield delta("001234或unknown@su");
   yield delta("da.edu.cn，月薪2");
@@ -227,7 +227,7 @@ let sizes=[];
 const limited=end(await run(async function*({tools}){
   sizes.push(tools.length); yield finish(native("upsert_weekly_plan",weekly));
 }));
-assert.deepEqual(sizes,[9,9,9,0]);
+assert.deepEqual(sizes,[11,11,11,0]);
 assert.equal(limited.artifacts[0].version,3);
 """)
 
@@ -279,7 +279,7 @@ for(const mode of ["cloud_proxy","direct_api","local_gguf"]) {
   assert.equal(done.reply,"收到。请查看画布。");
   assert.equal(calls,2);
   assert.equal(body.messages.at(-1).tool_call_id,"call_1");
-  assert.equal(body.tools.length,9);
+  assert.equal(body.tools.length,11);
   assert.ok(body.stream);
   assert.doesNotMatch(init.body,/张三|13800001234/);
   if(mode==="cloud_proxy"){

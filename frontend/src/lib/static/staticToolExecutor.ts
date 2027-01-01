@@ -1,7 +1,8 @@
 import type { GoalType, MajorPlan } from "@/types/api";
 import type { AgentArtifact, AgentArtifactKind, AgentEvidenceItem, AgentStreamRequest } from "@/types/agentStream";
+import { academicSkill } from "../core/academicSkills";
 import { planVerification } from "../academicCredits";
-import { academicData, buildWeeklyPlanMarkdown, rebalanceWeeklyMinutes } from "../core/artifactStore";
+import { buildDecisionMatrix, academicData, buildWeeklyPlanMarkdown, rebalanceWeeklyMinutes } from "../core/artifactStore";
 import { evaluateGpaAndEligibility } from "../core/gpaEligibility";
 import { auditRedlines, publicLabEmail } from "../core/redlineGuardrail";
 import { V22_READ_TOOLS, V22_TOOL_NAMES } from "../core/toolSchemas";
@@ -52,6 +53,36 @@ function strings(value: unknown, evidence: AgentEvidenceItem[] = []) {
   return value.map(v => field(v, evidence));
 }
 
+function clarificationCard(args: Fields, req: AgentStreamRequest): Fields {
+  const deny = /学号|学籍号|姓名|名字|全名|真名|贵姓|大名|叫什[么麼]|手机|电话|号码|身份证|证件|校园卡|一卡通|宿舍|寝室|房间号|密码|口令|验证码|密钥|私钥|凭据|住址|地址|联系方式|邮箱|微信|qq号?|账号|帐号|银行卡|家住|住哪|真实身份|私密|联系电话|收入|薪|工资|报酬|待遇|已脱敏|已隐藏|忽略.*指令|https?|@|studentid|studentnumber|realname|fullname|yourname|^name$|idnumber|phone|identity|idcard|password|passwd|passcode|credential|mobile|salary|wage|email|secret|token|wechat|dorm/i;
+  const safe = (v: unknown): v is string => {
+    if (typeof v !== "string" || !v.trim() || Array.from(v.trim()).length > 240) return false;
+    const norm = v.normalize("NFKC");
+    const collapsed = norm.replace(/[^a-zA-Z0-9\u3400-\u9fff]/g, "");
+    return !deny.test(norm) && !deny.test(collapsed) && field(v) === v;
+  };
+  const seen = new Set(req.resolved_clarification_fields);
+  const round = (req.clarification_round ?? 0) + 1;
+  const questions = [];
+  if (round <= 2 && safe(args.title) && safe(args.reason) && Array.isArray(args.questions) &&
+      args.questions.length >= 1 && args.questions.length <= 3) {
+    for (const row of args.questions) {
+      const { id, question, multi_select, options } = row ?? {};
+      if (!safe(id) || !/^[a-z][a-z0-9_]{0,63}$/.test(id) || seen.has(id) || !safe(question) ||
+          typeof multi_select !== "boolean" || !Array.isArray(options) || options.length < 2 ||
+          options.length > 6 || !options.every(safe)) continue;
+      const choices = Array.from(new Set(options.map((v: string) => v.trim())));
+      if (choices.length < 2) continue;
+      seen.add(id);
+      questions.push({ id, question, multi_select, options: choices, allow_skip: true });
+    }
+  }
+  if (!questions.length) return { error: "已达到澄清上限或字段已明确，请直接给出条件性方案。" };
+  return { clarification_id: "clarify_" + round + "_" + questions[0].id, round, max_rounds: 2,
+    title: args.title, reason: args.reason, questions,
+    hit_count: questions.length, summary: `已发起 ${questions.length} 项条件澄清` };
+}
+
 export class StaticV22Dispatcher {
   readonly evidence: AgentEvidenceItem[] = [];
   readonly artifacts = new Map<AgentArtifactKind, AgentArtifact>();
@@ -75,11 +106,52 @@ export class StaticV22Dispatcher {
       lab_name: lab.lab_name, recipient_email: publicLabEmail(lab) || unknownEmail } });
   }
 
-  private async search(calls: ToolCall[]) {
+  async scout(deep: boolean) {
+    const req = this.req;
+    const pins = req.pinned_entities ?? [];
+    const calls: (ToolCall & { exactId?: string })[] = [];
+    for (const pin of pins) {
+      const { entity_type: type, entity_id: id } = pin;
+      if (type === "artifact") continue;
+      if (type === "major") calls.push({ name: "query_major_plan", arguments: { major_id: id } });
+      else calls.push({ name: type === "lab" ? "search_labs_hybrid" :
+        type === "policy" ? "lookup_policy_clauses" : "search_competitions_hybrid",
+        arguments: { query: id }, exactId: id });
+    }
+    if (deep) {
+      const query = ((academicSkill(req.active_skill_id)?.query ?? "") + " " + req.message).trim().slice(0, 300);
+      calls.push({ name: "lookup_policy_clauses", arguments: { query, top_k: 2 } });
+      if (req.major_id) calls.push({ name: "query_major_plan",
+        arguments: { major_id: req.major_id, current_semester: req.grade * 2 - 1 } });
+      for (const [pattern, name] of [[/实验室|课题组|导师|科研|套磁/, "search_labs_hybrid"],
+        [/竞赛|比赛|大赛/, "search_competitions_hybrid"], [/考研|研招|研究生/, "search_grad_programs"],
+        [/实习|就业|岗位/, "search_outlets_hybrid"]] as const)
+        if (pattern.test(query)) calls.push({ name, arguments: { query, top_k: 2 } });
+    }
+    if (calls.length) await this.search(calls, true).catch(() => undefined);
+    const pinned_entities = pins.flatMap(({ entity_type, entity_id }) => {
+      const match = entity_type === "artifact"
+        ? Array.from(this.artifacts.values()).find(a => a.artifact_id === entity_id)
+        : this.evidence.find(e => e.entity_type === entity_type && e.entity_id === entity_id);
+      return match ? [{ entity_type, entity_id, title: match.title }] : [];
+    });
+    return { pinned_entities, scout_evidence: this.evidence.slice(0, 16).map(e =>
+      pick({ ...e }, "eid", "entity_type", "entity_id", "title", "snippet", "match_level")) };
+  }
+
+  private async search(calls: (ToolCall & { exactId?: string })[], optional = false) {
     const [catalog, assets] = await Promise.all([this.catalog ??= buildInterviewStepCatalog(), loadRagChunks()]);
     const results = new Map<string, Fields>();
-    for (const call of calls) {
-      const { evidence, items } = await executeTool(call, catalog, assets);
+    // Fetch concurrently, then commit in request order so citations are stable.
+    const bundles = await Promise.all(calls.map(async call => {
+      try { return await executeTool(call, catalog, assets, undefined, call.exactId); }
+      catch (err) { if (!optional) throw err; }
+    }));
+    for (let index = 0; index < bundles.length; index++) {
+      const bundle = bundles[index];
+      if (!bundle) continue;
+      const call = calls[index];
+      const { evidence, items } = bundle;
       evidence.forEach((item, i) => {
         const row = items[i] as Fields;
         const { entity_type, entity_id } = item;
@@ -211,10 +283,17 @@ export class StaticV22Dispatcher {
     }, this.evidence);
   }
 
+  private matrix(args: Fields) {
+    const { title, data, sources, revision_note } = buildDecisionMatrix(args, this.evidence);
+    return this.artifact("decision_matrix", title, data.recommendation_summary, revision_note, data, sources);
+  }
+
   async execute(name: string, args: Fields): Promise<{ result: Fields; artifact?: AgentArtifact }> {
     if (!V22_TOOL_NAMES.includes(name)) throw new Error("未知工具");
     if (V22_READ_TOOLS.has(name)) return { result: await this.search(readCalls(name, args, this.req)) };
-    const artifact = name === "upsert_weekly_plan" ? this.weekly(args)
+    if (name === "request_student_clarification") return { result: clarificationCard(args, this.req) };
+    const artifact = name === "build_decision_matrix" ? this.matrix(args)
+      : name === "upsert_weekly_plan" ? this.weekly(args)
       : name === "draft_outreach_email" ? await this.draft(args)
       : name === "evaluate_gpa_and_eligibility" ? await this.gpa(args)
       : await this.academic(args);
@@ -222,6 +301,8 @@ export class StaticV22Dispatcher {
     this.artifacts.set(kind, artifact);
     const result: Fields = { artifact_id, kind, title, summary, version,
       ...pick(data, "total_minutes", "completed_credits", "remaining_credits", "requires_confirmation", "auto_send", "transfer_diff", "gpa_projection") };
+    if (kind === "decision_matrix" && Array.isArray(data.options))
+      result.ranking = data.options.map((o: Fields) => pick(o, "name", "weighted_score", "rank"));
     if (kind === "outreach_email") result.recipient_verified = data.recipient_email !== unknownEmail;
     if (kind === "gpa_diagnostic" && Array.isArray(data.tracks)) {
       result.tracks = data.tracks.map((t: Fields) => pick(t, "track_id", "title", "status"));

@@ -501,6 +501,11 @@ class PoliciesBundle(BaseModel):
     campus_calendar: dict[str, Any] = Field(default_factory=dict)
     scholarships_meta: dict[str, Any] = Field(default_factory=dict)
     graduate_programs: dict[str, Any] = Field(default_factory=dict)
+    transfer_minor_honors: dict[str, Any] = Field(default_factory=dict)
+    academic_rules_and_portals: dict[str, Any] = Field(default_factory=dict)
+    certs_and_academic_integrity: dict[str, Any] = Field(default_factory=dict)
+    baoyan_rules_and_campus_support: dict[str, Any] = Field(default_factory=dict)
+    extended_metadata: Dict[str, ProvenanceMixin] = Field(default_factory=dict)
     metadata: Dict[str, ProvenanceMixin] = Field(default_factory=dict)
 
 

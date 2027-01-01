@@ -722,19 +722,38 @@ export function DongwuMascotPet({
 
   const [composerBounds, setComposerBounds] = useState<DOMRect>();
   useEffect(() => {
-    if (!mounted || !reading || minimized) return;
-    const measure = () => setComposerBounds(document.querySelector(".hub-layout:not([hidden]) .advisor-composer")?.getBoundingClientRect());
+    if (!mounted || minimized) return;
+    const findComposer = () =>
+      document.querySelector(".aw-bottom") ?? (reading ? document.querySelector(".hub-layout:not([hidden]) .advisor-composer") : null);
+    let currentComposer = findComposer();
+    const measure = () => {
+      currentComposer = findComposer();
+      setComposerBounds(currentComposer?.getBoundingClientRect());
+    };
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(document.body);
+    if (currentComposer) resizeObserver.observe(currentComposer);
+    const mutationObserver = new MutationObserver(() => {
+      const next = findComposer();
+      if (next !== currentComposer) {
+        if (currentComposer) resizeObserver.unobserve(currentComposer);
+        currentComposer = next;
+        if (currentComposer) resizeObserver.observe(currentComposer);
+        measure();
+      }
+    });
+    const root = document.querySelector(".aw-root") ?? document.body;
+    mutationObserver.observe(root, { childList: true, subtree: true });
     window.addEventListener("scroll", measure, true);
     window.addEventListener("resize", measure);
     return () => {
-      observer.disconnect();
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
       window.removeEventListener("scroll", measure, true);
       window.removeEventListener("resize", measure);
     };
-  }, [mounted, reading, minimized]);
+  }, [mounted, reading, minimized, avoidRightPx]);
 
   if (!mounted) return null;
   const dock = reading && document.getElementById("advisor-pet-dock");
@@ -754,7 +773,7 @@ export function DongwuMascotPet({
   );
   const viewportW = typeof window !== "undefined" ? window.innerWidth : 1280;
   const viewportH = typeof window !== "undefined" ? window.innerHeight : 800;
-  const { safeY, bubbleBelow } = composerPlacement(pos, spec, viewportH, reading ? composerBounds : undefined);
+  const { safeY, bubbleBelow } = composerPlacement(pos, spec, viewportH, composerBounds);
   const panelOnLeft = pos.x > viewportW * 0.45;
   const spaceAbove = Math.max(0, safeY - 14);
   const spaceBelow = Math.max(0, viewportH - (safeY + spec.h) - 14);

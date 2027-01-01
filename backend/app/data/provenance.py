@@ -28,6 +28,10 @@ CATALOG_PATHS = (
     "interactive/v6_experiences.json",
     "policies/suda_graduate_programs.json", "pathways/yrd_internship_companies.json",
     "pathways/discipline_career_playbooks.json",
+    "policies/transfer_minor_honors_suda.json",
+    "policies/academic_rules_and_portals_suda.json",
+    "policies/certs_and_academic_integrity_suda.json",
+    "policies/baoyan_rules_and_campus_support_suda.json",
 )
 MAJOR_CATALOG = "suda_all_majors_catalog.json"
 LEGACY_OUTLET_MINIMUMS = {

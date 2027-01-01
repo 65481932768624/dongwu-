@@ -132,7 +132,7 @@ function MajorCurriculum({ profile, completed, onToggle, onOpen, focusCredits, f
     major_id: profile.major, current_semester: semester, completed_course_ids: completed,
     target_transfer_major_id: target || null,
   };
-  const academic = useRemote(JSON.stringify(query), () => api.evaluateAcademic(query));
+  const academic = useRemote(JSON.stringify(query), () => api.previewAcademic(query), !!plan.data);
   const outlets = useRemote(profile.major, () => api.listOutlets({ major_id: profile.major }));
   const ownedSkills = [...(profile.knownSkills ?? []),
     ...(plan.data?.courses.filter((course) => completed.includes(course.course_id)).flatMap((course) => course.skills_gained) ?? [])];

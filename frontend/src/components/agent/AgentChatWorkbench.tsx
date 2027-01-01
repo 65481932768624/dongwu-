@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -11,6 +11,12 @@ import {
   History,
   MessageSquarePlus,
   PanelRight,
+  Paperclip,
+  PencilLine,
+  RefreshCw,
+  ThumbsDown,
+  ThumbsUp,
+  HeartHandshake,
   Route,
   ShieldCheck,
   Sparkles,
@@ -18,6 +24,9 @@ import {
   X,
 } from "lucide-react";
 import type { AgentBackendMode, AgentChatTurn } from "@/types/agentStream";
+import type { CourseItem } from "@/types/api";
+import { academicSkill } from "@/lib/core/academicSkills";
+import { CRISIS_REPLY, detectCrisisLevel } from "@/lib/core/crisisGuardrail";
 import type { ResourceTarget } from "@/types/navigation";
 import { api } from "@/lib/api";
 import { usesServerAgent } from "@/lib/adapter/agentClient";
@@ -35,7 +44,11 @@ import type { AgentSession } from "@/lib/state/useAgentSession";
 import { grades, undergraduateYears, type Profile } from "@/lib/core/profileConstants";
 import { safeSourceUrl } from "@/lib/privacy";
 import { DongwuSeal, JiangnanBannerBackdrop, JiangnanRibbon } from "../JiangnanArt";
-import { MajorPicker, Modal } from "../WorkspaceUI";
+import { CorrectionContext, MajorPicker, Modal } from "../WorkspaceUI";
+import { ClarificationCard } from "./ClarificationCard";
+import { ComposerMentionsPopover, useComposerMentions } from "./ComposerMentionsPopover";
+import { LocalAttachmentDialog, AttachedSummary } from "./LocalAttachmentDialog";
+import { CopyButton } from "./ArtifactActions";
 import { AgentMarkdown } from "./AgentMarkdown";
 import { EvidenceActionCards } from "./EvidenceActionCards";
 import { SessionHistoryPopover } from "./SessionHistoryPopover";
@@ -151,8 +164,52 @@ function Engine({ busy, last }: { busy: boolean; last?: AgentChatTurn }) {
   </>;
 }
 
+function UserTurn({ turn, session }: { turn: AgentChatTurn; session: AgentSession }) {
+  const [draft, setDraft] = useState<string>();
+  return <div className="aw-user-wrap">
+    {draft !== undefined ? <form className="aw-edit" onSubmit={e => {
+      e.preventDefault();
+      if (draft.trim() && !session.isStreaming) void session.editAndResendTurn(turn.id, draft);
+    }}>
+      <label className="aw-field">编辑问题<textarea autoFocus rows={4} maxLength={6000}
+        value={draft} onChange={e => setDraft(e.target.value)} /></label>
+      <small>原对话将备份至历史，后续轮次在新分支中重写。附件不会重发。</small>
+      <div className="aw-actions">
+        <button type="button" onClick={() => setDraft(undefined)}>取消</button>
+        <button type="submit" className="aw-tint" disabled={!draft.trim() || session.isStreaming}>备份并重发</button>
+      </div>
+    </form> : <>
+      {!!turn.context?.pinned_entities?.length && <small className="aw-turn-pins">
+        {turn.context.pinned_entities.map(p => "@" + p.title).join(" · ")}
+      </small>}
+      <div className="aw-user">{turn.content}</div>
+      <div className="aw-turn-tools">
+        {turn.redaction?.redacted && <small className="aw-user-redact" role="status">
+          <ShieldCheck size={12} />{turn.redaction.summary}
+        </small>}
+        <button type="button" disabled={session.isStreaming} onClick={() => setDraft(turn.content)}>
+          <PencilLine size={13} />编辑重发
+        </button>
+      </div>
+    </>}
+  </div>;
+}
+
+function GuardCard() {
+  return <section className="aw-guard" role="alert">
+    <h3><HeartHandshake size={21} />先照顾好你的安全</h3>
+    {CRISIS_REPLY.split("\n").map((line, i) => <p key={i}>
+      {line.split(/(12356|0512-65880110|「苏大心理」|120|110)/).map((part, j) =>
+        j % 2 === 0 ? part : part.startsWith("「") ? <strong key={j}>{part}</strong>
+          : <a key={j} href={"tel:" + part}>{part}</a>)}
+    </p>)}
+  </section>;
+}
+
 function Reply({
   turn,
+  session,
+  context,
   live,
   status,
   busy,
@@ -160,12 +217,15 @@ function Reply({
   onOpenResource,
 }: {
   turn: AgentChatTurn;
+  session: AgentSession;
+  context: AgentChatTurn["context"];
   live: boolean;
   status: string;
   busy: boolean;
   onAsk: (text: string) => void;
   onOpenResource: (target: ResourceTarget) => void;
 }) {
+  const correct = useContext(CorrectionContext);
   const [count, setCount] = useState(live ? 0 : turn.content.length);
   const len = turn.content.length;
   useEffect(() => {
@@ -174,6 +234,7 @@ function Reply({
     return () => clearTimeout(timer);
   }, [count, len, live]);
 
+  if (turn.crisisLevel === "L3") return <article className="aw-reply"><GuardCard /></article>;
   return (
     <article className="aw-reply">
       <div className="aw-author">
@@ -185,18 +246,21 @@ function Reply({
           </small>
         )}
       </div>
-      <ToolStepTimeline steps={turn.steps} />
+      <ToolStepTimeline turn={turn} context={context} live={live} />
       {live && !turn.content && !turn.steps.some(s => s.status === "running") && (
         <p className="aw-status" role="status"><i className="aw-pulse" />{status}</p>
       )}
       <AgentMarkdown text={live ? turn.content.slice(0, count) : turn.content} evidence={turn.evidence} streaming={live && !!turn.content} />
+      {!live && turn.clarification && <ClarificationCard card={turn.clarification}
+        summary={turn.clarificationSummary} pending={session.pendingClarification?.id === turn.id} busy={busy}
+        onSubmit={(answers, skipped) => void session.submitClarificationAnswers(turn.id, answers, skipped)} />}
       {turn.stopped && <small className="aw-stopped-note">已停止生成</small>}
-      {!live && !!turn.evidence.length && (
+      {!live && !turn.clarification && !!turn.evidence.length && (
         <EvidenceActionCards evidence={turn.evidence} disabled={busy} onAsk={onAsk} onOpenResource={onOpenResource} />
       )}
       {!live && !!turn.content && (
         <div className="aw-reply-meta">
-          <RedlineAuditBadge audit={turn.audit} notices={turn.notices} sourceCount={turn.sources.length} />
+          {turn.audit && <RedlineAuditBadge audit={turn.audit} notices={turn.notices} sourceCount={turn.sources.length} />}
           {!!turn.sources.length && (
             <details className="aw-sources">
               <summary>本轮校内参考来源 · {turn.sources.length}</summary>
@@ -213,19 +277,43 @@ function Reply({
           )}
         </div>
       )}
+      {!live && !turn.clarification && <>
+        <div className="aw-turn-tools">
+          {!!turn.content && <CopyButton label="复制 Markdown" value={turn.content} />}
+          <button type="button" disabled={busy} onClick={() => void session.regenerateTurn(turn.id)}>
+            <RefreshCw size={13} />重新生成
+          </button>
+          {!!turn.content && <>
+            <button type="button" aria-pressed={turn.feedback === "helpful"}
+              onClick={() => session.setFeedback(turn.id, turn.feedback === "helpful" ? undefined : "helpful")}>
+              <ThumbsUp size={13} />有用
+            </button>
+            <button type="button" aria-pressed={turn.feedback === "improve"}
+              onClick={() => session.setFeedback(turn.id, turn.feedback === "improve" ? undefined : "improve")}>
+              <ThumbsDown size={13} />待改进
+            </button>
+            {turn.feedback === "improve" && <button type="button" onClick={() => correct()}>数据纠错 ↗</button>}
+          </>}
+        </div>
+        {!turn.stopped && <div className="aw-suggestions">
+          {turn.suggestions.slice(0, 3).map(q => <button type="button" disabled={busy} key={q} onClick={() => onAsk(q)}>{q}</button>)}
+        </div>}
+      </>}
     </article>
   );
 }
 
 interface Props {
   profile: Profile;
+  courses: CourseItem[];
+  completed: string[];
   onProfile: (next: Profile) => void;
   duration?: number;
   session: AgentSession;
   onOpenResource?: (target: ResourceTarget) => void;
 }
 
-export function AgentChatWorkbench({ profile, onProfile, duration, session, onOpenResource }: Props) {
+export function AgentChatWorkbench({ profile, onProfile, duration, session, onOpenResource, courses, completed }: Props) {
   const {
     turns,
     rightRailMode,
@@ -250,6 +338,10 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
   const [resetOpen, setResetOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
+  const menu = useComposerMentions(session, input, text, setText);
+  const [attachmentOpen, setAttachmentOpen] = useState(false);
+  const skill = academicSkill(session.activeSkillId);
+  const unconfirmed = !!session.pendingAttachment && !session.pendingAttachment.confirmed;
   const scroll = useRef<HTMLDivElement>(null);
   const pin = useRef(true);
   const last = turns.at(-1);
@@ -257,7 +349,13 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
   useEffect(() => {
     const box = scroll.current;
     if (!box) return;
-    const follow = () => { if (pin.current) box.scrollTop = box.scrollHeight; };
+    if (isStreaming) pin.current = true;
+    const follow = () => {
+      if (!pin.current || !turns.length) return;
+      const focus = box.querySelector<HTMLElement>(".aw-clarify, .aw-reply:last-child .aw-guard");
+      if (focus) focus.scrollIntoView({ block: "nearest" });
+      else box.scrollTop = box.scrollHeight;
+    };
     follow();
     if (typeof ResizeObserver === "undefined" || !box.firstElementChild) return;
     const observer = new ResizeObserver(follow);
@@ -272,7 +370,9 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
 
   function submit(message = text) {
     if (isStreaming || !message.trim()) return;
+    if (unconfirmed && detectCrisisLevel(message) !== "L3") { setAttachmentOpen(true); return; }
     pin.current = true;
+    menu.close();
     if (message === text) setText("");
     void sendMessage(message);
   }
@@ -299,18 +399,19 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
         </div>
         <div className="aw-controls">
           <Engine busy={isStreaming} last={last} />
-          <button type="button" onClick={() => setHistoryOpen(true)} title="查看本地历史对话">
+          <button type="button" onClick={() => setHistoryOpen(true)} title="查看本地历史对话" aria-label="历史对话">
             <History size={15} /><span>历史</span>{sessions.length > 0 && <small className="aw-count-badge">{sessions.length}</small>}
           </button>
           <button
             type="button"
             aria-pressed={canvasOpen || railActive}
-            onClick={() => setRightRailMode(rightRailMode === "canvas" ? "snapshot" : rightRailMode === "snapshot" && !revisions ? "closed" : "canvas")}
-            title={rightRailMode === "canvas" ? "切回学业快照" : "打开任务画布"}
+            onClick={() => setRightRailMode(canvasOpen ? "snapshot" : revisions ? "canvas" : railActive ? "closed" : "snapshot")}
+            aria-label={canvasOpen ? "切回学业快照" : revisions ? "打开任务画布" : "学业快照"}
+            title={canvasOpen ? "切回学业快照" : revisions ? "打开任务画布" : "学业快照"}
           >
             <PanelRight size={15} /><span>{canvasOpen ? "任务画布" : revisions ? "任务画布" : "学业快照"}</span>{revisions && <i />}
           </button>
-          <button type="button" onClick={() => revisions ? setResetOpen(true) : start(true)}>
+          <button type="button" aria-label="新对话" onClick={() => revisions ? setResetOpen(true) : start(true)}>
             <MessageSquarePlus size={15} /><span>新对话</span>
           </button>
         </div>
@@ -378,18 +479,13 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
           </div>
         ) : (
           <div className="aw-thread">
-            {turns.map(t => t.role === "user" ? (
-              <div className="aw-user-wrap" key={t.id}>
-                <div className="aw-user">{t.content}</div>
-                {t.redaction?.redacted && (
-                  <small className="aw-user-redact" role="status">
-                    <ShieldCheck size={12} />{t.redaction.summary}
-                  </small>
-                )}
-              </div>
+            {turns.map((t, i) => t.role === "user" ? (
+              <UserTurn key={t.id} turn={t} session={session} />
             ) : (
               <Reply
                 key={t.id}
+                context={turns[i - 1]?.context}
+                session={session}
                 turn={t}
                 live={isStreaming && last === t}
                 status={statusMessage}
@@ -398,11 +494,6 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
                 onOpenResource={handleOpenResource}
               />
             ))}
-            {!isStreaming && last?.role === "assistant" && !last.stopped && (
-              <div className="aw-suggestions">
-                {last.suggestions.slice(0, 3).map(q => <button type="button" key={q} onClick={() => submit(q)}>{q}</button>)}
-              </div>
-            )}
           </div>
         )}
       </div>
@@ -415,9 +506,29 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
         )}
         {error && (
           <p className="aw-error" role="alert">
-            {error} {!isStreaming && <button type="button" onClick={() => submit(turns.at(-2)?.content)}>重试</button>}
+            {error} {!isStreaming && last && <button type="button" onClick={() => void session.regenerateTurn(last.id)}>重试</button>}
           </p>
         )}
+        {session.storageWarning && <small role="alert">本机存储不可用，请及时复制或导出。</small>}
+        <div
+          className="aw-composer-frame"
+          onBlur={e => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) menu.close();
+          }}
+        >
+        <ComposerMentionsPopover menu={menu} />
+        <div className="aw-mounts">
+          {(!!session.pinnedEntities.length || skill) && <div className="aw-pinned">
+            {skill && <button type="button" onClick={() => session.setActiveSkillId(null)}>{skill.command} <X size={12} /></button>}
+            {session.pinnedEntities.map(p => <button type="button" key={p.entity_type + p.entity_id}
+              title={p.title} aria-label={"移除引用 " + p.title} onClick={() => session.unpinEntity(p)}>
+              <span>@{p.title}</span><X size={12} />
+            </button>)}
+            {!!session.pinnedEntities.length && <label><input type="checkbox" checked={session.keepPins}
+              onChange={e => session.setKeepPins(e.target.checked)} />保留引用</label>}
+          </div>}
+          <AttachedSummary session={session} completed={completed} open={() => setAttachmentOpen(true)} />
+        </div>
         <div className="aw-compose">
           <textarea
             aria-label="给东吴学途参谋发消息"
@@ -425,9 +536,21 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
             ref={input}
             value={text}
             maxLength={6000}
-            placeholder="说说你的目标、困惑、GPA 冲刺需求，或想修改的画布计划…"
-            onChange={e => setText(e.target.value)}
+            placeholder={skill ? skill.instruction.split(" 流程")[0] : "说说你的目标，输入 @ 引用校本资料，或用 / 选择技能…"}
+            role="combobox"
+            aria-expanded={Boolean(menu.symbol)}
+            aria-autocomplete="list"
+            aria-controls={menu.symbol ? "aw-choices" : undefined}
+            aria-activedescendant={menu.options.length ? "aw-choice-" + menu.index : undefined}
+            onChange={e => { setText(e.target.value); menu.detect(e.target.value, e.target.selectionStart); }}
+            onClick={e => menu.detect(text, e.currentTarget.selectionStart)}
+            onKeyUp={e => {
+              if (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "Home" || e.key === "End") {
+                menu.detect(e.currentTarget.value, e.currentTarget.selectionStart);
+              }
+            }}
             onKeyDown={e => {
+              if (menu.handleKey(e)) return;
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                 e.preventDefault(); submit();
               }
@@ -443,12 +566,27 @@ export function AgentChatWorkbench({ profile, onProfile, duration, session, onOp
             </button>
           )}
         </div>
+        <div className="aw-composer-tools">
+          <button type="button" onClick={() => menu.open("@")}>@ 引用</button>
+          <button type="button" onClick={() => menu.open("/")}>/ 技能</button>
+          <button type="button" disabled={isStreaming} onClick={() => setAttachmentOpen(true)}>
+            <Paperclip size={14} />成绩单/简历<span>（本地脱敏）</span>
+          </button>
+          <div className="aw-collab" role="group" aria-label="协同模式">
+            <button type="button" disabled={isStreaming} aria-pressed={session.collaborationMode === "fast"}
+              onClick={() => session.setCollaborationMode("fast")}>极速参谋</button>
+            <button type="button" disabled={isStreaming} aria-pressed={session.collaborationMode === "deep_multi_agent"}
+              onClick={() => session.setCollaborationMode("deep_multi_agent")}>深度协同<span>（三角色）</span></button>
+          </div>
+        </div>
+        </div>
         <div className="aw-helper">
           <span><ShieldCheck size={13} />发送前本地自动脱敏学号/手机号与商业薪资</span>
           <span>Enter 发送 · Shift + Enter 换行</span>
         </div>
       </div>
 
+      {attachmentOpen && <LocalAttachmentDialog key={profile.major} session={session} courses={courses} close={() => setAttachmentOpen(false)} />}
       <SessionHistoryPopover
         open={historyOpen}
         sessions={sessions}

@@ -15,6 +15,8 @@ import {
   Menu,
   MessagesSquare,
   PanelLeft,
+  Database,
+  RefreshCw,
   Search,
   Trophy,
   X,
@@ -22,6 +24,8 @@ import {
 import type { PolicyTab } from "@/types/api";
 import type { ResourceTarget } from "@/types/navigation";
 import { api } from "@/lib/api";
+import { getApiBase } from "@/lib/adapter/apiBase";
+import { retryBackendConnection, subscribeBackendFallback, type BackendFallbackState } from "@/lib/adapter/backendFallback";
 import type { PolicySection } from "@/lib/policyNavigation";
 import { sanitizeCorrection } from "@/lib/privacy";
 import { useAgentSession } from "@/lib/state/useAgentSession";
@@ -84,6 +88,28 @@ const initial: Profile = { major: "ai_2025", grade: 1, competition: false, goals
 const blank: CorrectionTarget = { type: "other", id: "" };
 const ignoreContext = () => undefined;
 
+function BackendFallbackBanner() {
+  const [state, setState] = useState<BackendFallbackState["status"]>("online");
+  const [hidden, setHidden] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => subscribeBackendFallback(({ status }) => {
+    setState(status);
+    if (status === "online") { setHidden(false); setFailed(false); }
+  }), []);
+  if (state === "online" || hidden || process.env.NEXT_PUBLIC_STATIC_DEMO === "1") return null;
+  const local = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):8000\//.test(getApiBase());
+  return <div className="aw-fallback" role="status">
+    <Database size={15} />
+    <span>{local ? "未检测到本地后端（8000 端口）" : "暂时无法连接服务"}，已自动无缝切换至内置校本静态知识库</span>
+    <div>
+      <button type="button" disabled={state === "probing"} onClick={async () => setFailed(!await retryBackendConnection())}>
+        <RefreshCw size={13} />{state === "probing" ? "连接中…" : failed ? "仍离线 · 重试连接" : "重试连接"}
+      </button>
+      <button type="button" onClick={() => setHidden(true)}>收起</button>
+    </div>
+  </div>;
+}
+
 export function AgentWorkspaceShell() {
   const [view, setView] = useState<View>("agent");
   const [collapsed, setCollapsed] = useState(false);
@@ -103,7 +129,10 @@ export function AgentWorkspaceShell() {
   const courses = plan.data?.courses ?? [];
   const studied = courses.filter(c => completed.includes(c.course_id));
   const name = plan.data?.major_name || majorName(profile.major);
-  const session = useAgentSession(profile, completed, name);
+  const session = useAgentSession(profile, completed, name, ids => {
+    const matched = ids.filter(id => courses.some(c => c.course_id === id));
+    setDone(prev => ({ ...prev, [profile.major]: Array.from(new Set([...(prev[profile.major] ?? []), ...matched])) }));
+  });
   const chat = !counselor && view === "agent";
 
   // Mascot glides clear of right-hand snapshot/canvas rail automatically.
@@ -147,6 +176,7 @@ export function AgentWorkspaceShell() {
 
   function ask(text: string) {
     navigate("agent");
+    if (window.matchMedia("(max-width: 1180px)").matches) session.setRightRailMode("closed");
     if (!session.isStreaming) void session.sendMessage(text);
   }
 
@@ -168,6 +198,7 @@ export function AgentWorkspaceShell() {
         <CorrectionContext.Provider value={value => setCorrection(value ?? blank)}>
           <div className="aw-root" data-collapsed={collapsed} data-menu={mobileMenu}>
             <JiangnanMotionLayer />
+            <div className="aw-header">
             <header className="aw-top">
               {!counselor && <button type="button" className="aw-mobile" aria-label="打开导航" onClick={() => setMobileMenu(true)}><Menu /></button>}
               <button type="button" className="aw-brand" onClick={() => navigate("agent")}>
@@ -188,6 +219,8 @@ export function AgentWorkspaceShell() {
                 </button>
               </div>
             </header>
+            <BackendFallbackBanner />
+            </div>
 
             <div className="aw-main">
               {mobileMenu && <button type="button" className="aw-menu-mask" onClick={() => setMobileMenu(false)} aria-label="关闭导航" />}
@@ -222,13 +255,17 @@ export function AgentWorkspaceShell() {
               {chat ? (
                 <main className="aw-work" data-rail={session.rightRailMode}>
                   <AgentChatWorkbench
+                    key={session.currentSessionId}
                     session={session}
+                    courses={courses}
+                    completed={completed}
                     profile={profile}
                     duration={plan.data?.duration_years}
                     onProfile={setProfile}
                     onOpenResource={openResource}
                   />
-                  {session.rightRailMode === "snapshot" && (
+                  {session.rightRailMode === "snapshot" && <>
+                    <button type="button" className="aw-snapshot-mask" aria-label="关闭学业快照" onClick={() => session.setRightRailMode("closed")} />
                     <RightSnapshotPanel
                       profile={profile}
                       majorName={name}
@@ -238,7 +275,7 @@ export function AgentWorkspaceShell() {
                       onAsk={ask}
                       onOpenResource={openResource}
                     />
-                  )}
+                  </>}
                   <ArtifactCanvasPanel
                     session={session}
                     courses={courses}

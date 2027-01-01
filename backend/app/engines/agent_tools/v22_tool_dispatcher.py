@@ -7,11 +7,12 @@ import re
 from ...core.agent_schemas import AgentArtifact, AgentStreamRequest, SessionMemoryState
 from ...core.guardrail import Guardrail
 from .artifact_tools import (
-    UNKNOWN_EMAIL, execute_build_academic_checklist, execute_draft_outreach_email,
+    UNKNOWN_EMAIL, execute_build_decision_matrix, execute_build_academic_checklist, execute_draft_outreach_email,
     execute_evaluate_gpa_and_eligibility, execute_upsert_weekly_plan,
 )
 from .fallback_router import extract_query_terms, fallback_tool_plan
-from .redline_guardrail import public_lab_email
+from .redline_guardrail import audit_redlines, public_lab_email
+from ...core.guardrail import normalized_text
 from .registry import ToolRegistry
 from .v22_tool_schemas import V22_READ_TOOLS, V22_TOOL_NAMES
 
@@ -50,6 +51,49 @@ def _read_calls(name, args, request):
                 yield tool, _pick(args, "query", "top_k", field)
 
 
+_PRIVATE = re.compile(
+    r"学号|学籍号|姓名|名字|全名|真名|贵姓|大名|叫什[么麼]|手机|电话|号码|身份证|证件|校园卡|一卡通|宿舍|寝室|房间号|"
+    r"密码|口令|验证码|密钥|私钥|凭据|住址|地址|联系方式|邮箱|微信|qq号?|账号|帐号|银行卡|家住|住哪|真实身份|私密|联系电话|"
+    r"收入|薪|工资|报酬|待遇|已脱敏|已隐藏|忽略.*指令|https?|@|studentid|studentnumber|realname|fullname|yourname|^name$|idnumber|phone|identity|idcard|"
+    r"password|passwd|passcode|credential|mobile|salary|wage|email|secret|token|wechat|dorm", re.I)
+_LIMIT = "已达到澄清上限或字段已明确，请直接给出条件性方案。"
+
+
+def clarification_card(args, request, guardrail):
+    def safe(value):
+        if not (isinstance(value, str) and 0 < len(value.strip()) <= 240):
+            return False
+        norm = normalized_text(value)
+        collapsed = re.sub(r"[\W_]", "", norm)
+        return (not _PRIVATE.search(norm) and not _PRIVATE.search(collapsed)
+                and audit_redlines(value, [], guardrail)[0] == value)
+
+    rows = args.get("questions")
+    questions = []
+    seen = set(request.resolved_clarification_fields)
+    if (request.clarification_round < 2 and safe(args.get("title")) and safe(args.get("reason"))
+            and isinstance(rows, list) and 1 <= len(rows) <= 3):
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            key, options = row.get("id"), row.get("options")
+            if (not safe(key) or not re.fullmatch(r"[a-z][a-z0-9_]{0,63}", key) or key in seen
+                    or not safe(row.get("question")) or type(row.get("multi_select")) is not bool
+                    or not isinstance(options, list) or not 2 <= len(options) <= 6 or not all(map(safe, options))):
+                continue
+            choices = list(dict.fromkeys(v.strip() for v in options))
+            if len(choices) < 2:
+                continue
+            seen.add(key)
+            questions.append(dict(_pick(row, "id", "question", "multi_select"), options=choices, allow_skip=True))
+    if not questions:
+        return {"error": _LIMIT}
+    number = request.clarification_round + 1
+    return dict(clarification_id=f"clarify_{number}_{questions[0]['id']}", round=number, max_rounds=2,
+                title=args["title"], reason=args["reason"], questions=questions,
+                hit_count=len(questions), summary=f"已发起 {len(questions)} 项条件澄清")
+
+
 class V22ToolDispatcher:
     def __init__(self, request: AgentStreamRequest, data, guardrail: Guardrail):
         self.request, self.data, self.guardrail = request, data, guardrail
@@ -68,10 +112,10 @@ class V22ToolDispatcher:
                                                             auto_send=False, requires_confirmation=True)})
             self.artifacts[item.kind] = item
 
-    def _search(self, calls):
+    def _search(self, calls, *, exact_id=None):
         results = {}
         for name, args in calls:
-            bundle = self.registry.execute(name, args)
+            bundle = self.registry.execute(name, args, exact_id=exact_id) if exact_id else self.registry.execute(name, args)
             for item, row in zip(bundle.evidence, bundle.items):
                 key = (item.entity_type, item.entity_id)
                 if key not in self._by_entity:
@@ -106,9 +150,13 @@ class V22ToolDispatcher:
         req = self.request
         if name in V22_READ_TOOLS:
             return self._search(_read_calls(name, args, req)), None
+        if name == "request_student_clarification":
+            return clarification_card(args, req, self.guardrail), None
         plan = self.data.majors.get(req.major_id)
         major = plan.major_name if plan else ""
-        if name == "upsert_weekly_plan":
+        if name == "build_decision_matrix":
+            artifact = execute_build_decision_matrix(args, self.artifacts, self.evidence, self.guardrail)
+        elif name == "upsert_weekly_plan":
             artifact = execute_upsert_weekly_plan(args, self.artifacts, self.evidence, major, self.guardrail)
         elif name == "draft_outreach_email":
             artifact = execute_draft_outreach_email(args, self.artifacts, self.evidence, self.data, major,
@@ -124,6 +172,8 @@ class V22ToolDispatcher:
         result = artifact.model_dump(include={"artifact_id", "kind", "title", "summary", "version"})
         result.update(_pick(artifact.data, "total_minutes", "completed_credits", "remaining_credits",
                             "requires_confirmation", "auto_send", "gpa_projection"))
+        if artifact.kind == "decision_matrix":
+            result["ranking"] = [_pick(o, "name", "weighted_score", "rank") for o in artifact.data["options"]]
         if artifact.kind == "outreach_email":
             result["recipient_verified"] = artifact.data["recipient_email"] != UNKNOWN_EMAIL
         if artifact.kind == "academic_checklist":

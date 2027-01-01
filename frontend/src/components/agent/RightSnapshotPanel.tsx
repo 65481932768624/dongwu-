@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   ArrowUpRight,
   BookOpenCheck,
@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Mail,
   PanelRightClose,
+  Scale,
   Sparkles,
 } from "lucide-react";
 import type { AgentArtifactKind } from "@/types/agentStream";
@@ -20,6 +21,7 @@ import { calendarOccurrence, calendarRadar } from "@/lib/core/calendarIcs";
 import { grades, type Profile } from "@/lib/core/profileConstants";
 import { useRemote } from "@/lib/workspace";
 import type { AgentSession } from "@/lib/state/useAgentSession";
+import { ReportActions } from "./ArtifactActions";
 
 interface RightSnapshotPanelProps {
   profile: Profile;
@@ -71,6 +73,14 @@ const workshopCards: Array<{
     icon: BookOpenCheck,
     prompt: "请核对我的培养方案与已修课程，生成一份学分核对单放入画布，标注核心待修课与先修未满足的课程。",
   },
+  {
+    kind: "decision_matrix",
+    title: "多方案决策矩阵",
+    desc: "自定维度权重，比较方案、代价与风险",
+    tone: "indigo",
+    icon: Scale,
+    prompt: "请结合我的情况，在画布中用加权决策矩阵对比保研、考研、就业，标明假设、代价和风险，不预测录取概率。",
+  },
 ];
 
 export function RightSnapshotPanel({
@@ -83,6 +93,21 @@ export function RightSnapshotPanel({
   onOpenResource,
 }: RightSnapshotPanelProps) {
   const policies = useRemote("agent-snapshot-calendar", api.getPolicies);
+  const close = useRef<HTMLButtonElement>(null);
+  const { setRightRailMode } = session;
+  useEffect(() => {
+    if (!window.matchMedia?.("(max-width: 1180px)").matches) return;
+    const previous = document.activeElement;
+    close.current?.focus();
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) setRightRailMode("closed");
+    }
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, [setRightRailMode]);
   const myGrade = grades[profile.grade - 1] ?? `大${profile.grade}`;
 
   const creditStats = useMemo(() => {
@@ -150,6 +175,7 @@ export function RightSnapshotPanel({
           <button
             type="button"
             className="aw-icon-btn"
+            ref={close}
             aria-label="收起右侧栏"
             title="收起右侧栏"
             onClick={() => session.setRightRailMode("closed")}
@@ -230,11 +256,11 @@ export function RightSnapshotPanel({
           )}
         </section>
 
-        {/* 3. Four-deliverable Agent workshop launchers */}
+        {/* Canvas workshop */}
         <section className="aw-snap-section">
           <div className="aw-snap-section-head">
             <h3><Sparkles size={14} />一键交付工坊</h3>
-            <small>产物可多轮演进 v1 → v3</small>
+            <ReportActions session={session} />
           </div>
           <div className="aw-workshop-grid">
             {workshopCards.map(card => {

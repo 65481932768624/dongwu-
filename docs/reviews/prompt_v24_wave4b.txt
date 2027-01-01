@@ -1,0 +1,99 @@
+你是 SooPath Advisor（东吴学途参谋）项目的资深主程。请严格阅读并执行 `docs/20-v24-nextgen-agent-blueprint.md`（已融合 Codex ADR-01~ADR-08 裁决）中的 **Wave 4B（协议契约、11 原生工具、三角色协同编排、本地断连安全降级与纯函数引擎层）** 全部任务。
+
+### 绝对红线（不可违背）
+1. **严禁修改受保护基线**：`backend/app/llm/provider.py`、`frontend/public/data-chunks/bootstrap.json`。
+2. **100% 保持历史接口与现有测试兼容**：所有历史测试（`tests/test_*.py`）必须 100% 继续通过，不得破坏原有 9 个工具（v22/v23）与 4 类画布及传统路由。
+3. **严格遵守六层单向依赖架构**：每次改动后运行 `.\.venv\Scripts\python.exe scripts/check_architecture.py` 必须输出 **0 circular dependencies, 0 layer boundary violations**。前端 `L1_CORE` 不得依赖 `L2..L5`，`L2_STATIC` 不得依赖 `L3..L5`，`L4_STATE`/`L5_UI` 严禁直接导入 `L2_STATIC`。
+4. **严格遵守零隐私/零商业薪资/零幻觉红线**：保留已加入的 7 个苏大官方座机白名单，同时严禁放行个人手机号、个人学号、身份证号、商业薪资词。
+5. **本波次（Wave 4B）聚焦后端 `L0..L4` + 云代理 `deploy/llm-proxy/` + 前端 `L0..L3` + 全套单测 `tests/test_v24_nextgen_agent.py`**；不要大改 `L5_UI` 组件（除非为满足 TypeScript 严格编译给 `ArtifactCanvasPanel.tsx` / `AgentChatWorkbench.tsx` / `RightSnapshotPanel.tsx` 补最小类型分支，确保 `npm --prefix frontend run typecheck` 0 错误）。完整前端 UI 升级将在 Wave 4C 施工。
+
+---
+
+### Wave 4B 精确实现清单
+
+#### 1. 三端 11 原生工具契约 100% 同步（ADR-06）
+同步更新以下三处（确保名称、描述、JSON Schema 完全一致，并通过自动化契约测试）：
+- `backend/app/engines/agent_tools/v22_tool_schemas.py`
+- `deploy/llm-proxy/agent_proxy_core.mjs`（更新 `CHAT_TOOLS` Map 与 `CHAT_SYSTEM`，改完运行 `node deploy/llm-proxy/build.mjs` 重建 `cloudflare-worker.js` 及 `.bundle/`）
+- `frontend/src/lib/core/toolSchemas.ts`（同步 `V22_OPENAI_TOOLS`, `V22_TOOL_NAMES`, `V22_ARTIFACT_TOOLS`, `V22_TOOL_LABELS`）
+
+新增 2 个原生工具（总计 11 个：5 查证 + 1 澄清 + 5 产物）：
+- **Tool #10 · `request_student_clarification`（ADR-03）**：
+  - 用途：关键条件缺失且直接猜测会导致规划失真时，主动发起结构化多选/单选澄清卡。
+  - Schema：
+    - `title` (string, required)
+    - `reason` (string, required)
+    - `questions` (array, minItems=1, maxItems=3, required): 每项 `{ id (string, 唯一字段标识如 "weekly_hours" | "gpa_and_credits" | "target_track" | "ranking_band" | "campus_pref" | "project_bg"), question (string), multi_select (boolean), options (array of string, minItems=2, maxItems=6) }`
+  - **运行时硬约束（后端 `v22_tool_dispatcher.py` + `react_runtime.py` 与前端 `staticToolExecutor.ts` + `reactAgentLoop.ts` 双端一致）**：
+    1. 过滤掉已在 `resolved_clarification_fields` 中的重复字段；若 `clarification_round >= 2` 或过滤后无有效新问题，返回 `{ error: "已达到澄清上限或字段已明确，请直接给出条件性方案。" }` 禁止死循环！
+    2. 对 `title` / `reason` / `question` / `options` 做红线安全过滤，**严禁索要学号/姓名/手机号/身份证/密码/薪资**（命中敏感索取词直接拒绝该题）。
+    3. 自动保证每题可跳过（`allow_skip: true`）。
+    4. **显式中断（ADR-03）**：当 `request_student_clarification` 成功执行时，立即发出 `clarification_request` SSE 事件并优雅结束当前 SSE 流（发出 `done` 事件且带 `waiting_for_input: true`），不再让模型继续瞎答或悬空等待！
+- **Tool #11 · `build_decision_matrix`（第 5 类画布 `decision_matrix`）**：
+  - 用途：多方案权衡对比（如保研 vs 考研 vs 留学、多课题组对比、转专业对比），交付可调权重决策矩阵画布。
+  - Schema：
+    - `title` (string, required)
+    - `decision_question` (string, required)
+    - `criteria` (array, minItems=2, maxItems=6, required): 每项 `{ key (string), label (string), weight (integer 1..5) }`
+    - `options` (array, minItems=2, maxItems=4, required): 每项 `{ name (string), tagline (string), fit_for (string), scores (object mapping criterion key -> integer 1..5), pros (string[]), cons (string[]), risks (string[]), evidence_ids (string[]) }`
+    - `recommendation_summary` (string, required)
+    - `revision_note` (string, optional)
+  - 确定性校验：后端 `artifact_tools.py` 与前端 `artifactStore.ts` 统一按 `criteria` 权重计算每项加权分（满分 100 折算）与排序，过滤无效 `evidence_ids`（仅允许本轮已查证的 `E1..En`），绝不编造录取/保研概率。
+
+#### 2. `AgentStreamRequest` / `AgentStreamEvent` / `AgentArtifactKind` 扩展（Backend `L0_CORE` + Frontend `L0_TYPES`）
+- `AgentArtifactKind` 扩展为 5 类：`"weekly_plan" | "outreach_email" | "academic_checklist" | "gpa_diagnostic" | "decision_matrix"`。
+- `AgentStreamRequest` 新增全向后兼容可选字段（默认空/fast）：
+  - `pinned_entities`: 最多 5 项 `{ entity_type: Literal["lab", "major", "competition", "policy", "artifact"], entity_id: str, title: str }`
+  - `active_skill_id`: 可选枚举（8 项苏大学业技能 ID）
+  - `collaboration_mode`: `Literal["fast", "deep_multi_agent"] = "fast"`
+  - `attachment_summary`: 可选严格白名单 DTO `LocalAttachmentSummary`（`extra="forbid"`！仅含 `doc_type: Literal["transcript", "resume"]`, `course_count: int`, `matched_course_ids: list[str]`, `estimated_credits: float | None`, `estimated_gpa: float | None`, `skills: list[str]`, `project_domains: list[str]`, `redacted_count: int`, `confirmed_by_user: bool` —— 绝不接受原件文本或文件名！）
+  - `clarification_round`: `int = Field(default=0, ge=0, le=2)`
+  - `resolved_clarification_fields`: `list[str] = Field(default_factory=list, max_length=16)`
+- 新增 SSE 事件类型：`"clarification_request"`, `"agent_handoff"`, `"critic_review"`；`done` payload 兼容新增 `waiting_for_input: bool = False`。
+
+#### 3. GPA 诊断工具对齐苏大最新核实细则（Wave 4A 联动）
+- 更新 `backend/app/engines/agent_tools/gpa_eligibility.py` 与 `frontend/src/lib/core/gpaEligibility.ts`：
+  - 在 `postgrad`（保研推免）与 `scholarship` / `transfer` 轨道说明中明确纳入 **苏大教〔2025〕50号 500分制（首修 GPA×100 占 400 分/80% + 发展素质 100 分/20%，严禁破格，重修不替代首次修读成绩）** 以及 **普通本科生学位外语看公共外语课平均绩点 ≥ 2.3（非四六级硬门槛）**。
+
+#### 4. 四大确定性新引擎（Backend `L2_ENGINES` & Frontend `L1_CORE` 同构）
+1. **动态上下文追问生成器**（`backend/app/engines/agent_tools/followup_builder.py` & `frontend/src/lib/core/followupBuilder.ts`）：
+   - 替换 `react_runtime.py` 第 219 行与 `reactAgentLoop.ts` 的硬编码 `suggested_followups`，根据本轮调用的工具、生成画布、证据实体与技能自动生成 3 条自然、精准、去重的下一步行动建议。
+2. **心理与学业危机 L1/L2/L3 安全护栏**（`backend/app/engines/agent_tools/crisis_guardrail.py` & `frontend/src/lib/core/crisisGuardrail.ts`）：
+   - **ADR-07 最高优先级**：检测 L3 自伤/轻生高危信号 → **立即熔断一切常规学业/工具/画布流程**，直接输出温和关怀 + 官方核实通道（全国/苏州 7×24 公益心理热线 **`12356`**、苏大 24h 保卫处 **`0512-65880110`**、`120`/`110`、「苏大心理」公众号预约及工作日晚答疑 **`0512-65880902`**、四校区咨询室位置）；检测 L2 严重挂科警示/崩溃信号 → 注入止损支持与官方帮扶上下文，不强推高强度内卷计划。
+3. **8 大苏大声明式学业技能**（`frontend/src/lib/core/academicSkills.ts` 与后端 `backend/app/llm/agent_prompts_v22.py` 技能指令映射同步）：
+   - `baoyan_checkup` (`/保研体检`), `lab_outreach` (`/导师套磁`), `transfer_eval` (`/转专业评估`), `credit_audit` (`/学分排雷`), `competition_gantt` (`/竞赛甘特`), `research_onboarding` (`/科研入门`), `public_sector` (`/考公选调`), `decision_compare` (`/多方案权衡`)。
+4. **浏览器端零外泄本地附件解析 + 画布 Diff + 规划总报告导出**（纯 `frontend/src/lib/core/`）：
+   - `frontend/src/lib/core/localAttachmentParser.ts`（ADR-05）：纯本地解析 `.csv/.tsv/.txt/.md`（≤ 200KB）或粘贴教务成绩表/简历文本，先彻底脱敏擦除姓名/学号/手机号/身份证/邮箱/商业薪资，匹配本地培养方案课程名/学分，套用苏大 4.0 抛物线公式估算 GPA，输出严格白名单 `LocalAttachmentSummary`（不含任何原文和文件名）。
+   - `frontend/src/lib/core/artifactDiff.ts`：纯函数计算 5 类画布相邻版本（`v(n)` vs `v(n-1)`）结构化增删改 Diff。
+   - `frontend/src/lib/core/artifactStore.ts`：扩展支持 `decision_matrix` 与整包学业规划报告生成（`buildFullAcademicReportMarkdown`、`buildFullAcademicReportPrintHtml`，严格转义防止 XSS）。
+
+#### 5. 条件式三角色多智能体协同（ADR-01 + ADR-02）
+- 后端：`backend/app/llm/multi_agent_orchestrator.py`（`L3_LLM`）集成到 `react_runtime.py`；前端同构：`frontend/src/lib/static/reactAgentLoop.ts`（`L2_STATIC`）。
+- 仅在 `collaboration_mode == "deep_multi_agent"` 时激活三角色接力（`fast` 模式保持单循环低延迟零额外开销）：
+  1. **Scout（校本侦察员）**：零 LLM 耗时，根据 `pinned_entities`、`active_skill_id` 与问题关键词并发/确定性预检索相关校本目录，预填充证据池并发送 `agent_handoff(role="scout", state="completed")`！
+  2. **Strategist（学业参谋长）**：发送 `agent_handoff(role="strategist", state="started")`，执行受控流式 ReAct（共享原 3 轮上限），产出正文与画布。
+  3. **Critic（审校与可行性官）**：发送 `agent_handoff(role="critic", state="started")`，先跑 100% 确定性硬校验（周计划分钟守恒、GPA 数学边界、先修阻塞一致性、AIGC/政策红线、零隐私薪资），并发送 `critic_review` 事件；若涉及高风险决策且仍有预算，执行 **最多 1 次、硬超时 ≤ 6s、0 重试** 的短上下文语义复核，超时静默降级为确定性结果并诚实标注（绝不假装通过）。
+
+#### 6. 根治本地断连报错：`frontend/src/lib/api.ts` 受控只读降级 + 快速熔断（ADR-04）
+- 在 `frontend/src/lib/adapter/` 新增 `backendFallback.ts`（并在 `lib/api.ts` 接入）：
+  - 维护**显式公共只读快照白名单**（`getMajorPlan`, `listMajors`, `getMajorsCatalog`, `getMajorGuide`, `listLabs`, `listCompetitions`, `getWhitelist84`, `getPolicies`, `listOutlets`, `getOutletResources`, `listDirections`, `getDirectionDetail`, `listGraduatePrograms`, `listCompanies`, `getCareerPlaybooks`, `getExperiences`, `getCounselorOverview`, `getNluTaxonomy`, `health`）。
+  - 仅在 `USE_STATIC === false` 且发生**连接失败/超时/502–504**（绝不拦截 `400/401/403/404/422` 或用户 `Abort`）时自动回退 `loadStaticDemo()`。
+  - **严格读写隔离**：`studentAuth.*` 与 `submitCorrection` 保持 `online_only`，绝不伪造写入成功！
+  - **快速熔断状态机**：连接失败后进入 20s 熔断冷却窗（期间白名单只读接口 0ms 切静态分片，避免连续切换 7 个侧栏标签反复超时），对外暴露订阅回调 `subscribeBackendFallback` 与手动重连 `retryBackendConnection()`（供 Wave 4C 顶部状态条展示）。
+
+#### 7. 自动化单测与门禁（全部必须绿灯）
+- 新增 `tests/test_v24_nextgen_agent.py`，覆盖：
+  1. 三端 11 工具契约 100% 同步测试（Python / Cloudflare Worker / TypeScript）；
+  2. `request_student_clarification` 显式中断（`waiting_for_input=True`）、重复字段拦截、2 轮上限防死循环、敏感信息索取拦截；
+  3. `build_decision_matrix` 权重计算、证据编号校验与多版本演化；
+  4. `crisis_guardrail` L3 自伤熔断（验证 `12356`、`0512-65880110`、`0512-65880902` 完整保留不被学号正则误脱敏，同时个人 11 位手机号和普通 10 位学号仍 100% 被脱敏）；
+  5. `deep_multi_agent` 模式发射 `agent_handoff`（scout/strategist/critic）与 `critic_review`、Critic 超时静默降级、以及动态 `suggested_followups` 不再硬编码；
+  6. `LocalAttachmentSummary` 拒绝多余未知原文/文件名字段（`extra="forbid"`）；
+  7. 前端纯函数测试（通过 `node` 或源码契约校验 `localAttachmentParser.ts` 0 PII 泄漏、`artifactDiff.ts`、`backendFallback.ts` 读写隔离白名单）。
+- 执行并确认以下全部命令 0 错误通过：
+  - `.\.venv\Scripts\python.exe scripts/check_architecture.py`
+  - `.\.venv\Scripts\python.exe -m unittest tests/test_v24_nextgen_agent.py tests/test_v23_gpa_and_memory.py tests/test_v22_true_agent.py tests/test_v22_frontend_agent.py`
+  - `npm --prefix frontend run typecheck`
+  - `git diff --stat -- backend/app/llm/provider.py frontend/public/data-chunks/bootstrap.json`（必须为空）
+
+完成后输出简洁明了的改动清单、验证命令结果与 Wave 4C 接口对接说明。

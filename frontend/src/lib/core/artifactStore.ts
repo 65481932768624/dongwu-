@@ -1,12 +1,13 @@
 import type { AcademicEvaluateResponse } from "@/types/api";
-import type { AgentArtifact, AgentArtifactKind, ArtifactHistory, WeeklyTask } from "@/types/agentStream";
+import type { AgentArtifact, AgentArtifactKind, ArtifactHistory, WeeklyTask, DecisionCriterion, DecisionOption, AgentEvidenceItem, AgentCitedSource } from "@/types/agentStream";
+import { safeSourceUrl } from "../privacy";
 import { roundCredits } from "../academicCredits";
 import { foldIcsLine, icsText, shanghaiDate } from "./calendarIcs";
-import { cleanAgentData } from "./redlineGuardrail";
+import { auditRedlines, cleanAgentData } from "./redlineGuardrail";
 
 export const artifactKey = "soopath-v22-artifacts";
-export const artifactKinds: AgentArtifactKind[] = ["weekly_plan", "outreach_email", "academic_checklist", "gpa_diagnostic"];
-export const emptyArtifacts = (): ArtifactHistory => ({ weekly_plan: [], outreach_email: [], academic_checklist: [], gpa_diagnostic: [] });
+export const artifactKinds: AgentArtifactKind[] = ["weekly_plan", "outreach_email", "academic_checklist", "gpa_diagnostic", "decision_matrix"];
+export const emptyArtifacts = (): ArtifactHistory => ({ weekly_plan: [], outreach_email: [], academic_checklist: [], gpa_diagnostic: [], decision_matrix: [] });
 
 export function rebalanceWeeklyMinutes<T extends { minutes: number }>(tasks: T[], totalMinutes: number): T[] {
   if (!Number.isSafeInteger(totalMinutes) || totalMinutes < 0 || !tasks.length) throw new Error("无效的周计划时长");
@@ -109,6 +110,18 @@ export function isArtifact(value: unknown): value is AgentArtifact {
 
 // Versions are immutable. Editing a draft should not re-filter twelve unchanged course graphs per keystroke.
 const cleanVersions = new WeakMap<AgentArtifact, AgentArtifact>();
+function sanitizeStoredArtifact(item: AgentArtifact): AgentArtifact {
+  const safe = cleanAgentData(item);
+  if (item.kind !== "outreach_email") return safe;
+  const rawEmail = typeof item.data.recipient_email === "string" ? item.data.recipient_email : "";
+  const verifiedEmail = /^[\w+%.-]+@suda\.edu\.cn$/i.test(rawEmail) ? rawEmail : safe.data.recipient_email;
+  const advisor = typeof item.data.advisor_name === "string" && item.data.advisor_name.trim() && item.data.lab_id
+    ? item.data.advisor_name : safe.data.advisor_name;
+  const labName = typeof item.data.lab_name === "string" && item.data.lab_name.trim() && item.data.lab_id
+    ? item.data.lab_name : safe.data.lab_name;
+  return { ...safe, data: { ...safe.data, advisor_name: advisor, lab_name: labName, recipient_email: verifiedEmail } };
+}
+
 export function saveArtifactsToStorage(history: ArtifactHistory) {
   try {
     const cleaned = emptyArtifacts();
@@ -116,7 +129,7 @@ export function saveArtifactsToStorage(history: ArtifactHistory) {
       cleaned[kind] = (history[kind] ?? []).slice(-12).filter(isArtifact).map(item => {
         const cached = cleanVersions.get(item);
         if (cached) return cached;
-        const safe = cleanAgentData(item);
+        const safe = sanitizeStoredArtifact(item);
         cleanVersions.set(item, safe);
         return safe;
       });
@@ -129,17 +142,184 @@ export function saveArtifactsToStorage(history: ArtifactHistory) {
 export function loadArtifactsFromStorage() {
   let history = emptyArtifacts();
   try {
-    const parsed = cleanAgentData(JSON.parse(localStorage.getItem(artifactKey) || "{}"));
+    const parsed = JSON.parse(localStorage.getItem(artifactKey) || "{}");
     for (const kind of artifactKinds) {
       if (!Array.isArray(parsed?.[kind])) continue;
       for (const a of parsed[kind].slice(-12)) {
         if (!isArtifact(a) || a.kind !== kind) continue;
-        if (kind === "outreach_email") Object.assign(a.data, {
-          recipient_email: "请以学院官网公开邮箱为准", requires_confirmation: true, auto_send: false,
+        const safe = sanitizeStoredArtifact(a);
+        if (kind === "outreach_email") Object.assign(safe.data, {
+          recipient_email: /^[\w+%.-]+@suda\.edu\.cn$/i.test(String(safe.data.recipient_email ?? ""))
+            ? safe.data.recipient_email : "请以学院官网公开邮箱为准",
+          requires_confirmation: true, auto_send: false,
         });
-        history = pushArtifactVersion(history, a);
+        history = pushArtifactVersion(history, safe);
       }
     }
   } catch { /* Unavailable storage or a damaged snapshot. */ }
   return history;
+}
+
+function rating(v: unknown): number {
+  if (typeof v !== "number" || !Number.isInteger(v) || v < 1 || v > 5) throw new Error("评分和权重须为 1 至 5 的整数");
+  return v;
+}
+
+export function rankDecisionOptions(criteria: DecisionCriterion[], options: DecisionOption[]) {
+  const keys = new Set(criteria.map(c => c.key));
+  if (keys.size !== criteria.length || criteria.length < 2 || criteria.length > 6 || options.length < 2 ||
+      options.length > 4 || new Set(options.map(o => o.name)).size !== options.length ||
+      criteria.some(c => !/^[a-zA-Z_][a-zA-Z0-9_]{0,63}$/.test(c.key) || /\d{8}/.test(c.key) || ["__proto__", "prototype", "constructor"].includes(c.key)))
+    throw new Error("矩阵维度或选项无效");
+  const total = criteria.reduce((sum, c) => sum + rating(c.weight), 0);
+  return options.map(o => {
+    if (!o.scores || Array.isArray(o.scores) || Object.keys(o.scores).length !== keys.size) throw new Error("缺少维度评分");
+    const points = criteria.reduce((sum, c) => sum + c.weight * rating(o.scores[c.key]), 0);
+    return { ...o, weighted_score: Math.round(points * 2000 / total) / 100 };
+  }).sort((a, b) => b.weighted_score - a.weighted_score).map((o, i) => ({ ...o, rank: i + 1 }));
+}
+
+export function buildDecisionMatrix(args: Record<string, unknown>, evidence: AgentEvidenceItem[]) {
+  const text = (v: unknown) => {
+    if (typeof v !== "string" || !v.trim()) throw new Error("缺少决策内容");
+    const { text, audit } = auditRedlines(v, evidence);
+    if (audit.status === "warning" || /(?:\d+\s*[%％]|百分之[一二三四五六七八九十百]+|保证|一定).{0,6}(?:录取|保研|推免|上岸)/.test(text))
+      return "以学院当年正式通知为准";
+    const cleaned = text.trim();
+    if (!cleaned) throw new Error("决策内容无效");
+    return cleaned;
+  };
+  const list = (v: unknown) => {
+    if (!Array.isArray(v)) throw new Error("缺少清单");
+    return v.map(text);
+  };
+  if (!Array.isArray(args.criteria) || !Array.isArray(args.options)) throw new Error("缺少维度或选项");
+  const criteria = args.criteria.map(c => ({ key: text(c.key), label: text(c.label), weight: rating(c.weight) }));
+  const valid = new Set(evidence.filter((e, i) => e.eid === "E" + (i + 1)).map(e => e.eid));
+  const cited = new Set<string>();
+  const options = rankDecisionOptions(criteria, args.options.map(o => {
+    if (!Array.isArray(o.evidence_ids)) throw new Error("缺少证据编号清单");
+    const ids = Array.from(new Set<string>(
+      o.evidence_ids
+        .filter((id: unknown): id is string => typeof id === "string")
+        .map((id: string) => id.trim().replace(/^\[|\]$/g, "").toUpperCase())
+        .filter((id: string) => valid.has(id))
+    ));
+    ids.forEach(id => cited.add(id));
+    return { name: text(o.name), tagline: text(o.tagline), fit_for: text(o.fit_for), scores: { ...o.scores },
+      pros: list(o.pros), cons: list(o.cons), risks: list(o.risks), evidence_ids: ids };
+  }));
+  return { title: text(args.title), revision_note: args.revision_note ? text(args.revision_note) : "", data: { decision_question: text(args.decision_question), criteria, options,
+    recommendation_summary: text(args.recommendation_summary), requires_confirmation: true },
+    sources: evidence.filter(e => cited.has(e.eid)) };
+}
+
+type ReportSource = AgentCitedSource | AgentEvidenceItem;
+type ReportInput = Partial<ArtifactHistory> | AgentArtifact[];
+function reportLines(a: AgentArtifact) {
+  const d = a.data;
+  const list = (v: unknown): Record<string, unknown>[] => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
+  const names = (v: unknown) => Array.isArray(v) ? v.join("、") : "";
+  const actions = [d.advisor_notes, names(d.priority_actions)];
+  switch (a.kind) {
+    case "weekly_plan": return buildWeeklyPlanMarkdown(a).split("\n").slice(1);
+    case "outreach_email": return ["收件方向 " + (d.lab_name ?? ""), "主题 " + d.subject, d.body,
+      "发送前核对 " + names(d.prep_checklist), "仅为草稿，请自行核实收件人并确认发送。"];
+    case "academic_checklist": return [
+      ...list(d.pending_core_courses).map(c => "待修核心课 " + c.name + "（" + c.credits + " 学分）"),
+      ...list(d.blocked_courses).map(c => c.name + " 尚缺先修课 " + names(c.missing_prereq_names ?? c.missing_prereqs)),
+      ...actions];
+    case "gpa_diagnostic": return [
+      ...list(d.tracks).flatMap(t => [t.title + " · " + t.status, names(t.unmet), names(t.unknown), t.note]),
+      ...actions, d.formula_note, d.disclaimer];
+    case "decision_matrix": return [d.decision_question, "权重 " + list(d.criteria).map(c => c.label + " × " + c.weight).join("，"),
+      ...list(d.options).flatMap(o => [o.rank + ". " + o.name + " · " + o.weighted_score + " / 100 · " + o.tagline,
+        "适合 " + o.fit_for, "优势 " + names(o.pros), "代价 " + names(o.cons), "风险 " + names(o.risks),
+        Array.isArray(o.evidence_ids) ? o.evidence_ids.map(id => "[" + id + "]").join(" ") : ""]), "加权分反映偏好，不代表录取概率。"];
+  }
+}
+
+function escapeHtml(text: string) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+type StructuredReportBlock = { tag: "h1" | "h2" | "p" | "li"; text: string; url?: string };
+
+function buildStructuredReport(input: ReportInput, sources: ReportSource[] = [], now = new Date()): StructuredReportBlock[] {
+  const latest = Array.isArray(input) ? artifactKinds.flatMap(k =>
+    input.filter(a => a.kind === k).sort((a, b) => b.version - a.version).slice(0, 1)) : latestArtifactsList(input);
+  const { year, month, day } = shanghaiDate(now);
+  const cleanLine = (value: unknown) => cleanAgentData(String(value ?? "")).replace(/\r\n/g, "\n").trim();
+  const blocks: StructuredReportBlock[] = [
+    { tag: "h1", text: "东吴学途 · 个人学业规划报告" },
+    { tag: "p", text: `生成日期 ${year} 年 ${month} 月 ${day} 日 · 待确认草稿` },
+  ];
+  const index = new Map<string, number>();
+  const titles = new Map<string, string>();
+  const add = (title: string, value: string) => {
+    const url = safeSourceUrl(value);
+    if (!url.passed || !url.url) return;
+    if (!index.has(url.url)) index.set(url.url, index.size + 1);
+    if (title) titles.set(url.url, title);
+    return index.get(url.url);
+  };
+  for (const item of latest) {
+    const refs = new Map<string, number>();
+    for (const e of sources) {
+      const url = "source_url" in e ? e.source_url : e.url;
+      if (!item.source_urls.includes(url)) continue;
+      const id = add(e.title, url);
+      if (id && item.evidence_ids.includes(e.eid)) refs.set(e.eid, id);
+    }
+    const ids = item.source_urls.map(u => add("", u)).filter(Boolean);
+    if (item.evidence_ids.length === ids.length) item.evidence_ids.forEach((eid, i) => refs.set(eid, ids[i]!));
+    const render = (v: unknown) => cleanLine(String(v).replace(/\[(E\d+)\]/g, (_, eid) => refs.has(eid) ? "[E" + refs.get(eid) + "]" : ""));
+    blocks.push({ tag: "h2", text: `${cleanLine(item.title)} · v${item.version}` });
+    if (item.summary) blocks.push({ tag: "p", text: render(item.summary) });
+    for (const row of reportLines(item).filter(Boolean)) {
+      const rendered = render(row);
+      if (rendered) blocks.push({ tag: "p", text: rendered });
+    }
+    if (ids.length) blocks.push({ tag: "p", text: "参见 " + ids.map(id => `[E${id}]`).join(" ") });
+  }
+  for (const e of sources) add(e.title, "source_url" in e ? e.source_url : e.url);
+  blocks.push({ tag: "h2", text: "校内来源索引" });
+  index.forEach((id, url) => {
+    blocks.push({ tag: "li", text: `[E${id}] ${cleanLine(titles.get(url) || "校本资料")}`, url });
+  });
+  if (!index.size) blocks.push({ tag: "p", text: "本次未附可核实的来源链接。" });
+  blocks.push({ tag: "p", text: "本报告仅供个人规划参考，不构成资格、录取或学位承诺。请以学校和学院当年正式通知为准。" });
+  return blocks;
+}
+
+export function buildFullAcademicReportMarkdown(input: ReportInput, sources: ReportSource[] = [], now = new Date()) {
+  const blocks = buildStructuredReport(input, sources, now);
+  // Neutralize dangerous raw HTML tags and unsafe markdown URI schemes while keeping verified URLs and normal prose clean.
+  const safeMd = (s: string) => s
+    .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/\]\(\s*(?:javascript|data|vbscript):[^)]*\)/gi, "](about:blank)");
+  const lines: string[] = [];
+  for (const b of blocks) {
+    if (b.tag === "h1") lines.push(`# ${safeMd(b.text)}`, "");
+    else if (b.tag === "h2") lines.push("", `## ${safeMd(b.text)}`, "");
+    else if (b.tag === "li") lines.push(b.url ? `- ${safeMd(b.text)}：${b.url}` : `- ${safeMd(b.text)}`);
+    else lines.push(safeMd(b.text));
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
+export function buildFullAcademicReportPrintHtml(input: ReportInput, sources: ReportSource[] = [], now = new Date()) {
+  const blocks = buildStructuredReport(input, sources, now);
+  const body = blocks.map(b => {
+    if (b.tag === "li") {
+      const urlText = b.url ? " " + escapeHtml(b.url) : "";
+      return `<p>- ${escapeHtml(b.text)}${urlText}</p>`;
+    }
+    return `<${b.tag}>${escapeHtml(b.text)}</${b.tag}>`;
+  }).join("");
+  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>东吴学途 · 个人学业规划报告</title>' +
+    '<style>@page{margin:20mm}body{margin:auto;max-width:46em;background:#fffdf7;color:#233d37;font:16px/1.7 serif}' +
+    'h1,h2{break-after:avoid;border-bottom:1px solid #aac6be}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:.45em 0}' +
+    'b{float:right;color:#a64634;border:2px solid;padding:4px;letter-spacing:.15em}@media print{body{background:white}}</style>' +
+    '<body><b>东吴学途</b>' + body + '</body></html>';
 }

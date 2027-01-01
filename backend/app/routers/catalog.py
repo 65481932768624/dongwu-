@@ -124,7 +124,14 @@ def whitelist(data: Data):
 
 @router.get("/policies", response_model=PoliciesBundle)
 def policies(data: Data):
-    return data.policies
+    # Keep the original twelve metadata keys stable for clients enumerating tabs.
+    metadata = data.policies.metadata.copy()
+    extra = data.policies.extended_metadata.copy()
+    for key in ("transfer_minor_honors", "academic_rules_and_portals", "certs_and_academic_integrity",
+                "baoyan_rules_and_campus_support"):
+        if key in metadata:
+            extra[key] = metadata.pop(key)
+    return data.policies.model_copy(update={"metadata": metadata, "extended_metadata": extra})
 
 
 @router.get("/graduate-programs", response_model=GraduateProgramsResponse)

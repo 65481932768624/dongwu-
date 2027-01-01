@@ -443,10 +443,15 @@ export interface PoliciesBundle {
   study_abroad: Record<string, unknown>;
   scholarships_note: string;
   graduate_programs: Omit<GraduateProgramsResponse, "total" | "colleges">;
+  transfer_minor_honors?: Record<string, unknown>;
+  academic_rules_and_portals?: Record<string, unknown>;
+  certs_and_academic_integrity?: Record<string, unknown>;
+  baoyan_rules_and_campus_support?: Record<string, unknown>;
+  extended_metadata?: Partial<Record<PolicyBundleKey, Provenance>>;
   metadata: Partial<Record<PolicyBundleKey, Provenance>>;
 }
 
-export type PolicyBundleKey = "military_service" | "policy_decoders" | "financial_aid" | "campus_calendar" | "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules";
+export type PolicyBundleKey = "military_service" | "policy_decoders" | "financial_aid" | "campus_calendar" | "advancement" | "scholarships" | "entrepreneurship" | "all_advancement" | "party_youth_league" | "study_abroad" | "curriculum_credit_rules" | "transfer_minor_honors" | "academic_rules_and_portals" | "certs_and_academic_integrity" | "baoyan_rules_and_campus_support";
 export type PolicyTab = Exclude<PolicyBundleKey, "advancement"> | "postgrad_recommendation" | "exams" | "student_work_and_volunteer_strategy"
   | "domestic_kaoyan" | "public_exams" | "xuandiao" | "grassroots" | "opc_startup" | "graduate_programs";
 

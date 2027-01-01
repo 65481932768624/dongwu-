@@ -115,18 +115,31 @@ export function safeStudentText(value: string, majorNames?: ReadonlySet<string>,
   if (isStandaloneStudentName(value, majorNames) && !advisorAliases?.has(value.trim()) && !(advisorAliases && advisorTerms.has(value.trim()))) return "[已脱敏姓名]";
   const normalized = value.normalize("NFKC");
   const withoutContacts = normalized
+    .replace(/(?<!\d)\d{17}[\dxX](?!\d)/g, "[已脱敏证件号]")
     .replace(
       /[A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}(?![A-Za-z0-9-])/g,
       "[已脱敏邮箱]"
     )
     .replace(/(学号(?:是|为)?\s*[:=]?\s*)[A-Za-z]{0,4}[0-9](?:[ \t\-‐‑–]*[0-9]){7,11}(?![ \t\-‐‑–]*[0-9])/g, "$1[已脱敏学号]");
-  const cleaned = redactPhone(withoutContacts)
-    .replace(/(?<![A-Za-z0-9-])\d{4}(?:([-\s])\d{2,4}(?:\1\d{2,4}){1,3}|[-\s]\d{4,8})(?![A-Za-z0-9-])/g, (candidate) => {
+  const landlineRe = /(?<![A-Za-z0-9-])0512-(?:65880000|65880110|65880902|67165400|65880249|69395877|65886120)(?![A-Za-z0-9-])/g;
+  const inLandline = (spans: Array<[number, number]>, start: number, end: number) =>
+    spans.some(([s, e]) => s <= start && end <= e);
+  const phoneCleaned = redactPhone(withoutContacts);
+  const sepSpans: Array<[number, number]> = Array.from(phoneCleaned.matchAll(landlineRe), (m) => [m.index ?? 0, (m.index ?? 0) + m[0].length]);
+  const sepCleaned = phoneCleaned.replace(
+    /(?<![A-Za-z0-9-])\d{4}(?:([-\s])\d{2,4}(?:\1\d{2,4}){1,3}|[-\s]\d{4,8})(?![A-Za-z0-9-])/g,
+    (candidate, _sep, offset: number) => {
+      if (inLandline(sepSpans, offset, offset + candidate.length)) return candidate;
       const digits = candidate.replace(/\D/g, "").length;
       return /^\d{4}-\d{2}-\d{2}$|^\d{4}[-\s](?:19|20)\d{2}$/.test(candidate) || digits < 8 || digits > 12
         ? candidate : "[已脱敏学号]";
-    })
-    .replace(/(?<![A-Za-z0-9])[0-9]{8,12}(?![A-Za-z0-9])/g, "[已脱敏学号]")
+    }
+  );
+  const idSpans: Array<[number, number]> = Array.from(sepCleaned.matchAll(landlineRe), (m) => [m.index ?? 0, (m.index ?? 0) + m[0].length]);
+  const cleaned = sepCleaned
+    .replace(/(?<![A-Za-z0-9])[0-9]{8,12}(?![A-Za-z0-9])/g, (candidate, offset: number) =>
+      inLandline(idSpans, offset, offset + candidate.length) ? candidate : "[已脱敏学号]"
+    )
     .replace(
       /((?<!培养)联系人\s*[:=]?\s*|(?:联系|本人|学生|同学)(?:\s*[:=]\s*|[ \t]+)|(?:^|(?<=[,，。;；\r\n]))[ \t]*本人(?=[\u3400-\u9fff]{2,4}(?![\u3400-\u9fff])))[\u3400-\u9fff]{2,4}/g,
       "$1[已脱敏姓名]"

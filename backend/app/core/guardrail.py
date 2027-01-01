@@ -61,6 +61,9 @@ SEPARATED_STUDENT_ID = re.compile(
     r"(?<![A-Za-z0-9-])\d{4}(?:(?P<separator>[-\s])\d{2,4}(?:(?P=separator)\d{2,4}){1,3}|[-\s]\d{4,8})(?![A-Za-z0-9-])"
 )
 DATE_OR_YEAR_RANGE = re.compile(r"\d{4}-\d{2}-\d{2}|\d{4}[-\s](?:19|20)\d{2}")
+OFFICIAL_SUDA_LANDLINE = re.compile(
+    r"(?<![A-Za-z0-9-])0512-(?:65880000|65880110|65880902|67165400|65880249|69395877|65886120)(?![A-Za-z0-9-])"
+)
 GENERIC_CLASSMATE = r"各位|所有|全体|本科|大[一二三四]|新生|本校|在校|参军|迷茫|优秀|困难|退役|转专业"
 GENERIC_CLASSMATE_SUFFIX = re.compile(rf"(?:{GENERIC_CLASSMATE})$")
 # The surname pattern can start inside a longer academic qualifier.
@@ -184,6 +187,8 @@ class Guardrail:
         filtered = normalized
         student_ids = emails = names = 0
         if free_text:
+            filtered, student_ids = re.subn(r"(?<!\d)\d{17}[\dxX](?!\d)", "[已脱敏证件号]", filtered)
+        if free_text:
             label = filtered.strip().strip("「」『』“”\\\"'").strip()
             if (STANDALONE_NAME.fullmatch(label) and label not in ACADEMIC_LABELS
                     and label not in advisor_aliases and not (advisor_aliases and label in ADVISOR_TERMS)
@@ -193,11 +198,19 @@ class Guardrail:
                 names += 1
         filtered, emails = EMAIL.subn(EMAIL_REDACTION, filtered)
         if free_text:
-            filtered, student_ids = LABELED_STUDENT_ID.subn(r"\g<1>" + STUDENT_ID_REDACTION, filtered)
+            filtered, labeled_ids = LABELED_STUDENT_ID.subn(r"\g<1>" + STUDENT_ID_REDACTION, filtered)
+            student_ids += labeled_ids
         filtered, phones = PHONE.subn(PHONE_REDACTION, filtered)
         if free_text:
+            landline_spans = [m.span() for m in OFFICIAL_SUDA_LANDLINE.finditer(filtered)]
+
+            def in_landline(start: int, end: int) -> bool:
+                return any(s <= start and end <= e for s, e in landline_spans)
+
             def redact_separated_id(match):
                 nonlocal student_ids
+                if in_landline(match.start(), match.end()):
+                    return match[0]
                 candidate = match[0]
                 if DATE_OR_YEAR_RANGE.fullmatch(candidate) or not 8 <= sum(c.isdecimal() for c in candidate) <= 12:
                     return candidate
@@ -205,8 +218,16 @@ class Guardrail:
                 return STUDENT_ID_REDACTION
 
             filtered = SEPARATED_STUDENT_ID.sub(redact_separated_id, filtered)
-            filtered, unlabeled_ids = STUDENT_ID.subn(STUDENT_ID_REDACTION, filtered)
-            student_ids += unlabeled_ids
+            landline_spans = [m.span() for m in OFFICIAL_SUDA_LANDLINE.finditer(filtered)]
+
+            def redact_unlabeled_id(match):
+                nonlocal student_ids
+                if in_landline(match.start(), match.end()):
+                    return match[0]
+                student_ids += 1
+                return STUDENT_ID_REDACTION
+
+            filtered = STUDENT_ID.sub(redact_unlabeled_id, filtered)
             filtered, labeled_names = NAME.subn(r"\g<1>" + NAME_REDACTION, filtered)
             names += labeled_names
 

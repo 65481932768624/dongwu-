@@ -22,6 +22,18 @@ _TASK = _object({
     "day_hint": _TEXT, "deliverable": _TEXT, "evidence_id": _TEXT,
 }, ("title", "category", "minutes", "deliverable"))
 
+_RATING = {"type": "integer", "minimum": 1, "maximum": 5}
+_QUESTION = _object({
+    "id": _TEXT, "question": _TEXT, "multi_select": {"type": "boolean"},
+    "options": {**_TEXTS, "minItems": 2, "maxItems": 6},
+}, ("id", "question", "multi_select", "options"))
+_CRITERION = _object({"key": _TEXT, "label": _TEXT, "weight": _RATING}, ("key", "label", "weight"))
+_OPTION = _object({
+    "name": _TEXT, "tagline": _TEXT, "fit_for": _TEXT,
+    "scores": {"type": "object", "additionalProperties": _RATING},
+    "pros": _TEXTS, "cons": _TEXTS, "risks": _TEXTS, "evidence_ids": _TEXTS,
+}, ("name", "tagline", "fit_for", "scores", "pros", "cons", "risks", "evidence_ids"))
+
 V22_OPENAI_TOOLS = [
     _tool("search_suda_labs", "按方向或导师查苏大课题组。细分方向可附邻近检索词。", {
         **_SEARCH, "campus": {"type": "string", "enum": ["未来校区", "天赐庄校区", "独墅湖校区", "阳澄湖校区"]},
@@ -66,8 +78,18 @@ V22_OPENAI_TOOLS = [
         "focus_tracks": {"type": "array", "items": {"type": "string", "enum": ["postgrad", "scholarship", "transfer", "xuandiao"]}, "maxItems": 4},
         "advisor_notes": _TEXT, "priority_actions": _TEXTS, "revision_note": _TEXT,
     }, ("advisor_notes", "priority_actions")),
+    _tool("request_student_clarification", "关键条件缺失且猜测会影响规划时，提出可跳过的单选或多选问题。禁止索取隐私。", {
+        "title": _TEXT, "reason": _TEXT,
+        "questions": {"type": "array", "items": _QUESTION, "minItems": 1, "maxItems": 3},
+    }, ("title", "reason", "questions")),
+    _tool("build_decision_matrix", "比较多个方案，生成可调权重的决策矩阵草稿。只引用本轮证据，不估计录取概率。", {
+        "title": _TEXT, "decision_question": _TEXT,
+        "criteria": {"type": "array", "items": _CRITERION, "minItems": 2, "maxItems": 6},
+        "options": {"type": "array", "items": _OPTION, "minItems": 2, "maxItems": 4},
+        "recommendation_summary": _TEXT, "revision_note": _TEXT,
+    }, ("title", "decision_question", "criteria", "options", "recommendation_summary")),
 ]
 
 V22_TOOL_NAMES = tuple(tool["function"]["name"] for tool in V22_OPENAI_TOOLS)
 V22_READ_TOOLS = frozenset(V22_TOOL_NAMES[:5])
-V22_ARTIFACT_TOOLS = frozenset(V22_TOOL_NAMES[5:])
+V22_ARTIFACT_TOOLS = frozenset(V22_TOOL_NAMES[5:]) - {"request_student_clarification"}

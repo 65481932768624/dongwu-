@@ -433,7 +433,15 @@ export const loadAdvisorChunk = () =>
     "advisor.json",
     (s) => ({ advisor: s.advisor, intent_taxonomy: s.intent_taxonomy }),
     (value) => isCompleteAdvisorChunk(value),
-  );
+  ).then(chunk => {
+    // Pre-v24 cached advisor chunks used bundle names as nonexistent section anchors.
+    const bundles = new Set(["transfer_minor_honors", "academic_rules_and_portals",
+      "certs_and_academic_integrity", "baoyan_rules_and_campus_support"]);
+    if (!chunk.advisor.policies.some(p => bundles.has(p.policy_section_id ?? ""))) return chunk;
+    const policies = chunk.advisor.policies.map(p => bundles.has(p.policy_section_id ?? "")
+      ? { ...p, policy_section_id: "" } : p);
+    return { ...chunk, advisor: { ...chunk.advisor, policies } };
+  });
 export const loadDirectionsChunk = () =>
   loadChunk<DirectionsChunk>("directions", "directions.json", (s) => ({
     directions: s.directions,

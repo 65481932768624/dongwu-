@@ -206,7 +206,7 @@ export function evaluateGpaAndEligibility(
 
     tracks.push(trackResult(
       "postgrad", "普通推免保研诊断", met, unmet, unknown,
-      "推免名额与外语/重修门槛由各学院按当年细则执行，需结合正式通知核验。", edge,
+      "苏大教〔2025〕50号实行500分制，首修 GPA×100 占 400 分/80%，发展素质占 100 分/20%，严禁破格。评奖、推免和转专业看首修成绩，重修不替代首次修读成绩。普通本科生学位外语看公共外语课平均绩点 ≥ 2.3，四六级不是学位硬门槛。推免名额与外语要求以学院当年细则为准。", edge,
     ));
   }
 
@@ -243,7 +243,7 @@ export function evaluateGpaAndEligibility(
 
     tracks.push(trackResult(
       "scholarship", "国家奖学金与校奖资格", met, unmet, unknown,
-      "国家奖学金与国家励志奖学金同学年互斥不可兼得，具体评审口径以校学工部当年通知为准。", edge,
+      "评奖、推免和转专业看首修成绩，重修不替代首次修读成绩。普通本科生学位外语看公共外语课平均绩点 ≥ 2.3，四六级不是学位硬门槛。国家奖学金与国家励志奖学金同学年互斥不可兼得，具体评审口径以校学工部当年通知为准。", edge,
     ));
   }
 
@@ -269,7 +269,7 @@ export function evaluateGpaAndEligibility(
 
     tracks.push(trackResult(
       "transfer", "校内转专业快测", met, unmet, unknown,
-      "转专业考核方式、名额与是否需降级补修由转入学院当年方案确定。", edge,
+      "评奖、推免和转专业看首修成绩，重修不替代首次修读成绩。普通本科生学位外语看公共外语课平均绩点 ≥ 2.3，四六级不是学位硬门槛。转专业考核方式、名额与是否需降级补修由转入学院当年方案确定。", edge,
     ));
   }
 

@@ -1,8 +1,59 @@
 import { CheckCheck, ChevronDown, CircleAlert, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { V22_ARTIFACT_TOOLS, V22_READ_TOOLS, V22_TOOL_LABELS } from "@/lib/core/toolSchemas";
-import type { AgentToolStep, RedlineAudit, RedlineNotice } from "@/types/agentStream";
+import { academicSkill } from "@/lib/core/academicSkills";
+import type { AgentChatTurn, AgentToolStep, CriticReview, RedlineAudit, RedlineNotice } from "@/types/agentStream";
 
-export function ToolStepTimeline({ steps }: { steps: AgentToolStep[] }) {
+const roles = [
+  ["scout", "校本侦察员", "Scout"],
+  ["strategist", "学业参谋长", "Strategist"],
+  ["critic", "审校官", "Critic"],
+] as const;
+
+export function CriticReviewCard({ review }: { review: CriticReview }) {
+  const incomplete = review.status === "skipped" || review.notes.some(n => /语义复核未完成|复核超时/.test(n));
+  const passed = review.status === "passed" && review.deterministic_checks.length > 0 && !incomplete;
+  return <details className="aw-critic" data-passed={passed} open={!passed}>
+    <summary>
+      {passed ? <ShieldCheck size={16} /> : <ShieldAlert size={16} />}
+      <b>审校官复核</b>
+      <span>{incomplete ? "自动语义复核未完成" : passed ? "确定性硬校验已通过" : "审校提示 / 风险补漏"}</span>
+      <ChevronDown size={14} />
+    </summary>
+    {!!review.deterministic_checks.length && <p>已执行规则核验 · {review.deterministic_checks.join("、")}</p>}
+    {review.notes.map((note, i) => <p key={i}>{note}</p>)}
+    <small>复核用时 {Math.round(review.latency_ms)} ms</small>
+  </details>;
+}
+
+export function ToolStepTimeline({ turn, context, live }: {
+  turn: AgentChatTurn; context?: AgentChatTurn["context"]; live: boolean;
+}) {
+  const skill = academicSkill(context?.active_skill_id);
+  const handoffs = turn.handoffs ?? [];
+  const deep = context?.collaboration_mode === "deep_multi_agent" || handoffs.length > 0;
+  return <>
+    {skill && <div className="aw-skill-path"><b>{skill.command}</b>
+      {skill.tools.map(name => V22_TOOL_LABELS[name] ?? name).join(" → ")}</div>}
+    {deep && <ol className="aw-relay" aria-label="三角色协同接力">
+      {roles.map(([role, title, name]) => {
+        const event = handoffs.filter(h => h.role === role).at(-1);
+        const skipped = event?.state === "skipped" || (role === "critic" && turn.criticReview?.status === "skipped");
+        const finished = !skipped && (event?.state === "completed"
+          || (role === "strategist" && handoffs.some(h => h.role === "critic"))
+          || (role === "critic" && !!turn.criticReview));
+        const state = skipped ? "已跳过" : finished ? "已完成"
+          : event && live ? "进行中" : live ? "等待中" : event ? "已暂停" : "未执行";
+        return <li key={role} data-state={state} title={event?.summary}>
+          <small>{name} · {state}</small><b>{title}</b>
+        </li>;
+      })}
+    </ol>}
+    <ToolSteps steps={turn.steps} audited={!!turn.audit} waiting={!!turn.clarification} />
+    {turn.criticReview && <CriticReviewCard review={turn.criticReview} />}
+  </>;
+}
+
+function ToolSteps({ steps, audited, waiting }: { steps: AgentToolStep[]; audited: boolean; waiting: boolean }) {
   if (!steps.length) return null;
   const running = steps.find(s => s.status === "running");
   const errors = steps.filter(s => s.status === "error").length;
@@ -17,7 +68,7 @@ export function ToolStepTimeline({ steps }: { steps: AgentToolStep[] }) {
     { key: "intent", text: "意图编排", state: "done" },
     ...(hasRag ? [{ key: "rag", text: "校本 RAG 查证", state: running && V22_READ_TOOLS.has(running.tool_name) ? "active" : "done" }] : []),
     ...(hasArtifact ? [{ key: "art", text: "确定性画布交付", state: running && V22_ARTIFACT_TOOLS.has(running.tool_name) ? "active" : "done" }] : []),
-    { key: "audit", text: "红线审校", state: running ? "pending" : "done" },
+    ...(audited ? [{ key: "audit", text: "红线审校", state: "done" }] : []),
   ];
 
   return (
@@ -27,7 +78,7 @@ export function ToolStepTimeline({ steps }: { steps: AgentToolStep[] }) {
         <span className="aw-steps-title">
           {running
             ? `正在${label(running)}…`
-            : `${errors ? "已执行" : "工作流完成"} · ${steps.length} 步操作`}
+            : `${waiting ? "澄清条件" : errors || !audited ? "已执行" : "工作流完成"} · ${steps.length} 步操作`}
         </span>
         <span className="aw-stage-pills" aria-hidden="true">
           {stages.map(st => (

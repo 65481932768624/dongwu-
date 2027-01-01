@@ -13,7 +13,7 @@ import type {
 } from "@/types/agentStream";
 import { emptyArtifacts, isArtifact, artifactKinds } from "./artifactStore";
 import { goalLabels, grades, type Profile } from "./profileConstants";
-import { cleanAgentData } from "./redlineGuardrail";
+import { cleanAgentData, publicLabEmail } from "./redlineGuardrail";
 
 export const SESSIONS_STORAGE_KEY = "soopath-v23-sessions";
 const MAX_SESSIONS = 15;
@@ -161,6 +161,35 @@ export function deriveSessionTitle(turns: AgentChatTurn[], fallback = "新学业
   return compact.length > 22 ? compact.slice(0, 22) + "…" : compact;
 }
 
+function preserveCampusArtifact<T extends ArtifactHistory[keyof ArtifactHistory][number]>(item: T): T {
+  const cleaned = cleanAgentData(item);
+  if (item.kind !== "outreach_email") return cleaned;
+  const rawEmail = typeof item.data.recipient_email === "string" ? item.data.recipient_email : "";
+  const verifiedEmail = /^[\w+%.-]+@suda\.edu\.cn$/i.test(rawEmail) ? rawEmail : cleaned.data.recipient_email;
+  const advisor = typeof item.data.advisor_name === "string" && item.data.advisor_name.trim() && item.data.lab_id
+    ? item.data.advisor_name : cleaned.data.advisor_name;
+  const labName = typeof item.data.lab_name === "string" && item.data.lab_name.trim() && item.data.lab_id
+    ? item.data.lab_name : cleaned.data.lab_name;
+  return {
+    ...cleaned,
+    data: { ...cleaned.data, advisor_name: advisor, lab_name: labName, recipient_email: verifiedEmail },
+  };
+}
+
+function sanitizeEvidenceList(items: AgentChatTurn["evidence"]): AgentChatTurn["evidence"] {
+  return items.slice(0, 12).map(ev => {
+    const cleaned = cleanAgentData(ev);
+    const verifiedEmail = publicLabEmail(ev) || undefined;
+    const isVerifiedLab = ev.entity_type === "lab" && ev.confidence_status === "已核实";
+    return {
+      ...cleaned,
+      ...(isVerifiedLab && ev.advisor_name ? { advisor_name: ev.advisor_name } : {}),
+      ...(isVerifiedLab && ev.lab_name ? { lab_name: ev.lab_name } : {}),
+      ...(verifiedEmail ? { public_email: verifiedEmail } : {}),
+    };
+  });
+}
+
 function sanitizeArtifactsMap(raw: unknown): ArtifactHistory {
   const result = emptyArtifacts();
   if (!raw || typeof raw !== "object") return result;
@@ -168,7 +197,7 @@ function sanitizeArtifactsMap(raw: unknown): ArtifactHistory {
   for (const kind of artifactKinds) {
     const rows = record[kind];
     if (Array.isArray(rows)) {
-      result[kind] = rows.slice(-12).filter(isArtifact).map(item => cleanAgentData(item));
+      result[kind] = rows.slice(-12).filter(isArtifact).map(item => preserveCampusArtifact(item));
     }
   }
   return result;
@@ -204,13 +233,16 @@ export function saveSessionsToStorage(sessions: StoredAgentSession[]): boolean {
     const compact = sessions.slice(0, MAX_SESSIONS).map(s => ({
       ...s,
       title: cleanAgentData(s.title),
-      turns: s.turns.slice(-MAX_TURNS_PER_SESSION).map(t => cleanAgentData({
-        ...t,
-        // Keep essential fields while stripping oversized transient buffers.
-        steps: t.steps.slice(0, 12),
-        evidence: t.evidence.slice(0, 12),
-        sources: t.sources.slice(0, 12),
-      })),
+      turns: s.turns.slice(-MAX_TURNS_PER_SESSION).map(t => {
+        const cleaned = cleanAgentData({
+          ...t,
+          // Keep essential fields while stripping oversized transient buffers.
+          steps: t.steps.slice(0, 12),
+          evidence: [],
+          sources: t.sources.slice(0, 12),
+        });
+        return { ...cleaned, evidence: sanitizeEvidenceList(t.evidence ?? []) };
+      }),
       artifacts: sanitizeArtifactsMap(s.artifacts),
     }));
     window.localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(compact));

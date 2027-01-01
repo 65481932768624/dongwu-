@@ -29,11 +29,12 @@ import { explicitOffline, configSignal } from "./llmClient";
 import { sanitizeLabFilters } from "./privacy";
 import { getApiBase } from "./adapter/apiBase";
 import { streamAgentTurn } from "./adapter/agentStreamClient";
+import { BackendConnectionError, getBackendFallbackState, publicRead } from "./adapter/backendFallback";
+export { subscribeBackendFallback, retryBackendConnection, getBackendFallbackState } from "./adapter/backendFallback";
 export { getApiBase };
 
 const USE_STATIC = process.env.NEXT_PUBLIC_STATIC_DEMO === "1";
 const loadStaticDemo = () => import("./staticDemo").then((module) => module.staticDemoApi);
-const loadStaticAuth = () => import("./staticAuth").then((module) => module.staticAuth);
 const studentTokenKey = "soopath-student-session";
 
 function authHeaders(token = window.sessionStorage.getItem(studentTokenKey)): HeadersInit {
@@ -82,6 +83,9 @@ function errorDetail(body: unknown): string {
 }
 
 async function fetchApi(path: string, init?: RequestInit): Promise<Response> {
+  // Authentication and correction submission always require a real configured backend.
+  if (USE_STATIC && !process.env.NEXT_PUBLIC_API_BASE_URL && (path.startsWith("/auth/") || path === "/feedback/correction"))
+    throw new ApiError(503, "此操作需要在线服务。");
   const headers = new Headers(init?.headers);
   if (!(init?.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   const res = await fetch(`${getApiBase()}${path}`, {
@@ -89,6 +93,10 @@ async function fetchApi(path: string, init?: RequestInit): Promise<Response> {
     signal: init?.signal ?? AbortSignal.timeout(15000),
     headers,
     cache: "no-store",
+  }).catch((error: unknown) => {
+    if (init?.signal?.aborted) throw init.signal.reason;
+    if (error instanceof TypeError) throw new BackendConnectionError("暂时无法连接服务。");
+    throw error;
   });
   if (!res.ok) throw new ApiError(res.status, errorDetail(await res.json().catch(() => undefined)));
   return res;
@@ -101,8 +109,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const probeAgent = () => request<AgentStatus>("/advisor/agent-status");
 
+interface AcademicQuery {
+  major_id: string;
+  current_semester: number;
+  completed_course_ids: string[];
+  target_transfer_major_id?: string | null;
+}
+
 export const api = {
   agentStream: streamAgentTurn,
+  // Both dispatchers resolve policy_N by position in the published advisor index.
+  async listPolicyReferences() {
+    const { loadAdvisorChunk } = await import("./static/chunks");
+    const { advisor } = await loadAdvisorChunk();
+    return advisor.policies.map(({ title, summary }, i) => ({ entity_id: "policy_" + i, title, summary }));
+  },
   agentTurn: (payload: import("@/types/api").AgentTurnRequest, signal?: AbortSignal) =>
     agentClient(payload, USE_STATIC || explicitOffline() ? undefined :
       (clean, abort) => request<import("@/types/api").AgentTurnResponse>("/advisor/agent-turn", {
@@ -112,29 +133,31 @@ export const api = {
     if (USE_STATIC) return agentStatus();
     return probeServer ? serverStatus(probeAgent) : agentStatus(probeAgent);
   },
-  getMajorGuide: (majorId: string, grade = 1) =>
-    USE_STATIC
-      ? loadStaticDemo().then((d) => d.getMajorGuide(majorId, grade))
-      : request<MajorGuideResponse>(catalogQuery("/advisor/major-guide", { major_id: majorId, grade: String(grade) })),
+  getMajorGuide: (majorId: string, grade = 1) => publicRead("getMajorGuide",
+    () => request<MajorGuideResponse>(catalogQuery("/advisor/major-guide", { major_id: majorId, grade: String(grade) })),
+    () => loadStaticDemo().then(d => d.getMajorGuide(majorId, grade))),
   prefetchIdle: (majorId: string) => {
     if (USE_STATIC) void loadStaticDemo().then((d) => d.prefetchIdle(majorId));
   },
-  health: () => (USE_STATIC ? loadStaticDemo().then((d) => d.health()) : request<{ status: string; llm_mode: string; models: string[] }>("/health")),
-  listMajors: () => (USE_STATIC ? loadStaticDemo().then((d) => d.listMajors()) : request<MajorSummary[]>("/majors")),
-  getMajorsCatalog: (params: MajorCatalogFilters = {}) => {
-    if (USE_STATIC) return loadStaticDemo().then((d) => d.getMajorsCatalog(params));
+  health: () => publicRead("health",
+    () => request<{ status: string; llm_mode: string; models: string[] }>("/health"),
+    () => loadStaticDemo().then(d => d.health())),
+  listMajors: () => publicRead("listMajors", () => request<MajorSummary[]>("/majors"),
+    () => loadStaticDemo().then(d => d.listMajors())),
+  getMajorsCatalog: (params: MajorCatalogFilters = {}) => publicRead("getMajorsCatalog", () => {
     const qs = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== "") qs.set(key, String(value));
-    return request<AllMajorsCatalogResponse>(`/majors/catalog${qs.size ? `?${qs}` : ""}`);
+    return request<AllMajorsCatalogResponse>('/majors/catalog' + (qs.size ? '?' + qs : ''));
+  }, () => loadStaticDemo().then(d => d.getMajorsCatalog(params))),
+  getMajorPlan: (majorId: string) => publicRead("getMajorPlan",
+    () => request<MajorPlan>('/majors/' + encodeURIComponent(majorId) + '/plan'),
+    () => loadStaticDemo().then(d => d.getMajorPlan(majorId))),
+  // Local preview is a pure computation on the same public plan. Never retry a failed POST as a write.
+  previewAcademic(payload: AcademicQuery): Promise<AcademicEvaluateResponse> {
+    return publicRead("evaluateAcademic", () => api.evaluateAcademic(payload),
+      () => loadStaticDemo().then(d => d.evaluateAcademic(payload)));
   },
-  getMajorPlan: (majorId: string) =>
-    USE_STATIC ? loadStaticDemo().then((d) => d.getMajorPlan(majorId)) : request<MajorPlan>(`/majors/${majorId}/plan`),
-  evaluateAcademic: (payload: {
-    major_id: string;
-    current_semester: number;
-    completed_course_ids: string[];
-    target_transfer_major_id?: string | null;
-  }) =>
+  evaluateAcademic: (payload: AcademicQuery) =>
     USE_STATIC
       ? loadStaticDemo().then((d) => d.evaluateAcademic(payload))
       : request<AcademicEvaluateResponse>("/academic/evaluate", {
@@ -142,21 +165,22 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  getNluTaxonomy: () => USE_STATIC ? loadStaticDemo().then((d) => d.getNluTaxonomy()) : request<IntentTaxonomy>("/nlu/taxonomy"),
+  getNluTaxonomy: () => publicRead("getNluTaxonomy", () => request<IntentTaxonomy>("/nlu/taxonomy"),
+    () => loadStaticDemo().then(d => d.getNluTaxonomy())),
 
   listLabs: (params: LabFilters = {}) => {
     const clean = sanitizeLabFilters(params);
-    if (USE_STATIC) return loadStaticDemo().then((d) => d.listLabs(clean));
-    if ((clean.mode && clean.mode !== "all") || clean.known_skills?.length ||
-      clean.completed_skills?.length || clean.interests?.length || clean.q) {
-      return request<LabItem[]>("/labs/match", { method: "POST", body: JSON.stringify(clean) });
-    }
-    const qs = new URLSearchParams();
-    for (const [key, value] of Object.entries(clean)) {
-      if (value?.length) qs.set(key, Array.isArray(value) ? value.join(",") : value);
-    }
-    const suffix = qs.toString() ? `?${qs.toString()}` : "";
-    return request<LabItem[]>(`/labs${suffix}`);
+    return publicRead("listLabs", () => {
+      if ((clean.mode && clean.mode !== "all") || clean.known_skills?.length ||
+          clean.completed_skills?.length || clean.interests?.length || clean.q) {
+        return request<LabItem[]>("/labs/match", { method: "POST", body: JSON.stringify(clean) });
+      }
+      const qs = new URLSearchParams();
+      for (const [key, value] of Object.entries(clean)) {
+        if (value?.length) qs.set(key, Array.isArray(value) ? value.join(",") : value);
+      }
+      return request<LabItem[]>("/labs" + (qs.size ? "?" + qs : ""));
+    }, () => loadStaticDemo().then(d => d.listLabs(clean)));
   },
 
   draftLabEmail: (payload: {
@@ -174,49 +198,33 @@ export const api = {
           body: JSON.stringify(payload),
         }),
 
-  listOutlets: (params?: OutletFilters) => {
-    if (USE_STATIC) return loadStaticDemo().then((d) => d.listOutlets(params));
-    return request<OutletItem[]>(catalogQuery("/outlets", params));
-  },
-
-  listGraduatePrograms: (params?: GraduateProgramFilters) => USE_STATIC ? loadStaticDemo().then((d) => d.listGraduatePrograms(params))
-    : request<GraduateProgramsResponse>(catalogQuery("/graduate-programs", params)),
-
-  listCompanies: (params?: CompanyFilters) => USE_STATIC ? loadStaticDemo().then((d) => d.listCompanies(params))
-    : request<YrdCompanyItem[]>(catalogQuery("/companies", params)),
-
-  getCareerPlaybooks: (majorId?: string) => USE_STATIC ? loadStaticDemo().then((d) => d.getCareerPlaybooks(majorId))
-    : request<CareerPlaybooksResponse>(catalogQuery("/career-playbooks", { major_id: majorId })),
-
-  getOutletResources: (outletId: string) => USE_STATIC
-    ? loadStaticDemo().then((d) => d.getOutletResources(outletId))
-    : request<OutletResourcesResponse>(`/outlets/${encodeURIComponent(outletId)}/resources`),
-
-  listCompetitions: (params?: CompetitionFilters) => {
-    if (USE_STATIC) return loadStaticDemo().then((d) => d.listCompetitions(params));
-    const qs = new URLSearchParams();
-    if (params?.tier) qs.set("tier", params.tier);
-    if (params?.hard_tech_track) qs.set("hard_tech_track", params.hard_tech_track);
-    if (params?.major_id) qs.set("major_id", params.major_id);
-    if (params?.q) qs.set("q", params.q);
-    const suffix = qs.toString() ? `?${qs.toString()}` : "";
-    return request<CompetitionItem[]>(`/competitions${suffix}`);
-  },
-
-  getWhitelist84: () => (USE_STATIC ? loadStaticDemo().then((d) => d.getWhitelist84()) : request<WhitelistCatalogMeta>("/competitions/whitelist-84")),
-
-  getPolicies: () => (USE_STATIC ? loadStaticDemo().then((d) => d.getPolicies()) : request<PoliciesBundle>("/policies")),
-
-  listDirections: (params?: { domain_group?: string; q?: string }) => {
-    if (USE_STATIC) return loadStaticDemo().then((d) => d.listDirections(params));
-    const qs = new URLSearchParams();
-    if (params?.domain_group) qs.set("domain_group", params.domain_group);
-    if (params?.q) qs.set("q", params.q);
-    return request<DirectionsCatalogResponse>(`/directions${qs.size ? `?${qs}` : ""}`);
-  },
-
-  getDirectionDetail: (id: string) => USE_STATIC ? loadStaticDemo().then((d) => d.getDirectionDetail(id))
-    : request<DirectionDetailResponse>(`/directions/${encodeURIComponent(id)}`),
+  listOutlets: (params?: OutletFilters) => publicRead("listOutlets",
+    () => request<OutletItem[]>(catalogQuery("/outlets", params)), () => loadStaticDemo().then(d => d.listOutlets(params))),
+  listGraduatePrograms: (params?: GraduateProgramFilters) => publicRead("listGraduatePrograms",
+    () => request<GraduateProgramsResponse>(catalogQuery("/graduate-programs", params)),
+    () => loadStaticDemo().then(d => d.listGraduatePrograms(params))),
+  listCompanies: (params?: CompanyFilters) => publicRead("listCompanies",
+    () => request<YrdCompanyItem[]>(catalogQuery("/companies", params)), () => loadStaticDemo().then(d => d.listCompanies(params))),
+  getCareerPlaybooks: (majorId?: string) => publicRead("getCareerPlaybooks",
+    () => request<CareerPlaybooksResponse>(catalogQuery("/career-playbooks", { major_id: majorId })),
+    () => loadStaticDemo().then(d => d.getCareerPlaybooks(majorId))),
+  getOutletResources: (outletId: string) => publicRead("getOutletResources",
+    () => request<OutletResourcesResponse>("/outlets/" + encodeURIComponent(outletId) + "/resources"),
+    () => loadStaticDemo().then(d => d.getOutletResources(outletId))),
+  listCompetitions: (params?: CompetitionFilters) => publicRead("listCompetitions",
+    () => request<CompetitionItem[]>(catalogQuery("/competitions", {
+      tier: params?.tier, hard_tech_track: params?.hard_tech_track, major_id: params?.major_id, q: params?.q,
+    })), () => loadStaticDemo().then(d => d.listCompetitions(params))),
+  getWhitelist84: () => publicRead("getWhitelist84", () => request<WhitelistCatalogMeta>("/competitions/whitelist-84"),
+    () => loadStaticDemo().then(d => d.getWhitelist84())),
+  getPolicies: () => publicRead("getPolicies", () => request<PoliciesBundle>("/policies"),
+    () => loadStaticDemo().then(d => d.getPolicies())),
+  listDirections: (params?: { domain_group?: string; q?: string }) => publicRead("listDirections",
+    () => request<DirectionsCatalogResponse>(catalogQuery("/directions", params)),
+    () => loadStaticDemo().then(d => d.listDirections(params))),
+  getDirectionDetail: (id: string) => publicRead("getDirectionDetail",
+    () => request<DirectionDetailResponse>("/directions/" + encodeURIComponent(id)),
+    () => loadStaticDemo().then(d => d.getDirectionDetail(id))),
 
   recommendPathways: (payload: {
     major_id: string;
@@ -285,29 +293,27 @@ export const api = {
     issue_description: string;
     suggested_source_url?: string;
   }, inputPassed = true) => {
-    const result = USE_STATIC
-      ? await loadStaticDemo().then((d) => d.submitCorrection(payload))
-      : await request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
+    const result = await request<{ ticket_id: string; status: string; message: string; guardrail_passed: boolean }>("/feedback/correction", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
     return { ...result, guardrail_passed: inputPassed && result.guardrail_passed };
   },
 
   getExperiences: async (): Promise<V6Experiences> => {
     const [{ completeExperiences, experienceError }, data] = await Promise.all([
       import("./experienceValidation"),
-      USE_STATIC ? loadStaticDemo().then((d) => d.getExperiences()) : request<unknown>("/experiences"),
+      publicRead("getExperiences", () => request<unknown>("/experiences"), () => loadStaticDemo().then(d => d.getExperiences())),
     ]);
     if (!completeExperiences(data)) throw new Error(experienceError);
     return data;
   },
-  getCounselorOverview: (college = "") => USE_STATIC ? loadStaticDemo().then((d) => d.getCounselorOverview(college))
-    : request<CounselorOverviewResponse>(`/counselor/overview${college ? "?" + new URLSearchParams({ college }) : ""}`),
+  getCounselorOverview: (college = "") => publicRead("getCounselorOverview",
+    () => request<CounselorOverviewResponse>(catalogQuery("/counselor/overview", { college })),
+    () => loadStaticDemo().then(d => d.getCounselorOverview(college))),
 
   studentAuth: {
     async login(studentId: string, password: string): Promise<StudentAccount> {
-      if (USE_STATIC) return (await loadStaticAuth()).login(studentId, password);
       const { token, student } = await request<{ token: string; student: StudentAccount }>("/auth/login", {
         method: "POST", body: JSON.stringify({ student_id: studentId, password }),
       });
@@ -316,7 +322,6 @@ export const api = {
     },
 
     async me(): Promise<StudentAccount | null> {
-      if (USE_STATIC) return (await loadStaticAuth()).me();
       if (!window.sessionStorage.getItem(studentTokenKey)) return null;
       const { student } = await request<{ authenticated: boolean; student: StudentAccount | null }>("/auth/me", { headers: authHeaders() });
       if (!student) window.sessionStorage.removeItem(studentTokenKey);
@@ -324,14 +329,12 @@ export const api = {
     },
 
     async logout(): Promise<void> {
-      if (USE_STATIC) return (await loadStaticAuth()).logout();
       const headers = authHeaders();
       window.sessionStorage.removeItem(studentTokenKey);
       await request("/auth/logout", { method: "POST", headers });
     },
 
     async changePassword(current: string, next: string): Promise<StudentAccount> {
-      if (USE_STATIC) return (await loadStaticAuth()).changePassword(current, next);
       const { student } = await request<{ authenticated: boolean; student: StudentAccount }>("/auth/change-password", {
         method: "POST", headers: authHeaders(), body: JSON.stringify({ current_password: current, new_password: next }),
       });
@@ -339,7 +342,6 @@ export const api = {
     },
 
     async importRoster(file: File, adminToken = ""): Promise<StudentImportResult> {
-      if (USE_STATIC) return (await loadStaticAuth()).importRoster(file);
       const body = new FormData();
       body.set("file", file);
       return request<StudentImportResult>("/auth/import", {
@@ -348,12 +350,10 @@ export const api = {
     },
 
     async rosterSummary(): Promise<RosterSummaryResponse> {
-      if (USE_STATIC) return (await loadStaticAuth()).rosterSummary();
       return request<RosterSummaryResponse>("/auth/roster/summary");
     },
 
     async downloadTemplateCsv(): Promise<Blob> {
-      if (USE_STATIC) return (await loadStaticAuth()).downloadTemplateCsv();
       return (await fetchApi("/auth/template")).blob();
     },
   },
