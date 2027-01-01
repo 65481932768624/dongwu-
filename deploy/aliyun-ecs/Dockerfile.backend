@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ARG PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/
+ARG PIP_TRUSTED_HOST=mirrors.aliyun.com
+
+COPY deploy/aliyun-ecs/requirements.prod.txt /app/requirements.prod.txt
+RUN pip install --no-cache-dir -i "${PIP_INDEX_URL}" --trusted-host "${PIP_TRUSTED_HOST}" -r /app/requirements.prod.txt
+
+COPY backend/app /app/backend/app
+COPY data /app/data
+
+RUN mkdir -p /app/backend/runtime \
+    && touch /app/backend/corrections_log.jsonl \
+    && useradd --create-home --shell /usr/sbin/nologin appuser \
+    && chown -R appuser:appuser /app/backend/runtime /app/backend/corrections_log.jsonl
+
+USER appuser
+
+ENV DATA_DIR=/app/data \
+    RAG_INDEX_DIR=/app/data/rag \
+    STUDENT_DB_PATH=/app/backend/runtime/students.db \
+    PYTHONUNBUFFERED=1
+
+EXPOSE 8000
+
+CMD ["python", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]

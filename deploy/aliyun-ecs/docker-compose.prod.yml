@@ -1,0 +1,44 @@
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: deploy/aliyun-ecs/Dockerfile.backend
+    container_name: soopath-backend
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      - DATA_DIR=/app/data
+      - RAG_INDEX_DIR=/app/data/rag
+      - STUDENT_DB_PATH=/app/backend/runtime/students.db
+    volumes:
+      - backend_runtime:/app/backend/runtime
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/aliyun-ecs/Dockerfile.web
+    container_name: soopath-web
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  backend_runtime:
+  caddy_data:
+  caddy_config:
