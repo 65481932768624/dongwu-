@@ -1,3 +1,4 @@
+import type { NativeToolName } from "@/types/agentAudit";
 const text = { type: "string" };
 const texts = { type: "array", items: text };
 const integer = (maximum: number) => ({ type: "integer", minimum: 1, maximum });
@@ -6,7 +7,7 @@ const search = { query: text, top_k: integer(5) };
 const plan = { major_id: text, target_transfer_major_id: text, current_semester: integer(10) };
 const object = (properties: Record<string, unknown>, required: string[]) =>
   ({ type: "object", properties, required, additionalProperties: false });
-const tool = (name: string, description: string, fields: Record<string, unknown>, required: string[] = []) =>
+const tool = (name: NativeToolName, description: string, fields: Record<string, unknown>, required: string[] = []) =>
   ({ type: "function", function: { name, description, parameters: object(fields, required) } });
 const task = object({
   title: text, category: text, minutes: { type: "integer", minimum: 0 },
@@ -69,7 +70,7 @@ export const V22_OPENAI_TOOLS = [
     recommendation_summary: text, revision_note: text,
   }, ["title", "decision_question", "criteria", "options", "recommendation_summary"]),
 ];
-export const V22_TOOL_NAMES = V22_OPENAI_TOOLS.map(t => t.function.name);
+export const V22_TOOL_NAMES: string[] = V22_OPENAI_TOOLS.map(t => t.function.name);
 export const V22_READ_TOOLS = new Set(V22_TOOL_NAMES.slice(0, 5));
 export const V22_ARTIFACT_TOOLS = new Set(V22_TOOL_NAMES.slice(5).filter(n => n !== "request_student_clarification"));
 export const CLARIFICATION_SKIP_LABEL = "暂不提供 / 按常规估算";

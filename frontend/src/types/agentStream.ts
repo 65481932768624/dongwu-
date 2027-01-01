@@ -1,7 +1,29 @@
 import type { AgentBackendMode } from "./agent";
 export type { AgentBackendMode };
 
-export type AgentArtifactKind = "weekly_plan" | "outreach_email" | "academic_checklist" | "gpa_diagnostic" | "decision_matrix";
+import type { MemoryCandidate, MemoryFactInput } from "./agentMemory";
+import type { AgentPlanStepPayload, SemanticStatus } from "./agentPlan";
+import type { AgentArtifactKind } from "./agentAudit";
+export type * from "./agentMemory";
+export type * from "./agentPlan";
+export type * from "./agentAudit";
+
+export interface AgentTaskLaunch {
+  message: string;
+  active_skill_id: AcademicSkillId | null;
+  collaboration_mode: "fast" | "deep_multi_agent";
+  pinned_entities: PinnedEntityRef[];
+}
+export interface ArtifactVersionRef {
+  kind: AgentArtifactKind;
+  artifact_id: string;
+  version: number;
+}
+export type AcademicRevisionMode = "follow_profile" | "restored_snapshot";
+export type RestoreResult = { ok: true; version: number }
+  | { ok: false; reason: "busy" | "missing" | "stale" | "invalid" | "already_latest" };
+export interface StreamIdentity { sessionId: string; assistantTurnId: number; epoch: number }
+
 export interface AgentArtifact {
   artifact_id: string;
   kind: AgentArtifactKind;
@@ -13,6 +35,9 @@ export interface AgentArtifact {
   data: Record<string, unknown>;
   evidence_ids: string[];
   source_urls: string[];
+  // Local metadata. Never include in the request or model context.
+  citationSources?: AgentCitedSource[];
+  academicRevisionMode?: AcademicRevisionMode;
 }
 export type ArtifactHistory = Record<AgentArtifactKind, AgentArtifact[]>;
 export interface WeeklyTask {
@@ -127,13 +152,25 @@ export interface AgentHandoff {
   summary: string;
 }
 export interface CriticReview {
+  semantic_status?: SemanticStatus;
   status: "passed" | "caution" | "revised" | "skipped";
   deterministic_checks: string[];
   notes: string[];
   latency_ms: number;
 }
 export interface AgentStreamDone {
-  waiting_for_input?: boolean;
+  reply: string;
+  backend_mode: AgentBackendMode;
+  model_used: string;
+  tool_steps: AgentToolStep[];
+  cited_sources: AgentCitedSource[];
+  evidence: AgentEvidenceItem[];
+  artifacts: AgentArtifact[];
+  waiting_for_input: boolean;
+  status?: "waiting_for_input";
+  redline_audit?: RedlineAudit;
+  crisis_level?: "L1" | "L2" | "L3";
+  partial?: boolean;
   suggested_followups: string[];
 }
 export interface DecisionCriterion { key: string; label: string; weight: number }
@@ -142,6 +179,8 @@ export interface DecisionOption {
   pros: string[]; cons: string[]; risks: string[]; evidence_ids: string[];
 }
 export interface AgentStreamRequest {
+  stream_protocol?: "v24" | "v25";
+  long_term_memory?: MemoryFactInput[];
   pinned_entities?: PinnedEntityRef[];
   active_skill_id?: AcademicSkillId | null;
   collaboration_mode?: "fast" | "deep_multi_agent";
@@ -159,12 +198,20 @@ export interface AgentStreamRequest {
   model_name?: string | null;
 }
 export interface AgentStreamEvent {
-  type: "status" | "tool_call" | "tool_result" | "artifact_upsert" | "text_delta" | "guardrail_notice" | "clarification_request" | "agent_handoff" | "critic_review" | "done" | "error";
-  payload: Record<string, unknown> & Partial<AgentStreamDone>;
+  seq?: number;
+  type: "status" | "plan_step" | "tool_call" | "tool_result" | "artifact_upsert" | "text_delta" | "guardrail_notice" | "clarification_request" | "agent_handoff" | "critic_review" | "done" | "error";
+  payload: Record<string, unknown> & Partial<Omit<AgentStreamDone, "status">>;
 }
 export interface AgentChatTurn extends AgentHistoryMessage {
   id: number;
   steps: AgentToolStep[];
+  planSteps?: AgentPlanStepPayload[];
+  memoryCandidates?: MemoryCandidate[];
+  artifactRefs?: ArtifactVersionRef[];
+  artifactEvidenceIds?: string[];
+  unarchivedEvidenceIds?: string[];
+  partial?: boolean;
+  failed?: boolean;
   sources: AgentCitedSource[];
   evidence: AgentEvidenceItem[];
   notices: RedlineNotice[];

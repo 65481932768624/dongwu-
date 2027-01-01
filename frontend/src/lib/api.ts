@@ -116,7 +116,14 @@ interface AcademicQuery {
   target_transfer_major_id?: string | null;
 }
 
+export async function getRagMeta() {
+  const { loadRagChunks } = await import("./static/ragChunks");
+  const { docs, vector_mode } = await loadRagChunks();
+  return Object.freeze({ document_count: docs.length, vector_mode });
+}
+
 export const api = {
+  getRagMeta,
   agentStream: streamAgentTurn,
   // Both dispatchers resolve policy_N by position in the published advisor index.
   async listPolicyReferences() {
@@ -318,19 +325,24 @@ export const api = {
         method: "POST", body: JSON.stringify({ student_id: studentId, password }),
       });
       window.sessionStorage.setItem(studentTokenKey, token);
+      window.dispatchEvent(new Event("soopath-account-change"));
       return student;
     },
 
     async me(): Promise<StudentAccount | null> {
       if (!window.sessionStorage.getItem(studentTokenKey)) return null;
       const { student } = await request<{ authenticated: boolean; student: StudentAccount | null }>("/auth/me", { headers: authHeaders() });
-      if (!student) window.sessionStorage.removeItem(studentTokenKey);
+      if (!student) {
+        window.sessionStorage.removeItem(studentTokenKey);
+        window.dispatchEvent(new Event("soopath-account-change"));
+      }
       return student;
     },
 
     async logout(): Promise<void> {
       const headers = authHeaders();
       window.sessionStorage.removeItem(studentTokenKey);
+      window.dispatchEvent(new Event("soopath-account-change"));
       await request("/auth/logout", { method: "POST", headers });
     },
 

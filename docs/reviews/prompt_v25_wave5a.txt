@@ -1,0 +1,67 @@
+You are the Principal Staff Backend & Protocol Engineer implementing **Wave 5A** of SooPath Advisor v25.0 (`E:\dongwu_xuetu`), strictly following:
+- `docs/21-v25-sota-agent-and-competition-blueprint.md` (especially Section 6 ADR-01..ADR-08)
+- `docs/reviews/review_v25_blueprint_codex.md` (ADR-01, ADR-02, ADR-03, ADR-07, ADR-08 §8.9)
+
+### HARD CONSTRAINTS (MUST NEVER VIOLATE)
+1. **NEVER modify protected baselines**: `backend/app/llm/provider.py` and `frontend/public/data-chunks/bootstrap.json`.
+2. **Preserve 100% of existing 320 tests** — do NOT weaken/delete existing assertions. Legacy v24 requests (without `stream_protocol="v25"`) MUST preserve exact v24 event sequences and behavior.
+3. **Strict 6-layer backend DAG (`scripts/check_architecture.py`)**: 0 cycles, 0 layer violations. `L0_CORE` must NEVER import `L2_ENGINES`!
+4. **Zero leaked raw `reasoning_content`** in public SSE streams, proxy responses, logs, or persisted history (`ProxyTests::test_native_chat` must pass!).
+
+### WAVE 5A EXACT SCOPE (Implement A1–A7 + L3 `react_helpers.py` cleanly upfront!)
+1. **A1 — L0 Schemas (`backend/app/core/agent_schemas.py`)**:
+   - Add `MemoryCategory = Literal["academic", "goal", "preference", "experience"]` and strict `MemoryFactInput` (`ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)`, `id` pattern `^m_[a-z0-9_-]{1,38}$`, `category`, `text` 1..120).
+   - Add optional incremental fields to `AgentStreamRequest`: `stream_protocol: Literal["v24", "v25"] = "v24"`, `long_term_memory: list[MemoryFactInput] = Field(default_factory=list, max_length=12)`. Keep existing request compatibility (do NOT set global `extra="forbid"` on `AgentStreamRequest`).
+   - Add `AgentPlanStepId`, `AgentPlanState` (`pending | running | completed | skipped | failed`), and allow `AgentStreamEvent.seq: Optional[int] = None` (omitted / `exclude_none` on v24 so v24 wire output stays unchanged!).
+   - Add optional `semantic_status: Literal["not_required", "completed", "timeout", "unavailable", "failed"] | None = None` to `CriticReview` (or critic payload dict) for structured UI detection (ADR-07 §7.1).
+
+2. **A2 — L2 Memory Fact Guardrail (`backend/app/engines/agent_tools/memory_guardrail.py`, NEW L2 module)**:
+   - Implement `validate_memory_facts(facts, guardrail) -> list[dict]` enforcing ADR-01 §1.4 & ADR-04 §4.3:
+     - Unique IDs, max 12, NFKC normalization, reject control/invisible chars, reject ANY fact containing PII (phone, student ID, ID card, personal email, real name) or commercial salary terms — **reject entire offending fact** (never keep redacted stub!).
+     - Enforce closed canonical fact grammar check (numeric GPA/credits/weekly hours, known campus, known goal, skill/experience terms; reject prompt-injection/instructional text).
+     - Return clean minimal projections `[{"id", "category", "text"}]`.
+
+3. **A3 — L3 DeepSeek / OpenAI SSE Decoder Hardening (`backend/app/llm/deepseek_stream_client.py`)**:
+   - Fix all 3 verified decoder bugs from ADR-02 §2.3:
+     1. Fragmented `tool_calls[i].id` concatenation (avoid overwriting prefix when fragmented; avoid duplicating if full ID is resent identically).
+     2. Enforce valid stream termination: EOF with neither `finish_reason` nor `[DONE]` raises `StreamProtocolError` (never execute truncated tool calls!); handle `finish_reason` values (`stop`, `tool_calls`, `length` -> raise/flag truncation without executing unconfirmed tool calls, `content_filter`, `insufficient_system_resource`, `aborted`).
+     3. Collect `delta.get("reasoning_content")` in-memory per turn and attach to `message_done` ONLY for internal same-turn assistant tool-call roundtrip preservation when upstream returns it (NEVER emit raw `reasoning_content` over public Agent SSE!). If only reasoning arrived with no content/tool_calls, treat as non-success (`StreamProtocolError`).
+   - Support multi-line `data:` and SSE comment heartbeats cleanly.
+
+4. **A4 & A5 — Three-Phase Parallel Scout (`backend/app/engines/agent_tools/v22_tool_dispatcher.py`, `backend/app/engines/rag/hybrid_index.py`, `backend/app/llm/multi_agent_orchestrator.py`)**:
+   - In `hybrid_index.py`: ensure `rows.get(kind, ())` is used on read paths (never trigger `defaultdict` mutation during concurrent reads), and serialize local encoder calls with a module lock if encoder is invoked concurrently.
+   - In `v22_tool_dispatcher.py`: split `_search()` into pure read-only `lookup_bundle(name, args, *, exact_id=None)` (NO mutation of `self.evidence`, `self._by_entity`, `self.artifacts`, or global E numbers) + single-writer `commit_bundle(bundle, args)`, and keep `_search()` as a thin serial wrapper calling both.
+   - In `multi_agent_orchestrator.py`:
+     - Add `build_scout_jobs(dispatcher, deep)` preserving exact ADR-03 §3.3 query order.
+     - Keep synchronous `scout(dispatcher, deep)` delegating to `build_scout_jobs` + serial `lookup_bundle` + `commit_bundle` (NO `asyncio.run()`!).
+     - Add `async_scout(dispatcher, deep, *, deadline=None)` using a shared bounded module-level `ThreadPoolExecutor(max_workers=8)`, per-turn semaphore (max 4 concurrent), soft 3.0s budget bounded by `deadline`, cancelling cleanly (`CancelledError` propagates, late background completions NEVER mutate dispatcher state), and merging results sequentially in exact `job.index` order via `commit_bundle`!
+     - Add `semantic_status` field (`not_required | completed | timeout | unavailable | failed`) to `critic_review()` result dict while keeping existing `status`/`notes` compatible.
+
+5. **A6 — L3 `react_helpers.py` Extraction + `react_runtime.py` v25 `plan_step` & Monotonic `seq` (`backend/app/llm/react_helpers.py`, `backend/app/llm/react_runtime.py`, `backend/app/llm/agent_prompts_v22.py`)**:
+   - Extract pure helper functions/classes (`make_event`, `encode_tool_result`, `should_refuse`, `parse_native_call`, `normalize_call_id`, `safe_text_delta`, `build_assistant_exchange`, `SentenceBuffer`) into `backend/app/llm/react_helpers.py` (NO reverse import of `react_runtime.py`), bringing `react_runtime.py` fan-out ≤ 9 and ≤ 260 lines (ADR-08 §8.9)!
+   - Preserve ALL patched hooks/methods on `ReactAgentRuntime` (`_registry`, `_execute`, `_offline`, `client`, `aclose`, `stream_turn`).
+   - Update `agent_prompts_v22.py`: inject validated `long_term_memory` as untrusted background data with explicit anti-injection boundary rule (ADR-01 §1.5), never inject `long_term_memory` when `review_only=True`.
+   - In `react_runtime.py`:
+     - When `request.stream_protocol == "v24"` (default): emit exact v24 event contract (NO `plan_step`, NO `seq` breaking old tests).
+     - When `request.stream_protocol == "v25"`: attach strictly monotonic `seq` (1, 2, 3...) to every emitted event and emit deterministic `plan_step` lifecycle transitions (`plan_context`, `scout_retrieve`, `strategist_reason`, `deliver_canvas`, `critic_audit`) respecting ADR-02 §2.5 (L3 crisis stays exact 3 events without plan/scout/memory; `clarification_request` remains immediately adjacent to `done(waiting_for_input=True)`; terminal states never regress to `running`).
+     - In `stream_turn`: use `await async_scout(...)` so Deep mode runs truly concurrent read-only lookups!
+     - Keep `done` payload enriched and backward-compatible.
+
+6. **A7 — Cloud Proxy Sync (`deploy/llm-proxy/agent_proxy_core.mjs`)**:
+   - Update `prepareChat()`, `chatMessage()`, `cleanCalls()`, `chatTransform()` per ADR-02 §2.4:
+     - Validate & project `student_context.long_term_memory` (max 12 items, strict `id`/`category`/`text`, reject PII/salary/invalid facts, never leak `hidden` or raw `reasoning_content`!).
+     - Fix fragmented `tool_calls` ID accumulation and buffer/validate tool call arguments before forwarding (never forward raw uncleaned tool call arguments!).
+     - Run `node deploy/llm-proxy/build.mjs` so `cloudflare-worker.js` and `.bundle/` stay 100% synced!
+
+7. **Comprehensive Wave 5A Tests (`tests/test_v25_backend_and_proxy.py`, NEW)**:
+   - Cover ADR-01 (schema validation, strict `MemoryFactInput`, PII/salary/injection rejection, v24 backward compatibility), ADR-02 (fragmented tool IDs, truncated EOF refusing tool exec, `finish_reason="length"`, reasoning isolation & no leak in proxy, v25 `plan_step` + monotonic `seq`, L3 crisis & clarification adjacency), ADR-03 (100-iteration randomized reverse-delay parallel `async_scout` producing byte-identical `evidence` to sync `scout`, deduplication, cancellation isolation, partial failure preservation), and proxy contract tests!
+
+### VERIFICATION BEFORE FINISHING
+Run and ensure ALL pass with 0 errors:
+1. `.\.venv\Scripts\python.exe -m unittest tests.test_v25_backend_and_proxy tests.test_v24_nextgen_agent tests.test_v23_gpa_and_memory tests.test_v22_true_agent tests.test_v20_agent_runtime tests.test_v20_phase4_proxy tests.test_architecture_boundaries -v`
+2. `.\.venv\Scripts\python.exe scripts/check_architecture.py`
+3. `.\.venv\Scripts\python.exe scripts/security_scan.py`
+4. `node deploy/llm-proxy/build.mjs`
+5. Confirm `git diff -- backend/app/llm/provider.py frontend/public/data-chunks/bootstrap.json` is empty.
+
+Write a brief final summary of all changes and test results to `docs/reviews/coder_v25_wave5a.md`.

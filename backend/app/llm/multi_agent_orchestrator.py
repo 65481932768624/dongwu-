@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import aclosing
+from dataclasses import dataclass
 import json
 import re
 from time import perf_counter
 
+from ..core.agent_schemas import SemanticStatus
 from ..engines.agent_tools.redline_guardrail import audit_redlines
 
 CRITIC_TIMEOUT = 6.0
@@ -22,29 +25,28 @@ _PIN = {"lab": "search_labs_hybrid", "policy": "lookup_policy_clauses",
 _RISK = re.compile(r"保研|推免|转专业|退学|学业警示|选调|资格|决策|权衡|录取|奖学金|毕业|学位|挂科|考研|留学|对比|比较|GPA", re.I)
 
 
-def scout(dispatcher, deep):
-    """Ordered lookups keep E numbers deterministic. A pin title is never evidence."""
+_SCOUT_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="scout")
+_SCOUT_ERRORS = (KeyError, ValueError, OSError)
+
+
+@dataclass(frozen=True)
+class ScoutJob:
+    index: int
+    name: str
+    args: dict
+    exact_id: str | None = None
+    pin: tuple[str, str] | None = None
+
+
+def build_scout_jobs(dispatcher, deep) -> tuple[ScoutJob, ...]:
     req = dispatcher.request
-    pins = []
+    jobs = []
     for ref in req.pinned_entities:
         kind, key = ref.entity_type, ref.entity_id
-        if kind == "artifact":
-            item = next((a for a in dispatcher.artifacts.values() if a.artifact_id == key), None)
-            if item:
-                pins.append(dict(entity_type=kind, entity_id=key, title=item.title))
-            continue
-        try:
-            if kind == "major":
-                if key not in dispatcher.data.majors:
-                    continue
-                dispatcher._search([("query_major_plan", {"major_id": key})])
-            else:
-                dispatcher._search([(_PIN[kind], {"query": key})], exact_id=key)
-        except (KeyError, ValueError, OSError):
-            continue
-        match = next((e for e in dispatcher.evidence if e["entity_type"] == kind and e["entity_id"] == key), None)
-        if match:
-            pins.append(dict(entity_type=kind, entity_id=key, title=match["title"]))
+        if kind == "major" and key in dispatcher.data.majors:
+            jobs.append(ScoutJob(len(jobs), "query_major_plan", {"major_id": key}, pin=(kind, key)))
+        elif kind in _PIN:
+            jobs.append(ScoutJob(len(jobs), _PIN[kind], {"query": key}, key, (kind, key)))
     if deep:
         query = (_SKILL_QUERY.get(req.active_skill_id, "") + " " + req.message).strip()[:300]
         calls = [("lookup_policy_clauses", {"query": query, "top_k": 2})]
@@ -56,14 +58,73 @@ def scout(dispatcher, deep):
                               ("实习|就业|岗位", "search_outlets_hybrid")):
             if re.search(pattern, query):
                 calls.append((tool, {"query": query, "top_k": 2}))
-        for call in calls:
-            try:
-                dispatcher._search([call])
-            except (KeyError, ValueError, OSError):
-                continue
+        for name, args in calls:
+            jobs.append(ScoutJob(len(jobs), name, args))
+    return tuple(jobs)
+
+
+def _lookup(dispatcher, job):
+    try:
+        return dispatcher.lookup_bundle(job.name, job.args, exact_id=job.exact_id)
+    except _SCOUT_ERRORS:
+        return None
+
+
+def _merge(dispatcher, jobs, bundles):
+    titles = {("artifact", a.artifact_id): a.title for a in dispatcher.artifacts.values()}
+    dispatcher.scout_failed = False
+    for job in jobs:
+        bundle = bundles.get(job.index)
+        if bundle is None:
+            dispatcher.scout_failed = True
+            continue
+        try:
+            dispatcher.commit_bundle(bundle, job.args)
+        except _SCOUT_ERRORS:
+            dispatcher.scout_failed = True
+            continue
+        if job.pin:
+            for row in dispatcher.evidence:
+                if (row["entity_type"], row["entity_id"]) == job.pin:
+                    titles[job.pin] = row["title"]
+                    break
+    pins = [dict(entity_type=p.entity_type, entity_id=p.entity_id, title=titles[key])
+            for p in dispatcher.request.pinned_entities if (key := (p.entity_type, p.entity_id)) in titles]
     return {"pinned_entities": pins, "scout_evidence": [
         {k: e[k] for k in ("eid", "entity_type", "entity_id", "title", "snippet", "match_level")}
         for e in dispatcher.evidence[:16]]}
+
+
+def scout(dispatcher, deep) -> dict:
+    jobs = build_scout_jobs(dispatcher, deep)
+    return _merge(dispatcher, jobs, {job.index: _lookup(dispatcher, job) for job in jobs})
+
+
+async def async_scout(dispatcher, deep, *, deadline=None) -> dict:
+    end = perf_counter() + 3.0
+    if deadline is not None:
+        end = min(end, deadline)
+    jobs = build_scout_jobs(dispatcher, deep)
+    if not jobs or end <= perf_counter():
+        return _merge(dispatcher, jobs, {})
+    loop = asyncio.get_running_loop()
+    slots = asyncio.Semaphore(4)
+
+    async def read(job):
+        async with slots:
+            if perf_counter() < end:
+                return await loop.run_in_executor(_SCOUT_POOL, _lookup, dispatcher, job)
+
+    tasks = {asyncio.create_task(read(job)): job.index for job in jobs}
+    try:
+        done, _ = await asyncio.wait(tasks, timeout=max(0, end - perf_counter()))
+        bundles = {tasks[task]: task.result() for task in done}
+    finally:
+        # Threads already running may outlive this turn. Only this coroutine commits.
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+    return _merge(dispatcher, jobs, bundles)
 
 
 def deterministic_checks(artifacts, reply, audit):
@@ -136,19 +197,24 @@ async def critic_review(client, dispatcher, reply, audit, deadline, *, allow_sem
     high = (_RISK.search(req.message) or req.active_skill_id in {"baoyan_checkup", "decision_compare", "transfer_eval", "public_sector"}
             or {"decision_matrix", "gpa_diagnostic"}.intersection(dispatcher.artifacts) or len(dispatcher.artifacts) > 1)
     status = "caution" if notes else "passed"
+    semantic: SemanticStatus = "not_required"
     if high:
         budget = min(CRITIC_TIMEOUT, deadline - perf_counter())
         if not allow_semantic or not dispatcher.evidence or budget <= 0:
+            semantic = "unavailable" if not allow_semantic or not dispatcher.evidence else "timeout"
             notes.insert(0, INCOMPLETE)
             status = "caution" if len(notes) > 1 else "skipped"
         else:
             try:
                 async with asyncio.timeout(budget):
                     notes.extend(await _semantic_review(client, req, reply, dispatcher))
+                semantic = "completed"
                 status = "caution"
-            except Exception:  # Best effort, no retry. CancelledError propagates.
+            except Exception as exc:  # Best effort, no retry. CancelledError propagates.
+                semantic = "timeout" if isinstance(exc, TimeoutError) else "failed"
                 notes.insert(0, INCOMPLETE)
                 status = "caution" if len(notes) > 1 else "skipped"
     else:
         notes.append("本轮仅执行确定性规则核验。")
-    return dict(status=status, deterministic_checks=checks, notes=notes, latency_ms=round((perf_counter()-start)*1000))
+    return dict(status=status, semantic_status=semantic, deterministic_checks=checks, notes=notes,
+                latency_ms=round((perf_counter()-start)*1000))

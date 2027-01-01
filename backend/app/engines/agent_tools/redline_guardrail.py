@@ -158,7 +158,7 @@ def clean_input(value, guardrail, aliases=(), depth=0):
         return {k: clean_input(v, guardrail, aliases, depth+1) for k, v in value.items()
                 if re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,79}", k)
                 and not re.fullmatch(
-                    r"(?:system(?:_?prompt)?|password|passwd|secret(?:_?key)?|api_?key|"
+                    r"(?:system(?:_?prompt)?|reasoning_?content|hidden|password|passwd|secret(?:_?key)?|api_?key|"
                     r"(?:access|auth|refresh)_?token|token|salary|wage|pay|__proto__|constructor|prototype)",
                     k, re.I)}
     if isinstance(value, (int, float)) and abs(value) >= 10_000_000:

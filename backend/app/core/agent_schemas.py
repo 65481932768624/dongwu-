@@ -292,6 +292,12 @@ class PinnedEntityRef(BaseModel):
     title: str = Field(min_length=1, max_length=200)
 
 
+SKILL_TAGS = frozenset(("Python Java JavaScript TypeScript C C++ C# Go Rust SQL MATLAB R Git Linux React Vue "
+                        "Node.js PyTorch TensorFlow Docker Excel SPSS").split())
+PROJECT_DOMAINS = frozenset(("人工智能 机器学习 深度学习 计算机视觉 自然语言处理 数据分析 软件开发 前端开发 后端开发 "
+                             "数学建模 机器人 嵌入式 生物医药 金融 科研 竞赛").split())
+
+
 class LocalAttachmentSummary(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     doc_type: Literal["transcript", "resume"]
@@ -322,15 +328,27 @@ class LocalAttachmentSummary(BaseModel):
     @field_validator("skills", "project_domains")
     @classmethod
     def known_tags(cls, values, info):
-        tags = ("Python Java JavaScript TypeScript C C++ C# Go Rust SQL MATLAB R Git Linux React Vue Node.js PyTorch TensorFlow Docker Excel SPSS"
-                if info.field_name == "skills" else
-                "人工智能 机器学习 深度学习 计算机视觉 自然语言处理 数据分析 软件开发 前端开发 后端开发 数学建模 机器人 嵌入式 生物医药 金融 科研 竞赛")
-        if not set(values).issubset(tags.split()):
+        if not set(values).issubset(SKILL_TAGS if info.field_name == "skills" else PROJECT_DOMAINS):
             raise ValueError("仅允许本地解析器的标准标签")
         return values
 
 
+MemoryCategory = Literal["academic", "goal", "preference", "experience"]
+AgentPlanStepId = Literal["plan_context", "scout_retrieve", "strategist_reason", "deliver_canvas", "critic_audit"]
+AgentPlanState = Literal["pending", "running", "completed", "skipped", "failed"]
+SemanticStatus = Literal["not_required", "completed", "timeout", "unavailable", "failed"]
+
+
+class MemoryFactInput(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
+    id: str = Field(min_length=1, max_length=40, pattern=r"^m_[a-z0-9_-]{1,38}$")
+    category: MemoryCategory
+    text: str = Field(min_length=1, max_length=120)
+
+
 class AgentStreamRequest(BaseModel):
+    stream_protocol: Literal["v24", "v25"] = "v24"
+    long_term_memory: list[MemoryFactInput] = Field(default_factory=list, max_length=12)
     pinned_entities: list[PinnedEntityRef] = Field(default_factory=list, max_length=5)
     active_skill_id: AcademicSkillId | None = None
     collaboration_mode: Literal["fast", "deep_multi_agent"] = "fast"
@@ -347,11 +365,19 @@ class AgentStreamRequest(BaseModel):
     artifacts: list[AgentArtifact] = Field(default_factory=list, max_length=12)
     model_name: str | None = Field(default=None, max_length=120)
 
+    @field_validator("long_term_memory")
+    @classmethod
+    def unique_memory_ids(cls, facts):
+        if len({fact.id for fact in facts}) != len(facts):
+            raise ValueError("记忆标识重复")
+        return facts
+
 
 class AgentStreamEvent(BaseModel):
-    type: Literal["status", "tool_call", "tool_result", "artifact_upsert", "text_delta",
+    type: Literal["status", "plan_step", "tool_call", "tool_result", "artifact_upsert", "text_delta",
                   "guardrail_notice", "clarification_request", "agent_handoff", "critic_review", "done", "error"]
     payload: dict[str, Any] = Field(default_factory=dict, validate_default=True)
+    seq: Optional[int] = Field(default=None, ge=1, exclude_if=lambda value: value is None)
 
     @field_validator("payload")
     @classmethod

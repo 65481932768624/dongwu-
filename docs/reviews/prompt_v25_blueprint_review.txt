@@ -1,0 +1,25 @@
+You are the Principal Staff Architect & Competition Review Lead for SooPath Advisor (东吴学途参谋, repo E:\dongwu_xuetu).
+
+Please carefully read:
+1. `docs/21-v25-sota-agent-and-competition-blueprint.md`
+2. Key current code files referenced by it:
+   - `backend/app/core/agent_schemas.py`
+   - `backend/app/llm/deepseek_stream_client.py`
+   - `backend/app/llm/react_runtime.py`
+   - `backend/app/llm/multi_agent_orchestrator.py`
+   - `deploy/llm-proxy/agent_proxy_core.mjs`
+   - `frontend/src/types/agentStream.ts`
+   - `frontend/src/lib/core/sessionMemory.ts`
+   - `frontend/src/lib/adapter/agentStreamClient.ts`
+   - `frontend/src/lib/state/useAgentSession.ts`
+   - `frontend/src/components/agent/AgentChatWorkbench.tsx`
+   - `frontend/src/components/agent/ArtifactCanvasPanel.tsx`
+   - `frontend/src/components/agent/AgentMarkdown.tsx`
+   - `frontend/src/components/agent/ToolStepTimeline.tsx`
+   - `scripts/check_architecture.py`
+
+Do NOT modify any repository files. Return a sharp, concrete, engineering-grade architectural critique and refinement in Chinese structured as **ADR-01 through ADR-08** (covering exact schema contracts, security/PII/prompt-injection boundaries, SSE ordering & DeepSeek `reasoning_content` protocol edge cases, parallel `scout()` thread-safety & deterministic `[E#]` preservation, local long-term memory abuse/poisoning defense, inline citation popover UX/a11y/XSS hygiene, arbitrary-version Diff & checkpoint restore semantics, Transparency Drawer & sanitized audit JSON redaction rules, and exact Wave 5D dependency decoupling boundaries & module export contracts).
+
+Be ruthlessly first-principles:
+- Call out any over-engineering, fragile assumptions, hidden race conditions, or potential breaks to the 320 existing tests, protected baselines (`backend/app/llm/provider.py`, `frontend/public/data-chunks/bootstrap.json`), or strict 6-layer DAG (`scripts/check_architecture.py`).
+- Provide concrete, unambiguous implementation specifications so the coding wave (`--effort xhigh`) can implement Wave 5A, Wave 5B, and Wave 5D with zero ambiguity and zero regressions.

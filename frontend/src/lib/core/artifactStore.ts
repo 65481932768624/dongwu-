@@ -1,5 +1,6 @@
 import type { AcademicEvaluateResponse } from "@/types/api";
 import type { AgentArtifact, AgentArtifactKind, ArtifactHistory, WeeklyTask, DecisionCriterion, DecisionOption, AgentEvidenceItem, AgentCitedSource } from "@/types/agentStream";
+import { validEid, verifiedSourceUrl } from "./citationSafety";
 import { safeSourceUrl } from "../privacy";
 import { roundCredits } from "../academicCredits";
 import { foldIcsLine, icsText, shanghaiDate } from "./calendarIcs";
@@ -92,7 +93,7 @@ export function academicData(result: AcademicEvaluateResponse) {
 }
 
 export function pushArtifactVersion(history: Partial<ArtifactHistory>, artifact: AgentArtifact): ArtifactHistory {
-  const stack = (history[artifact.kind] ?? []).filter(a => a.version !== artifact.version);
+  const stack = (history[artifact.kind] ?? []).filter(a => a.version !== artifact.version || a.artifact_id !== artifact.artifact_id);
   return { ...emptyArtifacts(), ...history, [artifact.kind]: [...stack, artifact].sort((a,b) => a.version - b.version).slice(-12) };
 }
 export function latestArtifactsList(history: Partial<ArtifactHistory>) {
@@ -254,38 +255,56 @@ function buildStructuredReport(input: ReportInput, sources: ReportSource[] = [],
     { tag: "h1", text: "东吴学途 · 个人学业规划报告" },
     { tag: "p", text: `生成日期 ${year} 年 ${month} 月 ${day} 日 · 待确认草稿` },
   ];
-  const index = new Map<string, number>();
-  const titles = new Map<string, string>();
-  const add = (title: string, value: string) => {
-    const url = safeSourceUrl(value);
-    if (!url.passed || !url.url) return;
-    if (!index.has(url.url)) index.set(url.url, index.size + 1);
-    if (title) titles.set(url.url, title);
-    return index.get(url.url);
-  };
+  // New checkpoints carry only the source bindings from their originating turn. Legacy
+  // stacks may have a flat pool. Resolve those by URL only when the binding is unique.
+  const index = new Map<string, { id: number; title: string; url: string }>();
+  const urlOf = (e: ReportSource) => "source_url" in e ? verifiedSourceUrl(e)
+    : verifiedSourceUrl({ source_url: e.url, confidence_status: e.status });
+  function add(url: string, title: string) {
+    const safe = safeSourceUrl(url);
+    if (!safe.passed || !safe.url) return;
+    const key = JSON.stringify([url, title]);
+    if (!index.has(key)) index.set(key, { id: index.size + 1, title, url });
+    return index.get(key)!.id;
+  }
   for (const item of latest) {
     const refs = new Map<string, number>();
-    for (const e of sources) {
-      const url = "source_url" in e ? e.source_url : e.url;
-      if (!item.source_urls.includes(url)) continue;
-      const id = add(e.title, url);
-      if (id && item.evidence_ids.includes(e.eid)) refs.set(e.eid, id);
+    const ids = new Set<number>();
+    const pool = item.citationSources ?? sources;
+    const urls = item.source_urls;
+    for (const eid of item.evidence_ids.filter(validEid)) {
+      const candidates = pool.filter(e => e.eid === eid && urlOf(e) && (item.citationSources || urls.includes(urlOf(e))));
+      const unique = new Map(candidates.map(e => [JSON.stringify([urlOf(e), e.title]), e]));
+      const e = unique.size === 1 ? candidates[0] : undefined;
+      const legacy = !item.citationSources && !sources.length && urls.length === 1 && item.evidence_ids.length === 1;
+      const id = e ? add(urlOf(e), e.title) : legacy ? add(verifiedSourceUrl({ source_url: urls[0] }), "") : undefined;
+      if (id) {
+        refs.set(eid, id);
+        ids.add(id);
+      }
     }
-    const ids = item.source_urls.map(u => add("", u)).filter(Boolean);
-    if (item.evidence_ids.length === ids.length) item.evidence_ids.forEach((eid, i) => refs.set(eid, ids[i]!));
-    const render = (v: unknown) => cleanLine(String(v).replace(/\[(E\d+)\]/g, (_, eid) => refs.has(eid) ? "[E" + refs.get(eid) + "]" : ""));
-    blocks.push({ tag: "h2", text: `${cleanLine(item.title)} · v${item.version}` });
+    for (const url of urls) {
+      if (Array.from(index.values()).some(entry => entry.url === url && ids.has(entry.id))) continue;
+      const legacy = verifiedSourceUrl({ source_url: url });
+      if (legacy && !pool.some(e => ("source_url" in e ? e.source_url : e.url) === url && !urlOf(e))) {
+        const id = add(legacy, "");
+        if (id) ids.add(id);
+      }
+    }
+    const render = (v: unknown) => cleanLine(String(v).replace(/\[(E\d+)\]/g, (_, eid) =>
+      refs.has(eid) ? "[E" + refs.get(eid) + "]" : "（本轮来源未存档）"));
+    blocks.push({ tag: "h2", text: `${render(item.title)} · v${item.version}` });
     if (item.summary) blocks.push({ tag: "p", text: render(item.summary) });
     for (const row of reportLines(item).filter(Boolean)) {
       const rendered = render(row);
       if (rendered) blocks.push({ tag: "p", text: rendered });
     }
-    if (ids.length) blocks.push({ tag: "p", text: "参见 " + ids.map(id => `[E${id}]`).join(" ") });
+    if (ids.size) blocks.push({ tag: "p", text: "参见 " + Array.from(ids).map(id => `[E${id}]`).join(" ") });
   }
-  for (const e of sources) add(e.title, "source_url" in e ? e.source_url : e.url);
+  for (const e of sources) add(urlOf(e), e.title);
   blocks.push({ tag: "h2", text: "校内来源索引" });
-  index.forEach((id, url) => {
-    blocks.push({ tag: "li", text: `[E${id}] ${cleanLine(titles.get(url) || "校本资料")}`, url });
+  index.forEach(({ id, title, url }) => {
+    blocks.push({ tag: "li", text: `[E${id}] ${cleanLine(title || "校本资料")}`, url });
   });
   if (!index.size) blocks.push({ tag: "p", text: "本次未附可核实的来源链接。" });
   blocks.push({ tag: "p", text: "本报告仅供个人规划参考，不构成资格、录取或学位承诺。请以学校和学院当年正式通知为准。" });

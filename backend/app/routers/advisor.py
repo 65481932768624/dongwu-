@@ -45,7 +45,7 @@ async def advisor_agent_stream(payload: AgentStreamRequest, request: Request, da
     async def events():
         async with aclosing(request.app.state.react_runtime.stream_turn(payload, data)) as stream:
             async for event in stream:
-                yield f"data: {event.model_dump_json()}\n\n"
+                yield f"data: {event.model_dump_json(exclude_none=True)}\n\n"
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream",

@@ -1,6 +1,7 @@
-import type { AgentArtifact, AgentBackendMode, AgentStreamEvent, AgentStreamRequest, AgentToolStep } from "@/types/agentStream";
+import type { AgentArtifact, AgentBackendMode, AgentPlanState, AgentPlanStepId, AgentStreamEvent, AgentStreamRequest, AgentToolStep } from "@/types/agentStream";
 import { auditRedlines, cleanAgentData, cleanStreamRequest } from "../core/redlineGuardrail";
-import { V22_OPENAI_TOOLS, V22_TOOL_NAMES } from "../core/toolSchemas";
+import { planLabels } from "../core/agentEventValidation";
+import { V22_ARTIFACT_TOOLS, V22_OPENAI_TOOLS, V22_TOOL_NAMES } from "../core/toolSchemas";
 import { detectCrisisLevel, crisisEvents, SUPPORT_REPLY } from "../core/crisisGuardrail";
 import { academicSkill } from "../core/academicSkills";
 import { buildDynamicFollowups } from "../core/followupBuilder";
@@ -42,6 +43,7 @@ async function studentContext(req: AgentStreamRequest) {
   const summary = req.attachment_summary;
   const valid = new Set(plan?.courses.map(c => c.course_id));
   return { major_id, grade, goals, known_skills,
+    ...(req.long_term_memory?.length && { long_term_memory: req.long_term_memory }),
     ...(skill && { active_skill_id: skill.id, skill_instruction: skill.instruction }),
     ...(req.clarification_round && { clarification_round: req.clarification_round }),
     ...(req.resolved_clarification_fields?.length && { resolved_clarification_fields: req.resolved_clarification_fields }),
@@ -78,6 +80,18 @@ function resultText(result: Fields) {
 }
 
 export async function* runStaticReactLoop(request: AgentStreamRequest, options: LoopOptions): AsyncGenerator<AgentStreamEvent> {
+  let seq = 0;
+  for await (const item of executeLoop(request, options)) {
+    options.signal?.throwIfAborted();
+    yield request.stream_protocol === "v25" ? { ...item, seq: ++seq } : item;
+  }
+}
+
+async function* executeLoop(request: AgentStreamRequest, options: LoopOptions): AsyncGenerator<AgentStreamEvent> {
+  const v25 = request.stream_protocol === "v25";
+  function* plan(step_id: AgentPlanStepId, state: AgentPlanState) {
+    if (v25) yield event("plan_step", { step_id, state, label: planLabels[step_id] });
+  }
   const { streamCompletion, signal } = options;
   signal?.throwIfAborted();
   yield event("status", { stage: "S0", message: "正在整理问题和已有画布" });
@@ -86,6 +100,7 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
     for (const item of crisisEvents()) yield item;
     return;
   }
+  yield* plan("plan_context", "running");
   const req = cleanStreamRequest(request);
   const dispatcher = new StaticV22Dispatcher(req);
   const recipient = optionalContext(dispatcher.verifyPreviousRecipient());
@@ -100,7 +115,17 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
   const deadline = performance.now() + 45000;
   let partial = false;
   const brief: Fields = {};
-  if (!refused && (deep || req.pinned_entities?.length)) Object.assign(brief, await dispatcher.scout(deep));
+  const useModel = !refused && mode !== "offline_hybrid" && !!streamCompletion;
+  const profile = useModel ? studentContext(req) : undefined;
+  yield* plan("plan_context", "completed");
+  if (!refused && (deep || req.pinned_entities?.length)) {
+    yield* plan("scout_retrieve", "running");
+    Object.assign(brief, await dispatcher.scout(deep));
+    yield* plan("scout_retrieve", dispatcher.scoutFailed ? "failed" : "completed");
+  } else yield* plan("scout_retrieve", "skipped");
+  yield* plan("strategist_reason", useModel ? "running" : "skipped");
+  let canvasStarted = false;
+  const canvasState = () => generated.size ? "completed" : canvasStarted ? "failed" : "skipped";
   signal?.throwIfAborted();
   if (deep) {
     brief.collaboration_mode = "deep_multi_agent";
@@ -116,7 +141,7 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
     reply = "我不能提供私人联系方式或商业报酬信息。可以帮你核对学院公开渠道、岗位能力要求和准备路径。";
     yield event("text_delta", { delta: reply });
   } else if (mode !== "offline_hybrid" && streamCompletion) {
-    const student = { ...await studentContext(req), ...brief };
+    const student = { ...await profile, ...brief };
     // A fourth completion may summarize, but can never dispatch a fourth round of tools.
     for (let index = 0; index <= 3; index++) {
       signal?.throwIfAborted();
@@ -134,6 +159,7 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
         })) {
           signal?.throwIfAborted();
           if (chunk.type === "message_done") { final = chunk; continue; }
+          if (chunk.type !== "text_delta" || typeof chunk.delta !== "string") continue;
           raw += chunk.delta;
           pending += chunk.delta;
           // Never split on ASCII dots, commas or URL query separators.
@@ -167,7 +193,7 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
       const calls = final.tool_calls ?? [];
       if (!calls.length || !tools.length) {
         if (tail) yield event("text_delta", { delta: safe(tail) });
-        reply += content;
+        reply = v25 ? content : reply + content;
         if (!reply.trim()) {
           reply = "本轮尚未生成正文，请根据已有查证结果或画布继续提问。";
           yield event("error", { message: reply, partial: false });
@@ -175,7 +201,10 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
         }
         break;
       }
-      if (raw.length > pending.length) reply += raw.slice(0, raw.length - pending.length);
+      if (v25) {
+        reply += raw;
+        if (pending) yield event("text_delta", { delta: safe(pending) });
+      } else if (raw.length > pending.length) reply += raw.slice(0, raw.length - pending.length);
       const parsedBatch: Array<{ id: string; name: (typeof V22_TOOL_NAMES)[number]; args: Fields }> = [];
       for (let pos = 0; pos < Math.min(8, calls.length); pos++) {
         const call = calls[pos];
@@ -201,6 +230,10 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
       for (const { id, name, args } of orderedBatch) {
         signal?.throwIfAborted();
         const clean = name === "request_student_clarification" ? {} : cleanAgentData(args);
+        if (!canvasStarted && V22_ARTIFACT_TOOLS.has(name)) {
+          canvasStarted = true;
+          yield* plan("deliver_canvas", "running");
+        }
         const step = { tool_call_id: id, tool_name: name, step_index: steps.length + 1 };
         yield event("tool_call", { ...step, arguments: name === "build_decision_matrix" ? {} : clean });
         const start = performance.now();
@@ -222,6 +255,9 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
             yield event("agent_handoff", { role: "strategist", label: "学业参谋长", state: "completed",
               summary: "已识别关键缺失条件，等待你补充后继续。" });
           }
+          yield* plan("strategist_reason", "completed");
+          yield* plan("deliver_canvas", canvasState());
+          yield* plan("critic_audit", "skipped");
           const { clarification_id, round, max_rounds, title, reason, questions } = result;
           yield event("clarification_request", { clarification_id, round, max_rounds, title, reason, questions });
           yield event("done", { reply: level === "L2" ? SUPPORT_REPLY : "", backend_mode: mode, model_used: model,
@@ -240,6 +276,7 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
         : { role: "assistant", content: "上次调用格式无效，请核对可用工具。" }, ...results);
     }
   }
+  if (useModel) yield* plan("strategist_reason", partial || mode === "offline_hybrid" ? "failed" : "completed");
   if (mode === "offline_hybrid" && !reply.trim()) {
     model = "offline_hybrid";
     yield event("status", { stage: "offline", message: "正在查询本地校内目录" });
@@ -251,6 +288,9 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
   signal?.throwIfAborted();
   const { evidence } = dispatcher;
   if (level === "L2") reply = SUPPORT_REPLY + "\n\n" + reply;
+  yield* plan("deliver_canvas", canvasState());
+  yield* plan("critic_audit", "running");
+  let auditFailed = false;
   const { text, audit } = auditRedlines(reply, evidence);
   if (audit.notices.length || text !== reply)
     yield event("guardrail_notice", { notices: audit.notices, ...(text !== reply && { corrected_reply: text }) });
@@ -261,16 +301,19 @@ export async function* runStaticReactLoop(request: AgentStreamRequest, options: 
     const review = await criticReview(req, Array.from(dispatcher.artifacts.values()), evidence, text, audit, deadline,
       req.model_name || options.model, partial || mode === "offline_hybrid" ? undefined : streamCompletion, signal);
     signal?.throwIfAborted();
-    yield event("critic_review", { ...review });
+    const { semantic_status, ...legacy } = review;
+    auditFailed = semantic_status === "failed" || semantic_status === "timeout";
+    yield event("critic_review", v25 ? { ...review } : legacy);
     const criticState = review.status === "skipped" ? "skipped" : "completed";
     yield event("agent_handoff", { role: "critic", label: "审校与可行性官", state: criticState,
       summary: criticState === "skipped" ? "已完成规则核验（语义复核未完成）。" : `核验完成（${review.deterministic_checks.length} 项规则）。` });
   }
+  yield* plan("critic_audit", auditFailed ? "failed" : "completed");
   const suggested = level === "L2" ? ["帮我写一句向辅导员求助的话。", "先核对最紧急的一项补修期限。", "哪些安排可以先暂停？"]
     : buildDynamicFollowups(steps.filter(s => s.status === "ok").map(s => s.tool_name), Array.from(generated.values()), evidence, req.active_skill_id, req.message);
   const cited_sources = evidence.filter(e => text.includes(`[${e.eid}]`)).map(e =>
     ({ eid: e.eid, title: e.title, url: e.source_url, status: e.confidence_status, collected_at: e.collected_at }));
   yield event("done", { reply: text, backend_mode: mode, model_used: model, cited_sources, evidence,
     artifacts: Array.from(dispatcher.artifacts.values()), tool_steps: steps, redline_audit: audit,
-    waiting_for_input: false, suggested_followups: suggested });
+    ...(v25 && { partial, crisis_level: level }), waiting_for_input: false, suggested_followups: suggested });
 }

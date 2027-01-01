@@ -1,0 +1,90 @@
+You are the Principal Staff Frontend Architecture Engineer implementing **Wave 5B-1** (Frontend `L0_TYPES` → `L4_STATE` + decoupled architecture + tests) of SooPath Advisor v25.0 (`E:\dongwu_xuetu`).
+
+Read and follow strictly:
+- `docs/21-v25-sota-agent-and-competition-blueprint.md` (Section 6 ADR-01..ADR-08)
+- `docs/reviews/review_v25_blueprint_codex.md` (ADR-01, ADR-02, ADR-04, ADR-05, ADR-06, ADR-07, ADR-08 §8.3–8.7)
+- `backend/app/core/agent_schemas.py` & `backend/app/engines/agent_tools/memory_guardrail.py` (exact wire & canonical fact contracts!)
+
+### HARD CONSTRAINTS (MUST NEVER VIOLATE)
+1. **NEVER modify protected baselines**: `backend/app/llm/provider.py` and `frontend/public/data-chunks/bootstrap.json`.
+2. **Preserve 100% of all 366 existing tests** — do NOT weaken/delete existing assertions! Note that `tests/test_v7_platform.py`'s React hook test harness implements `useState`/`useRef`/`useEffect` (NOT `useReducer`), so wire the pure reducer via `setState(prev => reduceAgentEvent(prev, event))` per ADR-08 §8.7!
+3. **Strict 6-layer frontend DAG (`scripts/check_architecture.py`)**: `L5_UI → L4_STATE / L3_ADAPTER → L2_STATIC → L1_CORE → L0_TYPES`, **0 cycles, 0 layer violations, L4/L5 NEVER import L2_STATIC** (including type-only or dynamic imports!). L0_TYPES NEVER imports L1_CORE!
+4. **Keep `frontend` compiling cleanly** (`npm --prefix frontend run typecheck` = 0 errors) at the end of Wave 5B-1 without breaking any existing L5 UI component props or exports!
+
+### WAVE 5B-1 EXACT SCOPE (L0_TYPES through L4_STATE, directly in ADR-08 target submodules!)
+1. **L0_TYPES (`frontend/src/types/`)**:
+   - Create `agentMemory.ts` (`MemoryCategory`, `MemoryFactInput`, `StoredMemoryFact`, `LongTermMemoryStore`, `MemoryCandidate`, `MemorySelectionContext`, `MemoryValidationResult`, `CanonicalFact`).
+   - Create `agentPlan.ts` (`AgentPlanStepId`, `AgentPlanState`, `AgentPlanStepPayload`, `SemanticStatus`).
+   - Create `agentAudit.ts` (`SanitizedAuditV1`, `AuditNoticeCode`, `NativeToolName`).
+   - Update `agentStream.ts`: re-export the new types as needed; add `stream_protocol?: "v24" | "v25"`, `long_term_memory?: MemoryFactInput[]` to `AgentStreamRequest`; add `plan_step` event + optional `seq?: number` to `AgentStreamEvent`; add `semantic_status?: SemanticStatus` to `CriticReview`; add `planSteps?: AgentPlanStepPayload[]` & `memoryCandidates?: MemoryCandidate[]` to `AgentChatTurn`; add `AgentTaskLaunch`, `ArtifactVersionRef`, `AcademicRevisionMode`, `RestoreResult`, and full normalized `AgentStreamDone` (backward-compatible with existing optional fields!).
+
+2. **L1_CORE (`frontend/src/lib/core/`)**:
+   - `longTermMemory.ts` (NEW, ADR-04):
+     - Key `soopath-v25-long-term-memory`, max 20 stored facts total, max 12 injected, **default `enabled: false` on fresh install**, explicit user enable/confirm.
+     - Closed canonical fact grammar matching `backend/app/engines/agent_tools/memory_guardrail.py` EXACTLY (`当前 GPA X`, `目标 GPA X`, `已修计绩学分 X`, `每周可用 N 小时`, `偏好<校区>`, known goals, `掌握 <SKILL_TAG>`, `参加<PROJECT_DOMAIN>`). Reject entire fact on PII/salary/control-chars/injection!
+     - Implement `validateMemoryFact`, `extractMemoryCandidates` (respecting negation/hypothetical/third-party/model-assumption rules from ADR-04 §4.4!), `selectMemoryForRequest` (priority rules), `mergeMemoryFact`, `parseMemoryStore`, `serializeMemoryStore`.
+   - `agentEventValidation.ts` (NEW, ADR-01/02):
+     - Implement `parseAgentStreamEvent`, `normalizeStreamDone`, `validatePlanStep`, `validateClarification`.
+   - `agentStreamReducer.ts` (NEW, ADR-08 §8.4):
+     - Pure deterministic reducer (`createStreamState`, `reduceAgentEvent`, `interruptStream`, `finalizeStream`) — NO React, NO DOM/window/localStorage, NO API calls, NO clocks, NO external mutable Map! Enforces monotonic plan step transitions (terminal states never regress to `running`).
+   - `agentAuditExport.ts` (NEW, ADR-07 §7.2):
+     - Closed `buildSanitizedAudit(turns) -> SanitizedAuditV1` & `serializeSanitizedAudit(...)` with ZERO free-text, ZERO user/assistant replies, ZERO tool args/summaries/notes, ZERO GPA/major/grade/crisis/PII! Only whitelisted `AuditNoticeCode` enum and per-turn local `E#` matching that turn's evidence.
+   - `artifactCheckpoint.ts` (NEW, ADR-06):
+     - `resolveArtifactVersion`, `validateCheckpoint`, `restoreArtifactCheckpoint` (non-destructive deep clone with `maxVersion + 1`, `revision_note = "恢复自 vX"`, per-kind safety checks: outreach forces `requires_confirmation: true, auto_send: false`, weekly plan verifies integer minute conservation, matrix reranks via `rankDecisionOptions`, academic sets `restored_snapshot`!).
+   - `artifactDiff.ts` (UPGRADE, ADR-06 §6.2):
+     - Keep `diffArtifacts(previous, current)` and extend `diffArtifactVersions(stack, version?, baseVersion?)` to support **arbitrary non-adjacent & reverse version comparisons** (omitting `baseVersion` preserves exact v24 `version - 1` behavior!).
+   - `citationSafety.ts` (NEW, ADR-05):
+     - `resolveCitation(eid, turnEvidence)` (strict `^E[1-9]\d*$`, turn-scoped ONLY!), `verifiedSourceUrl(item)` (`confidence_status === "已核实" && safe.passed && Boolean(safe.url)`, plus narrow verified official SUDA HTTPS legacy compat for `test_shell_and_safe_markdown`!), `citationMatchLabel(level)`, `citationExcerpt(item)` (`matched_excerpt` -> `official_policy_text` -> `snippet` with clear label).
+   - `calendarTaskRouting.ts` (NEW, ADR-07 §7.3):
+     - Deterministic `resolveCalendarSkill(event)` & `buildCalendarTask(event)` mapping campus calendar events (`event_id`, `policy_view`, `policy_tab`, title) to exact `AcademicSkillId` + `AgentTaskLaunch` (`deep_multi_agent`, no stale attachments, no unverified policy pin!).
+   - `sessionMemory.ts` (UPGRADE, ADR-04 §4.5 & ADR-05 §5.2):
+     - Add explicit whitelist `serializeStoredTurn()` & validated `deserializeStoredTurn()` so transient fields (`memoryCandidates`, internal buffers) never leak into `localStorage`.
+     - Prioritize retaining cited evidence IDs when truncating stored evidence (`sanitizeEvidenceList`).
+   - `artifactStore.ts` (UPGRADE, ADR-05 §5.1):
+     - Fix cross-turn `E1` collision in `buildFullAcademicReportMarkdown` / `buildFullAcademicReportPrintHtml` by binding/re-indexing citations per artifact/turn cleanly without breaking `test_version_diff_and_print_report`!
+   - `localAttachmentParser.ts` (UPGRADE, ADR-07 §7.4):
+     - Enhance parsing for SUDA `jwyy` multi-column copy-paste grade tables: re-index on repeated headers, skip semester banner/summary/footer rows, support course code column cross-checking against major catalog, warn/deduplicate retake/duplicate courses, distinguish percentage score vs single-course GPA vs weighted credit-GPA without guessing ambiguous columns! Keep `LocalAttachmentSummary` strict schema intact!
+
+3. **L2_STATIC (`frontend/src/lib/static/`) — Decouple `staticToolExecutor.ts` NOW per ADR-08 §8.5**:
+   - Split `staticToolExecutor.ts` into:
+     - `staticReadTools.ts` (`createStaticReadTools`: read-only search, catalog/RAG loading, exact pin lookup, `scout`, sequential evidence merge, `offlineFallback`) — MUST NOT import `staticToolExecutor.ts`!
+     - `staticArtifactTools.ts` (`executeStaticArtifact`: 5 artifact builders + verified recipient reconstruction) — MUST NOT import `staticToolExecutor.ts`!
+     - `staticToolExecutor.ts` (thin facade preserving `StaticV22Dispatcher` class & exact public API, **≤ 180 lines, fan-out ≤ 8**!).
+   - Update `reactAgentLoop.ts` & `completionTypes.ts` (ADR-02):
+     - Align `runStaticReactLoop` with `stream_protocol: "v25"` (emit monotonic `seq` + `plan_step` events on v25 while preserving exact v24 sequences when `stream_protocol !== "v25"`).
+     - Inject validated `long_term_memory` cleanly into `student_context` (never in `review_only`), never expose raw `reasoning_content`.
+     - Add `semantic_status` to `criticReview.ts` result while preserving legacy `status`/`notes`.
+
+4. **L3_ADAPTER (`frontend/src/lib/adapter/` & `frontend/src/lib/api.ts`)**:
+   - Update `agentStreamClient.ts` (ADR-02 §2.6):
+     - Replace `if (event.type !== "status") produced = true` with `hasCommittedOutput` and `hasReportedError` (`status` and `plan_step` do NOT count as committed business output, allowing clean fallback if server fails before business output!).
+     - Fix fragmented tool call validation & clean EOF handling in browser `completion()` (reject truncated EOF without `finish_reason`/`[DONE]`, handle `finish_reason="length"`).
+     - Pass `stream_protocol: "v25"` when calling server `/api/v1/advisor/agent-stream` (and normalize events via `parseAgentStreamEvent`).
+   - Update `api.ts`: expose a clean read-only `getRagMeta()` adapter method (returning document count & vector mode safely for Transparency Drawer, NEVER letting L5 import `L2_STATIC`!). Keep `PUBLIC_SNAPSHOT_READS` 20-endpoint contract intact!
+
+5. **L4_STATE (`frontend/src/lib/state/`) — Decouple `useAgentSession.ts` NOW per ADR-08 §8.7**:
+   - Split `useAgentSession.ts` (currently 709 lines!) cleanly into:
+     - `useAgentPersistence.ts` (session load/save/archive/switch/delete/branch backup/storage warning, cross-tab safe)
+     - `useAgentMemory.ts` (long-term memory store + cross-tab `storage` event revision sync + candidate confirm/dismiss + `rememberFact`/`updateMemoryFact`/`removeMemoryFact`/`clearLongTermMemory`/`setLongTermMemoryEnabled`)
+     - `useArtifactActions.ts` (working-copy edits with streaming lock, `restoreArtifactVersion(ref, expectedLatestVersion)`, `AcademicRevisionMode = "follow_profile" | "restored_snapshot"` + explicit `recalculateAcademicSnapshot()` eliminating async credit overwrite race!)
+     - `useAgentSession.ts` (clean public hook facade **≤ 360 lines, fan-out ≤ 12**, preserving 100% of existing `AgentSession` methods & types + adding `launchTask`, `restoreArtifactVersion`, `academicRevisionMode`, `recalculateAcademicSnapshot`, memory APIs, and unified `StreamIdentity = { sessionId, assistantTurnId, epoch }` guards!).
+
+6. **Comprehensive Wave 5B-1 Unit Tests (`tests/test_v25_frontend_core.py`, NEW)**:
+   - Run Node/TS tests via the repo's standard `tsx`/Node runner covering:
+     - `longTermMemory.ts` (canonical validation, PII/salary/injection rejection, negation/hypothetical/third-party candidate rules, max 20 / 12 cap, cross-tab revision conflict)
+     - `agentStreamReducer.ts` & `agentEventValidation.ts` (monotonic plan steps, terminal state lock, interrupted/fallback handling)
+     - `artifactDiff.ts` & `artifactCheckpoint.ts` (non-adjacent & reverse Diff, restore version + `restored_snapshot` lock, outreach `auto_send=false` invariant)
+     - `citationSafety.ts` (turn-scoped `[E#]`, `已核实 && safe.passed`, no cross-turn `E1` bleed in full report)
+     - `agentAuditExport.ts` (sentinel check proving ZERO PII/prompts/notes/GPA/major/crisis leakage in exported JSON)
+     - `calendarTaskRouting.ts` & enhanced `localAttachmentParser.ts` (`jwyy` multi-column copy-paste, duplicate/retake warning, repeated headers)
+     - `useAgentSession` hook tests (epoch race safety, `launchTask` atomic skill+collab routing, `restoreArtifactVersion` not overwritten by async `previewAcademic`).
+
+### VERIFICATION BEFORE FINISHING
+Run and confirm ALL pass with 0 errors:
+1. `npm --prefix frontend run typecheck`
+2. `.\.venv\Scripts\python.exe -m unittest tests.test_v25_frontend_core tests.test_v24_nextgen_agent tests.test_v23_gpa_and_memory tests.test_v22_frontend_agent tests.test_v20_agent_runtime tests.test_architecture_boundaries -v`
+3. `.\.venv\Scripts\python.exe scripts/check_architecture.py` (0 cycles, 0 violations, confirm `useAgentSession.ts` ≤ 360 lines and `staticToolExecutor.ts` ≤ 180 lines!)
+4. `.\.venv\Scripts\python.exe scripts/security_scan.py`
+5. Confirm `git diff -- backend/app/llm/provider.py frontend/public/data-chunks/bootstrap.json` is empty.
+
+Write a brief report to `docs/reviews/coder_v25_wave5b1.md`.

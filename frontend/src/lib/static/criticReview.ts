@@ -66,6 +66,7 @@ export async function criticReview(req: AgentStreamRequest, artifacts: AgentArti
   reply: string, audit: RedlineAudit, deadline: number, model: string, stream?: StreamCompletionFn, signal?: AbortSignal): Promise<CriticReview> {
   const start = performance.now();
   const { checks, notes } = deterministicChecks(artifacts, req.message + "\n" + reply, audit);
+  let semantic_status: CriticReview["semantic_status"] = "not_required";
   let status: CriticReview["status"] = notes.length ? "caution" : "passed";
   const high = /保研|推免|转专业|退学|学业警示|选调|资格|决策|权衡|录取|奖学金|毕业|学位|挂科|考研|留学|对比|比较|GPA/i.test(req.message) ||
     ["baoyan_checkup", "decision_compare", "transfer_eval", "public_sector"].includes(req.active_skill_id ?? "") ||
@@ -97,13 +98,15 @@ export async function criticReview(req: AgentStreamRequest, artifacts: AgentArti
       abort.throwIfAborted();
       const result = await Promise.race([review(stream), new Promise<never>((_, reject) =>
         abort.addEventListener("abort", () => reject(abort.reason), { once: true }))]);
+      semantic_status = "completed";
       notes.push(...result);
       status = "caution";
     } catch {
       signal?.throwIfAborted();
+      semantic_status = ms <= 0 || controller.signal.aborted ? "timeout" : !stream || !evidence.length ? "unavailable" : "failed";
       notes.unshift(incomplete);
       status = notes.length > 1 ? "caution" : "skipped";
     } finally { clearTimeout(timer); controller.abort(); }
   }
-  return { status, notes, deterministic_checks: checks, latency_ms: Math.round(performance.now() - start) };
+  return { status, semantic_status, notes, deterministic_checks: checks, latency_ms: Math.round(performance.now() - start) };
 }

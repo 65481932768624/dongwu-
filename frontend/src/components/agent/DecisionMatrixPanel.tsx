@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarPlus, SlidersHorizontal } from "lucide-react";
+import { CalendarPlus, Plus, SlidersHorizontal } from "lucide-react";
 import { rankDecisionOptions } from "@/lib/core/artifactStore";
 import type { AgentArtifact, DecisionCriterion, DecisionOption } from "@/types/agentStream";
 import type { AgentSession } from "@/lib/state/useAgentSession";
@@ -20,6 +20,7 @@ export function DecisionMatrixPanel({ item, readOnly, session }: {
   }, [item.artifact_id, item.version]);
   const criteria = initial.map(c => ({ ...c, weight: weightsByKey[c.key] ?? c.weight }));
   const disabled = readOnly || session.isStreaming;
+  const actionDisabled = disabled || Boolean(session.pendingClarification);
   let options: ReturnType<typeof rankDecisionOptions>;
   try {
     options = rankDecisionOptions(criteria, (Array.isArray(item.data.options) ? item.data.options : []) as DecisionOption[]);
@@ -63,7 +64,17 @@ export function DecisionMatrixPanel({ item, readOnly, session }: {
         {options.map(o => <td key={o.name}>{o.scores[c.key]}</td>)}</tr>)}</tbody>
       <tfoot><tr><th scope="row">加权总分</th>{options.map(o => <td key={o.name}>{o.weighted_score}</td>)}</tr></tfoot>
     </table>
-    {!readOnly && <button type="button" className="aw-primary" disabled={disabled}
+    {!readOnly && <div className="aw-actions">
+      <button type="button" disabled={actionDisabled}
+        onClick={() => void session.requestArtifactRevision(`请基于当前决策矩阵（artifactId=${item.artifact_id}，expectedVersion=${item.version}）补充 1 个关键对比维度（如时间成本、科研积累或容错空间），保留现有方案并重新计算加权排名，不预测录取概率。`)}>
+        <Plus size={13} />补充对比维度
+      </button>
+      <button type="button" disabled={actionDisabled}
+        onClick={() => void session.requestArtifactRevision(`请基于当前决策矩阵（artifactId=${item.artifact_id}，expectedVersion=${item.version}）新增 1 个可行的备选方案并按现有维度评分比较，标明假设、代价和风险，不预测录取概率。`)}>
+        <Plus size={13} />新增备选方案
+      </button>
+    </div>}
+    {!readOnly && <button type="button" className="aw-primary" disabled={actionDisabled}
       onClick={() => void session.requestArtifactRevision(plan)}>
       <CalendarPlus size={15} />按当前首选方案生成周行动计划
     </button>}

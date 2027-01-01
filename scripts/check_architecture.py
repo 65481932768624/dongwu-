@@ -1,20 +1,24 @@
 """Automated layered-architecture & dependency-cycle verifier for SooPath Advisor.
 
 Enforces:
-1. Zero circular dependencies in backend Python modules and frontend TypeScript/TSX modules.
+1. Zero circular dependencies in backend Python modules (Python AST) and frontend
+   TypeScript/TSX modules (real TypeScript compiler AST via scripts/extract_ts_imports.mjs).
 2. Strict unidirectional layer boundaries across both backend (L0..L5) and frontend (L0..L5).
-3. UI components never bypass the API adapter (L3) to reach directly into static snapshot engines (L2).
+3. UI/State layers never bypass the API adapter (L3) to reach directly into static snapshot
+   engines (L2), including dynamic import() and type-only imports.
+4. Zero unresolved internal TypeScript imports (`@/...` or relative paths).
 """
 from __future__ import annotations
 
 import ast
-import os
-import re
+import json
+import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TS_EXTRACTOR_SCRIPT = Path(__file__).resolve().parent / "extract_ts_imports.mjs"
 
 BACKEND_LAYERS = {
     "L0_CORE": 0,
@@ -47,8 +51,6 @@ BACKEND_DATA_MODULES = {"app.data_loader", "app.student_auth"}
 FRONTEND_STATIC_MODULES = {"lib/staticAdvisor", "lib/staticDemo", "lib/staticAuth"}
 FRONTEND_ADAPTER_MODULES = {"lib/api", "lib/llmClient"}
 FRONTEND_STATE_MODULES = {"lib/workspace"}
-
-TS_IMPORT_RE = re.compile(r"""(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?from\s+)?['"]([^'"]+)['"]""")
 
 
 def classify_backend_module(mod: str) -> str:
@@ -83,11 +85,14 @@ def classify_frontend_module(mod: str) -> str:
     return "L5_UI"
 
 
-def collect_backend_graph(root: Path = ROOT) -> tuple[dict[str, set[str]], dict[str, str]]:
+def _collect_backend_graph_full(
+    root: Path = ROOT,
+) -> tuple[dict[str, set[str]], dict[str, str], dict[str, int]]:
     backend_root = root / "backend"
     py_files = sorted((backend_root / "app").rglob("*.py"))
     edges: dict[str, set[str]] = defaultdict(set)
     modules: dict[str, str] = {}
+    line_counts: dict[str, int] = {}
 
     for path in py_files:
         rel = path.relative_to(backend_root).as_posix()
@@ -97,7 +102,9 @@ def collect_backend_graph(root: Path = ROOT) -> tuple[dict[str, set[str]], dict[
             mod = mod[:-9]
         modules[mod] = classify_backend_module(mod)
         edges.setdefault(mod, set())
-        tree = ast.parse(path.read_text(encoding="utf-8"))
+        source = path.read_text(encoding="utf-8")
+        line_counts[mod] = len(source.splitlines())
+        tree = ast.parse(source)
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom):
                 if node.level > 0:
@@ -138,40 +145,59 @@ def collect_backend_graph(root: Path = ROOT) -> tuple[dict[str, set[str]], dict[
                             resolved.add(parent)
                         break
         normalized[src] = resolved
+    return normalized, modules, line_counts
+
+
+def collect_backend_graph(root: Path = ROOT) -> tuple[dict[str, set[str]], dict[str, str]]:
+    normalized, modules, _ = _collect_backend_graph_full(root)
     return normalized, modules
 
 
-def collect_frontend_graph(root: Path = ROOT) -> tuple[dict[str, set[str]], dict[str, str]]:
-    src_root = root / "frontend" / "src"
-    ts_files = sorted(p for p in src_root.rglob("*") if p.suffix in {".ts", ".tsx"})
-    edges: dict[str, set[str]] = defaultdict(set)
-    modules: dict[str, str] = {}
+def _collect_frontend_graph_full(
+    root: Path = ROOT,
+) -> tuple[dict[str, set[str]], dict[str, str], dict[str, int], list[dict[str, object]]]:
+    if not TS_EXTRACTOR_SCRIPT.exists():
+        raise RuntimeError(f"TypeScript AST extractor script not found: {TS_EXTRACTOR_SCRIPT}")
+    try:
+        proc = subprocess.run(
+            ["node", str(TS_EXTRACTOR_SCRIPT), "--root", str(root)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+    except FileNotFoundError as exc:
+        raise RuntimeError(
+            "Node.js (`node`) is required for real TypeScript AST dependency verification; "
+            "refusing to silently fall back to incomplete regex parsing."
+        ) from exc
 
-    for path in ts_files:
-        rel = path.relative_to(src_root).as_posix()
-        mod = re.sub(r"\.(ts|tsx)$", "", rel)
-        modules[mod] = classify_frontend_module(mod)
-        edges.setdefault(mod, set())
-        text = path.read_text(encoding="utf-8")
-        for match in TS_IMPORT_RE.finditer(text):
-            spec = match.group(1)
-            if spec.endswith(".json") or spec.endswith(".css"):
-                continue
-            if spec.startswith("@/"):
-                target = re.sub(r"\.(ts|tsx)$", "", spec[2:])
-            elif spec.startswith("."):
-                target = re.sub(
-                    r"\.(ts|tsx)$",
-                    "",
-                    os.path.normpath(os.path.join(os.path.dirname(rel), spec)).replace("\\", "/"),
-                )
-            else:
-                continue
-            if target != mod:
-                edges[mod].add(target)
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "").strip()
+        raise RuntimeError(f"TypeScript AST extraction failed (exit {proc.returncode}): {detail}")
 
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(f"TypeScript AST extractor returned invalid JSON: {exc}") from exc
+
+    raw_modules: list[str] = payload.get("modules", [])
+    raw_edges: dict[str, list[str]] = payload.get("edges", {})
+    raw_lines: dict[str, int] = payload.get("lines", {})
+    unresolved: list[dict[str, object]] = payload.get("unresolved", [])
+
+    modules = {mod: classify_frontend_module(mod) for mod in raw_modules}
     known = set(modules)
-    normalized = {src: {t for t in targets if t in known} for src, targets in edges.items()}
+    normalized = {
+        mod: {tgt for tgt in raw_edges.get(mod, []) if tgt in known and tgt != mod}
+        for mod in raw_modules
+    }
+    line_counts = {mod: int(raw_lines.get(mod, 0)) for mod in raw_modules}
+    return normalized, modules, line_counts, unresolved
+
+
+def collect_frontend_graph(root: Path = ROOT) -> tuple[dict[str, set[str]], dict[str, str]]:
+    normalized, modules, _, _ = _collect_frontend_graph_full(root)
     return normalized, modules
 
 
@@ -202,9 +228,42 @@ def find_cycles(graph: dict[str, set[str]]) -> list[tuple[str, ...]]:
     return sorted(cycles)
 
 
+def _max_fanout_by_layer(
+    graph: dict[str, set[str]],
+    layers: dict[str, str],
+    layer_order: dict[str, int],
+) -> dict[str, int]:
+    result = {layer: 0 for layer in layer_order}
+    for mod, targets in graph.items():
+        layer = layers[mod]
+        result[layer] = max(result.get(layer, 0), len(targets))
+    return result
+
+
+def _top_hotspots(
+    graph: dict[str, set[str]],
+    layers: dict[str, str],
+    line_counts: dict[str, int],
+    limit: int = 10,
+) -> list[dict[str, object]]:
+    ranked = sorted(
+        graph.items(),
+        key=lambda item: (-len(item[1]), -line_counts.get(item[0], 0), item[0]),
+    )
+    return [
+        {
+            "module": mod,
+            "layer": layers[mod],
+            "fanout": len(targets),
+            "lines": line_counts.get(mod, 0),
+        }
+        for mod, targets in ranked[:limit]
+    ]
+
+
 def check_architecture(root: Path = ROOT) -> dict[str, object]:
-    py_graph, py_layers = collect_backend_graph(root)
-    ts_graph, ts_layers = collect_frontend_graph(root)
+    py_graph, py_layers, py_lines = _collect_backend_graph_full(root)
+    ts_graph, ts_layers, ts_lines, unresolved = _collect_frontend_graph_full(root)
 
     violations: list[str] = []
 
@@ -238,6 +297,11 @@ def check_architecture(root: Path = ROOT) -> dict[str, object]:
                     f"[FRONTEND BYPASS] {src} ({src_layer}) imports static layer {tgt} directly instead of lib/api"
                 )
 
+    for item in unresolved:
+        violations.append(
+            f"[FRONTEND UNRESOLVED] {item['source']}:{item['line']} -> {item['specifier']}"
+        )
+
     return {
         "backend_modules": len(py_graph),
         "backend_edges": sum(len(v) for v in py_graph.values()),
@@ -246,26 +310,46 @@ def check_architecture(root: Path = ROOT) -> dict[str, object]:
         "frontend_edges": sum(len(v) for v in ts_graph.values()),
         "frontend_cycles": ts_cycles,
         "violations": violations,
+        "backend_max_fanout_by_layer": _max_fanout_by_layer(py_graph, py_layers, BACKEND_LAYERS),
+        "frontend_max_fanout_by_layer": _max_fanout_by_layer(ts_graph, ts_layers, FRONTEND_LAYERS),
+        "backend_hotspots": _top_hotspots(py_graph, py_layers, py_lines, limit=10),
+        "frontend_hotspots": _top_hotspots(ts_graph, ts_layers, ts_lines, limit=10),
+        "unresolved_internal_imports": unresolved,
     }
+
+
+def _fmt_layer_fanout(layer_map: dict[str, int]) -> str:
+    return ", ".join(f"{layer}={count}" for layer, count in layer_map.items())
 
 
 def main() -> int:
     report = check_architecture()
     print(
-        f"Backend : {report['backend_modules']} modules, {report['backend_edges']} internal edges, "
+        f"Backend  (Python AST): {report['backend_modules']} modules, {report['backend_edges']} internal edges, "
         f"{len(report['backend_cycles'])} cycles"
     )
+    print(f"  Max fan-out/layer  : {_fmt_layer_fanout(report['backend_max_fanout_by_layer'])}")
     print(
-        f"Frontend: {report['frontend_modules']} modules, {report['frontend_edges']} internal edges, "
-        f"{len(report['frontend_cycles'])} cycles"
+        f"Frontend (TS AST)    : {report['frontend_modules']} modules, {report['frontend_edges']} internal edges, "
+        f"{len(report['frontend_cycles'])} cycles, {len(report['unresolved_internal_imports'])} unresolved"
     )
+    print(f"  Max fan-out/layer  : {_fmt_layer_fanout(report['frontend_max_fanout_by_layer'])}")
+
+    print("Top Backend Hotspots :")
+    for item in report["backend_hotspots"][:5]:
+        print(f"  - {item['module']} ({item['layer']}): fanout={item['fanout']}, lines={item['lines']}")
+
+    print("Top Frontend Hotspots:")
+    for item in report["frontend_hotspots"][:5]:
+        print(f"  - {item['module']} ({item['layer']}): fanout={item['fanout']}, lines={item['lines']}")
+
     violations = report["violations"]
     if violations:
         print(f"[FAIL] {len(violations)} architecture violations found:")
         for item in violations:
             print("  -", item)
         return 1
-    print("[PASS] 0 circular dependencies, 0 layer boundary violations.")
+    print("[PASS] 0 circular dependencies, 0 layer boundary violations, 0 unresolved internal imports.")
     return 0
 
 

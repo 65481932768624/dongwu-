@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from ..config import OFFICIAL_MODELS
+from ..engines.agent_tools.v22_tool_schemas import V22_TOOL_NAMES
 from .agent_prompts_v22 import system_prompt
 from .model_client import valid_url
 
@@ -18,56 +19,145 @@ class StreamProtocolError(Exception):
 
 
 def _merge_calls(calls, fragments):
+    if not isinstance(fragments, list):
+        raise StreamProtocolError("Invalid calls")
     for part in fragments:
+        if not isinstance(part, dict):
+            raise StreamProtocolError("Invalid calls")
         index = part.get("index", 0)
-        if type(index) is not int or not 0 <= index < 8:
-            raise StreamProtocolError("Invalid call index")
+        if type(index) is not int or not 0 <= index < 8 or part.get("type") not in (None, "function"):
+            raise StreamProtocolError("Invalid call index or type")
         call = calls.setdefault(index, {"id": "", "type": "function", "function": {"name": "", "arguments": ""}})
-        if part.get("id"):
-            call["id"] = part["id"]
-        fn = part.get("function") or {}
-        for key in ("name", "arguments"):
-            call["function"][key] += fn.get(key) or ""
-            if len(call["function"][key]) > 24000:
+        fragment = part.get("id")
+        if fragment is not None:
+            if not isinstance(fragment, str):
+                raise StreamProtocolError("Invalid call ID")
+            if fragment and not (fragment == call["id"] and (call["function"]["name"] or call["function"]["arguments"])):
+                call["id"] += fragment
+        if len(call["id"]) > 128:
+            raise StreamProtocolError("Oversized call ID")
+        fn = part.get("function")
+        if fn is None:
+            continue
+        for key, limit in (("name", 128), ("arguments", 24000)):
+            if fn.get(key) is None:
+                continue
+            call["function"][key] += fn[key]
+            if len(call["function"][key]) > limit:
                 raise StreamProtocolError("Oversized call")
 
 
-async def _decode(response, model):
-    content, calls, finish = [], {}, None
+def _confirmed_calls(calls):
+    ids = set()
+    for call in calls:
+        fn = call["function"]
+        if (not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", call["id"]) or call["id"] in ids
+                or fn["name"] not in V22_TOOL_NAMES):
+            raise StreamProtocolError("Invalid tool name or ID")
+        ids.add(call["id"])
+        try:
+            args = json.loads(fn["arguments"])
+            if not isinstance(args, dict):
+                raise ValueError
+            json.dumps(args, allow_nan=False)
+        except (ValueError, RecursionError):
+            raise StreamProtocolError("Invalid tool arguments") from None
+
+
+async def _sse_data(response):
+    fields = []
     length = 0
     async for line in response.aiter_lines():
-        length += len(line)
+        length += len(line) + 1
         if length > 4_000_000:
             raise StreamProtocolError("Oversized stream")
-        if not line.startswith("data:"):
-            continue
-        value = line[5:].strip()
+        if not line and fields:
+            value = "\n".join(fields).strip()
+            fields.clear()
+            if value:
+                yield value
+        elif line.startswith("data:") or line == "data":
+            fields.append(line[5:].removeprefix(" "))
+    # An event without a terminating empty line was never dispatched.
+
+
+async def _decode(response, model):
+    content, reasoning, calls = [], [], {}
+    finish, done = None, False
+    async for value in _sse_data(response):
         if value == "[DONE]":
+            done = True
             break
-        if not value:
-            continue
         try:
             packet = json.loads(value)
             if packet.get("error"):
                 raise StreamProtocolError("Upstream error")
-            if not packet.get("choices"):
+            if packet.get("choices") == []:
                 continue
+            if finish is not None:
+                raise StreamProtocolError("Data after finish")
             if re.fullmatch(r"[\w./:-]{1,120}", packet.get("model") or "", re.ASCII):
                 model = packet["model"]
             choice = packet["choices"][0]
+            finish = choice.get("finish_reason")
+            if finish == "content_filter":
+                raise StreamProtocolError("Filtered completion")
             delta = choice.get("delta") or {}
-            finish = choice.get("finish_reason") or finish
-            _merge_calls(calls, delta.get("tool_calls") or [])
-            chunk = delta.get("content")
-            if isinstance(chunk, str) and chunk:
-                content.append(chunk)
-                yield {"type": "text_delta", "delta": chunk}
-        except (ValueError, TypeError, AttributeError, KeyError, RecursionError) as exc:
-            raise StreamProtocolError("Malformed event") from exc
-    if not finish and not content and not calls:
-        raise StreamProtocolError("Empty response")
-    yield {"type": "message_done", "content": "".join(content),
-           "tool_calls": [calls[i] for i in sorted(calls)], "finish_reason": finish, "model": model}
+            if delta.get("tool_calls") is not None:
+                _merge_calls(calls, delta["tool_calls"])
+            for key, target in (("reasoning_content", reasoning), ("content", content)):
+                chunk = delta.get(key)
+                if chunk is not None and not isinstance(chunk, str):
+                    raise StreamProtocolError("Invalid delta")
+                if chunk:
+                    target.append(chunk)
+                    if key == "content":
+                        yield {"type": "text_delta", "delta": chunk}
+            if finish == "length":
+                raise StreamProtocolError("Truncated completion")
+            if finish not in (None, "stop", "tool_calls"):
+                raise StreamProtocolError("Interrupted completion")
+        except (ValueError, TypeError, AttributeError, KeyError, IndexError, RecursionError):
+            raise StreamProtocolError("Malformed event") from None
+    if not done and finish is None:
+        raise StreamProtocolError("Unconfirmed EOF")
+    text = "".join(content)
+    if (not calls and not text.strip()) or (finish and (finish == "tool_calls") != bool(calls)):
+        raise StreamProtocolError("Empty or inconsistent completion")
+    ordered = [calls[i] for i in sorted(calls)]
+    _confirmed_calls(ordered)
+    message = {"type": "message_done", "content": text, "tool_calls": ordered,
+               "finish_reason": finish, "model": model}
+    if ordered and reasoning:
+        message["reasoning_content"] = "".join(reasoning)
+    yield message
+
+
+def _fit_proxy_body(body):
+    turns = body["messages"]
+    last_user = max((i for i, m in enumerate(turns) if m["role"] == "user"), default=0)
+    while True:
+        over_count = len(turns) > 24
+        over_bytes = len(json.dumps(body, ensure_ascii=False).encode()) > 128 * 1024
+        if not over_count and not over_bytes:
+            return
+        if last_user:
+            end = 1
+            while end < last_user and turns[end]["role"] == "tool":
+                end += 1
+            del turns[:end]
+            last_user -= end
+            continue
+        if over_bytes and not over_count:
+            if body["student_context"].pop("long_term_memory", None):
+                continue
+            if body["artifacts"]:
+                body["artifacts"].pop(0)
+                continue
+        next_batch = next((i for i, m in enumerate(turns) if i > 1 and m["role"] == "assistant"), None)
+        if not next_batch:
+            raise StreamProtocolError("Proxy request too large")
+        del turns[1:next_batch]
 
 
 class DeepSeekStreamClient:
@@ -103,32 +193,43 @@ class DeepSeekStreamClient:
             headers["X-Soopath-Proxy-Key" if proxy else "Authorization"] = key if proxy else "Bearer " + key
         allowed = (*OFFICIAL_MODELS, self.model, "deepseek-chat", "deepseek-reasoner", "deepseek-flash")
         model = model_name if model_name in allowed else self.model
-        turns = [m for m in messages if m["role"] in ("user", "assistant", "tool")]
+        turns, private, seen_user = [], {}, False
+        review = student_context.get("review_only") is True
+        if review:
+            student_context = {"review_only": True}
+        for msg in messages:
+            if msg["role"] not in ("user", "assistant", "tool"):
+                continue
+            turn = {k: msg[k] for k in ("role", "content", "tool_calls", "tool_call_id") if k in msg}
+            if msg["role"] == "user":
+                seen_user = True
+                private.clear()
+            elif (seen_user and not proxy and not review and msg["role"] == "assistant"
+                  and isinstance(msg.get("reasoning_content"), str) and msg["reasoning_content"]):
+                private[len(turns)] = msg["reasoning_content"]
+            turns.append(turn)
+        has_tool_chain = bool(tools) or any(m.get("tool_calls") or m["role"] == "tool" for m in turns)
+        if proxy and not review and has_tool_chain and model == "deepseek-reasoner":
+            model = self.model if self.model != "deepseek-reasoner" else "deepseek-chat"
         body = {"stream": True, "model": model, "messages": turns}
-        if student_context.get("review_only") is True:
+        if review:
             if not proxy:
                 body["max_tokens"] = 384
         elif tools:
             body["tools"] = tools
         if proxy:
             url = self.base.removesuffix("/v1") + "/v1/agent/chat"
-            body.update(student_context=student_context, artifacts=artifacts)
-            # Drop old history first. If a batch exceeds the proxy envelope,
-            # evict whole past tool exchanges, never orphaning a tool message.
-            last_user = max((i for i, m in enumerate(turns) if m["role"] == "user"), default=0)
-            while len(turns) > 24 or len(json.dumps(body, ensure_ascii=False).encode()) > 128 * 1024:
-                if last_user:
-                    turns.pop(0)
-                    last_user -= 1
-                    continue
-                next_batch = next((i for i, m in enumerate(turns) if i > 1 and m["role"] == "assistant"), None)
-                if not next_batch:
-                    break
-                del turns[1:next_batch]
+            body.update(student_context=dict(student_context), artifacts=list(artifacts))
         else:
             url = self.base + "/chat/completions"
             turns.insert(0, {"role": "system", "content": system_prompt(student_context, artifacts)})
         body, _ = self.guardrail.filter_fields(body)
+        if proxy:
+            _fit_proxy_body(body)
+        else:
+            # The trusted same-turn field must be returned verbatim, never normalized.
+            for index, reasoning in private.items():
+                body["messages"][index + 1]["reasoning_content"] = reasoning
         if self._http is None:
             self._http = httpx.AsyncClient(trust_env=False, transport=self._transport)
         timeout = httpx.Timeout(self.timeout, connect=min(6.0, self.timeout))

@@ -12,7 +12,7 @@ function indexed(values: unknown, key: string) {
   const result = new Map<string, Row>();
   if (Array.isArray(values)) for (const row of values) {
     if (!row || typeof row !== "object") continue;
-    const name = String(row[key]);
+    const name = String(key === "title" ? row.task_id ?? row.title : row[key]);
     let id = name, n = 1;
     while (result.has(id)) id = name + "#" + (++n);
     result.set(id, row);
@@ -20,12 +20,18 @@ function indexed(values: unknown, key: string) {
   return result;
 }
 
+function stable(value: unknown) {
+  return JSON.stringify(value, (_, v) => v && typeof v === "object" && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v);
+}
+
 export function diffArtifacts(previous: AgentArtifact, current: AgentArtifact): ArtifactChange[] {
-  if (previous.artifact_id !== current.artifact_id || previous.kind !== current.kind || previous.version + 1 !== current.version)
-    throw new Error("请选择同一画布的相邻版本");
+  if (previous.artifact_id !== current.artifact_id || previous.kind !== current.kind)
+    throw new Error("请选择同一画布的版本");
+  if (previous.version === current.version) return [];
   const changes: ArtifactChange[] = [];
   const compare = (path: string, before: unknown, after: unknown, minutes = false) => {
-    if (JSON.stringify(before) === JSON.stringify(after)) return;
+    if (stable(before) === stable(after)) return;
     const duration = (row: unknown) => Number((row as Row | undefined)?.minutes ?? 0);
     changes.push({ type: before === undefined ? "added" : after === undefined ? "removed" : "changed",
       path, before, after, ...(minutes && { delta_minutes: duration(after) - duration(before) }) });
@@ -44,27 +50,28 @@ export function diffArtifacts(previous: AgentArtifact, current: AgentArtifact): 
       rows("tasks", "title");
       break;
     case "outreach_email": {
-      fields("subject", "prep_checklist", "recipient_email");
+      fields("subject", "prep_checklist", "prep_done", "recipient_email", "requires_confirmation", "auto_send");
       const left = String(a.body ?? "").split(/\r?\n/), right = String(b.body ?? "").split(/\r?\n/);
       let i = 0, j = 0;
       // Re-align at inserted/deleted lines so a greeting does not mark the entire draft changed.
       while (i < left.length || j < right.length) {
         if (left[i] === right[j]) { i++; j++; continue; }
         const path = "body." + (j + 1);
-        if (i === left.length || (j < right.length && right.indexOf(left[i], j + 1) >= 0))
+        if (i === left.length || (j < right.length && left[i] !== "" && right.indexOf(left[i], j + 1) >= 0))
           compare(path, undefined, right[j++]);
-        else if (j === right.length || left.indexOf(right[j], i + 1) >= 0)
+        else if (j === right.length || (right[j] !== "" && left.indexOf(right[j], i + 1) >= 0))
           compare(path, left[i++], undefined);
         else compare(path, left[i++], right[j++]);
       }
       break;
     }
     case "academic_checklist":
-      fields("completed_credits", "remaining_credits", "completed_course_ids", "transfer_diff", "priority_actions");
+      fields("total_credits_required", "module_gaps", "completed_credits", "remaining_credits", "completed_course_ids", "transfer_diff", "priority_actions");
       rows("blocked_courses", "course_id");
       rows("pending_core_courses", "course_id");
       break;
     case "gpa_diagnostic":
+      fields("inputs");
       for (const key of ["target_gpa", "required_future_gpa", "required_future_score", "max_possible_gpa", "achievable"]) {
         const value = (d: Row) => (d.gpa_projection as Row)?.[key] ?? (d.inputs as Row)?.[key];
         compare("gpa_projection." + key, value(a), value(b));
@@ -79,8 +86,10 @@ export function diffArtifacts(previous: AgentArtifact, current: AgentArtifact): 
   return changes;
 }
 
-export function diffArtifactVersions(stack: AgentArtifact[], version = stack.at(-1)?.version) {
-  const current = stack.find(a => a.version === version);
-  const previous = current && stack.find(a => a.version === current.version - 1);
+export function diffArtifactVersions(stack: readonly AgentArtifact[], version = stack.at(-1)?.version, baseVersion?: number) {
+  const current = stack.filter(a => a.version === version).at(-1);
+  const previous = current && stack.find(a => a.version === (baseVersion ?? current.version - 1) &&
+    a.artifact_id === current.artifact_id && a.kind === current.kind);
+  if ((!current || !previous) && baseVersion !== undefined) throw new Error("指定的画布版本不存在");
   return current && previous ? diffArtifacts(previous, current) : [];
 }

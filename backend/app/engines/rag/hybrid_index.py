@@ -7,8 +7,11 @@ import os
 from pathlib import Path
 import re
 import tempfile
+from threading import Lock
 
 from ...data.rag_store import BGE, DIM, HEADER, PROJECTION, STRIDE, RagStore
+
+_ENCODER_LOCK = Lock()
 
 try:
     import numpy as np
@@ -295,13 +298,14 @@ class HybridIndex:
                 embedding = project(expanded)
             elif embedding is None and self.encoder:
                 try:
-                    embedding = self.encoder([query])[0]
+                    with _ENCODER_LOCK:
+                        embedding = self.encoder([query])[0]
                 except Exception:
                     embedding = None
             if embedding is not None and len(embedding) == DIM:
                 dense = np.einsum("ij,j->i", self.matrix, np.asarray(embedding, dtype="f")) * self.scales
         ranks = defaultdict(float)
-        keys = {d["entity_id"]: d["doc_id"] for d in self.rows[kind]}
+        keys = {d["entity_id"]: d["doc_id"] for d in self.rows.get(kind, ())}
         structural, lexical, semantic = {}, {}, {}
         for key, (title, text) in candidates.items():
             i = keys.get(key)

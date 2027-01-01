@@ -1,65 +1,26 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import {
-  BookOpenCheck,
-  BriefcaseBusiness,
-  Cat,
-  ChevronRight,
-  CircleHelp,
-  FlaskConical,
-  GitFork,
-  GraduationCap,
-  Landmark,
-  Menu,
-  MessagesSquare,
-  PanelLeft,
-  Database,
-  RefreshCw,
-  Search,
-  Trophy,
-  X,
+  BookOpenCheck, BriefcaseBusiness, Cat, ChevronRight, CircleHelp, FlaskConical, GitFork,
+  GraduationCap, Landmark, Layers, Menu, MessagesSquare, PanelLeft, Search, Trophy,
 } from "lucide-react";
-import type { PolicyTab } from "@/types/api";
 import type { ResourceTarget } from "@/types/navigation";
 import { api } from "@/lib/api";
-import { getApiBase } from "@/lib/adapter/apiBase";
-import { retryBackendConnection, subscribeBackendFallback, type BackendFallbackState } from "@/lib/adapter/backendFallback";
-import type { PolicySection } from "@/lib/policyNavigation";
-import { sanitizeCorrection } from "@/lib/privacy";
 import { useAgentSession } from "@/lib/state/useAgentSession";
 import {
-  bookmarkKey,
-  emptyManualCredits,
-  majorName,
-  sanitizeBookmark,
-  sanitizeBookmarks,
-  sanitizeProfile,
-  undergraduateYears,
-  useManualCredits,
-  useRemote,
-  useStoredState,
-  type BookmarkItem,
-  type Profile,
+  bookmarkKey, majorName, sanitizeBookmark, sanitizeBookmarks, sanitizeProfile,
+  undergraduateYears, useRemote, useStoredState, type BookmarkItem, type Profile,
 } from "@/lib/workspace";
 import { CompareContext, useComparePool } from "../CompareTray";
 import { ColophonSeal, DongwuSeal, JiangnanSidebarCrest } from "../JiangnanArt";
 import { JiangnanMotionLayer } from "../JiangnanMotionLayer";
-import { BookmarkContext, CorrectionContext, Loading, Modal, type CorrectionTarget } from "../WorkspaceUI";
+import { BookmarkContext, CorrectionContext, type CorrectionTarget } from "../WorkspaceUI";
 import { AgentChatWorkbench } from "./AgentChatWorkbench";
+import { AgentLibraryStage, type LibraryStageView } from "./AgentLibraryStage";
+import { AgentShellOverlays, BackendFallbackBanner } from "./AgentShellOverlays";
 import { ArtifactCanvasPanel } from "./ArtifactCanvasPanel";
 import { RightSnapshotPanel } from "./RightSnapshotPanel";
-
-const loading = () => <Loading />;
-const CourseDagView = dynamic(() => import("../CourseDagView").then(m => m.CourseDagView), { ssr: false, loading });
-const ResearchLabsView = dynamic(() => import("../ResearchLabsView").then(m => m.ResearchLabsView), { loading });
-const CompetitionsView = dynamic(() => import("../CompetitionsView").then(m => m.CompetitionsView), { loading });
-const PoliciesHubView = dynamic(() => import("../PoliciesHubView").then(m => m.PoliciesHubView), { loading });
-const CareerDetail = dynamic(() => import("../CareerAndSkillsHubView").then(m => m.CareerAndSkillsHubView), { loading });
-const CounselorDashboardView = dynamic(() => import("../CounselorDashboardView").then(m => m.CounselorDashboardView), { loading });
-const DongwuMascotPet = dynamic(() => import("../DongwuMascotPet").then(m => m.DongwuMascotPet), { ssr: false });
-const CommandSearchModal = dynamic(() => import("../CommandSearchModal").then(m => m.CommandSearchModal), { ssr: false });
 
 const groups = [
   { label: "智能体工作台", items: [{ id: "agent", title: "东吴学途 Agent", icon: MessagesSquare }] },
@@ -83,32 +44,8 @@ const groups = [
 ] as const;
 
 type View = typeof groups[number]["items"][number]["id"];
-const policyViews = new Set<PolicySection>(["grad_paths", "public_party", "awards_academies"]);
 const initial: Profile = { major: "ai_2025", grade: 1, competition: false, goals: [] };
 const blank: CorrectionTarget = { type: "other", id: "" };
-const ignoreContext = () => undefined;
-
-function BackendFallbackBanner() {
-  const [state, setState] = useState<BackendFallbackState["status"]>("online");
-  const [hidden, setHidden] = useState(false);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => subscribeBackendFallback(({ status }) => {
-    setState(status);
-    if (status === "online") { setHidden(false); setFailed(false); }
-  }), []);
-  if (state === "online" || hidden || process.env.NEXT_PUBLIC_STATIC_DEMO === "1") return null;
-  const local = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):8000\//.test(getApiBase());
-  return <div className="aw-fallback" role="status">
-    <Database size={15} />
-    <span>{local ? "未检测到本地后端（8000 端口）" : "暂时无法连接服务"}，已自动无缝切换至内置校本静态知识库</span>
-    <div>
-      <button type="button" disabled={state === "probing"} onClick={async () => setFailed(!await retryBackendConnection())}>
-        <RefreshCw size={13} />{state === "probing" ? "连接中…" : failed ? "仍离线 · 重试连接" : "重试连接"}
-      </button>
-      <button type="button" onClick={() => setHidden(true)}>收起</button>
-    </div>
-  </div>;
-}
 
 export function AgentWorkspaceShell() {
   const [view, setView] = useState<View>("agent");
@@ -117,17 +54,16 @@ export function AgentWorkspaceShell() {
   const [counselor, setCounselor] = useState(false);
   const [pet, setPet] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [transparencyOpen, setTransparencyOpen] = useState(false);
   const [target, setTarget] = useState<ResourceTarget>();
   const [correction, setCorrection] = useState<CorrectionTarget>();
   const [profile, setProfile] = useStoredState<Profile>("soopath-profile", initial, sanitizeProfile);
   const [doneMap, setDone, ready] = useStoredState<Record<string, string[]>>("soopath-completed-courses", {});
-  const [manual, setManual, creditsReady] = useManualCredits();
   const [bookmarks, setBookmarks] = useStoredState<BookmarkItem[]>("soopath-bookmarks", [], sanitizeBookmarks);
   const compare = { outlets: useComparePool(), directions: useComparePool(), labs: useComparePool(), competitions: useComparePool() };
   const plan = useRemote("agent-plan-" + profile.major, () => api.getMajorPlan(profile.major));
   const completed = doneMap[profile.major] ?? [];
   const courses = plan.data?.courses ?? [];
-  const studied = courses.filter(c => completed.includes(c.course_id));
   const name = plan.data?.major_name || majorName(profile.major);
   const session = useAgentSession(profile, completed, name, ids => {
     const matched = ids.filter(id => courses.some(c => c.course_id === id));
@@ -177,7 +113,14 @@ export function AgentWorkspaceShell() {
   function ask(text: string) {
     navigate("agent");
     if (window.matchMedia("(max-width: 1180px)").matches) session.setRightRailMode("closed");
-    if (!session.isStreaming) void session.sendMessage(text);
+    if (!session.isStreaming && !session.pendingClarification) {
+      void session.launchTask({
+        message: text,
+        active_skill_id: null,
+        collaboration_mode: session.collaborationMode,
+        pinned_entities: [],
+      });
+    }
   }
 
   function toggleCourse(id: string) {
@@ -199,27 +142,36 @@ export function AgentWorkspaceShell() {
           <div className="aw-root" data-collapsed={collapsed} data-menu={mobileMenu}>
             <JiangnanMotionLayer />
             <div className="aw-header">
-            <header className="aw-top">
-              {!counselor && <button type="button" className="aw-mobile" aria-label="打开导航" onClick={() => setMobileMenu(true)}><Menu /></button>}
-              <button type="button" className="aw-brand" onClick={() => navigate("agent")}>
-                <DongwuSeal size={36} />
-                <span className="aw-brand-name">东吴学途参谋</span>
-                <span className="aw-brand-school">· 苏州大学</span>
-              </button>
-              <button type="button" className="aw-pet" aria-label="召唤苏小吴桌宠" aria-pressed={pet} onClick={() => setPet(!pet)}>
-                <Cat size={16} />苏小吴
-              </button>
-              <button type="button" className="aw-search" aria-label="全站秒搜 (Ctrl+K)" onClick={() => setSearchOpen(true)}>
-                <Search size={15} /><span>全站秒搜</span><kbd>Ctrl K</kbd>
-              </button>
-              <div className="aw-switch">
-                <button type="button" aria-pressed={!counselor} onClick={() => setCounselor(false)}>学生端</button>
-                <button type="button" aria-pressed={counselor} aria-label="辅导员脱敏看板" onClick={() => { setMobileMenu(false); setCounselor(true); }}>
-                  辅导员<span>脱敏看板</span>
+              <header className="aw-top">
+                {!counselor && <button type="button" className="aw-mobile" aria-label="打开导航" onClick={() => setMobileMenu(true)}><Menu /></button>}
+                <button type="button" className="aw-brand" onClick={() => navigate("agent")}>
+                  <DongwuSeal size={36} />
+                  <span className="aw-brand-name">东吴学途参谋</span>
+                  <span className="aw-brand-school">· 苏州大学</span>
                 </button>
-              </div>
-            </header>
-            <BackendFallbackBanner />
+                <button type="button" className="aw-pet" aria-label="召唤苏小吴桌宠" aria-pressed={pet} onClick={() => setPet(!pet)}>
+                  <Cat size={16} />苏小吴
+                </button>
+                <button
+                  type="button"
+                  className="aw-transparency-btn"
+                  aria-label="打开透明舱：架构与合规"
+                  aria-pressed={transparencyOpen}
+                  onClick={() => setTransparencyOpen(true)}
+                >
+                  <Layers size={15} /><span>透明舱</span>
+                </button>
+                <button type="button" className="aw-search" aria-label="全站秒搜 (Ctrl+K)" onClick={() => setSearchOpen(true)}>
+                  <Search size={15} /><span>全站秒搜</span><kbd>Ctrl K</kbd>
+                </button>
+                <div className="aw-switch">
+                  <button type="button" aria-pressed={!counselor} onClick={() => setCounselor(false)}>学生端</button>
+                  <button type="button" aria-pressed={counselor} aria-label="辅导员脱敏看板" onClick={() => { setMobileMenu(false); setCounselor(true); }}>
+                    辅导员<span>脱敏看板</span>
+                  </button>
+                </div>
+              </header>
+              <BackendFallbackBanner />
             </div>
 
             <div className="aw-main">
@@ -283,73 +235,27 @@ export function AgentWorkspaceShell() {
                     toggleCourse={toggleCourse}
                     major={profile.major}
                     openCourses={id => openResource({ view: "courses", id })}
+                    onOpenResource={openResource}
                   />
                 </main>
               ) : (
-                <main className="aw-library" key={counselor ? "dashboard" : view + JSON.stringify(target)}>
-                  <div className="v10-view-stage space-y-4">
-                    {counselor ? <CounselorDashboardView /> : <>
-                      {view === "courses" && ready && creditsReady && (
-                        <CourseDagView
-                          profile={profile}
-                          completed={completed}
-                          onAsk={ask}
-                          onOpen={openResource}
-                          onToggle={toggleCourse}
-                          onMajor={major => setProfile({ ...profile, major })}
-                          focusCredits={target?.id === "credits"}
-                          focusSectionId={target && "sectionId" in target ? target.sectionId : undefined}
-                          onSetCompleted={ids => setDone(prev => ({ ...prev, [profile.major]: ids }))}
-                          manual={manual[profile.major] ?? emptyManualCredits}
-                          onManual={v => setManual(prev => ({ ...prev, [profile.major]: v }))}
-                        />
-                      )}
-                      {view === "career" && (
-                        <CareerDetail
-                          profile={profile}
-                          majorName={name}
-                          courses={studied}
-                          target={target}
-                          onContext={ignoreContext}
-                          onAsk={ask}
-                          onOpen={openResource}
-                        />
-                      )}
-                      {view === "labs" && (
-                        <ResearchLabsView
-                          profile={profile}
-                          skills={Array.from(new Set(studied.flatMap(c => c.skills_gained)))}
-                          courses={studied.map(c => c.name)}
-                          initialId={target?.id}
-                          initialMode={target?.view === "labs" ? target.mode : undefined}
-                          onAsk={ask}
-                          onContext={ignoreContext}
-                          profileMajorName={name}
-                          profileCollege={plan.data?.college}
-                          profileReady={ready && !!plan.data}
-                          profileError={plan.error}
-                          retryProfile={plan.retry}
-                        />
-                      )}
-                      {view === "competitions" && (
-                        <CompetitionsView profile={profile} initialId={target?.id} onAsk={ask} onContext={ignoreContext} />
-                      )}
-                      {policyViews.has(view as PolicySection) && (
-                        <PoliciesHubView
-                          section={view as PolicySection}
-                          initialTab={target?.id as PolicyTab}
-                          grade={profile.grade}
-                          majorId={profile.major}
-                          majorName={name}
-                          initialSectionId={target && "sectionId" in target ? target.sectionId : undefined}
-                          initial408={target && "exam408" in target ? target.exam408 : undefined}
-                          initialJargon={target && "jargon" in target ? target.jargon : undefined}
-                          onContext={ignoreContext}
-                        />
-                      )}
-                    </>}
-                  </div>
-                </main>
+                <AgentLibraryStage
+                  counselor={counselor}
+                  view={(view === "agent" ? "courses" : view) as LibraryStageView}
+                  target={target}
+                  profile={profile}
+                  majorName={name}
+                  planData={plan.data}
+                  planError={plan.error}
+                  retryPlan={plan.retry}
+                  completed={completed}
+                  ready={ready}
+                  onAsk={ask}
+                  onOpenResource={openResource}
+                  onToggleCourse={toggleCourse}
+                  onMajorChange={major => setProfile({ ...profile, major })}
+                  onSetCompleted={ids => setDone(prev => ({ ...prev, [profile.major]: ids }))}
+                />
               )}
             </div>
 
@@ -363,64 +269,21 @@ export function AgentWorkspaceShell() {
             </footer>
           </div>
 
-          {pet && (
-            <DongwuMascotPet
-              defaultExpanded
-              avoidRightPx={mascotAvoidRight}
-              reading={session.isStreaming}
-              onNavigate={next => {
-                if (next === "companies") openResource({ view: "companies", id: "" });
-                else navigate(next === "chat" ? "agent" : next);
-              }}
-            />
-          )}
-          {searchOpen && <CommandSearchModal agentOnly open onClose={() => setSearchOpen(false)} onOpen={openResource} />}
-          {correction && <Correction initial={correction} close={() => setCorrection(undefined)} />}
+          <AgentShellOverlays
+            pet={pet}
+            mascotAvoidRight={mascotAvoidRight}
+            searchOpen={searchOpen}
+            transparencyOpen={transparencyOpen}
+            correction={correction}
+            session={session}
+            onCloseSearch={() => setSearchOpen(false)}
+            onCloseTransparency={() => setTransparencyOpen(false)}
+            onCloseCorrection={() => setCorrection(undefined)}
+            onOpenResource={openResource}
+            onNavigateView={next => navigate(next)}
+          />
         </CorrectionContext.Provider>
       </BookmarkContext.Provider>
     </CompareContext.Provider>
-  );
-}
-
-function Correction({ initial, close }: { initial: CorrectionTarget; close: () => void }) {
-  const [feedback, setFeedback] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const clean = sanitizeCorrection({
-      target_type: initial.type,
-      target_id: String(form.get("id")),
-      issue_description: String(form.get("issue")),
-      suggested_source_url: String(form.get("url")),
-    });
-    if (clean.invalidUrl || !clean.fields.target_id || !clean.fields.issue_description) {
-      setFeedback("请核对条目、问题描述和来源网址。"); return;
-    }
-    setBusy(true);
-    try {
-      const result = await api.submitCorrection({ ...clean.fields, target_type: initial.type }, clean.passed);
-      setFeedback(result.message + (result.ticket_id ? " · " + result.ticket_id : ""));
-      setDone(result.status === "recorded");
-    } catch { setFeedback("暂时无法提交，请稍后重试。"); }
-    finally { setBusy(false); }
-  }
-  return (
-    <Modal open label="提交数据纠错" onClose={close}>
-      <form className="aw-config" onSubmit={submit}>
-        <div className="aw-meter">
-          <h2>提交数据纠错</h2>
-          <button type="button" aria-label="关闭纠错" onClick={close}><X size={18} /></button>
-        </div>
-        {!done && <>
-          <label className="aw-field">条目名称或编号<input name="id" defaultValue={initial.id} required maxLength={150} /></label>
-          <label className="aw-field">问题描述<textarea name="issue" required maxLength={1500} /></label>
-          <label className="aw-field">来源网址（可选）<input name="url" type="url" /></label>
-          <button type="submit" className="aw-primary" disabled={busy}>提交纠错</button>
-        </>}
-        <p role="status">{feedback}</p>
-      </form>
-    </Modal>
   );
 }

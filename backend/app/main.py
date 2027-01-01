@@ -63,9 +63,13 @@ def create_app(settings: Settings | None = None, *, correction_log_path: Path | 
             "less_than_equal": "数值超出允许范围",
             "finite_number": "请输入有限数值",
         }
-        detail = [{"type": error["type"], "msg": messages.get(error["type"], "格式不符合要求"),
-                   "loc": [guardrail.filter_text(part)[0] if isinstance(part, str) else part
-                           for part in error["loc"]]} for error in exc.errors()]
+        detail = []
+        for error in exc.errors():
+            path = error["loc"]
+            if error["type"] == "extra_forbidden" and path:
+                path = path[:-1]  # Unknown extra field names are user input too.
+            detail.append({"type": error["type"], "msg": messages.get(error["type"], "格式不符合要求"),
+                           "loc": [guardrail.filter_text(p)[0] if isinstance(p, str) else p for p in path]})
         return JSONResponse(status_code=422, content={"detail": detail})
 
     return app

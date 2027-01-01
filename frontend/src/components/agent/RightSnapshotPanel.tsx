@@ -17,7 +17,9 @@ import type { AgentArtifactKind } from "@/types/agentStream";
 import type { MajorPlan } from "@/types/api";
 import type { ResourceTarget } from "@/types/navigation";
 import { api } from "@/lib/api";
+import { academicSkill } from "@/lib/core/academicSkills";
 import { calendarOccurrence, calendarRadar } from "@/lib/core/calendarIcs";
+import { buildCalendarTask, resolveCalendarSkill } from "@/lib/core/calendarTaskRouting";
 import { grades, type Profile } from "@/lib/core/profileConstants";
 import { useRemote } from "@/lib/workspace";
 import type { AgentSession } from "@/lib/state/useAgentSession";
@@ -232,24 +234,34 @@ export function RightSnapshotPanel({
           </div>
           {upcomingEvents.length ? (
             <ul className="aw-cal-list">
-              {upcomingEvents.map(ev => (
-                <li key={ev.event_id}>
-                  <button
-                    type="button"
-                    className="aw-cal-item"
-                    disabled={session.isStreaming}
-                    onClick={() => onAsk(`结合我当前的${myGrade}${majorName}情况，帮我解读「${ev.title}」需要提前准备哪些材料与时间节点？`)}
-                  >
-                    <span className="aw-cal-meta">
-                      <em data-urgency={ev.urgency === "红线必办" ? "red" : "gold"}>
-                        {ev.urgency === "红线必办" ? "红线必办" : ev.category}
-                      </em>
-                      <small className="tabular-nums">{ev.daysAway <= 0 ? "近期开启" : `${ev.daysAway} 天内`}</small>
-                    </span>
-                    <b>{ev.title}</b>
-                  </button>
-                </li>
-              ))}
+              {upcomingEvents.map(ev => {
+                const skill = academicSkill(resolveCalendarSkill(ev));
+                const missionBusy = session.isStreaming || Boolean(session.pendingClarification);
+                return (
+                  <li key={ev.event_id}>
+                    <button
+                      type="button"
+                      className="aw-cal-item"
+                      disabled={missionBusy}
+                      title="一键以对应技能与三角色深度协同启动校历专项研判"
+                      onClick={() => {
+                        if (window.matchMedia?.("(max-width: 1180px)").matches) session.setRightRailMode("closed");
+                        void session.launchTask(buildCalendarTask(ev));
+                      }}
+                    >
+                      <span className="aw-cal-meta">
+                        <em data-urgency={ev.urgency === "红线必办" ? "red" : "gold"}>
+                          {ev.urgency === "红线必办" ? "红线必办" : ev.category}
+                        </em>
+                        {skill && <span className="aw-cal-skill">{skill.command}</span>}
+                        <small className="tabular-nums">{ev.daysAway <= 0 ? "近期开启" : `${ev.daysAway} 天内`}</small>
+                      </span>
+                      <b>{ev.title}</b>
+                      <small className="aw-cal-launch-hint">一键启动深度协同研判 →</small>
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="aw-snap-muted">正在同步苏大全学年校历节点…</p>
@@ -273,7 +285,7 @@ export function RightSnapshotPanel({
                   type="button"
                   className="aw-workshop-card"
                   data-tone={card.tone}
-                  disabled={session.isStreaming}
+                  disabled={session.isStreaming || Boolean(session.pendingClarification)}
                   onClick={() => {
                     if (latest) session.openArtifactKind(card.kind);
                     else onAsk(card.prompt);

@@ -1,5 +1,6 @@
 import type { AgentEvidenceItem, AgentStreamRequest, RedlineAudit, RedlineNotice } from "@/types/agentStream";
 import { cleanPayload, normalizedText, redactActiveStudent, safeSourceUrl, safeStudentText } from "../privacy";
+import { validatedMemoryInputs } from "./longTermMemory";
 import { confirmedAttachment } from "./attachmentSummary";
 import { guaranteeClaims } from "./policyClaims";
 
@@ -36,7 +37,7 @@ function scrub(value: string) {
 export function cleanAgentData<T>(value: T): T {
   return JSON.parse(JSON.stringify(value, (key, item) => {
     if (key && (!/^[A-Za-z_][A-Za-z_0-9]{0,79}$|^\d+$/.test(key) ||
-        /^(?:system(?:_?prompt)?|password|passwd|secret(?:_?key)?|api_?key|(?:access|auth|refresh)_?token|token|salary|wage|pay|__proto__|constructor|prototype)$/i.test(key))) return;
+        /^(?:system(?:_?prompt)?|reasoning_?content|hidden|password|passwd|secret(?:_?key)?|api_?key|(?:access|auth|refresh)_?token|token|salary|wage|pay|__proto__|constructor|prototype)$/i.test(key))) return;
     if (typeof item === "number" && Math.abs(item) >= 10_000_000) return "[已脱敏编号]";
     if (typeof item !== "string") return item;
     const text = scrub(item);
@@ -46,12 +47,16 @@ export function cleanAgentData<T>(value: T): T {
 
 export function cleanStreamRequest(req: AgentStreamRequest): AgentStreamRequest {
   const cleaned = cleanAgentData({
+    stream_protocol: req.stream_protocol,
+    ...(req.long_term_memory !== undefined && { long_term_memory: validatedMemoryInputs(req.long_term_memory) }),
     major_id: req.major_id, grade: req.grade, message: req.message, model_name: req.model_name,
     pinned_entities: req.pinned_entities?.slice(0, 5).map(({ entity_type, entity_id, title }) => ({ entity_type, entity_id, title })),
     active_skill_id: req.active_skill_id, collaboration_mode: req.collaboration_mode,
     clarification_round: req.clarification_round, resolved_clarification_fields: req.resolved_clarification_fields?.slice(0, 16),
     attachment_summary: confirmedAttachment(req.attachment_summary),
-    history: req.history.filter(m => m.role === "user" || m.role === "assistant").slice(-24), artifacts: req.artifacts.slice(-12),
+    history: req.history.filter(m => m.role === "user" || m.role === "assistant").slice(-24), artifacts: req.artifacts.slice(-12).map(
+      ({ artifact_id, kind, title, version, summary, updated_at, revision_note, data, evidence_ids, source_urls }) =>
+        ({ artifact_id, kind, title, version, summary, updated_at, revision_note, data, evidence_ids, source_urls })),
     completed_course_ids: req.completed_course_ids.slice(0, 120), goals: req.goals.slice(0, 9), known_skills: req.known_skills.slice(0, 24),
   });
   cleaned.history = cleaned.history.map(({ role, content }) => ({ role, content: Array.from(content).slice(0, 2400).join("") }));

@@ -13,7 +13,8 @@ from .artifact_tools import (
 from .fallback_router import extract_query_terms, fallback_tool_plan
 from .redline_guardrail import audit_redlines, public_lab_email
 from ...core.guardrail import normalized_text
-from .registry import ToolRegistry
+from ..rag.hybrid_index import HybridIndex
+from .registry import EvidenceBundle, ToolRegistry
 from .v22_tool_schemas import V22_READ_TOOLS, V22_TOOL_NAMES
 
 _SCOPES = {
@@ -100,6 +101,7 @@ class V22ToolDispatcher:
         self.registry: ToolRegistry | None = None
         self.evidence: list[dict] = []
         self._by_entity = {}
+        self.scout_failed = False
         self.artifacts: dict[str, AgentArtifact] = {}
         for item in request.artifacts:
             if item.kind in self.artifacts and self.artifacts[item.kind].version >= item.version:
@@ -112,36 +114,53 @@ class V22ToolDispatcher:
                                                             auto_send=False, requires_confirmation=True)})
             self.artifacts[item.kind] = item
 
+    def ensure_registry(self, store, legacy):
+        if self.registry is None:
+            self.registry = legacy.tools_for(self.data)[0] if legacy else ToolRegistry(self.data, HybridIndex(store))
+
+    def lookup_bundle(self, name, args, *, exact_id=None) -> EvidenceBundle:
+        """Worker phase. The registry is fixed before submission, and bundle IDs are local."""
+        if exact_id is not None:
+            return self.registry.execute(name, args, exact_id=exact_id)
+        return self.registry.execute(name, args)
+
+    def commit_bundle(self, bundle: EvidenceBundle, args) -> dict:
+        """Single writer. The earliest hit owns the turn-wide ID and primary excerpt."""
+        results = {}
+        for item, row in zip(bundle.evidence, bundle.items):
+            key = (item.entity_type, item.entity_id)
+            if key not in self._by_entity:
+                entry = asdict(item)
+                entry["eid"] = f"E{len(self.evidence) + 1}"
+                if item.entity_type == "lab":
+                    entry.update(_pick(row, "lab_id", "lab_name", "advisor_name", "college", "campus"))
+                    if email := public_lab_email(row):
+                        entry["public_email"] = email
+                elif item.entity_type == "major":
+                    entry.update(_pick(row, "total_credits_required", "has_detailed_dag"))
+                elif item.entity_type == "policy":
+                    entry["official_policy_text"] = str(row.get("official_policy_text", ""))[:500]
+                self.evidence.append(entry)
+                self._by_entity[key] = entry
+            saved = self._by_entity[key]
+            # A different semester may select another excerpt of the same source.
+            compact = _pick(saved, "eid", "entity_type", "entity_id", "title", "confidence_status",
+                            "campus", "advisor_name", "total_credits_required")
+            compact.update(snippet=item.snippet, match_level=item.match_level, retrieval_hop=item.retrieval_hop)
+            if item.entity_type == "lab":
+                compact.update(matched_field=item.matched_field, matched_excerpt=item.matched_excerpt[:100])
+            elif item.entity_type == "major" and args.get("current_semester"):
+                compact["courses"] = [_pick(c, "course_id", "name", "credits", "prerequisites", "is_core")
+                                      for c in row["stage_courses"][:24]]
+            results[key] = compact
+        return {"hit_count": len(results), "evidence": list(results.values())}
+
     def _search(self, calls, *, exact_id=None):
         results = {}
         for name, args in calls:
-            bundle = self.registry.execute(name, args, exact_id=exact_id) if exact_id else self.registry.execute(name, args)
-            for item, row in zip(bundle.evidence, bundle.items):
-                key = (item.entity_type, item.entity_id)
-                if key not in self._by_entity:
-                    entry = asdict(item)
-                    entry["eid"] = f"E{len(self.evidence) + 1}"
-                    if item.entity_type == "lab":
-                        entry.update(_pick(row, "lab_id", "lab_name", "advisor_name", "college", "campus"))
-                        if email := public_lab_email(row):
-                            entry["public_email"] = email
-                    elif item.entity_type == "major":
-                        entry.update(_pick(row, "total_credits_required", "has_detailed_dag"))
-                    elif item.entity_type == "policy":
-                        entry["official_policy_text"] = str(row.get("official_policy_text", ""))[:500]
-                    self.evidence.append(entry)
-                    self._by_entity[key] = entry
-                saved = self._by_entity[key]
-                # A different semester may select another excerpt of the same source.
-                compact = _pick(saved, "eid", "entity_type", "entity_id", "title", "confidence_status",
-                                "campus", "advisor_name", "total_credits_required")
-                compact.update(snippet=item.snippet, match_level=item.match_level, retrieval_hop=item.retrieval_hop)
-                if item.entity_type == "lab":
-                    compact.update(matched_field=item.matched_field, matched_excerpt=item.matched_excerpt[:100])
-                elif item.entity_type == "major" and args.get("current_semester"):
-                    compact["courses"] = [_pick(c, "course_id", "name", "credits", "prerequisites", "is_core")
-                                          for c in row["stage_courses"][:24]]
-                results[key] = compact
+            bundle = self.lookup_bundle(name, args, exact_id=exact_id)
+            for hit in self.commit_bundle(bundle, args)["evidence"]:
+                results[hit["eid"]] = hit
         return {"hit_count": len(results), "evidence": list(results.values())}
 
     def execute(self, name, args) -> tuple[dict, AgentArtifact | None]:

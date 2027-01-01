@@ -15,41 +15,13 @@ import {
 } from "lucide-react";
 import type { AgentEvidenceItem } from "@/types/agentStream";
 import type { ResourceTarget } from "@/types/navigation";
+import { resolveEvidenceResourceTarget } from "./agentUiTypes";
 
 interface EvidenceActionCardsProps {
   evidence: AgentEvidenceItem[];
   disabled?: boolean;
   onAsk: (prompt: string) => void;
   onOpenResource: (target: ResourceTarget) => void;
-}
-
-function resolveResourceTarget(item: AgentEvidenceItem): { label: string; target: ResourceTarget } | null {
-  switch (item.entity_type) {
-    case "lab":
-      return { label: "课题组详情", target: { view: "labs", id: item.lab_id || item.entity_id } };
-    case "competition":
-      return { label: "竞赛甘特图", target: { view: "competitions", id: item.entity_id } };
-    case "major":
-      return { label: "先修图谱", target: { view: "courses", id: item.entity_id } };
-    case "grad_program":
-      return { label: "研招目录", target: { view: "grad_paths", id: "graduate_programs" } };
-    case "company":
-      return { label: "企业目录", target: { view: "companies", id: item.entity_id } };
-    case "outlet":
-      return { label: "岗位能力", target: { view: "outlets", id: item.entity_id } };
-    case "policy": {
-      const text = `${item.title} ${item.snippet}`;
-      if (/推免|保研|考研|留学/.test(text)) {
-        return { label: "查看政策原文", target: { view: "grad_paths", id: "postgrad_recommendation" } };
-      }
-      if (/考公|选调|征兵|入伍|入党/.test(text)) {
-        return { label: "查看政策原文", target: { view: "public_party", id: "xuandiao" } };
-      }
-      return { label: "查看政策原文", target: { view: "awards_academies", id: "all_advancement" } };
-    }
-    default:
-      return null;
-  }
 }
 
 function typeBadge(type: string) {
@@ -86,7 +58,7 @@ export function EvidenceActionCards({ evidence, disabled, onAsk, onOpenResource 
         {visible.map(item => {
           const meta = typeBadge(item.entity_type);
           const Icon = meta.icon;
-          const jump = resolveResourceTarget(item);
+          const jump = resolveEvidenceResourceTarget(item);
           const matchBadge = item.match_level === "adjacent"
             ? "邻近衔接"
             : item.match_level === "filter_only"

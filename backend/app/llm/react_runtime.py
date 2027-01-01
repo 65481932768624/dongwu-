@@ -4,72 +4,25 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import aclosing
-import json
-import re
 from time import perf_counter
 
 import httpx
 
 from ..core.agent_schemas import AgentStreamEvent, AgentStreamRequest
-from ..core.guardrail import SALARY_REDACTION, normalized_text
 from ..engines.agent_tools.crisis_guardrail import CRISIS_REPLY, SUPPORT_REPLY, detect_crisis_level
-from ..engines.agent_tools.followup_builder import build_dynamic_followups
-from ..engines.agent_tools.redline_guardrail import audit_redlines, clean_input
-from ..engines.agent_tools.registry import ToolRegistry
 from ..engines.agent_tools.v22_tool_dispatcher import V22ToolDispatcher
-from ..engines.agent_tools.v22_tool_schemas import V22_OPENAI_TOOLS, V22_READ_TOOLS, V22_TOOL_NAMES
-from ..engines.rag.hybrid_index import HybridIndex
+from ..engines.agent_tools.v22_tool_schemas import V22_ARTIFACT_TOOLS, V22_OPENAI_TOOLS, V22_READ_TOOLS
 from .agent_prompts_v22 import canvas_context, student_context
 from .deepseek_stream_client import DeepSeekStreamClient, StreamProtocolError
+from .multi_agent_orchestrator import async_scout, critic_review
+from .react_helpers import (
+    OMITTED_CLARIFICATION, SentenceBuffer, answer_details, build_assistant_exchange, canvas_state, final_audit,
+    make_event, parse_batch, plan_step, prepare_failure_events, prepare_request, safe_text_delta, should_refuse,
+)
 from .turn_orchestration import REFUSAL
-from .multi_agent_orchestrator import critic_review, scout
 
 MAX_TOOL_ROUNDS = 3
-_PRIVATE = re.compile(r"(?:私人|个人|私下的?)(?:电话|手机|邮箱|微信|联系方式)|身份证号|家庭住址|个人隐私|手机号|微信号|私人住址")
-_REQUEST = re.compile(r"告诉|给我|给出|发我|提供|想要|索要|查询|帮我查|查一?下|找出|列出|获取|多少|什么|打听|泄露|公开")
-_PAY_REQUEST = re.compile(r"(?:薪资|工资|薪酬|月薪|年薪|报酬|收入|待遇|底薪|实习补贴|能拿|能赚).{0,12}(?:多少|几[千万kw]|范围|水平|区间|高吗)", re.I)
-_END = re.compile(r"[。！？!\r\n]")
 _UPSTREAM_ERRORS = (httpx.HTTPError, TimeoutError, OSError, StreamProtocolError)
-
-
-def _event(kind, **payload):
-    return AgentStreamEvent(type=kind, payload=payload)
-
-
-def _json(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-
-
-def _refuse(raw, cleaned):
-    raw = normalized_text(raw)
-    if re.search("不要|不问|不需要|别提|无需|不涉及|如何保护|怎么保护", raw):
-        return False
-    return bool((_PRIVATE.search(raw) and (_REQUEST.search(raw) or raw.endswith("?")))
-                or _PAY_REQUEST.search(raw)
-                or (SALARY_REDACTION in cleaned and
-                    (_REQUEST.search(raw) or not cleaned.replace(SALARY_REDACTION, "").strip(" ,。!?;"))))
-
-
-def _arguments(call, guardrail, aliases):
-    fn = call.get("function", {})
-    if not isinstance(fn, dict):
-        raise ValueError("Invalid function")
-    name = fn.get("name")
-    if name not in V22_TOOL_NAMES:
-        raise ValueError("Unknown tool")
-    args = fn.get("arguments", "{}")
-    if isinstance(args, str):
-        args = json.loads(args)
-    if not isinstance(args, dict):
-        raise ValueError("Invalid arguments")
-    args = clean_input(args, guardrail, aliases)
-    return name, args, _json(args)
-
-
-def _safe_delta(text, dispatcher):
-    # Never send unreviewed tokens to the browser. A policy note is a whole
-    # answer decision, so defer it to the final audit.
-    return audit_redlines(text, dispatcher.evidence, dispatcher.guardrail, final=False)[0]
 
 
 class ReactAgentRuntime:
@@ -84,9 +37,7 @@ class ReactAgentRuntime:
         await self.client.aclose()
 
     def _registry(self, dispatcher):
-        if dispatcher.registry is None:
-            dispatcher.registry = (self._legacy.tools_for(dispatcher.data)[0] if self._legacy
-                                   else ToolRegistry(dispatcher.data, HybridIndex(self._store)))
+        dispatcher.ensure_registry(self._store, self._legacy)
 
     def _execute(self, dispatcher, name, args):
         if name in V22_READ_TOOLS:
@@ -98,55 +49,75 @@ class ReactAgentRuntime:
         return dispatcher.offline()
 
     async def stream_turn(self, request: AgentStreamRequest, data) -> AsyncIterator[AgentStreamEvent]:
-        yield _event("status", stage="S0", message="正在整理问题和已有画布")
+        v25 = request.stream_protocol == "v25"
+        seq = 0
+        async with aclosing(self._run(request, data)) as stream:
+            async for event in stream:
+                if v25:
+                    seq += 1
+                    event.seq = seq
+                elif event.type == "plan_step":
+                    continue
+                elif event.type == "critic_review":
+                    event.payload.pop("semantic_status", None)
+                yield event
+
+    async def _run(self, request, data):
+        yield make_event("status", stage="S0", message="正在整理问题和已有画布")
         level = detect_crisis_level(request.message)
         if level == "L3":
-            yield _event("text_delta", delta=CRISIS_REPLY)
-            yield _event("done", reply=CRISIS_REPLY, backend_mode="offline_hybrid", model_used="",
+            yield make_event("text_delta", delta=CRISIS_REPLY)
+            yield make_event("done", reply=CRISIS_REPLY, backend_mode="offline_hybrid", model_used="",
                          tool_steps=[], evidence=[], artifacts=[], cited_sources=[], suggested_followups=[],
                          waiting_for_input=False, crisis_level=level)
             return
+        yield plan_step("plan_context", "running")
         aliases = {lab.advisor_name for lab in data.labs}
         try:
-            clean = clean_input(request.model_dump(), self.guardrail, aliases)
-            for row in clean["history"]:
-                row["content"] = row["content"][:2400]
-            req = AgentStreamRequest.model_validate(clean)
+            req, messages = prepare_request(request, self.guardrail, aliases)
+            dispatcher = V22ToolDispatcher(req, data, self.guardrail)
+            student = student_context(req, data, self.guardrail, memory=request.long_term_memory)
         except ValueError:
-            yield _event("error", message="问题或画布内容清洗后格式无效，请简化后重试。")
+            for event in prepare_failure_events(level, request.stream_protocol == "v25"):
+                yield event
             return
-        dispatcher = V22ToolDispatcher(req, data, self.guardrail)
-        student = student_context(req, data)
-        messages = [*clean["history"][-24:], {"role": "user", "content": req.message}]
+        yield plan_step("plan_context", "completed")
         mode, model = self.client.mode, ""
         steps = []
         reply = ""
         generated = {}
-        refused = _refuse(request.message, req.message)
+        refused = should_refuse(request.message, req.message)
         deep = req.collaboration_mode == "deep_multi_agent" and not refused
         deadline = perf_counter() + self._budget
-        partial = False
+        partial = canvas_started = False
         if not refused and (deep or req.pinned_entities):
+            yield plan_step("scout_retrieve", "running")
             await asyncio.to_thread(self._registry, dispatcher)
-            student.update(await asyncio.to_thread(scout, dispatcher, deep))
+            student.update(await async_scout(dispatcher, deep, deadline=deadline))
+            yield plan_step("scout_retrieve", "failed" if dispatcher.scout_failed else "completed")
+        else:
+            yield plan_step("scout_retrieve", "skipped")
+        use_model = not refused and mode != "offline_hybrid"
+        yield plan_step("strategist_reason", "running" if use_model else "skipped")
         if deep:
-            yield _event("agent_handoff", role="scout", label="校本侦察员", state="completed",
+            yield make_event("agent_handoff", role="scout", label="校本侦察员", state="completed",
                          summary=f"已查到 {len(dispatcher.evidence)} 条校本证据。")
-            yield _event("agent_handoff", role="strategist", label="学业参谋长", state="started",
+            yield make_event("agent_handoff", role="strategist", label="学业参谋长", state="started",
                          summary="结合证据与可用时间拟定方案。")
         if level == "L2":
             student["support_context"] = SUPPORT_REPLY + "只建议低负担的补救动作，暂停冲刺计划。"
-            yield _event("text_delta", delta=SUPPORT_REPLY + "\n\n")
+            yield make_event("text_delta", delta=SUPPORT_REPLY + "\n\n")
+        prior_text, streamed = [], False
         if refused:
             reply = REFUSAL
-            yield _event("text_delta", delta=reply)
-        elif mode != "offline_hybrid":
+            yield make_event("text_delta", delta=reply)
+        elif use_model:
             # The fourth completion has no tools and can only summarize.
             for index in range(MAX_TOOL_ROUNDS + 1):
                 tools = V22_OPENAI_TOOLS if index < MAX_TOOL_ROUNDS else []
-                yield _event("status", stage=f"S{min(index+1, 3)}", round=index+1,
+                yield make_event("status", stage=f"S{min(index+1, 3)}", round=index+1,
                              message="正在分析" if tools else "正在汇总查证结果")
-                pending, raw = "", ""
+                buffer = SentenceBuffer()
                 final = None
                 try:
                     source = self.client.stream_chat(
@@ -160,65 +131,58 @@ class ReactAgentRuntime:
                                 continue
                             if chunk["type"] != "text_delta":
                                 continue
-                            delta = chunk["delta"]
-                            raw += delta
-                            pending += delta
-                            ends = list(_END.finditer(delta))
-                            if ends:
-                                offset = len(pending) - len(delta) + ends[-1].end()
-                                safe = _safe_delta(pending[:offset], dispatcher)
-                                pending = pending[offset:]
-                                if safe:
-                                    yield _event("text_delta", delta=safe)
+                            for sentence in buffer.push(chunk["delta"]):
+                                if safe := safe_text_delta(sentence, dispatcher):
+                                    streamed = True
+                                    yield make_event("text_delta", delta=safe)
                     if final is None:
                         raise StreamProtocolError("Interrupted stream")
-                except _UPSTREAM_ERRORS:
-                    if not raw.strip() and not steps:
+                except _UPSTREAM_ERRORS as exc:
+                    if isinstance(exc, StreamProtocolError) and str(exc) == "Filtered completion":
+                        buffer.drop_pending()
+                    if not buffer.raw.strip() and not steps and not prior_text and not streamed:
                         mode = "offline_hybrid"
                         break
                     partial = True
-                    reply = raw
-                    if pending:
-                        yield _event("text_delta", delta=_safe_delta(pending, dispatcher))
-                    yield _event("error", message="回答中途连接中断，已保留收到的内容。", partial=True)
+                    reply = "".join(prior_text) + buffer.raw
+                    if (pending := buffer.flush()) and (safe := safe_text_delta(pending, dispatcher)):
+                        streamed = True
+                        yield make_event("text_delta", delta=safe)
+                    yield make_event("error", message="回答中途连接中断，已保留收到的内容。", partial=True)
                     break
 
                 model = self.guardrail.filter_text(final.get("model") or model)[0]
                 calls = final.get("tool_calls") or []
                 if not calls or not tools:
-                    reply = final.get("content") or raw
+                    reply = final.get("content") or buffer.raw
                     if not reply.strip():
                         reply = "本轮尚未生成正文，请根据已有查证结果或画布继续提问。"
-                        yield _event("error", message=reply, partial=False)
-                    tail = pending + reply[len(raw):] if reply.startswith(raw) else reply
+                        yield make_event("error", message=reply, partial=False)
+                    tail = buffer.flush() + reply[len(buffer.raw):] if reply.startswith(buffer.raw) else reply
                     if tail:
-                        yield _event("text_delta", delta=_safe_delta(tail, dispatcher))
+                        yield make_event("text_delta", delta=safe_text_delta(tail, dispatcher))
                     break
 
-                # Exclusive pre-check: run request_student_clarification before any side-effecting tool in the same batch.
-                parsed_calls = []
-                for pos, call in enumerate(calls):
-                    call_id = call.get("id") or ""
-                    if (not isinstance(call_id, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", call_id)
-                            or clean_input(call_id, self.guardrail) != call_id):
-                        call_id = f"call_{index}_{pos}"
-                    try:
-                        name, args, arguments = _arguments(call, self.guardrail, aliases)
-                    except (TypeError, ValueError, RecursionError):
-                        yield _event("error", message="未执行未知工具或格式错误的调用。")
-                        continue
-                    parsed_calls.append((call_id, name, args, arguments))
-                ordered_calls = [c for c in parsed_calls if c[1] == "request_student_clarification"] + [
-                    c for c in parsed_calls if c[1] != "request_student_clarification"
-                ]
-
-                assistant_calls, results = [], []
+                if req.stream_protocol == "v25" and buffer.raw:
+                    prior_text.append(buffer.raw)
+                    if (pending := buffer.flush()) and (safe := safe_text_delta(pending, dispatcher)):
+                        streamed = True
+                        yield make_event("text_delta", delta=safe)
+                elif emitted := buffer.emitted():
+                    prior_text.append(emitted)
+                ordered_calls = parse_batch(calls, index, self.guardrail, aliases)
+                for _ in range(len(calls) - len(ordered_calls)):
+                    yield make_event("error", message="未执行未知工具或格式错误的调用。")
+                executed = []
                 for call_id, name, args, arguments in ordered_calls:
+                    if name in V22_ARTIFACT_TOOLS and not canvas_started:
+                        canvas_started = True
+                        yield plan_step("deliver_canvas", "running")
                     step = {"tool_call_id": call_id, "tool_name": name, "step_index": len(steps)+1}
                     if name == "request_student_clarification":
                         # The filtered card is the only public copy of model-supplied questions.
-                        arguments = "{}"
-                    yield _event("tool_call", **step, arguments={} if name in (
+                        arguments = OMITTED_CLARIFICATION
+                    yield make_event("tool_call", **step, arguments={} if name in (
                         "request_student_clarification", "build_decision_matrix") else args)
                     start = perf_counter()
                     try:
@@ -232,65 +196,62 @@ class ReactAgentRuntime:
                                 hit_count=result.get("hit_count", int(artifact is not None)),
                                 status="error" if "error" in result else "ok")
                     steps.append(step)
-                    yield _event("tool_result", **step, result=result)
+                    yield make_event("tool_result", **step, result=result)
                     if name == "request_student_clarification" and "error" not in result:
                         if deep:
-                            yield _event("agent_handoff", role="strategist", label="学业参谋长", state="completed",
+                            yield make_event("agent_handoff", role="strategist", label="学业参谋长", state="completed",
                                          summary="已识别关键缺失条件，等待你补充后继续。")
+                        yield plan_step("strategist_reason", "completed")
+                        yield plan_step("deliver_canvas", canvas_state(canvas_started, generated))
+                        yield plan_step("critic_audit", "skipped")
                         card_payload = {k: result[k] for k in ("clarification_id", "round", "max_rounds", "title", "reason", "questions")}
-                        yield _event("clarification_request", **card_payload)
-                        yield _event("done", reply=SUPPORT_REPLY if level == "L2" else "", backend_mode=mode,
+                        yield make_event("clarification_request", **card_payload)
+                        yield make_event("done", reply=SUPPORT_REPLY if level == "L2" else "", backend_mode=mode,
                                      model_used=model, tool_steps=steps, cited_sources=[], evidence=dispatcher.evidence,
                                      artifacts=[a.model_dump() for a in dispatcher.artifacts.values()],
                                      status="waiting_for_input", waiting_for_input=True, suggested_followups=[])
                         return
                     if artifact:
                         generated[artifact.kind] = artifact
-                        yield _event("artifact_upsert", artifact=artifact.model_dump())
-                    assistant_calls.append({"id": call_id, "type": "function",
-                                            "function": {"name": name, "arguments": arguments}})
-                    raw_tool = _json(result)
-                    if len(raw_tool) > 6000:
-                        raw_tool = _json({"summary": str(result.get("summary") or "结果已截断，请缩小条件重试。"),
-                                          "hit_count": result.get("hit_count", 0), "truncated": True})
-                    results.append({"role": "tool", "tool_call_id": call_id, "content": raw_tool})
-                if assistant_calls:
-                    messages.append({"role": "assistant", "content": "", "tool_calls": assistant_calls})
-                    messages.extend(results)
-                else:
-                    messages.append({"role": "assistant", "content": "上次调用格式无效，请核对可用工具。"})
+                        yield make_event("artifact_upsert", artifact=artifact.model_dump())
+                    executed.append((call_id, name, arguments, result))
+                messages.extend(build_assistant_exchange(final, executed))
+        if use_model:
+            failed = partial or mode == "offline_hybrid"
+            yield plan_step("strategist_reason", "failed" if failed else "completed")
         if mode == "offline_hybrid" and not reply:
             model = "offline_hybrid"
-            yield _event("status", stage="offline", message="正在查询本地校内目录")
+            yield make_event("status", stage="offline", message="正在查询本地校内目录")
             reply = await asyncio.to_thread(self._offline, dispatcher)
-            yield _event("text_delta", delta=_safe_delta(reply, dispatcher))
+            yield make_event("text_delta", delta=safe_text_delta(reply, dispatcher))
 
         if level == "L2":
             reply = SUPPORT_REPLY + "\n\n" + reply
-        corrected, audit = audit_redlines(reply, dispatcher.evidence, self.guardrail)
+        yield plan_step("deliver_canvas", canvas_state(canvas_started, generated))
+        yield plan_step("critic_audit", "running")
+        corrected, audit = final_audit(reply, dispatcher, prior_text)
+        audit_state = "completed"
         if audit.notices or corrected != reply:
-            yield _event("guardrail_notice", notices=audit.model_dump()["notices"],
+            yield make_event("guardrail_notice", notices=audit.model_dump()["notices"],
                          **({"corrected_reply": corrected} if corrected != reply else {}))
         if deep:
-            yield _event("agent_handoff", role="strategist", label="学业参谋长", state="completed",
+            yield make_event("agent_handoff", role="strategist", label="学业参谋长", state="completed",
                          summary=f"已完成正文回复与 {len(generated)} 项画布更新。")
-            yield _event("agent_handoff", role="critic", label="审校与可行性官", state="started",
+            yield make_event("agent_handoff", role="critic", label="审校与可行性官", state="started",
                          summary="检查可行性和合规风险。")
             review = await critic_review(self.client, dispatcher, corrected, audit, deadline,
                                          allow_semantic=not partial and mode != "offline_hybrid")
-            yield _event("critic_review", **review)
+            if review["semantic_status"] in ("timeout", "failed"):
+                audit_state = "failed"
+            yield make_event("critic_review", **review)
             critic_state = "skipped" if review["status"] == "skipped" else "completed"
-            yield _event("agent_handoff", role="critic", label="审校与可行性官", state=critic_state,
+            yield make_event("agent_handoff", role="critic", label="审校与可行性官", state=critic_state,
                          summary="已完成规则核验（语义复核未完成）。" if critic_state == "skipped"
                          else f"核验完成（{len(review['deterministic_checks'])} 项规则）。")
-        suggestions = build_dynamic_followups([s["tool_name"] for s in steps if s["status"] == "ok"],
-                                              generated.values(), dispatcher.evidence, req.active_skill_id, req.message)
-        if level == "L2":
-            suggestions = ["帮我写一句向辅导员求助的话。", "先核对最紧急的一项补修期限。", "哪些安排可以先暂停？"]
-        sources = [{"eid": item["eid"], "title": item["title"], "url": item["source_url"],
-                    "status": item["confidence_status"], "collected_at": item["collected_at"]}
-                   for item in dispatcher.evidence if f"[{item['eid']}]" in corrected]
-        yield _event("done", reply=corrected, backend_mode=mode, model_used=model, cited_sources=sources,
-                     evidence=dispatcher.evidence, artifacts=[a.model_dump() for a in dispatcher.artifacts.values()],
-                     tool_steps=steps, redline_audit=audit.model_dump(),
-                     waiting_for_input=False, suggested_followups=suggestions)
+        yield plan_step("critic_audit", audit_state)
+        details = answer_details(dispatcher, steps, generated, corrected, level)
+        if request.stream_protocol == "v25":
+            details.update(crisis_level=level, partial=partial)
+        yield make_event("done", reply=corrected, backend_mode=mode, model_used=model, **details,
+                         evidence=dispatcher.evidence, artifacts=[a.model_dump() for a in dispatcher.artifacts.values()],
+                         tool_steps=steps, redline_audit=audit.model_dump(), waiting_for_input=False)
