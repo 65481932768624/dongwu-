@@ -1,6 +1,6 @@
 FROM node:22-alpine AS builder
 
-WORKDIR /app
+WORKDIR /workspace/frontend
 
 ARG NPM_REGISTRY=https://registry.npmmirror.com
 
@@ -8,17 +8,18 @@ COPY frontend/package*.json ./
 RUN npm config set registry "${NPM_REGISTRY}" \
     && npm ci --no-audit --no-fund
 
+COPY backend/app/experience_v7_contract.json /workspace/backend/app/experience_v7_contract.json
 COPY frontend/ ./
 # 仅启用静态导出，不开启 STATIC_DEMO，确保前端直接对接同源 FastAPI 后端 (/api/v1)
 ENV STATIC_EXPORT=1 \
     NEXT_TELEMETRY_DISABLED=1 \
     NODE_OPTIONS=--max-old-space-size=1536
 
-RUN npm run build && rm -f /app/out/demo-snapshot.json
+RUN npm run build && rm -f /workspace/frontend/out/demo-snapshot.json
 
 FROM caddy:2-alpine
 
-COPY --from=builder /app/out /srv
+COPY --from=builder /workspace/frontend/out /srv
 COPY deploy/aliyun-ecs/Caddyfile /etc/caddy/Caddyfile
 
 EXPOSE 80 443
