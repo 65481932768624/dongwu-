@@ -7,6 +7,7 @@ import { advisorContext, advisorText, displayReply, downloadReport, printReport,
 import { activeAgentMode, agentProxyUrl, localAgentUrl, loadSessionLlmConfig, saveSessionLlmConfig, type SessionLlmConfig } from "@/lib/llmClient";
 import { api } from "@/lib/api";
 import { AGENT_RUNTIME_EVENT, lastRuntimeMode, usesServerAgent, type AgentStatus } from "@/lib/adapter/agentClient";
+import { safeCopyText } from "@/lib/core/browserSafety";
 import { safeSourceUrl } from "@/lib/privacy";
 import { grades, officialModels, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "@/types/navigation";
@@ -18,11 +19,10 @@ type Open = (target: ResourceTarget) => void;
 function CopyButton({ label, text }: { label: string; text: () => string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(text());
+    if (await safeCopyText(text())) {
       setState("done");
       window.setTimeout(() => setState("idle"), 2500);
-    } catch { setState("failed"); }
+    } else { setState("failed"); }
   }
   return <div className="advisor-copy">
     <button type="button" className="studio-button" onClick={copy} aria-live="polite">

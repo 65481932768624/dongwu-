@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { safeCopyText } from "@/lib/core/browserSafety";
 
 export function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
@@ -18,11 +19,10 @@ export function asNumber(value: unknown): number | null {
 export function CopyInlineButton({ label, getText }: { label: string; getText: () => string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");
   async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(getText());
+    if (await safeCopyText(getText())) {
       setState("done");
       window.setTimeout(() => setState("idle"), 2400);
-    } catch {
+    } else {
       setState("failed");
     }
   }

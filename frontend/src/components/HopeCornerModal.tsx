@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { safeCopyText } from "@/lib/core/browserSafety";
 import {
   Award,
   BookOpen,
@@ -481,15 +482,14 @@ export function HopeCornerModal({
   }
 
   async function copySpark() {
-    try {
-      await navigator.clipboard.writeText(`「${activeQuote.text}」—— ${activeQuote.author}\n今日行动：${activeQuote.action_spark}`);
+    if (await safeCopyText(`「${activeQuote.text}」—— ${activeQuote.author}\n今日行动：${activeQuote.action_spark}`)) {
       setCopiedQuote(true);
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => {
         copyTimerRef.current = 0;
         setCopiedQuote(false);
       }, 1800);
-    } catch {
+    } else {
       setCopiedQuote(false);
     }
   }

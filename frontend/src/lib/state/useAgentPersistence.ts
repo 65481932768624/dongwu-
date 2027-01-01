@@ -6,6 +6,7 @@ import { createStreamState, interruptStream, type AgentStreamState } from "../co
 import {
   artifactKey, artifactKinds, emptyArtifacts, loadArtifactsFromStorage, saveArtifactsToStorage,
 } from "../core/artifactStore";
+import { safeRandomUuid } from "../core/browserSafety";
 import type { Profile } from "../core/profileConstants";
 import { deriveSessionTitle, loadSessionsFromStorage, saveSessionsToStorage, SESSIONS_STORAGE_KEY } from "../core/sessionMemory";
 
@@ -20,7 +21,7 @@ export interface AgentWorkspace {
 }
 
 function makeSessionId() {
-  return "s_" + crypto.randomUUID();
+  return "s_" + safeRandomUuid();
 }
 
 function workspace(session?: StoredAgentSession, history = session?.artifacts ?? emptyArtifacts()): AgentWorkspace {

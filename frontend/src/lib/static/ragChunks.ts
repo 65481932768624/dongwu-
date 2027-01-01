@@ -81,9 +81,13 @@ async function vectors(meta: Manifest, buffer?: ArrayBuffer) {
 }
 
 async function sha256(value: unknown) {
-  const bytes = value instanceof ArrayBuffer ? value : new TextEncoder().encode(JSON.stringify(value));
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,"0")).join("");
+  const input = value instanceof ArrayBuffer ? value : new TextEncoder().encode(JSON.stringify(value));
+  if (globalThis.crypto?.subtle) {
+    const digest = await crypto.subtle.digest("SHA-256", input);
+    return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2,"0")).join("");
+  }
+  const { sha256Hex } = await import("../staticPasswordFallback");
+  return sha256Hex(input instanceof ArrayBuffer ? new Uint8Array(input) : input);
 }
 
 async function load(): Promise<RagAssets> {

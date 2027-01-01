@@ -8,6 +8,7 @@ import {
   emptyMemoryStore, extractMemoryCandidates, LONG_TERM_MEMORY_KEY, mergeMemoryFact,
   parseMemoryStore, selectMemoryForRequest, serializeMemoryStore, validateMemoryFact,
 } from "../core/longTermMemory";
+import { safeRandomUuid } from "../core/browserSafety";
 import type { Profile } from "../core/profileConstants";
 import { extractMemoryConstraints } from "../core/sessionMemory";
 import type { AgentPersistence } from "./useAgentPersistence";
@@ -24,7 +25,7 @@ const SAFE_ID_ALPHABET = "bcdfghjklmnpqrst";
 function newId() {
   // Bijective hex-to-consonant encoding preserves full UUIDv4 entropy while guaranteeing
   // zero digit runs or sensitive keywords ever collide with cross-stack fact.id guardrails.
-  return "m_" + crypto.randomUUID().replace(/-/g, "").replace(/[0-9a-f]/g, ch => SAFE_ID_ALPHABET[parseInt(ch, 16)]);
+  return "m_" + safeRandomUuid().replace(/-/g, "").replace(/[0-9a-f]/g, ch => SAFE_ID_ALPHABET[parseInt(ch, 16)]);
 }
 
 export function useAgentMemory(persistence: AgentPersistence, profile: Profile, majorLabel: string, completed: number) {

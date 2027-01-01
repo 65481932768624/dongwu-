@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { safeCopyText } from "../core/browserSafety";
 import { redactActiveStudent, safeStudentText } from "../privacy";
 
 export function mutateStoredValue<T>(
@@ -181,5 +182,6 @@ export function toggleStoredCheck(previous: Record<string, string[]>, group: str
 }
 
 export async function copyStudentCard(text: string) {
-  await navigator.clipboard.writeText(safeStudentText(redactActiveStudent(text)));
+  const ok = await safeCopyText(safeStudentText(redactActiveStudent(text)));
+  if (!ok) throw new Error("clipboard_unavailable");
 }

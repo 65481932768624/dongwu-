@@ -671,6 +671,41 @@ renderIso();
 assert.match(renderIso().memoryWarning, /独立存储/);
 """, hooks=True)
 
+    def test_plain_http_insecure_context_safety(self):
+        # Static guard: no frontend module outside browserSafety.ts may call bare crypto.randomUUID()
+        src_root = ROOT / "frontend" / "src"
+        offenders = [
+            str(p.relative_to(ROOT))
+            for p in src_root.rglob("*.ts*")
+            if p.name != "browserSafety.ts" and "randomUUID(" in p.read_text(encoding="utf-8")
+        ]
+        self.assertEqual(offenders, [], f"Bare crypto.randomUUID() breaks plain HTTP deployments: {offenders}")
+
+        # Runtime check: safeRandomUuid works when crypto.randomUUID is absent (plain HTTP IP) or crypto is missing
+        self.node(r"""
+const b = core("browserSafety");
+const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+const origDesc = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+try {
+  // Simulate plain HTTP non-localhost (getRandomValues exists, randomUUID is undefined)
+  Object.defineProperty(globalThis, "crypto", {
+    configurable: true,
+    value: { getRandomValues: (arr) => require("crypto").randomFillSync(arr) },
+  });
+  const a = b.safeRandomUuid(), c = b.safeRandomUuid();
+  assert.match(a, uuidRe);
+  assert.match(c, uuidRe);
+  assert.notEqual(a, c);
+
+  // Simulate minimal runtime without globalThis.crypto at all
+  Object.defineProperty(globalThis, "crypto", { configurable: true, value: undefined });
+  const d = b.safeRandomUuid();
+  assert.match(d, uuidRe);
+} finally {
+  if (origDesc) Object.defineProperty(globalThis, "crypto", origDesc);
+}
+""")
+
 
 if __name__ == "__main__":
     unittest.main()

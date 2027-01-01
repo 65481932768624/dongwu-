@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, Download, Printer, X } from "lucide-react";
 import { buildFullAcademicReportMarkdown, buildFullAcademicReportPrintHtml, latestArtifactsList } from "@/lib/core/artifactStore";
+import { safeCopyText } from "@/lib/core/browserSafety";
 import type { AgentSession } from "@/lib/state/useAgentSession";
 import { Modal } from "../WorkspaceUI";
 
 export function CopyButton({ value, label }: { value: string; label: string }) {
   const [state, setState] = useState("");
   async function copy() {
-    try { await navigator.clipboard.writeText(value); setState("已复制"); }
-    catch { setState("请手动复制"); }
+    setState((await safeCopyText(value)) ? "已复制" : "请手动复制");
   }
   useEffect(() => {
     if (!state) return;

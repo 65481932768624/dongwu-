@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { safeCopyText } from "@/lib/core/browserSafety";
 import type { TransferRules } from "@/types/api";
 import { grades, httpUrl, safeStudentText, undergraduateYears, useRemote, type Profile } from "@/lib/workspace";
 import type { ResourceTarget } from "@/types/navigation";
@@ -278,10 +279,10 @@ export function EligibilityStudioPanel({ profile, majorName, duration, creditPro
     const text = ["我的四轨资格诊断与缺口清单", majorName + " · " + grades[profile.grade - 1],
       ...tracks.flatMap(([, label], index) => [label, ...groupChecks[index].map(({ label: item, met, detail }) =>
         stateLabel(met) + " · " + item + " · " + detail), ...notes[index]])].join("\n");
-    try {
-      await navigator.clipboard.writeText(text.split("\n").map((line) => [awardRule, militaryRule].includes(line) ? line : safeStudentText(line, undefined, true)).join("\n"));
+    const sanitized = text.split("\n").map((line) => [awardRule, militaryRule].includes(line) ? line : safeStudentText(line, undefined, true)).join("\n");
+    if (await safeCopyText(sanitized)) {
       setCopyStatus("已复制四轨诊断与缺口清单");
-    } catch {
+    } else {
       setCopyStatus("剪贴板暂不可用，请重试。");
     }
   }

@@ -4,6 +4,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronRight, Copy, FlaskConical, Mail, Search } from "lucide-react";
 import { entityQuestion, type AdvisorContext, type AskAdvisor } from "@/types/navigation";
 import { api } from "@/lib/api";
+import { safeCopyText } from "@/lib/core/browserSafety";
 import { grades, requestError, safeStudentText, safeText, useDebounced, useRemote, type Profile } from "@/lib/workspace";
 import type { CollegeDirectoryEntry, EmailDraftResponse, LabItem, LabMode, LabOutreachCoach } from "@/types/api";
 import { contains, labSkillFields, searchKey, unique } from "@/lib/matching";
@@ -245,10 +246,9 @@ function LabDetails({ onAsk, lab, profile, profileMajorName, profileCollege, ski
   }
 
   async function copy(value: string, label: string) {
-    try {
-      await navigator.clipboard.writeText(safeText(value));
+    if (await safeCopyText(safeText(value))) {
       setCopyStatus(`已复制${label}`);
-    } catch {
+    } else {
       setCopyStatus("剪贴板不可用，可选中草稿文字手动复制。");
     }
   }
